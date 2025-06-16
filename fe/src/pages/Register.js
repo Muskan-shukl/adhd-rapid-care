@@ -32,7 +32,7 @@ const Register = () => {
       {/* LEFT SECTION */}
       <div className="w-full lg:w-1/2 bg-blue-600 flex  justify-end py-8">
         {/* Registration Card */}
-        <div className="max-w-lg w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
+        <div className="max-w-7xl sm:max-w-lg w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
           <div className="px-4 sm:px-6 lg:px-8">
 
             <h2 className="text-2xl font-semibold text-gray-900 mb-2 text-center">Create Your Account</h2>
@@ -195,7 +195,7 @@ const Register = () => {
       {/* RIGHT SECTION */}
       <div className="w-1/2 bg-white flex items-left   py-8">
         {/* Blue Card inside White Background */}
-        <div className="bg-blue-600 text-white  shadow-xl p-9 max-w-lg w-full min-h-[600px]">
+        <div className="bg-blue-600 text-white  shadow-xl p-9 max-w-7xl sm:max-w-lg w-full min-h-[600px]">
           <div className="flex flex-col justify-center h-full">
             {/* Profile Image */}
             <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-white/30 shadow-lg mb-6 mx-auto">
