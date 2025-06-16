@@ -30,14 +30,11 @@ const Register = () => {
   return (
     <div className="min-h-screen flex">
       {/* LEFT SECTION */}
-      <div className="w-full lg:w-1/2 bg-blue-600 flex items-end justify-end py-8">
+      <div className="w-full lg:w-1/2 bg-blue-600 flex  justify-end py-8">
         {/* Registration Card */}
-        <div className="w-full max-w-lg bg-white  shadow-xl p-8">
-          {/* Logo/Header */}
-         
+        <div className="max-w-lg w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
+          <div className="px-4 sm:px-6 lg:px-8">
 
-          {/* Registration Form */}
-          <div>
             <h2 className="text-2xl font-semibold text-gray-900 mb-2 text-center">Create Your Account</h2>
             <p className="text-gray-600 text-sm mb-6 text-center">Start your ADHD assessment journey online</p>
 
