@@ -28,9 +28,9 @@ const Register = () => {
     console.log('Google signup clicked');
   };
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex flex-wrap justify-center overflow-x-hidden">
       {/* LEFT SECTION */}
-      <div className="w-full lg:w-1/2 bg-blue-600 flex  justify-end py-8">
+      <div className="w-full lg:w-1/2 bg-blue-600 flex   justify-end py-8">
         {/* Registration Card */}
         <div className="max-w-7xl sm:max-w-xl w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
           <div className="px-4 sm:px-6 lg:px-8">
@@ -193,9 +193,8 @@ const Register = () => {
       </div>
 
       {/* RIGHT SECTION */}
-      <div className="w-1/2 bg-gray-200 flex items-left   py-8">
-        {/* Blue Card inside White Background */}
-        <div className="bg-blue-600 text-white  shadow-xl p-9 max-w-7xl sm:max-w-xl w-full min-h-[600px]">
+      <div className="w-full lg:w-1/2 min-w-[1024px] flex-none bg-gray-200 flex items-left py-8">
+        <div className="bg-blue-600 text-white shadow-xl p-9 max-w-7xl sm:max-w-xl w-full min-h-[600px]">
           <div className="flex flex-col justify-center h-full">
             {/* Profile Image */}
             <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-white/30 shadow-lg mb-6 mx-auto">

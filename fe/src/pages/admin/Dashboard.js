@@ -302,36 +302,15 @@ const AdminDashboard = () => {
     },
   };
 
-  // Doughnut chart options
-  const doughnutOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        display: false,
-      },
-      tooltip: {
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        titleColor: '#ffffff',
-        bodyColor: '#ffffff',
-        cornerRadius: 6,
-      },
-    },
-    cutout: '60%',
-  };
-
+ 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar Component */}
+    <div className="flex h-screen bg-gray-100">
       <Sidebar />
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col">
-        {/* Header Component */}
+      <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
 
         {/* Dashboard Content */}
-        <main className="flex-1 p-8 bg-gray-50">
+        <main className="flex-1 p-8 bg-gray-50 overflow-hidden overflow-y-auto">
           {/* Page Title */}
           <div className="mb-8">
             <h1 className="text-2xl font-semibold text-gray-800 text-center">Admin Dashboard</h1>

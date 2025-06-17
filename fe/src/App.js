@@ -16,7 +16,7 @@ import './App.css';
 function App() {
   return (
     <Router>
-      <div className="App">
+      <div className="App ">
         <Routes>
           {/* Auth Routes */}
           <Route path="/" element={<Navigate to="/login" replace />} />
