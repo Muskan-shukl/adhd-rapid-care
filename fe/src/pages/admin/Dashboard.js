@@ -518,35 +518,52 @@ const AdminDashboard = () => {
             </div>
 
             {/* Recent Payments */}
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+            <div className="bg-white rounded-xl shadow-LG overflow-hidden border border-gray-200">
               <div className="p-4 border-b border-gray-300 bg-gray-50">
                 <h3 className="text-lg font-semibold">Recent Payments</h3>
               </div>
-              <div className="divide-y divide-gray-100">
-                {[
-                  { date: '2024-01-15', name: 'Sarah Johnson', amount: '$150', status: 'Paid', avatar: 'https://i.pravatar.cc/40?img=11', color: 'green' },
-                  { date: '2024-01-15', name: 'Mike Smith', amount: '$120', status: 'Pending', avatar: 'https://i.pravatar.cc/40?img=12', color: 'yellow' },
-                  { date: '2024-01-14', name: 'Emma Davis', amount: '$180', status: 'Paid', avatar: 'https://i.pravatar.cc/40?img=13', color: 'green' },
-                  { date: '2024-01-14', name: 'John Wilson', amount: '$150', status: 'Failed', avatar: 'https://i.pravatar.cc/40?img=14', color: 'red' },
-                  { date: '2024-01-13', name: 'Lisa Brown', amount: '$120', status: 'Paid', avatar: 'https://i.pravatar.cc/40?img=15', color: 'green' },
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center justify-between px-6 py-4 hover:bg-blue-50">
-                    <div className="flex items-center gap-4">
-                      <img src={item.avatar} alt={item.name} className="w-10 h-10 rounded-full object-cover" />
-                      <div>
-                        <p className="font-medium text-gray-800">{item.name}</p>
-                        <p className="text-sm text-gray-500">{item.amount}</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm text-gray-500 mb-1">{item.date}</p>
-                      <span className={`text-xs px-2 py-1 rounded-full font-medium bg-${item.color}-100 text-${item.color}-700`}>
-                        {item.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <table className="w-full text-sm text-left">
+                <thead className="bg-gray-100 text-gray-600 text-xs uppercase">
+                  <tr>
+                    <th className="px-6 py-3">Date</th>
+                    <th className="px-6 py-3">Patient</th>
+                    <th className="px-6 py-3">Amount</th>
+                    <th className="px-6 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b hover:bg-blue-50">
+                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-15</td>
+                    <td className="px-6 py-4">Sarah Johnson</td>
+                    <td className="px-6 py-4">$150</td>
+                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
+                  </tr>
+                  <tr className="border-b hover:bg-blue-50">
+                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-15</td>
+                    <td className="px-6 py-4">Mike Smith</td>
+                    <td className="px-6 py-4">$120</td>
+                    <td className="px-6 py-4"><span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Pending</span></td>
+                  </tr>
+                  <tr className="border-b hover:bg-blue-50">
+                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-14</td>
+                    <td className="px-6 py-4">Emma Davis</td>
+                    <td className="px-6 py-4">$180</td>
+                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
+                  </tr>
+                  <tr className="border-b hover:bg-blue-50">
+                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-14</td>
+                    <td className="px-6 py-4">John Wilson</td>
+                    <td className="px-6 py-4">$150</td>
+                    <td className="px-6 py-4"><span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">Failed</span></td>
+                  </tr>
+                  <tr className="hover:bg-blue-50">
+                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-13</td>
+                    <td className="px-6 py-4">Lisa Brown</td>
+                    <td className="px-6 py-4">$120</td>
+                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </main>
