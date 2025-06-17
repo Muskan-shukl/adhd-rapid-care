@@ -191,16 +191,15 @@ const AdminAuditLogs = () => {
             {/* Styled Table */}
             <div className="space-y-1">
               {/* Table Header */}
-              <div className=" py-4">
-                <div className="grid grid-cols-12 gap-4 items-center text-xs bg-gray-100 rounded-lg font-medium text-gray-600 uppercase tracking-wider">
-                 
-                  <div className="col-span-2 p-4">User</div>
-                  <div className="col-span-2 p-4">Action</div>
-                  <div className="col-span-1 p-4">Resource Type</div>
-                  <div className="col-span-2 p-4">Date </div>
-                  <div className="col-span-2 p-4">Resource ID</div>
-                  <div className="col-span-2 p-4">IP Address</div>
-                  <div className="col-span-1 p-4">Details</div>
+              <div className="py-4">
+                <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
+                  <div className="col-span-2 text-left">User</div>
+                  <div className="col-span-2 text-left">Action</div>
+                  <div className="col-span-1 text-left">Resource Type</div>
+                  <div className="col-span-2 text-left">Date</div>
+                  <div className="col-span-2 text-left">Resource ID</div>
+                  <div className="col-span-2 text-left">IP Address</div>
+                  <div className="col-span-1 text-left">Details</div>
                 </div>
               </div>
 
@@ -212,43 +211,42 @@ const AdminAuditLogs = () => {
                     className={`rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50`}
                   >
                     <div className="grid grid-cols-12 gap-4 items-center px-6 py-4">
-                     
                       <div className="col-span-2">
                         <div className="flex items-center">
                           <img 
-                            className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200" 
+                            className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0" 
                             src={log.user.avatar} 
                             alt={log.user.name} 
                           />
-                          <div>
-                            <div className="font-medium text-sm text-gray-900">
+                          <div className="min-w-0 flex-1">
+                            <div className="font-medium text-sm text-gray-900 text-left">
                               {log.user.name}
                             </div>
-                            <div className="text-xs text-gray-500">
+                            <div className="text-xs text-gray-500 text-left break-words">
                               {log.user.email}
                             </div>
                           </div>
                         </div>
                       </div>
-                      <div className="col-span-2">
+                      <div className="col-span-2 text-left">
                         <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getActionColor(log.actionColor)}`}>
                           {log.action}
                         </span>
                       </div>
-                      <div className="col-span-1 text-sm text-gray-600">
+                      <div className="col-span-1 text-sm text-gray-600 text-left">
                         {log.resourceType}
                       </div>
-                      <div className="col-span-2 text-sm text-gray-600">
+                      <div className="col-span-2 text-sm text-gray-600 text-left">
                         {formatDateTime(log.dateTime)}
                       </div>
-                      <div className="col-span-2 text-sm text-gray-600 font-mono">
+                      <div className="col-span-2 text-sm text-gray-600 font-mono text-left break-words">
                         {log.resourceId}
                       </div>
-                      <div className="col-span-2">
-                        <div className="text-sm text-gray-600">{log.ipAddress}</div>
-                        <div className="text-xs text-gray-500">{log.deviceInfo}</div>
+                      <div className="col-span-2 text-left">
+                        <div className="text-sm text-gray-600 break-words">{log.ipAddress}</div>
+                        <div className="text-xs text-gray-500 break-words">{log.deviceInfo}</div>
                       </div>
-                      <div className="col-span-1">
+                      <div className="col-span-1 text-left">
                         <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
                           {log.details}
                         </button>

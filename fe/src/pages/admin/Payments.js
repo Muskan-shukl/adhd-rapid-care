@@ -214,16 +214,16 @@ const AdminPayments = () => {
             <div className="space-y-1">
               {/* Table Header */}
               <div className=" py-4">
-                <div className="grid grid-cols-12 gap-4 items-center text-xs bg-gray-100 rounded-lg  font-medium text-gray-600 uppercase tracking-wider">
-                  
-                  <div className="col-span-2 p-4">Patient</div>
-                  <div className="col-span-2 p-4">Payment Type</div>
-                  <div className="col-span-1 p-4">Amount</div>
-                  <div className="col-span-1 p-4">Method</div>
-                  <div className="col-span-2 p-4">Status</div>
-                  <div className="col-span-2 p-4">Date</div>
-                  <div className="col-span-1 p-4">Invoice</div>
-                  <div className="col-span-1 p-4">Actions</div>
+                <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
+           
+                  <div className="col-span-2 text-left">Patient</div>
+                  <div className="col-span-2 text-left">Payment Type</div>
+                  <div className="col-span-1 text-left">Amount</div>
+                  <div className="col-span-1 text-left">Method</div>
+                  <div className="col-span-2 text-left">Status</div>
+                  <div className="col-span-2 text-left">Date</div>
+                  <div className="col-span-1 text-left">Invoice</div>
+                  <div className="col-span-1 text-left">Actions</div>
                 </div>
               </div>
 
@@ -235,36 +235,36 @@ const AdminPayments = () => {
                     className={`rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50`}
                   >
                     <div className="grid grid-cols-12 gap-4 items-center px-6 py-4">
-                      
+                     
                       <div className="col-span-2">
                         <div className="flex items-center">
                           <img 
-                            className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200" 
+                            className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0" 
                             src={payment.patient.avatar} 
                             alt={payment.patient.name} 
                           />
-                          <div>
-                            <div className="font-medium text-sm text-gray-900">
+                          <div className="min-w-0 flex-1">
+                            <div className="font-medium text-sm text-gray-900 text-left">
                               {payment.patient.name}
                             </div>
-                            <div className="text-xs text-gray-500">
+                            <div className="text-xs text-gray-500 text-left break-words">
                               {payment.patient.email}
                             </div>
                           </div>
                         </div>
                       </div>
-                      <div className="col-span-2">
+                      <div className="col-span-2 text-left">
                         <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getPaymentTypeColor(payment.paymentType)}`}>
                           {payment.paymentType}
                         </span>
                       </div>
-                      <div className="col-span-1 text-sm font-semibold text-gray-900">
+                      <div className="col-span-1 text-sm font-semibold text-gray-900 text-left">
                         {payment.amount}
                       </div>
-                      <div className="col-span-1 text-sm text-gray-600">
+                      <div className="col-span-1 text-sm text-gray-600 text-left">
                         {payment.method}
                       </div>
-                      <div className="col-span-2">
+                      <div className="col-span-2 text-left">
                         <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${payment.statusColor === 'green'
                             ? 'bg-green-100 text-green-800'
                             : payment.statusColor === 'yellow'
@@ -290,16 +290,16 @@ const AdminPayments = () => {
                           {payment.status}
                         </span>
                       </div>
-                      <div className="col-span-2 text-sm text-gray-600">
+                      <div className="col-span-2 text-sm text-gray-600 text-left">
                         {formatDateTime(payment.date)}
                       </div>
-                      <div className="col-span-1">
+                      <div className="col-span-1 text-left">
                         <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
                           {payment.invoice}
                         </button>
                       </div>
-                      <div className="col-span-1 text-right">
-                        <div className="flex items-center justify-end space-x-1">
+                      <div className="col-span-1 text-left">
+                        <div className="flex items-center justify-start space-x-1">
                           <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                               <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>

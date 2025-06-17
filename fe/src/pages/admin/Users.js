@@ -168,13 +168,13 @@ const AdminUsers = () => {
       <div className="space-y-1">
         {/* Table Header */}
         <div className="  py-4 ">
-                <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium bg-gray-100 rounded-lg  text-gray-600 uppercase tracking-wider">
-             <div className="col-span-3 p-4">Name</div>
-                  <div className="col-span-2 p-4">Email</div>
+                   <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
+             <div className="col-span-3 text-left">Name</div>
+             <div className="col-span-2 text-left">Email</div>
              
-                  <div className="col-span-2 p-4">Status</div>
-                  <div className="col-span-3 p-4">Last Login</div>
-                  <div className="col-span-1 p-4">Actions</div>
+             <div className="col-span-2 text-left">Status</div>
+             <div className="col-span-3 text-left">Last Login</div>
+             <div className="col-span-2 text-left">Actions</div>
            </div>
         </div>
 
@@ -190,12 +190,12 @@ const AdminUsers = () => {
                        <div className="col-span-3">
                          <div className="flex items-center">
                            <img 
-                             className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200" 
+                             className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0" 
                              src={user.avatar} 
                              alt={user.name} 
                            />
-                           <div>
-                             <div className="font-medium text-sm text-gray-900">
+                           <div className="min-w-0 flex-1">
+                             <div className="font-medium text-sm text-gray-900 text-left">
                                {user.name}
                              </div>
                              {user.label && (
@@ -211,11 +211,11 @@ const AdminUsers = () => {
                            </div>
                          </div>
                        </div>
-                       <div className="col-span-2 text-sm text-gray-600">
-                         {user.email}
+                       <div className="col-span-2 text-sm text-gray-600 text-left">
+                         <div className="break-words">{user.email}</div>
                        </div>
                        
-                       <div className="col-span-2">
+                       <div className="col-span-2 text-left">
                          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
                            user.statusColor === 'green' 
                              ? 'bg-green-100 text-green-800'
@@ -233,11 +233,11 @@ const AdminUsers = () => {
                            {user.status}
                          </span>
                        </div>
-                       <div className="col-span-3 text-sm text-gray-600">
+                       <div className="col-span-3 text-sm text-gray-600 text-left">
                                      {formatDateTime(user.time)}
                        </div>
-                       <div className="col-span-1 text-right">
-                         <div className="flex items-left justify-start space-x-1">
+                       <div className="col-span-2 text-left">
+                         <div className="flex items-center justify-start space-x-1">
                            <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
                              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                                <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
