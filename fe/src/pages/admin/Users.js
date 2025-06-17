@@ -55,6 +55,19 @@ const AdminUsers = () => {
       label: 'Patient'
     }
   ];
+  function formatDateTime(datetimeStr) {
+    const date = new Date(datetimeStr);
+    const options = {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    };
+    return date.toLocaleString('en-GB', options).replace(',', ' at');
+  }
+  
   return (
     <div className="flex h-screen bg-white">
       <Sidebar />
@@ -97,44 +110,49 @@ const AdminUsers = () => {
           {/* Additional Stats */}
           <div className="space-y-6 ">
             {/* User Filter Bar */}
-            <div className="  py-2">
-              {/* Title */}
-              <div className="text-lg font-semibold text-gray-900 mb-2">All users (12,345)</div>
+            <div className="py-4">
+              {/* Filter Tabs + Search */}
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
-              {/* Tabs and Search/Filters */}
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 {/* Filter Tabs */}
-                <div className="flex items-center space-x-1 bg-gray-100 border border-gray-200 rounded-md p-1 w-max">
-                  <button className="text-xs font-medium px-3 py-1 rounded-md bg-gray-900 text-white">View all</button>
-                  <button className="text-xs font-medium px-3 py-1 text-gray-600 hover:text-gray-900">Patient</button>
-                  <button className="text-xs font-medium px-3 py-1 text-gray-600 hover:text-gray-900">Doctor</button>
-                  <button className="text-xs font-medium px-3 py-1 text-gray-600 hover:text-gray-900">Nurse</button>
+                <div className="flex items-center space-x-2 bg-white border border-gray-200 rounded-xl px-2 py-2 shadow-sm">
+                  {[
+                    { label: 'All', count: 120, active: true },
+                    { label: 'Patients', count: 64 },
+                    { label: 'Doctors', count: 28 },
+                    { label: 'Nurses', count: 20 },
+                    { label: 'Admins', count: 8 },
+                    { label: 'Suspended', count: 3 },
+                  ].map((tab, idx) => (
+                    <button
+                      key={idx}
+                      className={`text-sm font-medium px-4 py-1.5 rounded-lg transition-all duration-200
+            ${tab.active
+                          ? 'bg-blue-500 text-white shadow-md'
+                          : 'text-gray-600 hover:text-blue-600'
+                        }`}
+                    >
+                      {tab.label} <span className="text-xs font-semibold ml-1">({tab.count})</span>
+                    </button>
+                  ))}
                 </div>
 
-                {/* Search and Filters */}
-                <div className="flex items-center space-x-3">
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="Search"
-                      className="pl-10 pr-4 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
-                    </div>
-                  </div>
-
-                  <button className="px-4 py-1.5 text-sm border border-gray-300 rounded-md flex items-center hover:bg-gray-50">
-                    <svg className="w-4 h-4 mr-1 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h2a1 1 0 011 1v1h12V4a1 1 0 011-1h2a1 1 0 011 1v2H3V4zm0 4h18v12a1 1 0 01-1 1H4a1 1 0 01-1-1V8z" />
+                {/* Search Input */}
+                <div className="relative w-full md:w-64">
+                  <input
+                    type="text"
+                    placeholder="Search by name or email"
+                    className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+                  />
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
-                    Filters
-                  </button>
+                  </div>
                 </div>
               </div>
             </div>
+
 
 
            
@@ -146,9 +164,9 @@ const AdminUsers = () => {
                    <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider">
              <div className="col-span-3">Name</div>
              <div className="col-span-2">Email</div>
-             <div className="col-span-2">Role</div>
+             
              <div className="col-span-2">Status</div>
-             <div className="col-span-2">Last Login</div>
+             <div className="col-span-3">Last Login</div>
              <div className="col-span-1">Actions</div>
            </div>
         </div>
@@ -189,9 +207,7 @@ const AdminUsers = () => {
                        <div className="col-span-2 text-sm text-gray-600">
                          {user.email}
                        </div>
-                       <div className="col-span-2 text-sm text-gray-600">
-                         {user.role}
-                       </div>
+                       
                        <div className="col-span-2">
                          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
                            user.statusColor === 'green' 
@@ -210,8 +226,8 @@ const AdminUsers = () => {
                            {user.status}
                          </span>
                        </div>
-                       <div className="col-span-2 text-sm text-gray-600">
-                         {user.time}
+                       <div className="col-span-3 text-sm text-gray-600">
+                                     {formatDateTime(user.time)}
                        </div>
                        <div className="col-span-1 text-right">
                          <div className="flex items-center justify-end space-x-1">

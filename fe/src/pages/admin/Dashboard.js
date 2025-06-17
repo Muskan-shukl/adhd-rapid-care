@@ -344,40 +344,142 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Full Width Analytics Chart */}
-          <div className="bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">Platform Analytics Overview</h2>
-                <p className="text-sm text-gray-500 mt-1">Patient registrations, sessions, and revenue trends</p>
+          {/* Performance Overview Dashboard */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Main Performance Card */}
+            <div className="lg:col-span-2 bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">Performance Overview</h2>
+                  <p className="text-gray-500 mt-1">Today's key metrics and insights</p>
+                </div>
+                <div className="bg-gray-100 rounded-xl p-3">
+                  <svg className="w-8 h-8 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                  </svg>
+                </div>
               </div>
-              <div className="flex items-center space-x-4">
-                <select className="px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white shadow-sm">
-                  <option>Last 30 days</option>
-                  <option>Last 3 months</option>
-                  <option>Last year</option>
-                </select>
+
+              {/* Live Stats Grid */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-gray-50 rounded-xl p-4">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span className="text-sm text-gray-600">Live Sessions</span>
+                  </div>
+                  <p className="text-2xl font-bold text-gray-900">24</p>
+                  <p className="text-xs text-gray-500">+12% vs yesterday</p>
+                </div>
+                
+                <div className="bg-gray-50 rounded-xl p-4">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                    <span className="text-sm text-gray-600">Queue</span>
+                  </div>
+                  <p className="text-2xl font-bold text-gray-900">8</p>
+                  <p className="text-xs text-gray-500">Waiting patients</p>
+                </div>
+                
+                <div className="bg-gray-50 rounded-xl p-4">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    <span className="text-sm text-gray-600">Completed</span>
+                  </div>
+                  <p className="text-2xl font-bold text-gray-900">156</p>
+                  <p className="text-xs text-gray-500">Today</p>
+                </div>
+                
+                <div className="bg-gray-50 rounded-xl p-4">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    <span className="text-sm text-gray-600">Revenue</span>
+                  </div>
+                  <p className="text-2xl font-bold text-gray-900">$12.4K</p>
+                  <p className="text-xs text-gray-500">Today's total</p>
+                </div>
+              </div>
+
+              {/* Progress Indicators */}
+              <div className="mt-6 space-y-3">
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-sm text-gray-600">Daily Target</span>
+                    <span className="text-sm font-medium text-gray-900">78%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-gradient-to-r from-green-400 to-emerald-500 h-2 rounded-full transition-all duration-1000" style={{width: '78%'}}></div>
+                  </div>
+                </div>
+                
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-sm text-gray-600">Patient Satisfaction</span>
+                    <span className="text-sm font-medium text-gray-900">94%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full transition-all duration-1000" style={{width: '94%'}}></div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Chart Container */}
-            <div className="h-48 relative bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
-              <Line data={chartData} options={chartOptions} />
-            </div>
+            {/* Side Widgets */}
+            <div className="space-y-6">
+              {/* Quick Actions */}
+              <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                <div className="space-y-3">
+                  <button className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                    </svg>
+                    <span>New Session</span>
+                  </button>
+                  
+                  <button className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    <span>Add Patient</span>
+                  </button>
+                  
+                  <button className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                    </svg>
+                    <span>Generate Report</span>
+                  </button>
+                </div>
+              </div>
 
-            {/* Legend with modern styling */}
-            <div className="flex items-center justify-center space-x-8 mt-6">
-              <div className="flex items-center space-x-3 bg-blue-50 px-4 py-2 rounded-lg">
-                <div className="w-3 h-3 bg-blue-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-blue-700">Patient Registrations</span>
-              </div>
-              <div className="flex items-center space-x-3 bg-green-50 px-4 py-2 rounded-lg">
-                <div className="w-3 h-3 bg-green-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-green-700">Therapy Sessions</span>
-              </div>
-              <div className="flex items-center space-x-3 bg-yellow-50 px-4 py-2 rounded-lg">
-                <div className="w-3 h-3 bg-yellow-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-yellow-700">Monthly Revenue ($)</span>
+              {/* System Status */}
+              <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">System Status</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                      <span className="text-sm text-gray-700">All Systems</span>
+                    </div>
+                    <span className="text-sm font-medium text-green-600">Operational</span>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                      <span className="text-sm text-gray-700">Database</span>
+                    </div>
+                    <span className="text-sm font-medium text-blue-600">99.9% Uptime</span>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                      <span className="text-sm text-gray-700">Maintenance</span>
+                    </div>
+                    <span className="text-sm font-medium text-yellow-600">Scheduled 2AM</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
