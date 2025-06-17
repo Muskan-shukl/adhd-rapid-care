@@ -3,360 +3,250 @@ import Sidebar from './Sidebar';
 import Header from './Header';
 
 const AdminUsers = () => {
+  const users = [
+    {
+      name: 'Sarah Johnson',
+      email: 'sarah.j@example.com',
+      role: 'Patient',
+      status: 'Active',
+      statusColor: 'green',
+      time: '2024-01-15 09:30 AM',
+      avatar: 'https://i.pravatar.cc/150?img=1',
+      label: 'Patient'
+    },
+    {
+      name: 'Dr. Michael Chen',
+      email: 'm.chen@example.com',
+      role: 'Doctor',
+      status: 'Active',
+      statusColor: 'green',
+      time: '2024-01-15 10:15 AM',
+      avatar: 'https://i.pravatar.cc/150?img=2',
+      label: 'Doctor'
+    },
+    {
+      name: 'Emma Wilson',
+      email: 'e.wilson@example.com',
+      role: 'Nurse',
+      status: 'Active',
+      statusColor: 'green',
+      time: '2024-01-15 08:45 AM',
+      avatar: 'https://i.pravatar.cc/150?img=3',
+      label: 'Nurse'
+    },
+    {
+      name: 'James Rodriguez',
+      email: 'j.rodriguez@example.com',
+      role: 'Admin',
+      status: 'Active',
+      statusColor: 'green',
+      time: '2024-01-15 11:00 AM',
+      avatar: 'https://i.pravatar.cc/150?img=4',
+      label: 'Admin'
+    },
+    {
+      name: 'Lisa Thompson',
+      email: 'l.thompson@example.com',
+      role: 'Patient',
+      status: 'Suspended',
+      statusColor: 'red',
+      time: '2024-01-14 02:30 PM',
+      avatar: 'https://i.pravatar.cc/150?img=5',
+      label: 'Patient'
+    }
+  ];
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen bg-white">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6">
-          {/* Stats Section */}
-          <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-xl font-semibold text-gray-900">Users</h2>
-                <p className="text-sm text-gray-500 mt-1">Find all platform users here</p>
-              </div>
-              <div className="flex items-center space-x-3">
-                <button className="flex items-center px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
-                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  Export CSV
-                </button>
-                <button className="flex items-center px-4 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800">
-                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                  </svg>
-                  Invite customer
-                </button>
-              </div>
-            </div>
+        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-white p-6">
+          <div className="mb-8">
+            <h1 className="text-2xl font-semibold text-gray-800 ">Manage Users</h1>
           </div>
+          
 
           {/* Metric cards - now separated */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            <div className="bg-white border border-gray-200 rounded-lg p-5">
+          <div className="col-span-1 lg:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 mt-4">
+            <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-5">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">General customers</h3>
+                <h3 className="text-sm font-medium text-gray-600">Patients</h3>
                 <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">+2.15%</span>
               </div>
               <p className="text-3xl font-bold text-gray-900">11,450</p>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg p-5">
+            <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-5">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">Admins</h3>
+                <h3 className="text-sm font-medium text-gray-600">Doctors</h3>
                 <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full font-medium">-0.84%</span>
               </div>
               <p className="text-3xl font-bold text-gray-900">812</p>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg p-5">
+            <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-5">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">Creators</h3>
+                <h3 className="text-sm font-medium text-gray-600">Nurses</h3>
                 <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">+1.19%</span>
               </div>
               <p className="text-3xl font-bold text-gray-900">83</p>
             </div>
           </div>
-
+     
 
           {/* Additional Stats */}
-          <div className="bg-white rounded-lg border border-gray-200 p-4 mb-6">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">All customers (11,348)</span>
-              <div className="flex items-center space-x-4">
-                <button className="text-sm text-gray-600 hover:text-gray-900">All</button>
-                <button className="text-sm text-gray-600 hover:text-gray-900">Active</button>
-                <button className="text-sm text-gray-600 hover:text-gray-900">Inactive</button>
-                <button className="text-sm text-gray-600 hover:text-gray-900">Pending</button>
-                <div className="flex items-center space-x-2">
-                  <input type="search" placeholder="Search" className="px-3 py-1 text-sm border border-gray-300 rounded-md" />
-                  <button className="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50">Filters</button>
+          <div className="space-y-6 ">
+            {/* User Filter Bar */}
+            <div className="  py-2">
+              {/* Title */}
+              <div className="text-lg font-semibold text-gray-900 mb-2">All users (12,345)</div>
+
+              {/* Tabs and Search/Filters */}
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                {/* Filter Tabs */}
+                <div className="flex items-center space-x-1 bg-gray-100 border border-gray-200 rounded-md p-1 w-max">
+                  <button className="text-xs font-medium px-3 py-1 rounded-md bg-gray-900 text-white">View all</button>
+                  <button className="text-xs font-medium px-3 py-1 text-gray-600 hover:text-gray-900">Patient</button>
+                  <button className="text-xs font-medium px-3 py-1 text-gray-600 hover:text-gray-900">Doctor</button>
+                  <button className="text-xs font-medium px-3 py-1 text-gray-600 hover:text-gray-900">Nurse</button>
+                </div>
+
+                {/* Search and Filters */}
+                <div className="flex items-center space-x-3">
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Search"
+                      className="pl-10 pr-4 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <button className="px-4 py-1.5 text-sm border border-gray-300 rounded-md flex items-center hover:bg-gray-50">
+                    <svg className="w-4 h-4 mr-1 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h2a1 1 0 011 1v1h12V4a1 1 0 011-1h2a1 1 0 011 1v2H3V4zm0 4h18v12a1 1 0 01-1 1H4a1 1 0 01-1-1V8z" />
+                    </svg>
+                    Filters
+                  </button>
                 </div>
               </div>
             </div>
+
+
+           
+
+      {/* Styled Table */}
+      <div className="space-y-1">
+        {/* Table Header */}
+        <div className=" px-6 py-4 ">
+                   <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider">
+             <div className="col-span-3">Name</div>
+             <div className="col-span-2">Email</div>
+             <div className="col-span-2">Role</div>
+             <div className="col-span-2">Status</div>
+             <div className="col-span-2">Last Login</div>
+             <div className="col-span-1">Actions</div>
+           </div>
+        </div>
+
+        {/* Table Rows */}
+        <div className="space-y-2">
+                             {users.map((user, index) => (
+                               <div
+                                 key={index}
+                                 className={`rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50`}
+                               >
+                            
+                                        <div className="grid grid-cols-12 gap-4 items-center px-6 py-4">
+                       <div className="col-span-3">
+                         <div className="flex items-center">
+                           <img 
+                             className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200" 
+                             src={user.avatar} 
+                             alt={user.name} 
+                           />
+                           <div>
+                             <div className="font-medium text-sm text-gray-900">
+                               {user.name}
+                             </div>
+                             {user.label && (
+                               <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                                 user.label === 'Doctor' ? 'bg-blue-100 text-blue-800' : 
+                                 user.label === 'Patient' ? 'bg-gray-100 text-gray-800' :
+                                 user.label === 'Nurse' ? 'bg-purple-100 text-purple-800' :
+                                 'bg-green-100 text-green-800'
+                               }`}>
+                                 {user.label}
+                               </span>
+                             )}
+                           </div>
+                         </div>
+                       </div>
+                       <div className="col-span-2 text-sm text-gray-600">
+                         {user.email}
+                       </div>
+                       <div className="col-span-2 text-sm text-gray-600">
+                         {user.role}
+                       </div>
+                       <div className="col-span-2">
+                         <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+                           user.statusColor === 'green' 
+                             ? 'bg-green-100 text-green-800'
+                             : user.statusColor === 'red'
+                               ? 'bg-red-100 text-red-800'
+                               : 'bg-gray-100 text-gray-800'
+                         }`}>
+                           <div className={`w-1.5 h-1.5 rounded-full mr-2 ${
+                             user.statusColor === 'green' 
+                               ? 'bg-green-500'
+                               : user.statusColor === 'red'
+                                 ? 'bg-red-500'
+                                 : 'bg-gray-500'
+                           }`}></div>
+                           {user.status}
+                         </span>
+                       </div>
+                       <div className="col-span-2 text-sm text-gray-600">
+                         {user.time}
+                       </div>
+                       <div className="col-span-1 text-right">
+                         <div className="flex items-center justify-end space-x-1">
+                           <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                               <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                               <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd"/>
+                             </svg>
+                           </button>
+                           <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                               <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                             </svg>
+                           </button>
+                           <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                               <path d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                             </svg>
+                           </button>
+                           <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                               <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/>
+                             </svg>
+                           </button>
+                         </div>
+                       </div>
+                     </div>
+                 </div>
+               ))}
+         </div>
+       </div>
+
           </div>
 
-          {/* Users Table */}
-          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
-                      <input type="checkbox" className="rounded border-gray-300" />
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Name</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Status</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Role</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Email</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Teams</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white">
-                  <tr className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer">
-                    <td className="px-4 py-3">
-                      <input type="checkbox" className="rounded border-gray-300" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-8 w-8 mr-3">
-                          <img className="h-8 w-8 rounded-full object-cover" src="https://i.pravatar.cc/150?img=1" alt="Olivia Rhye" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">Olivia Rhye</div>
-                          <div className="text-sm text-gray-500">@olivia</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        <div className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></div>
-                        Active
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">Product Designer</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">olivia@untitledui.com</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center space-x-1">
-                        <span className="px-2 py-1 text-xs bg-purple-100 text-purple-800 rounded">Design</span>
-                        <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">Product</span>
-                        <span className="text-xs text-gray-500">+4</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button className="text-gray-400 hover:text-gray-600">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                  <tr className="border-b border-gray-100 bg-blue-500 hover:bg-blue-600 transition-colors cursor-pointer text-white">
-                    <td className="px-4 py-3">
-                      <input type="checkbox" className="rounded border-blue-300" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-8 w-8 mr-3">
-                          <img className="h-8 w-8 rounded-full object-cover" src="https://i.pravatar.cc/150?img=2" alt="Phoenix Baker" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium">Phoenix Baker</div>
-                          <div className="text-sm text-blue-100">@phoenix</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-200 text-blue-800">
-                        <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mr-1"></div>
-                        Active
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm">Product Manager</td>
-                    <td className="px-4 py-3 text-sm text-blue-100">phoenix@untitledui.com</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center space-x-1">
-                        <span className="px-2 py-1 text-xs bg-blue-200 text-blue-800 rounded">Product</span>
-                        <span className="px-2 py-1 text-xs bg-gray-200 text-gray-800 rounded">Software</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button className="text-white hover:text-blue-100">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                  <tr className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer">
-                    <td className="px-4 py-3">
-                      <input type="checkbox" className="rounded border-gray-300" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-8 w-8 mr-3">
-                          <img className="h-8 w-8 rounded-full object-cover" src="https://i.pravatar.cc/150?img=3" alt="Lana Steiner" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">Lana Steiner</div>
-                          <div className="text-sm text-gray-500">@lana</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        <div className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></div>
-                        Active
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">Frontend Developer</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">lana@untitledui.com</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center space-x-1">
-                        <span className="px-2 py-1 text-xs bg-gray-100 text-gray-800 rounded">Frontend</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button className="text-gray-400 hover:text-gray-600">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                  <tr className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer">
-                    <td className="px-4 py-3">
-                      <input type="checkbox" className="rounded border-gray-300" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-8 w-8 mr-3">
-                          <img className="h-8 w-8 rounded-full object-cover" src="https://i.pravatar.cc/150?img=4" alt="Demi Wilkinson" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">Demi Wilkinson</div>
-                          <div className="text-sm text-gray-500">@demi</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        <div className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></div>
-                        Active
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">Backend Developer</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">demi@untitledui.com</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center space-x-1">
-                        <span className="px-2 py-1 text-xs bg-orange-100 text-orange-800 rounded">Backend</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button className="text-gray-400 hover:text-gray-600">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                  <tr className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer">
-                    <td className="px-4 py-3">
-                      <input type="checkbox" className="rounded border-gray-300" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-8 w-8 mr-3">
-                          <img className="h-8 w-8 rounded-full object-cover" src="https://i.pravatar.cc/150?img=5" alt="Candice Wu" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">Candice Wu</div>
-                          <div className="text-sm text-gray-500">@candice</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                        <div className="w-1.5 h-1.5 bg-gray-500 rounded-full mr-1"></div>
-                        Offline
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">UX Designer</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">candice@untitledui.com</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center space-x-1">
-                        <span className="px-2 py-1 text-xs bg-purple-100 text-purple-800 rounded">Design</span>
-                        <span className="px-2 py-1 text-xs bg-pink-100 text-pink-800 rounded">Research</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button className="text-gray-400 hover:text-gray-600">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                  <tr className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer">
-                    <td className="px-4 py-3">
-                      <input type="checkbox" className="rounded border-gray-300" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-8 w-8 mr-3">
-                          <img className="h-8 w-8 rounded-full object-cover" src="https://i.pravatar.cc/150?img=6" alt="Natali Craig" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">Natali Craig</div>
-                          <div className="text-sm text-gray-500">@natali</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        <div className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></div>
-                        Active
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">Product Designer</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">natali@untitledui.com</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center space-x-1">
-                        <span className="px-2 py-1 text-xs bg-purple-100 text-purple-800 rounded">Design</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button className="text-gray-400 hover:text-gray-600">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors cursor-pointer">
-                    <td className="px-4 py-3">
-                      <input type="checkbox" className="rounded border-gray-300" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-8 w-8 mr-3">
-                          <img className="h-8 w-8 rounded-full object-cover" src="https://i.pravatar.cc/150?img=7" alt="Drew Cano" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">Drew Cano</div>
-                          <div className="text-sm text-gray-500">@drew</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        <div className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></div>
-                        Active
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">UX Researcher</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">drew@untitledui.com</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center space-x-1">
-                        <span className="px-2 py-1 text-xs bg-pink-100 text-pink-800 rounded">Research</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button className="text-gray-400 hover:text-gray-600">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
+        
           {/* Pagination */}
           <div className="bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
             <div className="flex-1 flex justify-between sm:hidden">

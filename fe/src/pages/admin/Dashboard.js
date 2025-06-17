@@ -93,53 +93,7 @@ const AdminDashboard = () => {
     ],
   };
 
-  // Performance Metrics Bar Chart
-  const performanceData = {
-    labels: ['Patients', 'Appointments', 'Therapists', 'Satisfaction'],
-    datasets: [
-      {
-        label: 'Current',
-        data: [127, 23, 15, 95],
-        backgroundColor: [
-          'rgba(34, 197, 94, 0.8)',
-          'rgba(249, 115, 22, 0.8)',
-          'rgba(59, 130, 246, 0.8)',
-          'rgba(16, 185, 129, 0.8)',
-        ],
-        borderColor: [
-          '#22c55e',
-          '#f97316',
-          '#3b82f6',
-          '#10b981',
-        ],
-        borderWidth: 2,
-        borderRadius: 6,
-      },
-    ],
-  };
-
-  // Doughnut Chart for Session Types
-  const sessionTypeData = {
-    labels: ['Individual Therapy', 'Group Sessions', 'Consultations', 'Follow-ups'],
-    datasets: [
-      {
-        data: [45, 25, 20, 10],
-        backgroundColor: [
-          '#3b82f6',
-          '#10b981',
-          '#f59e0b',
-          '#ef4444',
-        ],
-        borderColor: [
-          '#3b82f6',
-          '#10b981',
-          '#f59e0b',
-          '#ef4444',
-        ],
-        borderWidth: 2,
-      },
-    ],
-  };
+ 
 
   // Chart options
   const chartOptions = {
@@ -304,16 +258,16 @@ const AdminDashboard = () => {
 
  
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen bg-white">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
 
         {/* Dashboard Content */}
-        <main className="flex-1 p-8 bg-gray-50 overflow-hidden overflow-y-auto">
+        <main className="flex-1 p-8 bg-white overflow-hidden overflow-y-auto">
           {/* Page Title */}
           <div className="mb-8">
-            <h1 className="text-2xl font-semibold text-gray-800 text-center">Admin Dashboard</h1>
+            <h1 className="text-2xl font-semibold text-gray-800 ">Admin Dashboard</h1>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
@@ -351,7 +305,7 @@ const AdminDashboard = () => {
                     label: "Monthly Revenue"
                   }
                 ].map((item, index) => (
-                  <div key={index} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+                  <div key={index} className="bg-white rounded-2xl p-4 shadow-lg border border-gray-200">
                     <div className="flex items-center justify-between">
                       <div>
                         <div className={`w-6 h-6 ${item.iconBg} rounded-lg flex items-center justify-center mb-2`}>
@@ -375,7 +329,7 @@ const AdminDashboard = () => {
              
 
               {/* Weekly Sessions Chart */}
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+              <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-900">Weekly Sessions</h3>
                   <span className="text-sm text-purple-600 font-medium">This Week</span>
@@ -429,101 +383,68 @@ const AdminDashboard = () => {
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 py-6">
             {/* Recent Sessions */}
-            <div className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200">
+            <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
               <div className="p-4 border-b border-gray-300 bg-gray-50">
                 <h3 className="text-lg font-semibold">Recent Sessions</h3>
               </div>
-              <table className="w-full text-sm text-left">
-                <thead className="bg-gray-100 text-gray-600 text-xs uppercase">
-                  <tr>
-                    <th className="px-6 py-3">Date</th>
-                    <th className="px-6 py-3">Patient</th>
-                    <th className="px-6 py-3">Type</th>
-                    <th className="px-6 py-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-15</td>
-                    <td className="px-6 py-4">Sarah Johnson</td>
-                    <td className="px-6 py-4">Video</td>
-                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Completed</span></td>
-                  </tr>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-15</td>
-                    <td className="px-6 py-4">Mike Smith</td>
-                    <td className="px-6 py-4">Audio</td>
-                    <td className="px-6 py-4"><span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs">In Progress</span></td>
-                  </tr>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-14</td>
-                    <td className="px-6 py-4">Emma Davis</td>
-                    <td className="px-6 py-4">Video</td>
-                    <td className="px-6 py-4"><span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Scheduled</span></td>
-                  </tr>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-14</td>
-                    <td className="px-6 py-4">John Wilson</td>
-                    <td className="px-6 py-4">Audio</td>
-                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Completed</span></td>
-                  </tr>
-                  <tr className="hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-13</td>
-                    <td className="px-6 py-4">Lisa Brown</td>
-                    <td className="px-6 py-4">Video</td>
-                    <td className="px-6 py-4"><span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">Cancelled</span></td>
-                  </tr>
-                </tbody>
-              </table>
+              <div className="divide-y divide-gray-100">
+                {[
+                  { date: '2024-01-15', name: 'Sarah Johnson', type: 'Consultation', status: 'Completed', avatar: 'https://i.pravatar.cc/40?img=11', color: 'green' },
+                  { date: '2024-01-15', name: 'Mike Smith', type: 'Telehealth', status: 'In Progress', avatar: 'https://i.pravatar.cc/40?img=12', color: 'blue' },
+                  { date: '2024-01-14', name: 'Emma Davis', type: 'Physical Exam', status: 'Scheduled', avatar: 'https://i.pravatar.cc/40?img=13', color: 'yellow' },
+                  { date: '2024-01-14', name: 'John Wilson', type: 'Follow-up', status: 'Completed', avatar: 'https://i.pravatar.cc/40?img=14', color: 'green' },
+                  { date: '2024-01-13', name: 'Lisa Brown', type: 'Routine Check', status: 'Cancelled', avatar: 'https://i.pravatar.cc/40?img=15', color: 'red' },
+                ]
+.map((item, idx) => (
+                  <div key={idx} className="flex items-center justify-between px-6 py-4 hover:bg-blue-50">
+                    <div className="flex items-center gap-4">
+                      <img src={item.avatar} alt={item.name} className="w-10 h-10 rounded-full object-cover" />
+                      <div>
+                        <p className="font-medium text-gray-800">{item.name}</p>
+                        <p className="text-sm text-gray-500">{item.type}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-500 mb-1">{item.date}</p>
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium bg-${item.color}-100 text-${item.color}-700`}>
+                        {item.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Recent Payments */}
-            <div className="bg-white rounded-xl shadow-LG overflow-hidden border border-gray-200">
+            <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
               <div className="p-4 border-b border-gray-300 bg-gray-50">
                 <h3 className="text-lg font-semibold">Recent Payments</h3>
               </div>
-              <table className="w-full text-sm text-left">
-                <thead className="bg-gray-100 text-gray-600 text-xs uppercase">
-                  <tr>
-                    <th className="px-6 py-3">Date</th>
-                    <th className="px-6 py-3">Patient</th>
-                    <th className="px-6 py-3">Amount</th>
-                    <th className="px-6 py-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-15</td>
-                    <td className="px-6 py-4">Sarah Johnson</td>
-                    <td className="px-6 py-4">$150</td>
-                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
-                  </tr>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-15</td>
-                    <td className="px-6 py-4">Mike Smith</td>
-                    <td className="px-6 py-4">$120</td>
-                    <td className="px-6 py-4"><span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Pending</span></td>
-                  </tr>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-14</td>
-                    <td className="px-6 py-4">Emma Davis</td>
-                    <td className="px-6 py-4">$180</td>
-                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
-                  </tr>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-14</td>
-                    <td className="px-6 py-4">John Wilson</td>
-                    <td className="px-6 py-4">$150</td>
-                    <td className="px-6 py-4"><span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">Failed</span></td>
-                  </tr>
-                  <tr className="hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-13</td>
-                    <td className="px-6 py-4">Lisa Brown</td>
-                    <td className="px-6 py-4">$120</td>
-                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
-                  </tr>
-                </tbody>
-              </table>
+              <div className="divide-y divide-gray-100">
+                {[
+                  { date: '2024-01-15', name: 'Sarah Johnson', amount: '$150', status: 'Paid', avatar: 'https://i.pravatar.cc/40?img=11', color: 'green' },
+                  { date: '2024-01-15', name: 'Mike Smith', amount: '$120', status: 'Pending', avatar: 'https://i.pravatar.cc/40?img=12', color: 'yellow' },
+                  { date: '2024-01-14', name: 'Emma Davis', amount: '$180', status: 'Paid', avatar: 'https://i.pravatar.cc/40?img=13', color: 'green' },
+                  { date: '2024-01-14', name: 'John Wilson', amount: '$150', status: 'Failed', avatar: 'https://i.pravatar.cc/40?img=14', color: 'red' },
+                  { date: '2024-01-13', name: 'Lisa Brown', amount: '$120', status: 'Paid', avatar: 'https://i.pravatar.cc/40?img=15', color: 'green' },
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-center justify-between px-6 py-4 hover:bg-blue-50">
+                    <div className="flex items-center gap-4">
+                      <img src={item.avatar} alt={item.name} className="w-10 h-10 rounded-full object-cover" />
+                      <div>
+                        <p className="font-medium text-gray-800">{item.name}</p>
+                        <p className="text-sm text-gray-500">{item.amount}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-500 mb-1">{item.date}</p>
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium bg-${item.color}-100 text-${item.color}-700`}>
+                        {item.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </main>
