@@ -101,10 +101,10 @@ const AdminUsers = () => {
               <p className="text-3xl font-bold text-gray-900">812</p>
             </div>
 
-            <div className="bg-green-50 border border-gray-200 rounded-lg shadow-md p-5">
+            <div className="bg-purple-50 border border-gray-200 rounded-lg shadow-md p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-medium text-gray-600">Nurses</h3>
-                <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">
+                <span className="text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded-full font-medium">
                   +1.19%
                 </span>
               </div>
@@ -167,14 +167,14 @@ const AdminUsers = () => {
       {/* Styled Table */}
       <div className="space-y-1">
         {/* Table Header */}
-        <div className=" px-6 py-4 ">
-                   <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider">
-             <div className="col-span-3">Name</div>
-             <div className="col-span-2">Email</div>
+        <div className="  py-4 ">
+                <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium bg-gray-100 rounded-lg  text-gray-600 uppercase tracking-wider">
+             <div className="col-span-3 p-4">Name</div>
+                  <div className="col-span-2 p-4">Email</div>
              
-             <div className="col-span-2">Status</div>
-             <div className="col-span-3">Last Login</div>
-             <div className="col-span-1">Actions</div>
+                  <div className="col-span-2 p-4">Status</div>
+                  <div className="col-span-3 p-4">Last Login</div>
+                  <div className="col-span-1 p-4">Actions</div>
            </div>
         </div>
 

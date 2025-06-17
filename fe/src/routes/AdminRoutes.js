@@ -5,13 +5,15 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import AdminDashboard from '../pages/admin/Dashboard';
 import AdminUser from '../pages/admin/Users';
 import Payments from '../pages/admin/Payments'
+import AdminAudit from '../pages/admin/AuditLogs'
 const AdminRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<AdminDashboard />} />
       <Route path="users" element={<AdminUser />} />
-      <Route path='payments' element={<Payments/>}/>
+      <Route path='payments' element={<Payments />} />
+      <Route path='audit-logs' element={<AdminAudit />} />
     </Routes>
   );
 };

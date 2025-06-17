@@ -213,16 +213,17 @@ const AdminPayments = () => {
             {/* Styled Table */}
             <div className="space-y-1">
               {/* Table Header */}
-              <div className="px-6 py-4">
-                <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider">
-                  <div className="col-span-2">Date</div>
-                  <div className="col-span-2">Patient</div>
-                  <div className="col-span-2">Payment Type</div>
-                  <div className="col-span-1">Amount</div>
-                  <div className="col-span-1">Method</div>
-                  <div className="col-span-2">Status</div>
-                  <div className="col-span-1">Invoice</div>
-                  <div className="col-span-1">Actions</div>
+              <div className=" py-4">
+                <div className="grid grid-cols-12 gap-4 items-center text-xs bg-gray-100 rounded-lg  font-medium text-gray-600 uppercase tracking-wider">
+                  
+                  <div className="col-span-2 p-4">Patient</div>
+                  <div className="col-span-2 p-4">Payment Type</div>
+                  <div className="col-span-1 p-4">Amount</div>
+                  <div className="col-span-1 p-4">Method</div>
+                  <div className="col-span-2 p-4">Status</div>
+                  <div className="col-span-2 p-4">Date</div>
+                  <div className="col-span-1 p-4">Invoice</div>
+                  <div className="col-span-1 p-4">Actions</div>
                 </div>
               </div>
 
@@ -234,9 +235,7 @@ const AdminPayments = () => {
                     className={`rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50`}
                   >
                     <div className="grid grid-cols-12 gap-4 items-center px-6 py-4">
-                      <div className="col-span-2 text-sm text-gray-600">
-                        {formatDateTime(payment.date)}
-                      </div>
+                      
                       <div className="col-span-2">
                         <div className="flex items-center">
                           <img 
@@ -290,6 +289,9 @@ const AdminPayments = () => {
 </div>
                           {payment.status}
                         </span>
+                      </div>
+                      <div className="col-span-2 text-sm text-gray-600">
+                        {formatDateTime(payment.date)}
                       </div>
                       <div className="col-span-1">
                         <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
