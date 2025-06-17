@@ -193,7 +193,7 @@ const Register = () => {
       </div>
 
       {/* RIGHT SECTION */}
-      <div className="w-1/2 bg-white flex items-left   py-8">
+      <div className="w-1/2 bg-gray-200 flex items-left   py-8">
         {/* Blue Card inside White Background */}
         <div className="bg-blue-600 text-white  shadow-xl p-9 max-w-7xl sm:max-w-lg w-full min-h-[600px]">
           <div className="flex flex-col justify-center h-full">
