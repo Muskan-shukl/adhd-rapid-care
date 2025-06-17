@@ -81,30 +81,37 @@ const AdminUsers = () => {
 
           {/* Metric cards - now separated */}
           <div className="col-span-1 lg:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 mt-4">
-            <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-5">
+            <div className="bg-green-50 border border-gray-200 rounded-lg shadow-md p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-medium text-gray-600">Patients</h3>
-                <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">+2.15%</span>
+                <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">
+                  +2.15%
+                </span>
               </div>
               <p className="text-3xl font-bold text-gray-900">11,450</p>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-5">
+            <div className="bg-red-50 border border-gray-200 rounded-lg shadow-md p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-medium text-gray-600">Doctors</h3>
-                <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full font-medium">-0.84%</span>
+                <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full font-medium">
+                  -0.84%
+                </span>
               </div>
               <p className="text-3xl font-bold text-gray-900">812</p>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-5">
+            <div className="bg-purple-50 border border-gray-200 rounded-lg shadow-md p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-medium text-gray-600">Nurses</h3>
-                <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">+1.19%</span>
+                <span className="text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded-full font-medium">
+                  +1.19%
+                </span>
               </div>
               <p className="text-3xl font-bold text-gray-900">83</p>
             </div>
           </div>
+
      
 
           {/* Additional Stats */}
@@ -160,14 +167,14 @@ const AdminUsers = () => {
       {/* Styled Table */}
       <div className="space-y-1">
         {/* Table Header */}
-        <div className=" px-6 py-4 ">
-                   <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider">
-             <div className="col-span-3">Name</div>
-             <div className="col-span-2">Email</div>
+        <div className="  py-4 ">
+                   <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
+             <div className="col-span-3 text-left">Name</div>
+             <div className="col-span-2 text-left">Email</div>
              
-             <div className="col-span-2">Status</div>
-             <div className="col-span-3">Last Login</div>
-             <div className="col-span-1">Actions</div>
+             <div className="col-span-2 text-left">Status</div>
+             <div className="col-span-3 text-left">Last Login</div>
+             <div className="col-span-2 text-left">Actions</div>
            </div>
         </div>
 
@@ -183,12 +190,12 @@ const AdminUsers = () => {
                        <div className="col-span-3">
                          <div className="flex items-center">
                            <img 
-                             className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200" 
+                             className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0" 
                              src={user.avatar} 
                              alt={user.name} 
                            />
-                           <div>
-                             <div className="font-medium text-sm text-gray-900">
+                           <div className="min-w-0 flex-1">
+                             <div className="font-medium text-sm text-gray-900 text-left">
                                {user.name}
                              </div>
                              {user.label && (
@@ -204,11 +211,11 @@ const AdminUsers = () => {
                            </div>
                          </div>
                        </div>
-                       <div className="col-span-2 text-sm text-gray-600">
-                         {user.email}
+                       <div className="col-span-2 text-sm text-gray-600 text-left">
+                         <div className="break-words">{user.email}</div>
                        </div>
                        
-                       <div className="col-span-2">
+                       <div className="col-span-2 text-left">
                          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
                            user.statusColor === 'green' 
                              ? 'bg-green-100 text-green-800'
@@ -226,11 +233,11 @@ const AdminUsers = () => {
                            {user.status}
                          </span>
                        </div>
-                       <div className="col-span-3 text-sm text-gray-600">
+                       <div className="col-span-3 text-sm text-gray-600 text-left">
                                      {formatDateTime(user.time)}
                        </div>
-                       <div className="col-span-1 text-right">
-                         <div className="flex items-center justify-end space-x-1">
+                       <div className="col-span-2 text-left">
+                         <div className="flex items-center justify-start space-x-1">
                            <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
                              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                                <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>

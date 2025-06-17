@@ -78,7 +78,7 @@ const Sidebar = () => {
   ];
 
   return (
-    <div className="w-20  bg-gray-200  flex flex-col items-center pt-20">
+    <div className="w-28  bg-gray-200  flex flex-col items-center pt-20">
       {menuItems.map((item, index) => {
         const isActive = location.pathname === item.path;
         return (

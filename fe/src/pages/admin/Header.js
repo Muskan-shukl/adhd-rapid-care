@@ -3,7 +3,7 @@ import { BellIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
 const Header = () => {
   return (
-    <header className="bg-gray-200 px-6 py-3 flex items-center justify-between">
+    <header className="bg-gray-200  py-3 flex items-center justify-between">
       {/* Left: Search */}
       <div className="flex items-center">
         <div className="relative">
@@ -26,7 +26,7 @@ const Header = () => {
         </div>
 
         {/* User Profile */}
-        <div className="flex items-center space-x-3 pl-4 ">
+        <div className="flex items-center space-x-3 pl-4  pr-6">
           <img
             src="https://i.pravatar.cc/150?img=3"
             alt="Tony"

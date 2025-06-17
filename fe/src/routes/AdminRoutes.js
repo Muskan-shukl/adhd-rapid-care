@@ -5,6 +5,9 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import AdminDashboard from '../pages/admin/Dashboard';
 import AdminUser from '../pages/admin/Users';
 import Sessions from '../pages/admin/Sessions';
+import Payments from '../pages/admin/Payments';
+import AdminAudit from '../pages/admin/AuditLogs';
+import Reports from '../pages/admin/Reports'; // ✅ added this line
 
 const AdminRoutes = () => {
   return (
@@ -13,8 +16,12 @@ const AdminRoutes = () => {
       <Route path="dashboard" element={<AdminDashboard />} />
       <Route path="users" element={<AdminUser />} />
       <Route path="sessions" element={<Sessions />} />
+      <Route path="payments" element={<Payments />} />
+      <Route path="audit-logs" element={<AdminAudit />} />
+      <Route path="reports" element={<Reports />} /> {/* ✅ added this route */}
     </Routes>
   );
 };
 
 export default AdminRoutes;
+
