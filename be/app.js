@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require("cors");
 const userRoutes = require("./routes/userRoutes");
 const patientRoutes = require('./routes/patientRoutes');
-
+const adminRoutes = require('./routes/adminRoutes');
 const errorHandler = require("./middlewares/errorMiddleware");
 
 const app = express();
@@ -14,6 +14,7 @@ app.use(express.json());
 // Routes
 app.use("/api/users", userRoutes);
 app.use("/api/patients", patientRoutes);
+app.use("/api/admin", adminRoutes);
 
 
 // Error handler
