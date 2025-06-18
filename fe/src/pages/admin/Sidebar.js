@@ -1,8 +1,23 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { authAPI } from '../../services/api';
 
 const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await authAPI.adminLogout();
+      navigate('/login');
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Still navigate to login even if API call fails
+      localStorage.removeItem('token');
+      localStorage.removeItem('refresh_token');
+      navigate('/login');
+    }
+  };
 
   const menuItems = [
     {
@@ -73,7 +88,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
   return (
     <>
       {/* Desktop Sidebar */}
-    <div className="hidden md:flex flex-col w-28 bg-gray-200 items-center pt-20 min-h-screen fixed left-0 top-0">
+      <div className="hidden md:flex flex-col w-28 bg-gray-200 items-center pt-20 h-screen overflow-y-auto scrollbar-hide fixed left-0 top-0">
       {menuItems.map((item, index) => {
           const isActive = location.pathname === item.path;
           return (
@@ -85,8 +100,22 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
                 {item.label}
               </span>
             </Link>
+            
           );
         })}
+        
+        {/* Logout Button */}
+        <button
+          onClick={handleLogout}
+          className="flex flex-col items-center mt-auto mb-6"
+        >
+          <div className="w-10 h-10 rounded-full flex items-center justify-center bg-red-500 text-white hover:bg-red-600">
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+            </svg>
+          </div>
+          <span className="text-xs mt-1 text-gray-500">Logout</span>
+        </button>
       </div>
 
       {/* Mobile Sidebar */}
@@ -109,6 +138,20 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
                 </Link>
               );
             })}
+            
+            {/* Mobile Logout */}
+            <button
+              onClick={() => {
+                handleLogout();
+                toggle();
+              }}
+              className="flex items-center space-x-3 py-2 px-3 rounded-lg mb-2 text-red-600 hover:bg-red-50 w-full"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+              </svg>
+              <span>Logout</span>
+            </button>
           </div>
 
           {/* Profile at Bottom */}

@@ -63,7 +63,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
   return (
     <>
       {/* Desktop Sidebar */}
-    <div className="hidden md:flex flex-col w-28 bg-gray-200 items-center pt-20 min-h-screen fixed left-0 top-0">
+      <div className="hidden md:flex flex-col w-28 bg-gray-200 items-center pt-20 h-screen overflow-y-auto scrollbar-hide  fixed left-0 top-0">
       {menuItems.map((item, index) => {
           const isActive = location.pathname === item.path;
           return (
