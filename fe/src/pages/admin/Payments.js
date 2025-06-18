@@ -182,142 +182,170 @@ const AdminPayments = () => {
                 {/* Status Dropdown */}
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Status</label>
-                  <select className="w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option>All Status</option>
-                    <option>Completed</option>
-                    <option>Pending</option>
-                    <option>Failed</option>
-                    <option>Refunded</option>
-                  </select>
+                  <div className="relative w-full">
+  <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <option>All Status</option>
+    <option>Completed</option>
+    <option>Pending</option>
+    <option>Failed</option>
+    <option>Refunded</option>
+  </select>
+
+  {/* Dropdown Icon */}
+  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+    <svg
+      className="w-4 h-4 text-black"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      viewBox="0 0 24 24"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+    </svg>
+  </div>
+</div>
+
                 </div>
 
                 {/* Payment Type Dropdown */}
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Payment Type</label>
-                  <select className="w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option>All Types</option>
-                    <option>Assessment</option>
-                    <option>Subscription</option>
-                    <option>Consultation</option>
-                    <option>Follow-up</option>
-                  </select>
+                  <div className="relative w-full">
+  <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <option>All Types</option>
+    <option>Assessment</option>
+    <option>Subscription</option>
+    <option>Consultation</option>
+    <option>Follow-up</option>
+  </select>
+
+  {/* Dropdown Icon */}
+  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+    <svg
+      className="w-4 h-4 text-black"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      viewBox="0 0 24 24"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+    </svg>
+  </div>
+</div>
+
                 </div>
               </div>
             </div>
 
             {/* Styled Table */}
-            <div className="space-y-1">
-              {/* Table Header */}
-              <div className=" py-4">
-                <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
-           
-                  <div className="col-span-2 text-left">Patient</div>
-                  <div className="col-span-2 text-left">Payment Type</div>
-                  <div className="col-span-1 text-left">Amount</div>
-                  <div className="col-span-1 text-left">Method</div>
-                  <div className="col-span-2 text-left">Status</div>
-                  <div className="col-span-2 text-left">Date</div>
-                  <div className="col-span-1 text-left">Invoice</div>
-                  <div className="col-span-1 text-left">Actions</div>
-                </div>
-              </div>
+         <div className="space-y-1">
+  {/* Table Header */}
+  <div className="py-4 hidden md:block">
+    <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
+      <div className="col-span-2 text-left">Patient</div>
+      <div className="col-span-2 text-left">Payment Type</div>
+      <div className="col-span-1 text-left">Amount</div>
+      <div className="col-span-1 text-left">Method</div>
+      <div className="col-span-2 text-left">Status</div>
+      <div className="col-span-2 text-left">Date</div>
+      <div className="col-span-1 text-left">Invoice</div>
+      <div className="col-span-1 text-left">Actions</div>
+    </div>
+  </div>
 
-              {/* Table Rows */}
-              <div className="space-y-2">
-                {payments.map((payment, index) => (
-                  <div
-                    key={index}
-                    className={`rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50`}
-                  >
-                    <div className="grid grid-cols-12 gap-4 items-center px-6 py-4">
-                     
-                      <div className="col-span-2">
-                        <div className="flex items-center">
-                          <img 
-                            className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0" 
-                            src={payment.patient.avatar} 
-                            alt={payment.patient.name} 
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="font-medium text-sm text-gray-900 text-left">
-                              {payment.patient.name}
-                            </div>
-                            <div className="text-xs text-gray-500 text-left break-words">
-                              {payment.patient.email}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-span-2 text-left">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getPaymentTypeColor(payment.paymentType)}`}>
-                          {payment.paymentType}
-                        </span>
-                      </div>
-                      <div className="col-span-1 text-sm font-semibold text-gray-900 text-left">
-                        {payment.amount}
-                      </div>
-                      <div className="col-span-1 text-sm text-gray-600 text-left">
-                        {payment.method}
-                      </div>
-                      <div className="col-span-2 text-left">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${payment.statusColor === 'green'
-                            ? 'bg-green-100 text-green-800'
-                            : payment.statusColor === 'yellow'
-                              ? 'bg-yellow-100 text-yellow-800'
-                              : payment.statusColor === 'red'
-                                ? 'bg-red-100 text-red-800'
-                              : payment.statusColor === 'purple'
-                                ? 'bg-purple-100 text-purple-800'
-                                : 'bg-purple-100 text-purple-800'
-                          }`}>
-
-                          <div className={`w-1.5 h-1.5 rounded-full mr-2 ${payment.statusColor === 'green'
-                              ? 'bg-green-500'
-                              : payment.statusColor === 'yellow'
-                                ? 'bg-yellow-500'
-                                : payment.statusColor === 'red'
-                                  ? 'bg-red-500'
-                                  : payment.statusColor === 'purple'
-                                    ? 'bg-orange-500'
-                                    : 'bg-purple-500'
-                            }`}>
-</div>
-                          {payment.status}
-                        </span>
-                      </div>
-                      <div className="col-span-2 text-sm text-gray-600 text-left">
-                        {formatDateTime(payment.date)}
-                      </div>
-                      <div className="col-span-1 text-left">
-                        <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                          {payment.invoice}
-                        </button>
-                      </div>
-                      <div className="col-span-1 text-left">
-                        <div className="flex items-center justify-start space-x-1">
-                          <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                              <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                              <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd"/>
-                            </svg>
-                          </button>
-                          <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                              <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
-                            </svg>
-                          </button>
-                          <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                              <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/>
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+  {/* Table Rows */}
+  <div className="space-y-2">
+    {payments.map((payment, index) => (
+      <div
+        key={index}
+        className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-4 px-4 py-4">
+          {/* Patient Info */}
+          <div className="md:col-span-2 flex items-center">
+            <img
+              className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
+              src={payment.patient.avatar}
+              alt={payment.patient.name}
+            />
+            <div className="min-w-0 flex-1">
+              <div className="font-medium text-sm text-gray-900">{payment.patient.name}</div>
+              <div className="text-xs text-gray-500 break-words">{payment.patient.email}</div>
             </div>
+          </div>
+
+          {/* Payment Type */}
+          <div className="md:col-span-2">
+            <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getPaymentTypeColor(payment.paymentType)}`}>
+              {payment.paymentType}
+            </span>
+          </div>
+
+          {/* Amount */}
+          <div className="md:col-span-1 text-sm font-semibold text-gray-900">
+            {payment.amount}
+          </div>
+
+          {/* Method */}
+          <div className="md:col-span-1 text-sm text-gray-600">
+            {payment.method}
+          </div>
+
+          {/* Status */}
+          <div className="md:col-span-2">
+            <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+              payment.statusColor === 'green' ? 'bg-green-100 text-green-800' :
+              payment.statusColor === 'yellow' ? 'bg-yellow-100 text-yellow-800' :
+              payment.statusColor === 'red' ? 'bg-red-100 text-red-800' :
+              'bg-purple-100 text-purple-800'
+            }`}>
+              <div className={`w-1.5 h-1.5 rounded-full mr-2 ${
+                payment.statusColor === 'green' ? 'bg-green-500' :
+                payment.statusColor === 'yellow' ? 'bg-yellow-500' :
+                payment.statusColor === 'red' ? 'bg-red-500' :
+                'bg-purple-500'
+              }`} />
+              {payment.status}
+            </span>
+          </div>
+
+          {/* Date */}
+          <div className="md:col-span-2 text-sm text-gray-600">
+            {formatDateTime(payment.date)}
+          </div>
+
+          {/* Invoice */}
+          <div className="md:col-span-1">
+            <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
+              {payment.invoice}
+            </button>
+          </div>
+
+          {/* Actions */}
+          <div className="md:col-span-1 flex items-center justify-start space-x-1">
+            <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd"/>
+              </svg>
+            </button>
+            <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+              </svg>
+            </button>
+            <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
           </div>
 
           {/* Pagination */}

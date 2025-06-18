@@ -7,7 +7,9 @@ import AdminUser from '../pages/admin/Users';
 import Sessions from '../pages/admin/Sessions';
 import Payments from '../pages/admin/Payments';
 import AdminAudit from '../pages/admin/AuditLogs';
-
+import Reports from '../pages/admin/Reports';
+import Settings from '../pages/admin/Settings';
+ // ✅ Use correct case
 
 const AdminRoutes = () => {
   return (
@@ -18,10 +20,10 @@ const AdminRoutes = () => {
       <Route path="sessions" element={<Sessions />} />
       <Route path="payments" element={<Payments />} />
       <Route path="audit-logs" element={<AdminAudit />} />
-   
+      <Route path="reports" element={<Reports />} />
+       <Route path="settings" element={<Settings />} /> {/* ✅ Route added */}
     </Routes>
   );
 };
 
 export default AdminRoutes;
-

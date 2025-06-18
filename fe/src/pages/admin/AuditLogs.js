@@ -157,100 +157,134 @@ const AdminAuditLogs = () => {
                 {/* Action Type Dropdown */}
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Action Type</label>
-                  <select className="w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option>All Actions</option>
-                    <option>LOGIN_SUCCESS</option>
-                    <option>LOGIN_FAILED</option>
-                    <option>VIEW_RECORD</option>
-                    <option>UPDATE_RECORD</option>
-                    <option>DELETE_RECORD</option>
-                    <option>DATA_EXPORT</option>
-                  </select>
+                 <div className="relative w-full">
+  <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <option>All Actions</option>
+    <option>LOGIN_SUCCESS</option>
+    <option>LOGIN_FAILED</option>
+    <option>VIEW_RECORD</option>
+    <option>UPDATE_RECORD</option>
+    <option>DELETE_RECORD</option>
+    <option>DATA_EXPORT</option>
+  </select>
+
+  {/* Dropdown Icon */}
+  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+    <svg
+      className="w-4 h-4 text-black"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      viewBox="0 0 24 24"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+    </svg>
+  </div>
+</div>
+
                 </div>
 
                 {/* Resource Type Dropdown */}
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Resource Type</label>
-                  <select className="w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option>All Types</option>
-                    <option>session</option>
-                    <option>patient</option>
-                    <option>prescription</option>
-                    <option>assessment</option>
-                    <option>report</option>
-                  </select>
+                  <div className="relative w-full">
+  <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <option>All Types</option>
+    <option>session</option>
+    <option>patient</option>
+    <option>prescription</option>
+    <option>assessment</option>
+    <option>report</option>
+  </select>
+
+  {/* Dropdown Icon */}
+  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+    <svg
+      className="w-4 h-4 text-black"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      viewBox="0 0 24 24"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+    </svg>
+  </div>
+</div>
+
                 </div>
               </div>
             </div>
 
             {/* Styled Table */}
-            <div className="space-y-1">
-              {/* Table Header */}
-              <div className="py-4">
-                <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
-                  <div className="col-span-2 text-left">User</div>
-                  <div className="col-span-2 text-left">Action</div>
-                  <div className="col-span-1 text-left">Resource Type</div>
-                  <div className="col-span-2 text-left">Date</div>
-                  <div className="col-span-2 text-left">Resource ID</div>
-                  <div className="col-span-2 text-left">IP Address</div>
-                  <div className="col-span-1 text-left">Details</div>
-                </div>
-              </div>
+         <div className="space-y-1">
+  {/* Table Header */}
+  <div className="py-4">
+    <div className="hidden md:grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
+      <div className="col-span-2 text-left">User</div>
+      <div className="col-span-2 text-left">Action</div>
+      <div className="col-span-1 text-left">Resource Type</div>
+      <div className="col-span-2 text-left">Date</div>
+      <div className="col-span-2 text-left">Resource ID</div>
+      <div className="col-span-2 text-left">IP Address</div>
+      <div className="col-span-1 text-left">Details</div>
+    </div>
+  </div>
 
-              {/* Table Rows */}
-              <div className="space-y-2">
-                {auditLogs.map((log, index) => (
-                  <div
-                    key={index}
-                    className={`rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50`}
-                  >
-                    <div className="grid grid-cols-12 gap-4 items-center px-6 py-4">
-                      <div className="col-span-2">
-                        <div className="flex items-center">
-                          <img 
-                            className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0" 
-                            src={log.user.avatar} 
-                            alt={log.user.name} 
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="font-medium text-sm text-gray-900 text-left">
-                              {log.user.name}
-                            </div>
-                            <div className="text-xs text-gray-500 text-left break-words">
-                              {log.user.email}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-span-2 text-left">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getActionColor(log.actionColor)}`}>
-                          {log.action}
-                        </span>
-                      </div>
-                      <div className="col-span-1 text-sm text-gray-600 text-left">
-                        {log.resourceType}
-                      </div>
-                      <div className="col-span-2 text-sm text-gray-600 text-left">
-                        {formatDateTime(log.dateTime)}
-                      </div>
-                      <div className="col-span-2 text-sm text-gray-600 font-mono text-left break-words">
-                        {log.resourceId}
-                      </div>
-                      <div className="col-span-2 text-left">
-                        <div className="text-sm text-gray-600 break-words">{log.ipAddress}</div>
-                        <div className="text-xs text-gray-500 break-words">{log.deviceInfo}</div>
-                      </div>
-                      <div className="col-span-1 text-left">
-                        <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                          {log.details}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+  {/* Table Rows */}
+  <div className="space-y-2">
+    {auditLogs.map((log, index) => (
+      <div
+        key={index}
+        className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start md:items-center px-4 md:px-6 py-4 text-sm">
+          {/* User */}
+          <div className="md:col-span-2 flex items-center">
+            <img
+              className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
+              src={log.user.avatar}
+              alt={log.user.name}
+            />
+            <div className="min-w-0 flex-1">
+              <div className="font-medium text-gray-900">{log.user.name}</div>
+              <div className="text-xs text-gray-500 break-words">{log.user.email}</div>
             </div>
+          </div>
+
+          {/* Action */}
+          <div className="md:col-span-2">
+            <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getActionColor(log.actionColor)}`}>
+              {log.action}
+            </span>
+          </div>
+
+          {/* Resource Type */}
+          <div className="md:col-span-1 text-gray-600">{log.resourceType}</div>
+
+          {/* Date */}
+          <div className="md:col-span-2 text-gray-600">{formatDateTime(log.dateTime)}</div>
+
+          {/* Resource ID */}
+          <div className="md:col-span-2 font-mono break-words text-gray-600">{log.resourceId}</div>
+
+          {/* IP + Device */}
+          <div className="md:col-span-2">
+            <div className="text-gray-600 break-words">{log.ipAddress}</div>
+            <div className="text-xs text-gray-500 break-words">{log.deviceInfo}</div>
+          </div>
+
+          {/* Details */}
+          <div className="md:col-span-1">
+            <button className="text-blue-600 hover:text-blue-800 font-medium">
+              {log.details}
+            </button>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
           </div>
 
           {/* Pagination */}
