@@ -1,6 +1,7 @@
 import React from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import Layout from './Layout';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -257,24 +258,20 @@ const AdminDashboard = () => {
   };
 
  
-  return (
-    <div className="flex h-screen bg-white">
-      <Sidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
-
-        {/* Dashboard Content */}
-        <main className="flex-1 p-8 bg-white overflow-hidden overflow-y-auto">
+    return (
+    <Layout>
+      {/* Dashboard Content */}
           {/* Page Title */}
-          <div className="mb-8">
-            <h1 className="text-2xl font-semibold text-gray-800 ">Admin Dashboard</h1>
+          <div className="mb-6 md:mb-8">
+            <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Admin Dashboard</h1>
+            <p className="text-gray-600 mt-2">Welcome back! Here's an overview of your ADHD care platform.</p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 md:gap-8 mb-6 md:mb-8">
             {/* Left Side - Cards */}
             <div className="space-y-6">
-              {/* Stats Cards */}
-              <div className="grid grid-cols-2 gap-4">
+              {/* Stats Cards - Responsive */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
                   {
                     iconBg: "bg-green-100",
@@ -353,8 +350,8 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Performance Overview Dashboard */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Performance Overview Dashboard - Responsive */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
             {/* Main Performance Card */}
             <div className="lg:col-span-2 bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
               <div className="flex items-center justify-between mb-6">
@@ -369,8 +366,8 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {/* Live Stats Grid */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Live Stats Grid - Responsive */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-gray-50 rounded-xl p-4">
                   <div className="flex items-center space-x-2 mb-2">
                     <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
@@ -492,7 +489,8 @@ const AdminDashboard = () => {
               </div>
             </div>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 py-6">
+          {/* Recent Activities - Responsive */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 py-4 md:py-6">
             {/* Recent Sessions */}
             <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
               <div className="p-4 border-b border-gray-300 bg-gray-50">
@@ -527,11 +525,12 @@ const AdminDashboard = () => {
             </div>
 
             {/* Recent Payments */}
-            <div className="bg-white rounded-xl shadow-LG overflow-hidden border border-gray-200">
+            <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
               <div className="p-4 border-b border-gray-300 bg-gray-50">
                 <h3 className="text-lg font-semibold">Recent Payments</h3>
               </div>
-              <table className="w-full text-sm text-left">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left min-w-full">
                 <thead className="bg-gray-100 text-gray-600 text-xs uppercase">
                   <tr>
                     <th className="px-6 py-3">Date</th>
@@ -573,11 +572,12 @@ const AdminDashboard = () => {
                   </tr>
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        
+    </Layout>
+  
   );
 };
 

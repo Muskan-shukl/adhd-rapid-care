@@ -1,6 +1,5 @@
 import React from 'react';
-import Sidebar from './Sidebar';
-import Header from './Header';
+import Layout from './Layout';
 
 const Session = () => {
   const sessionList = [
@@ -77,19 +76,7 @@ const Session = () => {
   ];
 
   return (
-    <div className="flex h-screen">
-      {/* Sidebar */}
-      <div className=" flex-shrink-0 bg-white shadow-md">
-        <Sidebar />
-      </div>
-
-      {/* Main layout */}
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <div className="flex-shrink-0 bg-white shadow-md z-10">
-          <Header />
-        </div>
-
-        <main className="flex-1 overflow-y-auto bg-white p-6">
+   <Layout>
           <div className="mb-8">
             <h1 className="text-2xl font-semibold text-gray-800">Sessions</h1>
           </div>
@@ -252,9 +239,7 @@ const Session = () => {
               </div>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        </Layout>
   );
 };
 

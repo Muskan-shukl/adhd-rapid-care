@@ -1,6 +1,5 @@
 import React from 'react';
-import Sidebar from './Sidebar';
-import Header from './Header';
+import Layout from './Layout';
 
 const AdminPayments = () => {
   const payments = [
@@ -100,17 +99,14 @@ const AdminPayments = () => {
   };
 
   return (
-    <div className="flex h-screen bg-white">
-      <Sidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-white p-6 ">
-          <div className="mb-8">
-            <h1 className="text-2xl font-semibold text-gray-800">Manage Payments</h1>
-          </div>
+    <Layout>
+      {/* Header */}
+      <div className="mb-6 md:mb-8">
+        <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Payment Management</h1>
+      </div>
 
-          {/* Metric cards */}
-          <div className="col-span-1 lg:col-span-2 grid grid-cols-1 md:grid-cols-4 gap-6 mb-6 mt-4">
+      {/* Metric cards - Responsive grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
             <div className="bg-green-50 border border-gray-200 rounded-lg shadow-lg p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-medium text-gray-600">Total Revenue</h3>
@@ -144,11 +140,10 @@ const AdminPayments = () => {
             </div>
           </div>
 
-          {/* Additional Stats */}
-          <div className="space-y-6">
-            {/* Payment Filter Bar */}
-            <div className="py-4">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* Filter Section - Responsive */}
+      <div className="space-y-6">
+        <div className="py-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
                 {/* Search */}
                 <div>
@@ -368,10 +363,8 @@ const AdminPayments = () => {
                 </nav>
               </div>
             </div>
-          </div>
-        </main>
       </div>
-    </div>
+    </Layout>
   );
 };
 

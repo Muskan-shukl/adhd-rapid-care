@@ -1,6 +1,5 @@
 import React from 'react';
-import Sidebar from './Sidebar';
-import Header from './Header';
+import Layout from './Layout';
 
 const AdminAuditLogs = () => {
   const auditLogs = [
@@ -106,11 +105,7 @@ const AdminAuditLogs = () => {
   };
 
   return (
-    <div className="flex h-screen bg-white">
-      <Sidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-white p-6">
+    <Layout>
           <div className="mb-8">
             <h1 className="text-2xl font-semibold text-gray-800">Audit Logs</h1>
          
@@ -302,9 +297,7 @@ const AdminAuditLogs = () => {
               </div>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+    </Layout>
   );
 };
 
