@@ -1,20 +1,263 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from './Layout';
+
 const PsychiatristDashboard = () => {
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+
+  // Mock data
+  const todaySchedule = [
+    { id: 1, time: '09:00', patient: 'Sarah Wilson', type: 'Initial Assessment', status: 'scheduled', duration: '45 mins' },
+    { id: 2, time: '10:30', patient: 'Michael Brown', type: 'Follow-up', status: 'completed', duration: '30 mins' },
+    { id: 3, time: '14:00', patient: 'Diana Smith', type: 'Therapy Session', status: 'in-progress', duration: '60 mins' },
+    { id: 4, time: '15:30', patient: 'Robert Johnson', type: 'Medication Review', status: 'scheduled', duration: '30 mins' },
+  ];
+
+  const urgentCases = [
+    { id: 1, patient: 'John Carter', issue: 'Severe Anxiety', priority: 'high', time: '2 hours ago' },
+    { id: 2, patient: 'Emma Davis', issue: 'Medication Side Effects', priority: 'medium', time: '4 hours ago' },
+    { id: 3, patient: 'Lisa Anderson', issue: 'Follow-up Required', priority: 'medium', time: '6 hours ago' },
+  ];
+
+  const pendingAssessments = [
+    { id: 1, patient: 'David Thompson', type: 'ADHD Assessment', status: 'pending', submitted: '2 days ago', priority: 'high' },
+    { id: 2, patient: 'Sarah Martinez', type: 'Depression Screening', status: 'in-review', submitted: '1 day ago', priority: 'medium' },
+    { id: 3, patient: 'James Wilson', type: 'Anxiety Assessment', status: 'pending', submitted: '3 days ago', priority: 'low' },
+  ];
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'completed': return 'bg-green-100 text-green-700';
+      case 'in-progress': return 'bg-blue-100 text-blue-700';
+      case 'scheduled': return 'bg-yellow-100 text-yellow-700';
+      default: return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  const getPriorityColor = (priority) => {
+    switch (priority) {
+      case 'high': return 'bg-red-100 text-red-700 border-red-200';
+      case 'medium': return 'bg-orange-100 text-orange-700 border-orange-200';
+      case 'low': return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+      default: return 'bg-gray-100 text-gray-700 border-gray-200';
+    }
+  };
+
   return (
     <Layout>
-   
-      <h1 className="text-3xl font-bold text-gray-800 mb-4">Psychiatrist Dashboard</h1>
+      {/* Welcome Header */}
+      <div className="mb-8">
+        <div className="mb-6">
+          <h1 className="text-2xl font-semibold text-gray-900">Welcome back, Dr Smith</h1>
+          <p className="text-gray-600">Monday, Jan 15, 2024</p>
+        </div>
+        
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-green-50 rounded-xl shadow-sm border border-gray-200 p-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-gray-900">6</div>
+                <div className="text-sm text-gray-600">Today's Sessions</div>
+              </div>
+            </div>
+          </div>
 
-      <p className="text-gray-600 mb-6">
-        Welcome to your portal, where you can manage appointments and patient reviews.
-      </p>
+          <div className="bg-blue-50 rounded-xl shadow-sm border border-gray-200 p-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-gray-900">22</div>
+                <div className="text-sm text-gray-600">Pending Response</div>
+              </div>
+            </div>
+          </div>
 
-      <Link to="/logout" className="bg-red-600 text-white px-6 py-2 rounded-md hover:bg-red-700">
-        Logout
-      </Link>
-     
+          <div className="bg-yellow-50 rounded-xl shadow-sm border border-gray-200 p-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-yellow-600" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zM12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                </svg>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-gray-900">28 <span className="text-sm font-normal text-gray-600">mins</span></div>
+                <div className="text-sm text-gray-600">Avg session length</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-purple-50 rounded-xl shadow-sm border border-gray-200 p-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.54-7.63A1.48 1.48 0 0 0 18.54 8H17c-.8 0-1.5.65-1.5 1.45v.55h-3V8.5A1.5 1.5 0 0 0 11 7H9.5A1.48 1.48 0 0 0 8.04 8.37L5.5 16H8v6h4v-6h2v6h6z"/>
+                </svg>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-gray-900">34</div>
+                <div className="text-sm text-gray-600">Active Patients</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+        {/* Left Side - Today's Schedule */}
+        <div className="xl:col-span-2">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-gray-900">Today's Schedule</h2>
+              <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">View All</button>
+            </div>
+            
+            <div className="space-y-3">
+              {todaySchedule.map((appointment) => (
+                <div key={appointment.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                  <div className="flex items-center space-x-4">
+                    <div className="text-center min-w-[60px]">
+                      <div className="text-sm font-semibold text-gray-900">{appointment.time}</div>
+                      <div className="text-xs text-gray-500">{appointment.duration}</div>
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{appointment.patient}</p>
+                      <p className="text-sm text-gray-600">{appointment.type}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(appointment.status)}`}>
+                      {appointment.status === 'in-progress' ? 'In Progress' : 
+                       appointment.status === 'completed' ? 'Completed' : 'Scheduled'}
+                    </span>
+                    <button className="text-sm bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">
+                      Start Session
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Pending Assessments */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mt-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-gray-900">Pending Assessments</h2>
+              <div className="flex space-x-2">
+                <button className="text-sm text-gray-600 hover:text-gray-700 px-3 py-1 rounded">Today</button>
+                <button className="text-sm text-gray-600 hover:text-gray-700 px-3 py-1 rounded">Unassigned</button>
+                <button className="text-sm text-gray-600 hover:text-gray-700 px-3 py-1 roundedbg-blue-600  rounded ">In Progress</button>
+              </div>
+            </div>
+            
+            <div className="space-y-3">
+              {pendingAssessments.map((assessment) => (
+                <div key={assessment.id} className="p-4 bg-white rounded-lg border border-gray-200">
+                  <div className="flex items-start justify-between mb-1">
+                    <div className='flex gap-4 items-center text-center justify-center'>
+                      <h3 className="font-medium text-gray-900">{assessment.patient}</h3>
+                      <span className="text-xs text-gray-500">{assessment.submitted}</span>
+                    </div>
+                    <span className={`text-xs px-2 py-1 rounded-full ${
+                      assessment.priority === 'high' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
+                    }`}>
+                      {assessment.priority === 'high' ? 'At Request' : 'Pending'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-3">{assessment.type}</p>
+                  <button className="w-full text-sm bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+                    View Full Assessment
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side - Urgent Cases & Quick Actions */}
+        <div className="xl:col-span-2 space-y-6">
+          {/* Urgent Cases */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-gray-900">Urgent Cases</h2>
+              <svg className="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+              </svg>
+            </div>
+            
+            <div className="space-y-3">
+              {urgentCases.map((caseItem) => (
+                <div
+                  key={caseItem.id}
+                  className="p-4 rounded-lg border border-red-100 bg-red-50"
+                >
+                  <div className="flex justify-between items-center mb-1">
+                    <p className="text-sm font-medium text-gray-900">{caseItem.patient}</p>
+                    <span className="text-xs text-gray-500">{caseItem.time}</span>
+                  </div>
+                  <p className="text-xs text-red-600 font-medium mb-3">{caseItem.issue}</p>
+                  <button className="w-full bg-white border border-red-100  text-red-600 text-sm font-semibold py-3 rounded transition-all">
+                    Review Assessment
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h2 className="text-sm font-semibold text-gray-900 mb-4">Quick Actions</h2>
+
+            <div className="grid grid-cols-2 gap-3">
+              <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
+                <div className="flex justify-center mb-1 text-blue-600">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                  </svg>
+                </div>
+                <span className="text-sm text-gray-800 font-medium">Add Clinical Note</span>
+              </button>
+
+              <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
+                <div className="flex justify-center mb-1 text-blue-600">
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 4.5C8.4 4.5 5.5 7.4 5.5 11S8.4 17.5 12 17.5 18.5 14.6 18.5 11 15.6 4.5 12 4.5zm0 11c-1.1 0-2-.9-2-2h4c0 1.1-.9 2-2 2zm0-9c2.2 0 4 1.8 4 4H8c0-2.2 1.8-4 4-4z" />
+                  </svg>
+                </div>
+                <span className="text-sm text-gray-800 font-medium">View All Sessions</span>
+              </button>
+
+              <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
+                <div className="flex justify-center mb-1 text-blue-600">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                  </svg>
+                </div>
+                <span className="text-sm text-gray-800 font-medium">View My Patients</span>
+              </button>
+
+              <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
+                <div className="flex justify-center mb-1 text-blue-600">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+                  </svg>
+                </div>
+                <span className="text-sm text-gray-800 font-medium">Create Diagnosis</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </Layout>
   );
 };

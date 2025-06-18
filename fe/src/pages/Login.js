@@ -25,6 +25,7 @@ const Login = () => {
     try {
       let response;
       
+      
       // Simple check for admin vs user login
       if (email === 'admin@adhdcare.com') {
         console.log('Admin login detected - calling adminLogin API');

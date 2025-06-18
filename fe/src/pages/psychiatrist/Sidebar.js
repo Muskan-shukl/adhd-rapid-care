@@ -154,6 +154,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
             })}
 
             {/* Mobile Logout */}
+            
             <button
               onClick={() => {
                 handleLogout();
