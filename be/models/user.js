@@ -12,7 +12,8 @@ const UserSchema = new mongoose.Schema({
     twoFAEnabled: { type: Boolean, default: false },
     lastLogin: { type: Date },
     timezone: { type: String, default: 'UTC' },
-    createdAt: { type: Date, default: Date.now },
+  refreshToken: { type: String }, // Store refresh token for invalidation
+  createdAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', UserSchema);

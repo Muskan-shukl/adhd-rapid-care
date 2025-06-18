@@ -1,8 +1,20 @@
 const express = require("express");
 const router = express.Router();
-const { registerUser } = require("../controllers/userController");
+const { 
+    registerUser, 
+    loginUser, 
+    refreshToken, 
+    logoutUser, 
+  
+} = require("../controllers/userController");
 
-// Route for signup
+
+// Authentication routes
 router.post("/signup", registerUser);
+router.post("/login", loginUser);
+router.post("/refresh-token", refreshToken);
+router.post("/logout", logoutUser);
+
+
 
 module.exports = router;

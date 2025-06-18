@@ -1,50 +1,48 @@
 const PatientProfile = require("../models/PatientProfile");
 const User = require("../models/User");
 
-// POST /api/patients/profile
+// Create patient profile
 exports.createPatientProfile = async (req, res) => {
     try {
-        const {
-            userId,
-            firstName,
-            lastName,
-            dateOfBirth,
-            countryCode,
-            phone,
-            emergencyContact,
-            medicalHistory
-        } = req.body;
+        const { firstName, lastName, phone, countryCode, dateOfBirth, emergencyContact, medicalHistory } = req.body;
+        const userId = req.user.id; // From JWT token
 
-        // Check if user exists
+        // Check if user exists and is a patient
         const user = await User.findById(userId);
-        if (!user || user.role !== "patient") {
-            return res.status(404).json({ message: "Patient user not found" });
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
         }
 
-        // Check if profile already exists
+        if (user.role !== 'patient') {
+            return res.status(403).json({ message: "Only patients can create patient profiles" });
+        }
+
+        // Check if patient profile already exists
         const existingProfile = await PatientProfile.findOne({ user: userId });
         if (existingProfile) {
             return res.status(409).json({ message: "Patient profile already exists" });
         }
 
-        // Create profile
-        const profile = await PatientProfile.create({
+        // Create patient profile
+        const patientProfile = await PatientProfile.create({
             user: userId,
-            firstName,
-            lastName,
-            dateOfBirth,
-            countryCode,
-            phone,
-            emergencyContact,
-            medicalHistory
+            firstName: firstName || '',
+            lastName: lastName || '',
+            phone: phone || '',
+            countryCode: countryCode || '',
+            dateOfBirth: dateOfBirth || null,
+            emergencyContact: emergencyContact || {},
+            medicalHistory: medicalHistory || {},
+            intakeStatus: 'pending'
         });
 
         res.status(201).json({
-            message: "Patient profile created",
-            profile
+            message: "Patient profile created successfully",
+            patientProfile
         });
-    } catch (err) {
-        console.error("CreateProfile Error:", err);
+    } catch (error) {
+        console.error("Patient profile creation error:", error);
         res.status(500).json({ message: "Server error" });
     }
 };
+
