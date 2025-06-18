@@ -1,19 +1,51 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { authAPI, handleAuthSuccess } from '../services/api';
 
 const Login = () => {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = (e) => {
+  // Simple form submit handler
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Login submitted:', form);
-    navigate('/dashboard');
+    setError('');
+
+    // Basic validation
+    if (!email || !password) {
+      setError('Please fill in all fields');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      let response;
+      
+      // Simple check for admin vs user login
+      if (email === 'admin@adhdcare.com') {
+        console.log('Admin login detected - calling adminLogin API');
+        response = await authAPI.adminLogin(email, password);
+        console.log('Admin login response:', response);
+      } else {
+        console.log('User login detected - calling regular login API');
+        response = await authAPI.login(email, password);
+        console.log('User login response:', response);
+      }
+      
+      // Handle success with the helper function
+      console.log('Calling handleAuthSuccess with response:', response);
+      handleAuthSuccess(response, navigate);
+      
+    } catch (error) {
+      console.error('Login error:', error);
+      setError(error.message || 'Login failed. Please check your credentials.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -28,6 +60,13 @@ const Login = () => {
             <h2 className="text-2xl font-semibold text-gray-900 mb-2 text-center">Login</h2>
             <p className="text-gray-600 text-sm mb-6 text-center">Start your ADHD assessment journey online</p>
 
+            {/* Error Display */}
+            {error && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
+                <p className="text-sm text-red-600">{error}</p>
+              </div>
+            )}
+
             {/* Email Input */}
             <div className="mt-4">
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email</label>
@@ -36,11 +75,15 @@ const Login = () => {
                 name="email"
                 id="email"
                 placeholder="john@email.com"
-                value={form.email}
-                onChange={handleChange}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError(''); // Clear error when typing
+                }}
                 required
                 className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
+              
             </div>
 
             {/* Password Input */}
@@ -51,8 +94,11 @@ const Login = () => {
                 name="password"
                 id="password"
                 placeholder="Your Password"
-                value={form.password}
-                onChange={handleChange}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (error) setError(''); // Clear error when typing
+                }}
                 required
                 className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
@@ -61,9 +107,10 @@ const Login = () => {
             <div className="w-full pt-2">
               <button
                 type="submit"
-                className="w-full flex justify-center py-2.5 px-4 mt-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
+                disabled={loading}
+                className="w-full flex justify-center py-2.5 px-4 mt-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Login
+                {loading ? 'Logging in...' : 'Login'}
               </button>
             </div>
 
