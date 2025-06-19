@@ -124,6 +124,41 @@ exports.adminLogout = async (req, res) => {
     }
 };
 
+// Admin Refresh Token
+exports.adminRefreshToken = async (req, res) => {
+    try {
+        const { refresh_token } = req.body;
+
+        if (!refresh_token) {
+            return res.status(400).json({ message: "Refresh token is required" });
+        }
+
+        // Verify refresh token
+        const decoded = jwt.verify(refresh_token, process.env.JWT_REFRESH_SECRET || 'your-refresh-secret-key');
+        
+        // Find admin with this refresh token
+        const admin = await Admin.findOne({ 
+            _id: decoded.id, 
+            refreshToken: refresh_token 
+        });
+
+        if (!admin) {
+            return res.status(401).json({ message: "Invalid refresh token" });
+        }
+
+        // Generate new access token
+        const access_token = generateAccessToken(admin._id);
+
+        res.json({
+            access_token,
+            message: "Token refreshed successfully"
+        });
+    } catch (error) {
+        console.error("Admin refresh token error:", error);
+        res.status(401).json({ message: "Invalid refresh token" });
+    }
+};
+
 // Admin User Management Functions
 exports.getAllUsers = async (req, res) => {
     try {

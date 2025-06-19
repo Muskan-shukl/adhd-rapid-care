@@ -4,6 +4,7 @@ const {
     adminLogin, 
     getAdminProfile, 
     adminLogout,
+    adminRefreshToken,
     getAllUsers,
     filterUsers,
     getUsersByRole,
@@ -14,6 +15,7 @@ const { protectAdmin } = require("../middlewares/authMiddleware");
 // Admin authentication routes
 router.post("/login", adminLogin);
 router.post("/logout", adminLogout);
+router.post("/refresh-token", adminRefreshToken);
 
 // Protected admin routes
 router.get("/profile", protectAdmin, getAdminProfile);

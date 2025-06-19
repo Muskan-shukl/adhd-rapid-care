@@ -32,13 +32,24 @@ axiosInstance.interceptors.response.use(
                 
                 if (!refreshToken) {
                     // No refresh token available, redirect to login
+                    console.log('🔄 No refresh token available, redirecting to login');
                     tokenManager.clearTokens();
                     window.location.href = '/login';
                     return Promise.reject(error);
                 }
 
-                // Call refresh token endpoint
-                const refreshResponse = await axios.post(`${process.env.REACT_APP_API_BASE_URL}/users/refresh-token`, {
+                // Determine if user is admin to call correct refresh endpoint
+                const user = tokenManager.getUser();
+                const isAdmin = user && user.role === 'admin';
+                
+                const refreshEndpoint = isAdmin 
+                    ? `${process.env.REACT_APP_API_BASE_URL || 'https://adhdrapidcare-be.algofolks.com/api'}/admin/refresh-token`
+                    : `${process.env.REACT_APP_API_BASE_URL || 'https://adhdrapidcare-be.algofolks.com/api'}/users/refresh-token`;
+
+                console.log(`🔄 Access token expired, refreshing using ${isAdmin ? 'admin' : 'user'} endpoint`);
+
+                // Call appropriate refresh token endpoint
+                const refreshResponse = await axios.post(refreshEndpoint, {
                     refresh_token: refreshToken
                 });
 
@@ -46,6 +57,8 @@ axiosInstance.interceptors.response.use(
                 
                 // Update stored access token
                 tokenManager.setTokens(access_token, refreshToken);
+                
+                console.log('✅ Token refresh successful, retrying original request');
                 
                 // Update authorization header for the original request
                 originalRequest.headers.Authorization = `Bearer ${access_token}`;
@@ -55,9 +68,17 @@ axiosInstance.interceptors.response.use(
                 
             } catch (refreshError) {
                 // Refresh token failed, clear tokens and redirect to login
-                console.error('Token refresh failed:', refreshError);
+                console.error('❌ Token refresh failed:', refreshError);
                 tokenManager.clearTokens();
-                window.location.href = '/login';
+                
+                // Redirect to appropriate login page based on current path
+                const currentPath = window.location.pathname;
+                if (currentPath.startsWith('/admin')) {
+                    window.location.href = '/login'; // Admin login
+                } else {
+                    window.location.href = '/login'; // Regular login
+                }
+                
                 return Promise.reject(refreshError);
             }
         }

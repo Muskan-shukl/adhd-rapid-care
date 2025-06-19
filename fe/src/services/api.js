@@ -77,6 +77,22 @@ export const authAPI = {
     return res.data;
   },
 
+  adminRefreshToken: async () => {
+    const refreshToken = tokenManager.getRefreshToken();
+    if (!refreshToken) {
+      throw new Error('No refresh token available');
+    }
+    
+    const res = await axiosInstance.post('/admin/refresh-token', { 
+      refresh_token: refreshToken 
+    });
+    
+    const { access_token } = res.data;
+    tokenManager.setTokens(access_token, refreshToken);
+    
+    return res.data;
+  },
+
   forgotPassword: async (email) => {
     const res = await axiosInstance.post('/users/forgot-password', { email });
     return res.data;
@@ -156,6 +172,22 @@ export const adminAPI = {
 
   getProfile: async () => {
     const res = await axiosInstance.get('/admin/profile');
+    return res.data;
+  },
+
+  refreshToken: async () => {
+    const refreshToken = tokenManager.getRefreshToken();
+    if (!refreshToken) {
+      throw new Error('No refresh token available');
+    }
+    
+    const res = await axiosInstance.post('/admin/refresh-token', { 
+      refresh_token: refreshToken 
+    });
+    
+    const { access_token } = res.data;
+    tokenManager.setTokens(access_token, refreshToken);
+    
     return res.data;
   },
 };
