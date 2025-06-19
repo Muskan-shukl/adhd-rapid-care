@@ -1,5 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const User = require("../models/user");
 
 // Generate Access Token (short-lived)
@@ -392,6 +393,186 @@ exports.getUsersByRole = async (req, res) => {
         });
     } catch (error) {
         console.error("Get users by role error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Forgot Password - Send reset token
+exports.forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: "Email is required" });
+        }
+
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ message: "Please provide a valid email address" });
+        }
+
+        // Find user by email
+        const user = await User.findOne({ email });
+        if (!user) {
+            // Explicitly inform that email doesn't exist
+            return res.status(404).json({ 
+                message: "No account found with this email address",
+                emailExists: false
+            });
+        }
+
+        // Generate reset token
+        const resetToken = crypto.randomBytes(32).toString('hex');
+        
+        // Hash token and set to user
+        const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+        
+        // Set reset token and expiry (10 minutes)
+        user.passwordResetToken = hashedToken;
+        user.passwordResetExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+        
+        await user.save();
+
+        // In a real application, you would send this token via email
+        // For now, we'll return it in the response (remove this in production)
+        res.status(200).json({
+            message: "Password reset token generated successfully",
+            emailExists: true,
+            email: user.email,
+            resetToken: resetToken, // Remove this in production - send via email instead
+            instructions: "Use this token with the reset password endpoint within 10 minutes"
+        });
+
+    } catch (error) {
+        console.error("Forgot password error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Reset Password - Validate token and update password
+exports.resetPassword = async (req, res) => {
+    try {
+        const { token, newPassword } = req.body;
+
+        if (!token || !newPassword) {
+            return res.status(400).json({ message: "Token and new password are required" });
+        }
+
+        if (newPassword.length < 6) {
+            return res.status(400).json({ message: "Password must be at least 6 characters long" });
+        }
+
+        // Hash the token to compare with stored hashed token
+        const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+
+        // Find user with valid reset token that hasn't expired
+        const user = await User.findOne({
+            passwordResetToken: hashedToken,
+            passwordResetExpires: { $gt: Date.now() }
+        });
+
+        if (!user) {
+            return res.status(400).json({ message: "Token is invalid or has expired" });
+        }
+
+        // Hash new password
+        const salt = await bcrypt.genSalt(10);
+        const passwordHash = await bcrypt.hash(newPassword, salt);
+
+        // Update password and clear reset token fields
+        user.passwordHash = passwordHash;
+        user.passwordResetToken = undefined;
+        user.passwordResetExpires = undefined;
+        user.refreshToken = null; // Invalidate existing sessions
+
+        await user.save();
+
+        res.status(200).json({
+            message: "Password has been reset successfully. Please log in with your new password."
+        });
+
+    } catch (error) {
+        console.error("Reset password error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Verify Reset Token - Check if token is valid (optional endpoint)
+exports.verifyResetToken = async (req, res) => {
+    try {
+        const { token } = req.body;
+
+        if (!token) {
+            return res.status(400).json({ message: "Token is required" });
+        }
+
+        // Hash the token to compare with stored hashed token
+        const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+
+        // Find user with valid reset token that hasn't expired
+        const user = await User.findOne({
+            passwordResetToken: hashedToken,
+            passwordResetExpires: { $gt: Date.now() }
+        });
+
+        if (!user) {
+            return res.status(400).json({ 
+                message: "Token is invalid or has expired",
+                valid: false 
+            });
+        }
+
+        res.status(200).json({
+            message: "Token is valid",
+            valid: true,
+            email: user.email // Show email for confirmation
+        });
+
+    } catch (error) {
+        console.error("Verify reset token error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Check if email exists in the system
+exports.checkEmailExists = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: "Email is required" });
+        }
+
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ message: "Please provide a valid email address" });
+        }
+
+        // Check if user exists
+        const user = await User.findOne({ email });
+
+        if (user) {
+            return res.status(200).json({
+                message: "Email exists in the system",
+                emailExists: true,
+                userInfo: {
+                    email: user.email,
+                    role: user.role,
+                    emailVerified: user.emailVerified,
+                    createdAt: user.createdAt
+                }
+            });
+        } else {
+            return res.status(404).json({
+                message: "Email not found in the system",
+                emailExists: false
+            });
+        }
+
+    } catch (error) {
+        console.error("Check email exists error:", error);
         res.status(500).json({ message: "Server error" });
     }
 };

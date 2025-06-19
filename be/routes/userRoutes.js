@@ -8,7 +8,11 @@ const {
     getAllUsers,
     filterUsers,
     getUserById,
-    getUsersByRole
+    getUsersByRole,
+    forgotPassword,
+    resetPassword,
+    verifyResetToken,
+    checkEmailExists
 } = require("../controllers/userController");
 const { protect } = require("../middlewares/authMiddleware");
 
@@ -17,6 +21,12 @@ router.post("/signup", registerUser);
 router.post("/login", loginUser);
 router.post("/refresh-token", refreshToken);
 router.post("/logout", logoutUser);
+
+// Password reset routes (public)
+router.post("/forgot-password", forgotPassword);
+router.post("/reset-password", resetPassword);
+router.post("/verify-reset-token", verifyResetToken);
+router.post("/check-email", checkEmailExists);
 
 // User management routes (protected)
 router.get("/", protect, getAllUsers);

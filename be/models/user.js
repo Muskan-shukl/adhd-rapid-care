@@ -13,6 +13,8 @@ const UserSchema = new mongoose.Schema({
     lastLogin: { type: Date },
     timezone: { type: String, default: 'UTC' },
   refreshToken: { type: String }, // Store refresh token for invalidation
+  passwordResetToken: { type: String }, // Store password reset token
+  passwordResetExpires: { type: Date }, // Store password reset token expiry
   createdAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 
