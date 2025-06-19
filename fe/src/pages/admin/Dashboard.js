@@ -36,6 +36,7 @@ const AdminDashboard = () => {
   // State for popups
   const [showDoctorModal, setShowDoctorModal] = useState(false);
   const [showNurseModal, setShowNurseModal] = useState(false);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -579,11 +580,11 @@ const AdminDashboard = () => {
               </div>
               <div className="divide-y divide-gray-100">
                 {[
-                  { date: '2024-01-15', name: 'Sarah Johnson', type: 'Consultation', status: 'Completed', avatar: 'https://i.pravatar.cc/40?img=11', color: 'green' },
-                  { date: '2024-01-15', name: 'Mike Smith', type: 'Telehealth', status: 'In Progress', avatar: 'https://i.pravatar.cc/40?img=12', color: 'blue' },
-                  { date: '2024-01-14', name: 'Emma Davis', type: 'Physical Exam', status: 'Scheduled', avatar: 'https://i.pravatar.cc/40?img=13', color: 'yellow' },
-                  { date: '2024-01-14', name: 'John Wilson', type: 'Follow-up', status: 'Completed', avatar: 'https://i.pravatar.cc/40?img=14', color: 'green' },
-                  { date: '2024-01-13', name: 'Lisa Brown', type: 'Routine Check', status: 'Cancelled', avatar: 'https://i.pravatar.cc/40?img=15', color: 'red' },
+                  { date: '15 January 2024 ', name: 'Sarah Johnson', type: 'Consultation', status: 'Completed', avatar: 'https://i.pravatar.cc/40?img=11', color: 'green' },
+                  { date: '15 January 2024 ', name: 'Mike Smith', type: 'Telehealth', status: 'In Progress', avatar: 'https://i.pravatar.cc/40?img=12', color: 'blue' },
+                  { date: '15 January 2024 ', name: 'Emma Davis', type: 'Physical Exam', status: 'Scheduled', avatar: 'https://i.pravatar.cc/40?img=13', color: 'yellow' },
+                  { date: '15 January 2024 ', name: 'John Wilson', type: 'Follow-up', status: 'Completed', avatar: 'https://i.pravatar.cc/40?img=14', color: 'green' },
+                  { date: '15 January 2024 ', name: 'Lisa Brown', type: 'Routine Check', status: 'Cancelled', avatar: 'https://i.pravatar.cc/40?img=15', color: 'red' },
                 ]
 .map((item, idx) => (
                   <div key={idx} className="flex items-center justify-between px-6 py-4 hover:bg-blue-50">
@@ -622,31 +623,31 @@ const AdminDashboard = () => {
                 </thead>
                 <tbody>
                   <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-15</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
                     <td className="px-6 py-4">Sarah Johnson</td>
                     <td className="px-6 py-4">$150</td>
                     <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
                   </tr>
                   <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-15</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
                     <td className="px-6 py-4">Mike Smith</td>
                     <td className="px-6 py-4">$120</td>
                     <td className="px-6 py-4"><span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Pending</span></td>
                   </tr>
                   <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-14</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
                     <td className="px-6 py-4">Emma Davis</td>
                     <td className="px-6 py-4">$180</td>
                     <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
                   </tr>
                   <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-14</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
                     <td className="px-6 py-4">John Wilson</td>
                     <td className="px-6 py-4">$150</td>
                     <td className="px-6 py-4"><span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">Failed</span></td>
                   </tr>
                   <tr className="hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">2024-01-13</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
                     <td className="px-6 py-4">Lisa Brown</td>
                     <td className="px-6 py-4">$120</td>
                     <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
@@ -736,7 +737,7 @@ const AdminDashboard = () => {
                     type="text"
                     value="Psychiatrist"
                     disabled
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-sm text-gray-500 cursor-not-allowed"
+                    className="w-full px-3 py-2 border bg-white border-gray-300 rounded-md  text-sm text-gray-500 cursor-not-allowed"
                   />
                 </div>
 
@@ -747,7 +748,7 @@ const AdminDashboard = () => {
                     name="timezone"
                     value={formData.timezone}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="Australia/Sydney">Australia/Sydney</option>
                     <option value="America/New_York">America/New_York</option>
@@ -758,10 +759,23 @@ const AdminDashboard = () => {
 
                 {/* Info */}
                 <div>
-                  <div className="flex items-center space-x-2 text-sm text-gray-600">
-                    <span className="text-gray-700 font-medium">Enable Two-Factor Authentication</span>
-                    <span className="text-gray-400">(Toggle here)</span>
-                  </div>
+                    <div className="flex items-center text-sm text-gray-700 justify-between">
+    <span className="font-medium">Enable Two-Factor Authentication</span>
+    
+    {/* Toggle switch */}
+    <button
+      onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
+      className={`relative inline-flex items-center h-5 w-10 rounded-full transition ${
+        twoFactorEnabled ? "bg-blue-500" : "bg-gray-300"
+      }`}
+    >
+      <span
+        className={`inline-block w-4 h-4 transform bg-white rounded-full transition ${
+          twoFactorEnabled ? "translate-x-5" : "translate-x-1"
+        }`}
+      ></span>
+    </button>
+  </div>
                   <p className="text-xs text-gray-400 mt-1">Additional security layer for account protection</p>
                 </div>
 
@@ -794,7 +808,7 @@ const AdminDashboard = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-md disabled:opacity-50"
+                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md disabled:opacity-50"
                   >
                     {loading ? 'Adding Doctor...' : 'Add Doctor'}
                   </button>
@@ -878,12 +892,12 @@ const AdminDashboard = () => {
 
                 {/* Role */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Role <span className="text-red-500">*</span></label>
+                  <label className="block  text-sm font-medium text-gray-700 mb-1">Role <span className="text-red-500">*</span></label>
                   <input
                     type="text"
                     value="Nurse"
                     disabled
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-sm text-gray-500 cursor-not-allowed"
+                    className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md  text-sm text-gray-500 cursor-not-allowed"
                   />
                 </div>
 
@@ -894,7 +908,7 @@ const AdminDashboard = () => {
                     name="timezone"
                     value={formData.timezone}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="Australia/Sydney">Australia/Sydney</option>
                     <option value="America/New_York">America/New_York</option>
@@ -905,10 +919,24 @@ const AdminDashboard = () => {
 
                 {/* Toggle Info */}
                 <div>
-                  <div className="flex items-center text-sm text-gray-700 space-x-2">
-                    <span className="font-medium">Enable Two-Factor Authentication</span>
-                    <span className="text-gray-400">(toggle optional)</span>
-                  </div>
+                              <div className="flex items-center text-sm text-gray-700 justify-between">
+    <span className="font-medium">Enable Two-Factor Authentication</span>
+    
+    {/* Toggle switch */}
+    <button
+      onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
+      className={`relative inline-flex items-center h-5 w-10 rounded-full transition ${
+        twoFactorEnabled ? "bg-blue-500" : "bg-gray-300"
+      }`}
+    >
+      <span
+        className={`inline-block w-4 h-4 transform bg-white rounded-full transition ${
+          twoFactorEnabled ? "translate-x-5" : "translate-x-1"
+        }`}
+      ></span>
+    </button>
+  </div>
+          
                   <p className="text-xs text-gray-400 mt-1">Additional security layer for account protection.</p>
                 </div>
 
@@ -941,7 +969,7 @@ const AdminDashboard = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-md disabled:opacity-50"
+                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md disabled:opacity-50"
                   >
                     {loading ? 'Adding Nurse...' : 'Add Nurse'}
                   </button>

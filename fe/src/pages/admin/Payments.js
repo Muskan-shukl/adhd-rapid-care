@@ -101,10 +101,10 @@ const AdminPayments = () => {
   return (
     <Layout>
       {/* Header */}
-      <div className="mb-6 md:mb-8">
-        <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Payment Management</h1>
-      </div>
-
+         <div className="mb-6 md:mb-8">
+            <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Payment Management</h1>
+            <p className="text-gray-600 mt-2">Stay on top of your payments and billing information to ensure uninterrupted ADHD care.</p>
+</div>
       {/* Metric cards - Responsive grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
             <div className="bg-green-50 border border-gray-200 rounded-lg shadow-lg p-5">

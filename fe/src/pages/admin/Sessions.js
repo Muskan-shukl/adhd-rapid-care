@@ -76,9 +76,10 @@ const Session = () => {
 
   return (
     <Layout>
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-gray-800">Sessions</h1>
-      </div>
+       <div className="mb-6 md:mb-8">
+            <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Sessions</h1>
+            <p className="text-gray-600 mt-2">  Track your session history, progress, and upcoming appointments in one place.</p>
+          </div>
 
       {/* Filters */}
     <div className="flex flex-wrap gap-4 mb-6">

@@ -106,17 +106,15 @@ const AdminAuditLogs = () => {
 
   return (
     <Layout>
-          <div className="mb-8">
-            <h1 className="text-2xl font-semibold text-gray-800">Audit Logs</h1>
-         
-          </div>
-
+          <div className="mb-6 md:mb-8">
+            <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Audit Logs</h1>
+            <p className="text-gray-600 mt-2">  Keep an eye on important account activity and system changes, all in one place.</p>
+</div>
          
 
           {/* Additional Stats */}
-          <div className="space-y-6">
-            {/* Filter Bar */}
-            <div className="py-4">
+  
+     
               
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -213,7 +211,7 @@ const AdminAuditLogs = () => {
 
                 </div>
               </div>
-            </div>
+        
 
             {/* Styled Table */}
          <div className="space-y-1">
@@ -285,7 +283,7 @@ const AdminAuditLogs = () => {
   </div>
 </div>
 
-          </div>
+       
 
           {/* Pagination */}
           <div className="bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
