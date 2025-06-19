@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet';
+import { Eye, EyeOff } from 'lucide-react';
+
 import { Link, useNavigate } from 'react-router-dom';
 import { authAPI, handleAuthSuccess } from '../services/api';
 
@@ -8,6 +11,8 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
 
   // Simple form submit handler
   const handleSubmit = async (e) => {
@@ -50,6 +55,7 @@ const Login = () => {
   };
 
   return (
+    
     <div className="min-h-screen flex flex-wrap justify-center overflow-x-hidden">
       {/* Left Side: Blue BG with White Login Card */}
       <div className="w-full lg:w-1/2 min-w-[1024p] flex-none bg-blue-600 flex justify-end py-8">
@@ -88,22 +94,33 @@ const Login = () => {
             </div>
 
             {/* Password Input */}
-            <div className="mt-4">
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-              <input
-                type="password"
-                name="password"
-                id="password"
-                placeholder="Your Password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (error) setError(''); // Clear error when typing
-                }}
-                required
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              />
-            </div>
+        <div className="mt-4 relative">
+  <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+
+  <input
+    type={showPassword ? "text" : "password"}
+    name="password"
+    id="password"
+    placeholder="Your Password"
+    value={password}
+    onChange={(e) => {
+      setPassword(e.target.value);
+      if (error) setError('');
+    }}
+    required
+    className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm pr-10"
+  />
+
+  {/* Eye toggle button */}
+  <button
+    type="button"
+    onClick={() => setShowPassword((prev) => !prev)}
+    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 mt-3 hover:text-gray-700 focus:outline-none"
+  >
+    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+  </button>
+</div>
+
 
             {/* Forgot Password Link */}
             <div className="mt-3 text-right">
