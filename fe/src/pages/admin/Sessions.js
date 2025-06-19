@@ -198,7 +198,7 @@ const Session = () => {
         {/* Session Table */}
         <div className="flex-1 overflow-x-auto">
           <div className="w-full">
-            <div className="hidden md:grid grid-cols-6 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded">
+            <div className="hidden md:grid grid-cols-6 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
               <div>Patient Name</div>
               <div>Provider</div>
               <div>Type</div>
