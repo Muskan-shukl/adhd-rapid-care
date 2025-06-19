@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const User = require("../models/User");
+const User = require("../models/user");
 
 // Generate Access Token (short-lived)
 const generateAccessToken = (userId, role) => {
@@ -179,6 +179,219 @@ exports.logoutUser = async (req, res) => {
         res.json({ message: "Logged out successfully" });
     } catch (error) {
         console.error("Logout error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get all users with pagination
+exports.getAllUsers = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        // Get total count for pagination
+        const totalUsers = await User.countDocuments();
+        
+        // Get users with pagination, excluding sensitive data
+        const users = await User.find({}, {
+            passwordHash: 0,
+            refreshToken: 0
+        })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+        const totalPages = Math.ceil(totalUsers / limit);
+
+        res.json({
+            users,
+            pagination: {
+                currentPage: page,
+                totalPages,
+                totalUsers,
+                hasNextPage: page < totalPages,
+                hasPrevPage: page > 1
+            }
+        });
+    } catch (error) {
+        console.error("Get all users error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Filter users based on various criteria
+exports.filterUsers = async (req, res) => {
+    try {
+        const {
+            role,
+            email,
+            emailVerified,
+            startDate,
+            endDate,
+            lastLoginAfter,
+            lastLoginBefore,
+            timezone,
+            page = 1,
+            limit = 10,
+            sortBy = 'createdAt',
+            sortOrder = 'desc'
+        } = req.query;
+
+        // Build filter object
+        const filter = {};
+
+        if (role) {
+            filter.role = role;
+        }
+
+        if (email) {
+            filter.email = { $regex: email, $options: 'i' }; // Case-insensitive search
+        }
+
+        if (emailVerified !== undefined) {
+            filter.emailVerified = emailVerified === 'true';
+        }
+
+        if (timezone) {
+            filter.timezone = timezone;
+        }
+
+        // Date range filter for user creation
+        if (startDate || endDate) {
+            filter.createdAt = {};
+            if (startDate) {
+                filter.createdAt.$gte = new Date(startDate);
+            }
+            if (endDate) {
+                filter.createdAt.$lte = new Date(endDate);
+            }
+        }
+
+        // Last login date range filter
+        if (lastLoginAfter || lastLoginBefore) {
+            filter.lastLogin = {};
+            if (lastLoginAfter) {
+                filter.lastLogin.$gte = new Date(lastLoginAfter);
+            }
+            if (lastLoginBefore) {
+                filter.lastLogin.$lte = new Date(lastLoginBefore);
+            }
+        }
+
+        // Pagination
+        const skip = (parseInt(page) - 1) * parseInt(limit);
+
+        // Sort configuration
+        const sortConfig = {};
+        sortConfig[sortBy] = sortOrder === 'asc' ? 1 : -1;
+
+        // Get total count for pagination
+        const totalUsers = await User.countDocuments(filter);
+
+        // Get filtered users
+        const users = await User.find(filter, {
+            passwordHash: 0,
+            refreshToken: 0
+        })
+        .sort(sortConfig)
+        .skip(skip)
+        .limit(parseInt(limit));
+
+        const totalPages = Math.ceil(totalUsers / parseInt(limit));
+
+        res.json({
+            users,
+            filter: {
+                role,
+                email,
+                emailVerified,
+                startDate,
+                endDate,
+                lastLoginAfter,
+                lastLoginBefore,
+                timezone
+            },
+            pagination: {
+                currentPage: parseInt(page),
+                totalPages,
+                totalUsers,
+                hasNextPage: parseInt(page) < totalPages,
+                hasPrevPage: parseInt(page) > 1
+            },
+            sort: {
+                sortBy,
+                sortOrder
+            }
+        });
+    } catch (error) {
+        console.error("Filter users error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get user by ID
+exports.getUserById = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const user = await User.findById(id, {
+            passwordHash: 0,
+            refreshToken: 0
+        });
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        res.json({ user });
+    } catch (error) {
+        console.error("Get user by ID error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get users by role
+exports.getUsersByRole = async (req, res) => {
+    try {
+        const { role } = req.params;
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        // Validate role
+        const validRoles = ['patient', 'admin', 'doctor', 'staff'];
+        if (!validRoles.includes(role)) {
+            return res.status(400).json({ message: "Invalid role specified" });
+        }
+
+        // Get total count for pagination
+        const totalUsers = await User.countDocuments({ role });
+
+        // Get users by role
+        const users = await User.find({ role }, {
+            passwordHash: 0,
+            refreshToken: 0
+        })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+        const totalPages = Math.ceil(totalUsers / limit);
+
+        res.json({
+            users,
+            role,
+            pagination: {
+                currentPage: page,
+                totalPages,
+                totalUsers,
+                hasNextPage: page < totalPages,
+                hasPrevPage: page > 1
+            }
+        });
+    } catch (error) {
+        console.error("Get users by role error:", error);
         res.status(500).json({ message: "Server error" });
     }
 };

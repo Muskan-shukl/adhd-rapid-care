@@ -1,5 +1,5 @@
 const PatientProfile = require("../models/PatientProfile");
-const User = require("../models/User");
+const User = require("../models/user");
 
 // Create patient profile
 exports.createPatientProfile = async (req, res) => {
