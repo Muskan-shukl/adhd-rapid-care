@@ -60,6 +60,53 @@ export const authAPI = {
     }
     tokenManager.clearTokens();
   },
+
+  refreshToken: async () => {
+    const refreshToken = tokenManager.getRefreshToken();
+    if (!refreshToken) {
+      throw new Error('No refresh token available');
+    }
+    
+    const res = await axiosInstance.post('/users/refresh-token', { 
+      refresh_token: refreshToken 
+    });
+    
+    const { access_token } = res.data;
+    tokenManager.setTokens(access_token, refreshToken);
+    
+    return res.data;
+  },
+};
+
+// User Management APIs
+export const userAPI = {
+  getAllUsers: async (page = 1, limit = 10) => {
+    const res = await axiosInstance.get(`/users?page=${page}&limit=${limit}`);
+    return res.data;
+  },
+
+  filterUsers: async (filters = {}) => {
+    const queryParams = new URLSearchParams();
+    
+    Object.keys(filters).forEach(key => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+        queryParams.append(key, filters[key]);
+      }
+    });
+
+    const res = await axiosInstance.get(`/users/filter?${queryParams.toString()}`);
+    return res.data;
+  },
+
+  getUsersByRole: async (role, page = 1, limit = 10) => {
+    const res = await axiosInstance.get(`/users/role/${role}?page=${page}&limit=${limit}`);
+    return res.data;
+  },
+
+  getUserById: async (id) => {
+    const res = await axiosInstance.get(`/users/${id}`);
+    return res.data;
+  },
 };
 
 // Patient APIs

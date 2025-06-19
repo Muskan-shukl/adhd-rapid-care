@@ -1,61 +1,193 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Layout from './Layout';
+import { userAPI } from '../../services/api';
 
 const AdminUsers = () => {
-  const users = [
-    {
-      name: 'Sarah Johnson',
-      email: 'sarah.j@example.com',
-      role: 'Patient',
-      status: 'Active',
-      statusColor: 'green',
-      time: '2024-01-15 09:30 AM',
-      avatar: 'https://i.pravatar.cc/150?img=1',
-      label: 'Patient'
-    },
-    {
-      name: 'Dr. Michael Chen',
-      email: 'm.chen@example.com',
-      role: 'Doctor',
-      status: 'Active',
-      statusColor: 'green',
-      time: '2024-01-15 10:15 AM',
-      avatar: 'https://i.pravatar.cc/150?img=2',
-      label: 'Doctor'
-    },
-    {
-      name: 'Emma Wilson',
-      email: 'e.wilson@example.com',
-      role: 'Nurse',
-      status: 'Active',
-      statusColor: 'green',
-      time: '2024-01-15 08:45 AM',
-      avatar: 'https://i.pravatar.cc/150?img=3',
-      label: 'Nurse'
-    },
-    {
-      name: 'James Rodriguez',
-      email: 'j.rodriguez@example.com',
-      role: 'Admin',
-      status: 'Active',
-      statusColor: 'green',
-      time: '2024-01-15 11:00 AM',
-      avatar: 'https://i.pravatar.cc/150?img=4',
-      label: 'Admin'
-    },
-    {
-      name: 'Lisa Thompson',
-      email: 'l.thompson@example.com',
-      role: 'Patient',
-      status: 'Suspended',
-      statusColor: 'red',
-      time: '2024-01-14 02:30 PM',
-      avatar: 'https://i.pravatar.cc/150?img=5',
-      label: 'Patient'
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [pagination, setPagination] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalUsers: 0,
+    hasNextPage: false,
+    hasPrevPage: false
+  });
+
+  // Filter states
+  const [activeFilter, setActiveFilter] = useState('All');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+
+  // Separate states for metric cards and filter tabs
+  const [metricCards, setMetricCards] = useState({
+    patient: 0,
+    psychiatrist: 0,
+    nurse: 0,
+    admin: 0
+  });
+
+  const [filterCounts, setFilterCounts] = useState({
+    all: 0,
+    patient: 0,
+    psychiatrist: 0,
+    nurse: 0,
+    admin: 0,
+    suspended: 0
+  });
+
+  // Ref for debounce timeout
+  const searchTimeoutRef = useRef(null);
+
+  // Fetch all role counts for metric cards (always shows total)
+  const fetchMetricCounts = async () => {
+    try {
+      const [allRes, patientRes, doctorRes, nurseRes, adminRes] = await Promise.all([
+        userAPI.getAllUsers(1, 1),
+        userAPI.filterUsers({ role: 'patient', limit: 1 }),
+        userAPI.filterUsers({ role: 'psychiatrist', limit: 1 }),
+        userAPI.filterUsers({ role: 'nurse', limit: 1 }),
+        userAPI.filterUsers({ role: 'admin', limit: 1 })
+      ]);
+
+      setMetricCards({
+        patient: patientRes.pagination.totalUsers,
+        psychiatrist: doctorRes.pagination.totalUsers,
+        nurse: nurseRes.pagination.totalUsers,
+        admin: adminRes.pagination.totalUsers
+      });
+    } catch (err) {
+      console.error('Error fetching metric counts:', err);
     }
-  ];
-  
-  function formatDateTime(datetimeStr) {
+  };
+
+  // Fetch users data
+  const fetchUsers = async (page = 1, filters = {}) => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      let response;
+      if (Object.keys(filters).length > 0) {
+        response = await userAPI.filterUsers({ ...filters, page, limit: 10 });
+      } else {
+        response = await userAPI.getAllUsers(page, 10);
+      }
+
+      setUsers(response.users);
+      setPagination(response.pagination);
+
+      // Update filter counts based on current view
+      if (activeFilter === 'All') {
+        setFilterCounts({
+          all: response.pagination.totalUsers,
+          patient: metricCards.patient,
+          psychiatrist: metricCards.psychiatrist,
+          nurse: metricCards.nurse,
+          admin: metricCards.admin,
+          suspended: 0
+        });
+      } else {
+        // For specific filter, show the filtered count
+        setFilterCounts(prev => ({
+          ...prev,
+          all: response.pagination.totalUsers,
+          [activeFilter.toLowerCase() === 'doctors' ? 'psychiatrist' : activeFilter.toLowerCase().slice(0, -1)]: response.pagination.totalUsers
+        }));
+      }
+
+    } catch (err) {
+      console.error('Error fetching users:', err);
+      setError('Failed to fetch users');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Initial load
+  useEffect(() => {
+    fetchMetricCounts();
+    fetchUsers();
+  }, []);
+
+  // Debounced search function with 50000ms delay
+  const debouncedSearch = useCallback((term) => {
+    // Clear existing timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    // Set new timeout
+    searchTimeoutRef.current = setTimeout(() => {
+      setDebouncedSearchTerm(term);
+      const filters = {};
+
+      if (activeFilter !== 'All') {
+        if (activeFilter === 'Patients') filters.role = 'patient';
+        if (activeFilter === 'Doctors') filters.role = 'psychiatrist';
+        if (activeFilter === 'Nurses') filters.role = 'nurse';
+        if (activeFilter === 'Admins') filters.role = 'admin';
+      }
+
+      if (term) filters.email = term;
+
+      fetchUsers(1, filters);
+    }, 500); // 50 second delay
+  }, [activeFilter]);
+
+  // Handle search input change
+  const handleSearchChange = (term) => {
+    setSearchTerm(term);
+    debouncedSearch(term);
+  };
+
+  // Handle filter change
+  const handleFilterChange = (filter) => {
+    setActiveFilter(filter);
+
+    // Clear search when changing filters
+    setSearchTerm('');
+    setDebouncedSearchTerm('');
+
+    const filters = {};
+    if (filter !== 'All') {
+      if (filter === 'Patients') filters.role = 'patient';
+      if (filter === 'Doctors') filters.role = 'psychiatrist';
+      if (filter === 'Nurses') filters.role = 'nurse';
+      if (filter === 'Admins') filters.role = 'admin';
+    }
+
+    fetchUsers(1, filters);
+  };
+
+  // Handle pagination
+  const handlePageChange = (page) => {
+    const filters = {};
+
+    if (activeFilter !== 'All') {
+      if (activeFilter === 'Patients') filters.role = 'patient';
+      if (activeFilter === 'Doctors') filters.role = 'psychiatrist';
+      if (activeFilter === 'Nurses') filters.role = 'nurse';
+      if (activeFilter === 'Admins') filters.role = 'admin';
+    }
+
+    if (debouncedSearchTerm) filters.email = debouncedSearchTerm;
+
+    fetchUsers(page, filters);
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  // Helper functions
+  const formatDateTime = (datetimeStr) => {
+    if (!datetimeStr) return 'Never';
     const date = new Date(datetimeStr);
     const options = {
       day: '2-digit',
@@ -66,8 +198,71 @@ const AdminUsers = () => {
       hour12: true,
     };
     return date.toLocaleString('en-GB', options).replace(',', ' at');
+  };
+
+  const getRoleLabel = (role) => {
+    switch (role) {
+      case 'psychiatrist': return 'Doctor';
+      case 'patient': return 'Patient';
+      case 'nurse': return 'Nurse';
+      case 'admin': return 'Admin';
+      default: return role.charAt(0).toUpperCase() + role.slice(1);
+    }
+  };
+
+  const getRoleColor = (role) => {
+    switch (role) {
+      case 'psychiatrist': return 'bg-blue-100 text-blue-800';
+      case 'patient': return 'bg-gray-100 text-gray-800';
+      case 'nurse': return 'bg-purple-100 text-purple-800';
+      case 'admin': return 'bg-green-100 text-green-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getUserStatus = (user) => {
+    if (user.emailVerified) {
+      return { status: 'Active', color: 'green' };
+    } else {
+      return { status: 'Pending', color: 'yellow' };
+    }
+  };
+
+  const getAvatar = (email) => {
+    const hash = email.split('').reduce((a, b) => {
+      a = ((a << 5) - a) + b.charCodeAt(0);
+      return a & a;
+    }, 0);
+    const avatarId = Math.abs(hash) % 50 + 1;
+    return `https://i.pravatar.cc/150?img=${avatarId}`;
+  };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="flex justify-center items-center h-64">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+        </div>
+      </Layout>
+    );
   }
-  
+
+  if (error) {
+    return (
+      <Layout>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-red-800">{error}</p>
+          <button
+            onClick={() => fetchUsers()}
+            className="mt-2 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+          >
+            Retry
+          </button>
+        </div>
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       {/* Header */}
@@ -75,55 +270,67 @@ const AdminUsers = () => {
         <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Manage Users</h1>
       </div>
 
-      {/* Metric cards - Responsive grid */}
+      {/* Metric cards - Always show total counts */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
         <div className="bg-green-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-medium text-gray-600">Patients</h3>
             <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">
-              +2.15%
+              {(() => {
+                const total = metricCards.patient + metricCards.psychiatrist + metricCards.nurse + metricCards.admin;
+                const percentage = total > 0 ? ((metricCards.patient / total) * 100).toFixed(1) : 0;
+                return `${percentage}%`;
+              })()}
             </span>
           </div>
-          <p className="text-2xl md:text-3xl font-bold text-gray-900">11,450</p>
+          <p className="text-2xl md:text-3xl font-bold text-gray-900">{metricCards.patient}</p>
         </div>
 
         <div className="bg-red-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-medium text-gray-600">Doctors</h3>
             <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full font-medium">
-              -0.84%
+              {(() => {
+                const total = metricCards.patient + metricCards.psychiatrist + metricCards.nurse + metricCards.admin;
+                const percentage = total > 0 ? ((metricCards.psychiatrist / total) * 100).toFixed(1) : 0;
+                return `${percentage}%`;
+              })()}
             </span>
           </div>
-          <p className="text-2xl md:text-3xl font-bold text-gray-900">812</p>
+          <p className="text-2xl md:text-3xl font-bold text-gray-900">{metricCards.psychiatrist}</p>
         </div>
 
         <div className="bg-purple-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5 sm:col-span-2 lg:col-span-1">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-medium text-gray-600">Nurses</h3>
             <span className="text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded-full font-medium">
-              +1.19%
+              {(() => {
+                const total = metricCards.patient + metricCards.psychiatrist + metricCards.nurse + metricCards.admin;
+                const percentage = total > 0 ? ((metricCards.nurse / total) * 100).toFixed(1) : 0;
+                return `${percentage}%`;
+              })()}
             </span>
           </div>
-          <p className="text-2xl md:text-3xl font-bold text-gray-900">83</p>
+          <p className="text-2xl md:text-3xl font-bold text-gray-900">{metricCards.nurse}</p>
         </div>
       </div>
 
-      {/* Filter Section - Responsive */}
+      {/* Filter Section */}
       <div className="space-y-6">
         <div className="py-4">
           <div className="flex flex-col space-y-4 md:flex-row md:items-center md:justify-between md:space-y-0 md:space-x-4">
-            {/* Filter Tabs - Responsive */}
+            {/* Filter Tabs */}
             <div className="flex items-center space-x-1 bg-white border border-gray-200 rounded-xl p-1 shadow-sm overflow-x-auto">
               {[
-                { label: 'All', count: 120, active: true },
-                { label: 'Patients', count: 64 },
-                { label: 'Doctors', count: 28 },
-                { label: 'Nurses', count: 20 },
-                { label: 'Admins', count: 8 },
-                { label: 'Suspended', count: 3 },
+                { label: 'All', count: filterCounts.all, active: activeFilter === 'All' },
+                { label: 'Patients', count: metricCards.patient, active: activeFilter === 'Patients' },
+                { label: 'Doctors', count: metricCards.psychiatrist, active: activeFilter === 'Doctors' },
+                { label: 'Nurses', count:  metricCards.nurse , active: activeFilter === 'Nurses' },
+               
               ].map((tab, idx) => (
                 <button
                   key={idx}
+                  onClick={() => handleFilterChange(tab.label)}
                   className={`text-xs md:text-sm font-medium px-3 md:px-4 py-1.5 rounded-lg transition-all duration-200 whitespace-nowrap flex-shrink-0
                     ${tab.active
                       ? 'bg-blue-500 text-white shadow-md'
@@ -135,11 +342,13 @@ const AdminUsers = () => {
               ))}
             </div>
 
-            {/* Search Input - Responsive */}
+            {/* Search Input with 50000ms debounce */}
             <div className="relative w-full md:w-64">
               <input
                 type="text"
                 placeholder="Search by name or email"
+                value={searchTerm}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
               />
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -151,75 +360,70 @@ const AdminUsers = () => {
           </div>
         </div>
 
-        {/* Mobile Card View - Visible on small screens */}
+        {/* Mobile Card View */}
         <div className="block md:hidden space-y-4">
-          {users.map((user, index) => (
-            <div key={index} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
-              <div className="flex items-start space-x-3">
-                <img 
-                  className="h-12 w-12 rounded-full object-cover border-2 border-gray-200 flex-shrink-0" 
-                  src={user.avatar} 
-                  alt={user.name} 
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-sm font-medium text-gray-900 truncate">{user.name}</h3>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      user.statusColor === 'green' 
-                        ? 'bg-green-100 text-green-800'
-                        : user.statusColor === 'red'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                        user.statusColor === 'green' 
-                          ? 'bg-green-500'
-                          : user.statusColor === 'red'
-                            ? 'bg-red-500'
-                            : 'bg-gray-500'
-                      }`}></div>
-                      {user.status}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-2 break-words">{user.email}</p>
-                  <div className="flex items-center justify-between">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                      user.label === 'Doctor' ? 'bg-blue-100 text-blue-800' : 
-                      user.label === 'Patient' ? 'bg-gray-100 text-gray-800' :
-                      user.label === 'Nurse' ? 'bg-purple-100 text-purple-800' :
-                      'bg-green-100 text-green-800'
-                    }`}>
-                      {user.label}
-                    </span>
-                    <div className="flex space-x-2">
-                      <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                          <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd"/>
-                        </svg>
-                      </button>
-                      <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
-                        </svg>
-                      </button>
-                      <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/>
-                        </svg>
-                      </button>
+          {users.map((user, index) => {
+            const userStatus = getUserStatus(user);
+            return (
+              <div key={user._id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+                <div className="flex items-start space-x-3">
+                  <img
+                    className="h-12 w-12 rounded-full object-cover border-2 border-gray-200 flex-shrink-0"
+                    src={getAvatar(user.email)}
+                    alt={user.email}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-sm font-medium text-gray-900 truncate">{user.email.split('@')[0]}</h3>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${userStatus.color === 'green'
+                          ? 'bg-green-100 text-green-800'
+                          : userStatus.color === 'yellow'
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-gray-100 text-gray-800'
+                        }`}>
+                        <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${userStatus.color === 'green'
+                            ? 'bg-green-500'
+                            : userStatus.color === 'yellow'
+                              ? 'bg-yellow-500'
+                              : 'bg-gray-500'
+                          }`}></div>
+                        {userStatus.status}
+                      </span>
                     </div>
+                    <p className="text-sm text-gray-600 mb-2 break-words">{user.email}</p>
+                    <div className="flex items-center justify-between">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getRoleColor(user.role)}`}>
+                        {getRoleLabel(user.role)}
+                      </span>
+                      <div className="flex space-x-2">
+                        <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                        <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                          </svg>
+                        </button>
+                        <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2">{formatDateTime(user.lastLogin)}</p>
                   </div>
-                  <p className="text-xs text-gray-500 mt-2">{formatDateTime(user.time)}</p>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        {/* Desktop Table View - Hidden on small screens */}
+        {/* Desktop Table View */}
         <div className="hidden md:block">
-          {/* Styled Table */}
           <div className="space-y-1">
             {/* Table Header */}
             <div className="py-4">
@@ -234,123 +438,146 @@ const AdminUsers = () => {
 
             {/* Table Rows */}
             <div className="space-y-2">
-              {users.map((user, index) => (
-                <div
-                  key={index}
-                  className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
-                >
-                  <div className="grid grid-cols-12 gap-4 px-4 py-4">
-                    {/* User Info */}
-                    <div className="col-span-3 flex items-center">
-                      <img
-                        className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
-                        src={user.avatar}
-                        alt={user.name}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="font-medium text-sm text-gray-900">{user.name}</div>
-                        <div className="text-xs text-gray-500 break-words">{user.email}</div>
+              {users.map((user, index) => {
+                const userStatus = getUserStatus(user);
+                return (
+                  <div
+                    key={user._id}
+                    className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+                  >
+                    <div className="grid grid-cols-12 gap-4 px-4 py-4">
+                      {/* User Info */}
+                      <div className="col-span-3 flex items-center">
+                        <img
+                          className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
+                          src={getAvatar(user.email)}
+                          alt={user.email}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="font-medium text-sm text-gray-900">{user.email.split('@')[0]}</div>
+                          <div className="text-xs text-gray-500 break-words">{user.email}</div>
+                        </div>
+                      </div>
+
+                      {/* Role */}
+                      <div className="col-span-2">
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
+                          {getRoleLabel(user.role)}
+                        </span>
+                      </div>
+
+                      {/* Status */}
+                      <div className="col-span-2">
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${userStatus.color === 'green'
+                            ? 'bg-green-100 text-green-800'
+                            : userStatus.color === 'yellow'
+                              ? 'bg-yellow-100 text-yellow-800'
+                              : 'bg-gray-100 text-gray-800'
+                          }`}>
+                          <div className={`w-1.5 h-1.5 rounded-full mr-2 ${userStatus.color === 'green'
+                              ? 'bg-green-500'
+                              : userStatus.color === 'yellow'
+                                ? 'bg-yellow-500'
+                                : 'bg-gray-500'
+                            }`} />
+                          {userStatus.status}
+                        </span>
+                      </div>
+
+                      {/* Last Login */}
+                      <div className="col-span-3 text-sm text-gray-600">
+                        {formatDateTime(user.lastLogin)}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="col-span-2 flex items-center justify-start space-x-1">
+                        <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                        <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                          </svg>
+                        </button>
+                        <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                          </svg>
+                        </button>
                       </div>
                     </div>
-
-                    {/* Role */}
-                    <div className="col-span-2">
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                        user.label === 'Doctor' ? 'bg-blue-100 text-blue-800' : 
-                        user.label === 'Patient' ? 'bg-gray-100 text-gray-800' :
-                        user.label === 'Nurse' ? 'bg-purple-100 text-purple-800' :
-                        'bg-green-100 text-green-800'
-                      }`}>
-                        {user.label}
-                      </span>
-                    </div>
-
-                    {/* Status */}
-                    <div className="col-span-2">
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                        user.statusColor === 'green' 
-                          ? 'bg-green-100 text-green-800'
-                          : user.statusColor === 'red'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-gray-100 text-gray-800'
-                      }`}>
-                        <div className={`w-1.5 h-1.5 rounded-full mr-2 ${
-                          user.statusColor === 'green' 
-                            ? 'bg-green-500'
-                            : user.statusColor === 'red'
-                              ? 'bg-red-500'
-                              : 'bg-gray-500'
-                        }`} />
-                        {user.status}
-                      </span>
-                    </div>
-
-                    {/* Last Login */}
-                    <div className="col-span-3 text-sm text-gray-600">
-                      {formatDateTime(user.time)}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="col-span-2 flex items-center justify-start space-x-1">
-                      <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                          <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd"/>
-                        </svg>
-                      </button>
-                      <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
-                        </svg>
-                      </button>
-                      <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/>
-                        </svg>
-                      </button>
-                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Pagination - Responsive */}
+        {/* Pagination */}
         <div className="bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
           <div className="flex-1 flex justify-between sm:hidden">
-            <button className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+            <button
+              onClick={() => handlePageChange(pagination.currentPage - 1)}
+              disabled={!pagination.hasPrevPage}
+              className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Previous
             </button>
-            <button className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+            <button
+              onClick={() => handlePageChange(pagination.currentPage + 1)}
+              disabled={!pagination.hasNextPage}
+              className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Next
             </button>
           </div>
           <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-gray-700">
-                Showing <span className="font-medium">1</span> to <span className="font-medium">10</span> of{' '}
-                <span className="font-medium">97</span> results
+                Showing <span className="font-medium">{(pagination.currentPage - 1) * 10 + 1}</span> to <span className="font-medium">{Math.min(pagination.currentPage * 10, pagination.totalUsers)}</span> of{' '}
+                <span className="font-medium">{pagination.totalUsers}</span> results
               </p>
             </div>
             <div>
               <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
-                <button className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                <button
+                  onClick={() => handlePageChange(pagination.currentPage - 1)}
+                  disabled={!pagination.hasPrevPage}
+                  className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
                   <span className="sr-only">Previous</span>
                   <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
                   </svg>
                 </button>
-                <button className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                  1
-                </button>
-                <button className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                  2
-                </button>
-                <button className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                  3
-                </button>
-                <button className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+
+                {/* Page numbers */}
+                {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                  const pageNum = i + 1;
+                  const isActive = pageNum === pagination.currentPage;
+
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => handlePageChange(pageNum)}
+                      className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${isActive
+                          ? 'bg-blue-50 border-blue-500 text-blue-600'
+                          : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                        }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+
+                <button
+                  onClick={() => handlePageChange(pagination.currentPage + 1)}
+                  disabled={!pagination.hasNextPage}
+                  className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
                   <span className="sr-only">Next</span>
                   <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
@@ -360,8 +587,8 @@ const AdminUsers = () => {
             </div>
           </div>
         </div>
-        </div>
-     
+      </div>
+
     </Layout>
   );
 };
