@@ -154,42 +154,108 @@ exports.getAllUsers = async (req, res) => {
     }
 };
 
+// Filter users based on various criteria
 exports.filterUsers = async (req, res) => {
     try {
-        const { role, search, page = 1, limit = 10 } = req.query;
+        const {
+            role,
+            email,
+            emailVerified,
+            startDate,
+            endDate,
+            lastLoginAfter,
+            lastLoginBefore,
+            timezone,
+            page = 1,
+            limit = 10,
+            sortBy = 'createdAt',
+            sortOrder = 'desc'
+        } = req.query;
+
+        // Build filter object
+        const filter = {};
+
+        if (role) {
+            filter.role = role;
+        }
+
+        if (email) {
+            filter.email = { $regex: email, $options: 'i' }; // Case-insensitive search
+        }
+
+        if (emailVerified !== undefined) {
+            filter.emailVerified = emailVerified === 'true';
+        }
+
+        if (timezone) {
+            filter.timezone = timezone;
+        }
+
+        // Date range filter for user creation
+        if (startDate || endDate) {
+            filter.createdAt = {};
+            if (startDate) {
+                filter.createdAt.$gte = new Date(startDate);
+            }
+            if (endDate) {
+                filter.createdAt.$lte = new Date(endDate);
+            }
+        }
+
+        // Last login date range filter
+        if (lastLoginAfter || lastLoginBefore) {
+            filter.lastLogin = {};
+            if (lastLoginAfter) {
+                filter.lastLogin.$gte = new Date(lastLoginAfter);
+            }
+            if (lastLoginBefore) {
+                filter.lastLogin.$lte = new Date(lastLoginBefore);
+            }
+        }
+
+        // Pagination
         const skip = (parseInt(page) - 1) * parseInt(limit);
 
-        let query = {};
+        // Sort configuration
+        const sortConfig = {};
+        sortConfig[sortBy] = sortOrder === 'asc' ? 1 : -1;
 
-        // Filter by role
-        if (role && role !== 'all') {
-            query.role = role;
-        }
+        // Get total count for pagination
+        const totalUsers = await User.countDocuments(filter);
 
-        // Search by email or name
-        if (search) {
-            query.$or = [
-                { email: { $regex: search, $options: 'i' } },
-                { firstName: { $regex: search, $options: 'i' } },
-                { lastName: { $regex: search, $options: 'i' } }
-            ];
-        }
+        // Get filtered users
+        const users = await User.find(filter, {
+            passwordHash: 0,
+            refreshToken: 0
+        })
+        .sort(sortConfig)
+        .skip(skip)
+        .limit(parseInt(limit));
 
-        const totalUsers = await User.countDocuments(query);
-        const users = await User.find(query)
-            .select('-passwordHash -refreshToken')
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(parseInt(limit));
+        const totalPages = Math.ceil(totalUsers / parseInt(limit));
 
         res.json({
             users,
+            filter: {
+                role,
+                email,
+                emailVerified,
+                startDate,
+                endDate,
+                lastLoginAfter,
+                lastLoginBefore,
+                timezone
+            },
             pagination: {
-                totalUsers,
                 currentPage: parseInt(page),
-                totalPages: Math.ceil(totalUsers / parseInt(limit)),
-                hasNext: parseInt(page) < Math.ceil(totalUsers / parseInt(limit)),
-                hasPrev: parseInt(page) > 1
+                totalPages,
+                totalUsers,
+                hasNextPage: parseInt(page) < totalPages,
+                hasPrevPage: parseInt(page) > 1
+            },
+            sort: {
+                sortBy,
+                sortOrder
             }
         });
     } catch (error) {
