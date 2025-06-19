@@ -93,7 +93,7 @@ export const authAPI = {
   },
 };
 
-// User Management APIs
+// User Management APIs (for regular users)
 export const userAPI = {
   getAllUsers: async (page = 1, limit = 10) => {
     const res = await axiosInstance.get(`/users?page=${page}&limit=${limit}`);
@@ -120,6 +120,42 @@ export const userAPI = {
 
   getUserById: async (id) => {
     const res = await axiosInstance.get(`/users/${id}`);
+    return res.data;
+  },
+};
+
+// Admin APIs (for admin operations - uses admin endpoints with admin authentication)
+export const adminAPI = {
+  getAllUsers: async (page = 1, limit = 10) => {
+    const res = await axiosInstance.get(`/admin/users?page=${page}&limit=${limit}`);
+    return res.data;
+  },
+
+  filterUsers: async (filters = {}) => {
+    const queryParams = new URLSearchParams();
+    
+    Object.keys(filters).forEach(key => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+        queryParams.append(key, filters[key]);
+      }
+    });
+
+    const res = await axiosInstance.get(`/admin/users/filter?${queryParams.toString()}`);
+    return res.data;
+  },
+
+  getUsersByRole: async (role, page = 1, limit = 10) => {
+    const res = await axiosInstance.get(`/admin/users/role/${role}?page=${page}&limit=${limit}`);
+    return res.data;
+  },
+
+  getUserById: async (id) => {
+    const res = await axiosInstance.get(`/admin/users/${id}`);
+    return res.data;
+  },
+
+  getProfile: async () => {
+    const res = await axiosInstance.get('/admin/profile');
     return res.data;
   },
 };

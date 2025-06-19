@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const Admin = require("../models/Admin");
+const User = require("../models/user");
 
 // Generate Access Token
 const generateAccessToken = (adminId) => {
@@ -119,6 +120,126 @@ exports.adminLogout = async (req, res) => {
         res.json({ message: "Admin logged out successfully" });
     } catch (error) {
         console.error("Admin logout error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Admin User Management Functions
+exports.getAllUsers = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        const totalUsers = await User.countDocuments();
+        const users = await User.find()
+            .select('-passwordHash -refreshToken')
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        res.json({
+            users,
+            pagination: {
+                totalUsers,
+                currentPage: page,
+                totalPages: Math.ceil(totalUsers / limit),
+                hasNext: page < Math.ceil(totalUsers / limit),
+                hasPrev: page > 1
+            }
+        });
+    } catch (error) {
+        console.error("Get all users error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+exports.filterUsers = async (req, res) => {
+    try {
+        const { role, search, page = 1, limit = 10 } = req.query;
+        const skip = (parseInt(page) - 1) * parseInt(limit);
+
+        let query = {};
+
+        // Filter by role
+        if (role && role !== 'all') {
+            query.role = role;
+        }
+
+        // Search by email or name
+        if (search) {
+            query.$or = [
+                { email: { $regex: search, $options: 'i' } },
+                { firstName: { $regex: search, $options: 'i' } },
+                { lastName: { $regex: search, $options: 'i' } }
+            ];
+        }
+
+        const totalUsers = await User.countDocuments(query);
+        const users = await User.find(query)
+            .select('-passwordHash -refreshToken')
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(parseInt(limit));
+
+        res.json({
+            users,
+            pagination: {
+                totalUsers,
+                currentPage: parseInt(page),
+                totalPages: Math.ceil(totalUsers / parseInt(limit)),
+                hasNext: parseInt(page) < Math.ceil(totalUsers / parseInt(limit)),
+                hasPrev: parseInt(page) > 1
+            }
+        });
+    } catch (error) {
+        console.error("Filter users error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+exports.getUsersByRole = async (req, res) => {
+    try {
+        const { role } = req.params;
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        const totalUsers = await User.countDocuments({ role });
+        const users = await User.find({ role })
+            .select('-passwordHash -refreshToken')
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        res.json({
+            users,
+            pagination: {
+                totalUsers,
+                currentPage: page,
+                totalPages: Math.ceil(totalUsers / limit),
+                hasNext: page < Math.ceil(totalUsers / limit),
+                hasPrev: page > 1
+            }
+        });
+    } catch (error) {
+        console.error("Get users by role error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+exports.getUserById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const user = await User.findById(id).select('-passwordHash -refreshToken');
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        res.json({ user });
+    } catch (error) {
+        console.error("Get user by ID error:", error);
         res.status(500).json({ message: "Server error" });
     }
 }; 

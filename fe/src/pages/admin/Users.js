@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Layout from './Layout';
-import { userAPI } from '../../services/api';
+import { adminAPI } from '../../services/api';
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
@@ -43,11 +43,11 @@ const AdminUsers = () => {
   const fetchMetricCounts = async () => {
     try {
       const [allRes, patientRes, doctorRes, nurseRes, adminRes] = await Promise.all([
-        userAPI.getAllUsers(1, 1),
-        userAPI.filterUsers({ role: 'patient', limit: 1 }),
-        userAPI.filterUsers({ role: 'psychiatrist', limit: 1 }),
-        userAPI.filterUsers({ role: 'nurse', limit: 1 }),
-        userAPI.filterUsers({ role: 'admin', limit: 1 })
+        adminAPI.getAllUsers(1, 1),
+        adminAPI.filterUsers({ role: 'patient', limit: 1 }),
+        adminAPI.filterUsers({ role: 'psychiatrist', limit: 1 }),
+        adminAPI.filterUsers({ role: 'nurse', limit: 1 }),
+        adminAPI.filterUsers({ role: 'admin', limit: 1 })
       ]);
 
       setMetricCards({
@@ -69,9 +69,9 @@ const AdminUsers = () => {
 
       let response;
       if (Object.keys(filters).length > 0) {
-        response = await userAPI.filterUsers({ ...filters, page, limit: 10 });
+        response = await adminAPI.filterUsers({ ...filters, page, limit: 10 });
       } else {
-        response = await userAPI.getAllUsers(page, 10);
+        response = await adminAPI.getAllUsers(page, 10);
       }
 
       setUsers(response.users);
