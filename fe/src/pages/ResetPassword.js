@@ -99,14 +99,78 @@ const ResetPassword = () => {
 
     if (verifyingToken) {
         return (
-            <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-                <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="flex justify-center">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <div className="min-h-screen flex flex-wrap justify-center overflow-x-hidden">
+                {/* Left Side: Blue BG with White Loading Card */}
+                <div className="w-full lg:w-1/2 min-w-[1024p] flex-none bg-blue-600 flex justify-end py-8">
+                    <div className="max-w-xl w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
+                        <div className="px-4 sm:px-6 lg:px-8 text-center">
+                            {/* Loading Spinner */}
+                            <div className="flex justify-center mb-6">
+                                <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600"></div>
+                            </div>
+
+                            <h2 className="text-2xl font-semibold text-gray-900 mb-2">Verifying reset link...</h2>
+                            <p className="text-gray-600 text-sm mb-6">Please wait while we verify your password reset link</p>
+                        </div>
                     </div>
-                    <h2 className="mt-6 text-center text-xl font-medium text-gray-900">
-                        Verifying reset link...
-                    </h2>
+                </div>
+
+                {/* Right Side: Info Card */}
+                <div className="w-full lg:w-1/2 min-w-[1024px] flex-none bg-gray-200 flex items-left py-8">
+                    <div className="bg-blue-600 text-white shadow-xl p-9 max-w-xl w-full min-h-[600px]">
+                        <div className="flex flex-col justify-center h-full">
+                            {/* Profile Image */}
+                            <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-white/30 shadow-lg mb-6 mx-auto">
+                                <img src="/images/signup2.jfif" alt="Doctor" className="w-full h-full object-cover" />
+                            </div>
+
+                            {/* Heading */}
+                            <h2 className="text-2xl font-bold text-center mb-3">Secure Password Reset</h2>
+                            <p className="text-base text-white/90 text-center mb-8">Your account security is our priority</p>
+
+                            {/* Feature List */}
+                            <div className="space-y-6 text-left w-full max-w-sm mx-auto">
+                                {/* Feature 1 */}
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p className="text-base font-semibold">Encrypted Security</p>
+                                        <p className="text-sm text-white/80">Your data is protected with bank-level encryption</p>
+                                    </div>
+                                </div>
+
+                                {/* Feature 2 */}
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p className="text-base font-semibold">Verified Process</p>
+                                        <p className="text-sm text-white/80">Secure token-based password reset</p>
+                                    </div>
+                                </div>
+
+                                {/* Feature 3 */}
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p className="text-base font-semibold">Instant Access</p>
+                                        <p className="text-sm text-white/80">Get back to your care immediately</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         );
@@ -114,36 +178,96 @@ const ResetPassword = () => {
 
     if (!tokenValid) {
         return (
-            <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-                <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="flex justify-center">
-                        <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
-                            <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
+            <div className="min-h-screen flex flex-wrap justify-center overflow-x-hidden">
+                {/* Left Side: Blue BG with White Error Card */}
+                <div className="w-full lg:w-1/2 min-w-[1024p] flex-none bg-blue-600 flex justify-end py-8">
+                    <div className="max-w-xl w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
+                        <div className="px-4 sm:px-6 lg:px-8 text-center">
+                            {/* Error Icon */}
+                            <div className="flex justify-center mb-6">
+                                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+                                    <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <h2 className="text-2xl font-semibold text-gray-900 mb-2">Invalid Reset Link</h2>
+                            <p className="text-gray-600 text-sm mb-6">{error}</p>
+
+                            <div className="space-y-4">
+                                <Link
+                                    to="/forgot-password"
+                                    className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
+                                >
+                                    Request New Reset Link
+                                </Link>
+                                
+                                <Link
+                                    to="/login"
+                                    className="w-full flex justify-center py-2.5 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
+                                >
+                                    Back to Login
+                                </Link>
+                            </div>
                         </div>
                     </div>
-                    <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Invalid Reset Link
-                    </h2>
                 </div>
 
-                <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-                        <div className="text-center">
-                            <p className="text-sm text-red-600 mb-6">{error}</p>
-                            <Link
-                                to="/forgot-password"
-                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 mb-4"
-                            >
-                                Request New Reset Link
-                            </Link>
-                            <Link
-                                to="/login"
-                                className="text-sm text-blue-600 hover:text-blue-500 font-medium"
-                            >
-                                Back to Login
-                            </Link>
+                {/* Right Side: Info Card */}
+                <div className="w-full lg:w-1/2 min-w-[1024px] flex-none bg-gray-200 flex items-left py-8">
+                    <div className="bg-blue-600 text-white shadow-xl p-9 max-w-xl w-full min-h-[600px]">
+                        <div className="flex flex-col justify-center h-full">
+                            {/* Profile Image */}
+                            <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-white/30 shadow-lg mb-6 mx-auto">
+                                <img src="/images/signup2.jfif" alt="Doctor" className="w-full h-full object-cover" />
+                            </div>
+
+                            {/* Heading */}
+                            <h2 className="text-2xl font-bold text-center mb-3">Need Help?</h2>
+                            <p className="text-base text-white/90 text-center mb-8">We're here to help you recover your account</p>
+
+                            {/* Feature List */}
+                            <div className="space-y-6 text-left w-full max-w-sm mx-auto">
+                                {/* Feature 1 */}
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p className="text-base font-semibold">24/7 Support</p>
+                                        <p className="text-sm text-white/80">Our team is always ready to help</p>
+                                    </div>
+                                </div>
+
+                                {/* Feature 2 */}
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p className="text-base font-semibold">Quick Recovery</p>
+                                        <p className="text-sm text-white/80">Get a new reset link in minutes</p>
+                                    </div>
+                                </div>
+
+                                {/* Feature 3 */}
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.414-4.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p className="text-base font-semibold">Secure Process</p>
+                                        <p className="text-sm text-white/80">Your account safety is guaranteed</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -153,31 +277,85 @@ const ResetPassword = () => {
 
     if (message) {
         return (
-            <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-                <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="flex justify-center">
-                        <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                            <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
+            <div className="min-h-screen flex flex-wrap justify-center overflow-x-hidden">
+                {/* Left Side: Blue BG with White Success Card */}
+                <div className="w-full lg:w-1/2 min-w-[1024p] flex-none bg-blue-600 flex justify-end py-8">
+                    <div className="max-w-xl w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
+                        <div className="px-4 sm:px-6 lg:px-8 text-center">
+                            {/* Success Icon */}
+                            <div className="flex justify-center mb-6">
+                                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                                    <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <h2 className="text-2xl font-semibold text-gray-900 mb-2">Password Reset Successful</h2>
+                            <p className="text-gray-600 text-sm mb-6">{message}</p>
+
+                            <div className="space-y-4">
+                                <p className="text-sm text-gray-500">You will be redirected to login in a few seconds...</p>
+                                
+                                <Link
+                                    to="/login"
+                                    className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
+                                >
+                                    Go to Login Now
+                                </Link>
+                            </div>
                         </div>
                     </div>
-                    <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Password Reset Successful
-                    </h2>
                 </div>
 
-                <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-                        <div className="text-center">
-                            <p className="text-sm text-green-600 mb-6">{message}</p>
-                            <p className="text-sm text-gray-500 mb-4">You will be redirected to login in a few seconds...</p>
-                            <Link
-                                to="/login"
-                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                            >
-                                Go to Login Now
-                            </Link>
+                {/* Right Side: Info Card */}
+                <div className="w-full lg:w-1/2 min-w-[1024px] flex-none bg-gray-200 flex items-left py-8">
+                    <div className="bg-blue-600 text-white shadow-xl p-9 max-w-xl w-full min-h-[600px]">
+                        <div className="flex flex-col justify-center h-full">
+                            {/* Profile Image */}
+                            <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-white/30 shadow-lg mb-6 mx-auto">
+                                <img src="/images/signup2.jfif" alt="Doctor" className="w-full h-full object-cover" />
+                            </div>
+
+                            {/* Heading */}
+                            <h2 className="text-2xl font-bold text-center mb-3">Welcome Back!</h2>
+                            <p className="text-base text-white/90 text-center mb-8">Your account is ready for your care journey</p>
+
+                            {/* Feature List */}
+                            <div className="space-y-6 text-left w-full max-w-sm mx-auto">
+                                {/* Feature 1 */}
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                        <img src="/images/SVG1.png" alt="Brain icon" className="w-5 h-5 object-contain" />
+                                    </div>
+                                    <div>
+                                        <p className="text-base font-semibold">Continue Your Care</p>
+                                        <p className="text-sm text-white/80">Access your personalized treatment plan</p>
+                                    </div>
+                                </div>
+
+                                {/* Feature 2 */}
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                        <img src="/images/SVG 2.png" alt="Brain icon" className="w-5 h-5 object-contain" />
+                                    </div>
+                                    <div>
+                                        <p className="text-base font-semibold">Secure Account</p>
+                                        <p className="text-sm text-white/80">Your new password is safely encrypted</p>
+                                    </div>
+                                </div>
+
+                                {/* Feature 3 */}
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                        <img src="/images/SVG 3.png" alt="Brain icon" className="w-5 h-5 object-contain" />
+                                    </div>
+                                    <div>
+                                        <p className="text-base font-semibold">Professional Support</p>
+                                        <p className="text-sm text-white/80">Connect with healthcare experts</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -186,46 +364,39 @@ const ResetPassword = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-            <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="flex justify-center">
-                    <img
-                        className="h-12 w-auto"
-                        src="/images/SVG.svg"
-                        alt="ADHD Rapid Care"
-                    />
-                </div>
-                <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                    Reset your password
-                </h2>
-                <p className="mt-2 text-center text-sm text-gray-600">
-                    For account: <span className="font-medium">{userEmail}</span>
-                </p>
-            </div>
+        <div className="min-h-screen flex flex-wrap justify-center overflow-x-hidden">
+            {/* Left Side: Blue BG with White Reset Password Card */}
+            <div className="w-full lg:w-1/2 min-w-[1024p] flex-none bg-blue-600 flex justify-end py-8">
+                <form
+                    onSubmit={handleSubmit}
+                    className="max-w-xl w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]"
+                >
+                    <div className="px-4 sm:px-6 lg:px-8">
+                        <h2 className="text-2xl font-semibold text-gray-900 mb-2 text-center">Reset your password</h2>
+                        <p className="text-gray-600 text-sm mb-6 text-center">
+                            For account: <span className="font-medium text-gray-900">{userEmail}</span>
+                        </p>
 
-            <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-                    {error && (
-                        <div className="mb-4 p-4 rounded-md bg-red-50 border border-red-200">
-                            <p className="text-sm text-red-800">{error}</p>
-                        </div>
-                    )}
+                        {/* Error Display */}
+                        {error && (
+                            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
+                                <p className="text-sm text-red-600">{error}</p>
+                            </div>
+                        )}
 
-                    <form className="space-y-6" onSubmit={handleSubmit}>
-                        <div>
-                            <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">
-                                New Password
-                            </label>
-                            <div className="mt-1 relative">
+                        {/* New Password Input */}
+                        <div className="mt-4">
+                            <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                            <div className="relative">
                                 <input
-                                    id="newPassword"
-                                    name="newPassword"
                                     type={showPassword ? "text" : "password"}
-                                    required
+                                    name="newPassword"
+                                    id="newPassword"
+                                    placeholder="Enter new password (min. 6 characters)"
                                     value={formData.newPassword}
                                     onChange={handleChange}
-                                    className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                                    placeholder="Enter new password (min. 6 characters)"
+                                    required
+                                    className="w-full px-3 py-2.5 pr-10 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                                 />
                                 <button
                                     type="button"
@@ -246,20 +417,19 @@ const ResetPassword = () => {
                             </div>
                         </div>
 
-                        <div>
-                            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                                Confirm New Password
-                            </label>
-                            <div className="mt-1 relative">
+                        {/* Confirm Password Input */}
+                        <div className="mt-4">
+                            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                            <div className="relative">
                                 <input
-                                    id="confirmPassword"
-                                    name="confirmPassword"
                                     type={showConfirmPassword ? "text" : "password"}
-                                    required
+                                    name="confirmPassword"
+                                    id="confirmPassword"
+                                    placeholder="Confirm your new password"
                                     value={formData.confirmPassword}
                                     onChange={handleChange}
-                                    className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                                    placeholder="Confirm your new password"
+                                    required
+                                    className="w-full px-3 py-2.5 pr-10 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                                 />
                                 <button
                                     type="button"
@@ -280,11 +450,11 @@ const ResetPassword = () => {
                             </div>
                         </div>
 
-                        <div>
+                        <div className="w-full pt-6">
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {loading ? (
                                     <>
@@ -300,15 +470,69 @@ const ResetPassword = () => {
                             </button>
                         </div>
 
-                        <div className="text-center">
-                            <Link
-                                to="/login"
-                                className="text-sm text-blue-600 hover:text-blue-500 font-medium"
-                            >
-                                Back to Login
-                            </Link>
+                        <p className="text-center text-sm mt-4 text-gray-600">
+                            Remember your password?{' '}
+                            <Link to="/login" className="text-blue-600 hover:underline font-medium">Back to Login</Link>
+                        </p>
+                    </div>
+                </form>
+            </div>
+
+            {/* Right Side: Info Card */}
+            <div className="w-full lg:w-1/2 min-w-[1024px] flex-none bg-gray-200 flex items-left py-8">
+                <div className="bg-blue-600 text-white shadow-xl p-9 max-w-xl w-full min-h-[600px]">
+                    <div className="flex flex-col justify-center h-full">
+                        {/* Profile Image */}
+                        <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-white/30 shadow-lg mb-6 mx-auto">
+                            <img src="/images/signup2.jfif" alt="Doctor" className="w-full h-full object-cover" />
                         </div>
-                    </form>
+
+                        {/* Heading */}
+                        <h2 className="text-2xl font-bold text-center mb-3">Secure Password Reset</h2>
+                        <p className="text-base text-white/90 text-center mb-8">Create a strong new password for your account</p>
+
+                        {/* Feature List */}
+                        <div className="space-y-6 text-left w-full max-w-sm mx-auto">
+                            {/* Feature 1 */}
+                            <div className="flex items-start space-x-4">
+                                <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="text-base font-semibold">Strong Encryption</p>
+                                    <p className="text-sm text-white/80">Your password is protected with advanced security</p>
+                                </div>
+                            </div>
+
+                            {/* Feature 2 */}
+                            <div className="flex items-start space-x-4">
+                                <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="text-base font-semibold">Verified Process</p>
+                                    <p className="text-sm text-white/80">Secure and authenticated password change</p>
+                                </div>
+                            </div>
+
+                            {/* Feature 3 */}
+                            <div className="flex items-start space-x-4">
+                                <div className="w-10 h-10 bg-blue-500 backdrop-blur-md rounded-md flex items-center justify-center">
+                                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="text-base font-semibold">Instant Access</p>
+                                    <p className="text-sm text-white/80">Immediate login with your new password</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
