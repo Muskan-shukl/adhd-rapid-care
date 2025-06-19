@@ -76,6 +76,21 @@ export const authAPI = {
     
     return res.data;
   },
+
+  forgotPassword: async (email) => {
+    const res = await axiosInstance.post('/users/forgot-password', { email });
+    return res.data;
+  },
+
+  verifyResetToken: async (token) => {
+    const res = await axiosInstance.post('/users/verify-reset-token', { token });
+    return res.data;
+  },
+
+  resetPassword: async (token, newPassword) => {
+    const res = await axiosInstance.post('/users/reset-password', { token, newPassword });
+    return res.data;
+  },
 };
 
 // User Management APIs

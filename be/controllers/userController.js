@@ -1,7 +1,132 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
+const nodemailer = require("nodemailer");
 const User = require("../models/user");
+
+// Configure email transporter
+const createEmailTransporter = () => {
+    // For development/testing - use Gmail or any SMTP service
+    // In production, use proper email service like SendGrid, AWS SES, etc.
+    
+    console.log('📧 Email Configuration Check:');
+    console.log('EMAIL_USER:', process.env.EMAIL_USER ? '✅ Set' : '❌ Not set');
+    console.log('EMAIL_PASS:', process.env.EMAIL_PASS ? '✅ Set' : '❌ Not set');
+    
+    // If no email credentials are provided, use Ethereal for testing
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        console.log('⚠️  No email credentials found. Creating test account with Ethereal...');
+        
+        // For testing without real email credentials
+        return nodemailer.createTransport({
+            host: 'smtp.ethereal.email',
+            port: 587,
+            auth: {
+                user: 'ethereal.user@ethereal.email',
+                pass: 'ethereal.pass'
+            }
+        });
+    }
+    
+    const transporter = nodemailer.createTransport({
+        service: 'gmail', // You can change this to your email service
+        auth: {
+            user: process.env.EMAIL_USER || 'your-email@gmail.com', // Your email
+            pass: process.env.EMAIL_PASS || 'your-app-password' // Your app password
+        }
+    });
+    
+    return transporter;
+};
+
+// Send password reset email
+const sendPasswordResetEmail = async (email, resetToken) => {
+    try {
+        console.log('🚀 Attempting to send password reset email to:', email);
+        
+        const transporter = createEmailTransporter();
+        
+        // Test the transporter connection
+        console.log('🔗 Testing email connection...');
+        await transporter.verify();
+        console.log('✅ Email transporter verified successfully');
+        
+        // Create reset URL - adjust the domain as needed
+        const resetURL = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/reset-password?token=${resetToken}`;
+        console.log('🔗 Reset URL:', resetURL);
+        
+        const mailOptions = {
+            from: process.env.EMAIL_FROM || process.env.EMAIL_USER || 'ADHD Rapid Care <noreply@adhdrapidcare.com>',
+            to: email,
+            subject: 'Password Reset Request - ADHD Rapid Care',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                    <div style="background-color: #2563eb; padding: 20px; text-align: center;">
+                        <h1 style="color: white; margin: 0;">ADHD Rapid Care</h1>
+                    </div>
+                    
+                    <div style="padding: 30px; background-color: #f9fafb;">
+                        <h2 style="color: #1f2937; margin-bottom: 20px;">Password Reset Request</h2>
+                        
+                        <p style="color: #4b5563; margin-bottom: 20px;">
+                            Hello,
+                        </p>
+                        
+                        <p style="color: #4b5563; margin-bottom: 20px;">
+                            We received a request to reset the password for your ADHD Rapid Care account 
+                            associated with <strong>${email}</strong>.
+                        </p>
+                        
+                        <p style="color: #4b5563; margin-bottom: 30px;">
+                            Click the button below to reset your password. This link will expire in 10 minutes.
+                        </p>
+                        
+                        <div style="text-align: center; margin: 30px 0;">
+                            <a href="${resetURL}" 
+                               style="background-color: #2563eb; color: white; padding: 12px 30px; 
+                                      text-decoration: none; border-radius: 6px; font-weight: bold;
+                                      display: inline-block;">
+                                Reset My Password
+                            </a>
+                        </div>
+                        
+                        <p style="color: #6b7280; font-size: 14px; margin-top: 30px;">
+                            If you didn't request this password reset, please ignore this email. 
+                            Your password will remain unchanged.
+                        </p>
+                        
+                        <p style="color: #6b7280; font-size: 14px; margin-top: 15px;">
+                            If the button doesn't work, you can copy and paste this link into your browser:
+                            <br>
+                            <a href="${resetURL}" style="color: #2563eb; word-break: break-all;">${resetURL}</a>
+                        </p>
+                    </div>
+                    
+                    <div style="background-color: #e5e7eb; padding: 15px; text-align: center;">
+                        <p style="color: #6b7280; font-size: 12px; margin: 0;">
+                            © 2024 ADHD Rapid Care. All rights reserved.
+                        </p>
+                    </div>
+                </div>
+            `
+        };
+
+        console.log('📬 Sending email with options:', {
+            from: mailOptions.from,
+            to: mailOptions.to,
+            subject: mailOptions.subject
+        });
+
+        const result = await transporter.sendMail(mailOptions);
+        console.log('✅ Password reset email sent successfully:', result.messageId);
+        console.log('📧 Email info:', result);
+        return true;
+    } catch (error) {
+        console.error('❌ Email sending error:', error.message);
+        console.error('❌ Full error:', error);
+        return false;
+    }
+};
 
 // Generate Access Token (short-lived)
 const generateAccessToken = (userId, role) => {
@@ -434,15 +559,26 @@ exports.forgotPassword = async (req, res) => {
         
         await user.save();
 
-        // In a real application, you would send this token via email
-        // For now, we'll return it in the response (remove this in production)
-        res.status(200).json({
-            message: "Password reset token generated successfully",
-            emailExists: true,
-            email: user.email,
-            resetToken: resetToken, // Remove this in production - send via email instead
-            instructions: "Use this token with the reset password endpoint within 10 minutes"
-        });
+        // Send password reset email
+        const emailSent = await sendPasswordResetEmail(user.email, resetToken);
+        
+        if (emailSent) {
+            res.status(200).json({
+                message: "Password reset instructions have been sent to your email address",
+                emailExists: true,
+                email: user.email
+            });
+        } else {
+            // If email fails, still provide the token for development
+            console.log('Email failed to send, providing token for development:', resetToken);
+            res.status(200).json({
+                message: "Password reset token generated. Email service unavailable - use token below for testing",
+                emailExists: true,
+                email: user.email,
+                resetToken: resetToken, // Only for development when email fails
+                instructions: "Use this token with the reset password endpoint within 10 minutes"
+            });
+        }
 
     } catch (error) {
         console.error("Forgot password error:", error);
@@ -574,6 +710,62 @@ exports.checkEmailExists = async (req, res) => {
     } catch (error) {
         console.error("Check email exists error:", error);
         res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Test email functionality
+exports.testEmail = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: "Email is required for testing" });
+        }
+
+        console.log('🧪 Testing email functionality...');
+        
+        // Test transporter connection
+        try {
+            const transporter = createEmailTransporter();
+            await transporter.verify();
+            console.log('✅ Email transporter connection successful');
+        } catch (error) {
+            console.error('❌ Email transporter verification failed:', error);
+            return res.status(500).json({
+                message: "Email configuration failed",
+                error: error.message,
+                suggestions: [
+                    "Check your EMAIL_USER and EMAIL_PASS environment variables",
+                    "Make sure you're using an App Password for Gmail (not your regular password)",
+                    "Verify that 2-factor authentication is enabled for Gmail",
+                    "Check if 'Less secure app access' is enabled (if not using App Password)"
+                ]
+            });
+        }
+
+        // Send test email
+        const testEmailSent = await sendPasswordResetEmail(email, 'test-token-12345');
+        
+        if (testEmailSent) {
+            res.status(200).json({
+                message: "Test email sent successfully! Check your inbox.",
+                email: email,
+                success: true
+            });
+        } else {
+            res.status(500).json({
+                message: "Test email failed to send. Check server logs for details.",
+                email: email,
+                success: false
+            });
+        }
+
+    } catch (error) {
+        console.error("Test email error:", error);
+        res.status(500).json({ 
+            message: "Server error during email test",
+            error: error.message 
+        });
     }
 };
 

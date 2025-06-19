@@ -105,6 +105,16 @@ const Login = () => {
               />
             </div>
 
+            {/* Forgot Password Link */}
+            <div className="mt-3 text-right">
+              <Link 
+                to="/forgot-password" 
+                className="text-sm text-blue-600 hover:text-blue-500 font-medium"
+              >
+                Forgot Password?
+              </Link>
+            </div>
+
             <div className="w-full pt-2">
               <button
                 type="submit"

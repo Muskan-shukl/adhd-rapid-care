@@ -12,7 +12,8 @@ const {
     forgotPassword,
     resetPassword,
     verifyResetToken,
-    checkEmailExists
+    checkEmailExists,
+    testEmail
 } = require("../controllers/userController");
 const { protect } = require("../middlewares/authMiddleware");
 
@@ -27,6 +28,7 @@ router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 router.post("/verify-reset-token", verifyResetToken);
 router.post("/check-email", checkEmailExists);
+router.post("/test-email", testEmail);
 
 // User management routes (protected)
 router.get("/", protect, getAllUsers);
