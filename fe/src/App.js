@@ -14,6 +14,7 @@ import PatientRoutes from './routes/PatientRoutes';
 import PsychiatristRoutes from './routes/PsychiatristRoutes';
 import NurseRoutes from './routes/NurseRoutes';
 import AdminRoutes from './routes/AdminRoutes';
+import DoctorList from './pages/DoctorList';
 
 import './App.css';
 
@@ -28,6 +29,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path='/doctor_list' element={<DoctorList />}/>
 
           {/* Other role-based nested routes */}
           <Route path="/*" element={<PatientRoutes />} />
