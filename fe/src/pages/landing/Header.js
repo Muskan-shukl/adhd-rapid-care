@@ -38,25 +38,25 @@ const Header = () => {
           {/* Navigation Links */}
           <div className="hidden md:flex items-center space-x-6 absolute left-1/2 transform -translate-x-1/2">
             <a
-              href="#"
+              href="#services"
               className="text-gray-800 hover:text-[#045484] text-lg font-medium"
             >
               Services
             </a>
             <a
-              href="#"
+              href="#about"
               className="text-gray-800 hover:text-[#045484] text-lg font-medium"
             >
               About
             </a>
             <a
-              href="#"
+              href="#pricing"
               className="text-gray-800 hover:text-[#045484] text-lg font-medium"
             >
               Pricing
             </a>
             <a
-              href="#"
+              href="#contact"
               className="text-gray-800 hover:text-[#045484] text-lg font-medium"
             >
               Contact

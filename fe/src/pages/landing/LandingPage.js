@@ -1,6 +1,14 @@
 import React from "react";
 import Header from "./Header";
-import { BsClock, BsCurrencyDollar, BsAward } from "react-icons/bs";
+import Footer from "./Footer";
+import {
+  BsClock,
+  BsCurrencyDollar,
+  BsAward,
+  BsCalendarEvent,
+  BsTelephone,
+  BsEnvelope,
+} from "react-icons/bs";
 
 const LandingPage = () => {
   return (
@@ -62,13 +70,13 @@ const LandingPage = () => {
           >
             Book Your Assessment Today
           </button>
-          <button className="bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 font-semibold px-6 py-3 rounded-lg shadow transition duration-200">
+          <button className="bg-white border border-gray-300 hover:bg-[#045484] hover:text-white text-gray-700 font-semibold px-6 py-3 rounded-lg shadow transition duration-200">
             Learn More
           </button>
         </div>
       </div>
 
-      <section className="py-20">
+      <section id="services" className="py-20">
         <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-4xl font-semibold text-gray-900 sm:text-5xl">
@@ -148,7 +156,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      <section className="py-20">
+      <section id="pricing" className="py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl font-semibold text-gray-900 sm:text-5xl">
             Complete Package - $1,399
@@ -315,7 +323,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      <section className="py-20 bg-white">
+      <section id="about" className="py-20 bg-white">
         <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <div className="text-left">
@@ -359,7 +367,7 @@ const LandingPage = () => {
                 <h3 className="text-xl font-semibold text-gray-900">
                   Current Leadership Positions
                 </h3>
-                <ul className="mt-4 space-y-2 text-gray-600 list-disc list-inside">
+                <ul className="mt-4 space-y-2 text-gray-600 list-disc list-inside text-sm">
                   <li>
                     Consultant Forensic Physician, Department of Paediatrics,
                     The University of Melbourne
@@ -378,18 +386,238 @@ const LandingPage = () => {
             </div>
 
             <div>
-              <img
-                src="https://wzlralxs.manus.space/assets/professor_gall_enhanced-xNSAAKeL.jpg"
-                alt="Professor John AM Gall"
-                className="rounded-2xl shadow-xl w-full"
-              />
-              <div className="flex justify-between items-center mt-4">
-                <p className="text-gray-500">ADHDRapidCare Clinic Director</p>
-                <div className="bg-[#045484] text-white text-center text-sm font-semibold px-4 py-2 rounded-lg shadow-md">
-                  <p>International</p>
-                  <p>Medical Expert</p>
+              <div className="relative">
+                <img
+                  src="https://wzlralxs.manus.space/assets/professor_gall_enhanced-xNSAAKeL.jpg"
+                  alt="Professor John AM Gall"
+                  className="rounded-2xl shadow-xl w-full"
+                />
+                <div className="absolute bottom-[-35px] right-[-15px]">
+                  <div className="bg-[#045484] text-white text-center text-sm font-semibold px-4 py-4 rounded-lg shadow-md">
+                    <p>International</p>
+                    <p className="font-light">Medical Expert</p>
+                  </div>
                 </div>
               </div>
+              <p className="text-gray-500 mt-2 text-center">
+                ADHDRapidCare Clinic Director
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-4xl font-semibold text-gray-900 sm:text-5xl">
+              AI-Supported Clinical Workflow
+            </h2>
+            <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
+              Our smart diagnostic technology enhances traditional assessment
+              methods without replacing the essential human expertise of our
+              qualified psychiatrists
+            </p>
+          </div>
+          <div className="mt-16 grid md:grid-cols-3 gap-8">
+            <div className="bg-white rounded-2xl p-8 border border-gray-200">
+              <div className="flex-shrink-0">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-12 w-12 text-[#045484]"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+                  <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
+                  <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" />
+                  <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" />
+                  <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" />
+                  <path d="M3.477 10.896a4 4 0 0 1 .585-.396" />
+                  <path d="M19.938 10.5a4 4 0 0 1 .585.396" />
+                  <path d="M6 18a4 4 0 0 1-1.967-.516" />
+                  <path d="M19.967 17.484A4 4 0 0 1 18 18" />
+                </svg>
+              </div>
+              <h3 className="mt-6 text-base font-semibold text-gray-900">
+                Comprehensive Pre-Assessment Using Validated Tools
+              </h3>
+              <p className="mt-4 text-sm text-gray-500">
+                Advanced algorithms guide patients through evidence-based
+                assessment questionnaires, ensuring complete and accurate data
+                collection while reducing assessment time.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl  p-8 border border-gray-200">
+              <div className="flex-shrink-0">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-12 w-12 text-[#045484]"
+                  aria-hidden="true"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <path d="M16 3.128a4 4 0 0 1 0 7.744"></path>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <h3 className="mt-6 text-base font-semibold text-gray-900">
+                Diagnosis Confirmed Via One-on-One Consultation
+              </h3>
+              <p className="mt-4 text-sm text-gray-500">
+                Every diagnosis is confirmed through direct consultation with a
+                qualified psychiatrist who reviews all assessment data and
+                conducts a thorough clinical evaluation.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-8 border border-gray-200">
+              <div className="flex-shrink-0">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-12 w-12 text-[#045484]"
+                  aria-hidden="true"
+                >
+                  <path d="M21.801 10A10 10 0 1 1 17 3.335"></path>
+                  <path d="m9 11 3 3L22 4"></path>
+                </svg>
+              </div>
+              <h3 className="mt-6 text-base font-semibold text-gray-900">
+                Treatment Recommendations and Prescribing Advice
+              </h3>
+              <p className="mt-4 text-sm text-gray-500">
+                Where appropriate, our psychiatrists provide detailed treatment
+                recommendations and prescribing guidance based on current
+                medical guidelines and best practices.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-semibold text-gray-900 sm:text-5xl">
+              Medical Compliance & Professional Standards
+            </h2>
+          </div>
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="bg-white rounded-2xl p-8 shadow-lg border border-gray-200 text-center">
+              <h3 className="text-base font-semibold text-gray-900">
+                Professional Standards
+              </h3>
+              <p className="mt-4 text-gray-600 text-sm">
+                All medical consultations are conducted by psychiatrists
+                registered with AHPRA (Australian Health Practitioner Regulation
+                Agency) or GMC (General Medical Council). Diagnosis and
+                treatment are provided in accordance with state and national
+                medical guidelines.
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl p-8 shadow-lg border border-gray-200 text-center">
+              <h3 className="text-base font-semibold text-gray-900">
+                Privacy & Security
+              </h3>
+              <p className="mt-4 text-gray-600 text-xs">
+                Patient information is protected according to HIPAA standards
+                with end-to-end encryption for all communications. Our secure
+                platform ensures complete confidentiality throughout the
+                assessment process.
+              </p>
+            </div>
+          </div>
+          <div className="mt-12 bg-gray-100/70 p-4 rounded-lg">
+            <p className="text-gray-700 text-center text-sm">
+              Please note: Our services are privately billed and not eligible
+              for Medicare rebates or private health insurance claims.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" className="py-20 bg-gray-50">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-4xl font-semibold text-gray-900 sm:text-5xl">
+              Get Started Today
+            </h2>
+            <p className="mt-4 text-lg text-gray-600">
+              Ready to begin your ADHD assessment journey?
+            </p>
+          </div>
+          <div className="mt-16 grid md:grid-cols-3 gap-8">
+            {/* Online Booking Card */}
+            <div className="bg-white rounded-2xl p-8  border border-gray-200 text-center flex flex-col">
+              <BsCalendarEvent className="text-4xl text-[#045484] mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-gray-800">
+                Online Booking
+              </h3>
+              <p className="mt-2 text-gray-600 flex-grow text-sm">
+                Available 24/7 through our secure booking platform
+              </p>
+              <button
+                className="mt-6 w-full text-white font-semibold px-6 py-3 rounded-lg shadow transition duration-200"
+                style={{
+                  background: "linear-gradient(135deg, #2e86ab, #48cae4)",
+                }}
+              >
+                Book Now
+              </button>
+            </div>
+
+            {/* Phone Consultation Card */}
+            <div className="bg-white rounded-2xl p-8  border border-gray-200 text-center flex flex-col">
+              <BsTelephone className="text-4xl text-[#045484] mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-gray-800">
+                Phone Consultation
+              </h3>
+              <p className="mt-2 text-gray-600 flex-grow text-sm">
+                1-800-ADHD-CARE
+                <br />
+                (1-800-234-3227)
+              </p>
+              <button className="mt-6 w-full bg-white border border-gray-300 hover:bg-[#045484] hover:text-white text-gray-700  font-semibold px-6 py-3 rounded-lg shadow transition duration-200">
+                Call Now
+              </button>
+            </div>
+
+            {/* Email Support Card */}
+            <div className="bg-white rounded-2xl p-8  border border-gray-200 text-center flex flex-col">
+              <BsEnvelope className="text-4xl text-[#045484] mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-gray-800">
+                Email Support
+              </h3>
+              <p className="mt-2 text-gray-600 flex-grow text-sm">
+                info@adhdrapidcare.com
+              </p>
+              <button className="mt-6 w-full bg-white border border-gray-300 hover:bg-[#045484] hover:text-white text-gray-700 font-semibold px-6 py-3 rounded-lg shadow transition duration-200">
+                Send Email
+              </button>
             </div>
           </div>
         </div>
@@ -404,6 +632,7 @@ const LandingPage = () => {
           zIndex: 0,
         }}
       />
+      <Footer />
     </div>
   );
 };
