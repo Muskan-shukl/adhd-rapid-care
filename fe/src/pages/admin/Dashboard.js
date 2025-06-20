@@ -38,6 +38,7 @@ const AdminDashboard = () => {
   const [showNurseModal, setShowNurseModal] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [formData, setFormData] = useState({
+    name:'',
     email: '',
     password: '',
     confirmPassword: '',
@@ -75,6 +76,7 @@ const AdminDashboard = () => {
 
     try {
       await authAPI.register(
+        formData.name,
         formData.email,
         formData.password,
         role,
@@ -85,6 +87,7 @@ const AdminDashboard = () => {
       
       // Reset form
       setFormData({
+        name:'',
         email: '',
         password: '',
         confirmPassword: '',
@@ -687,7 +690,19 @@ const AdminDashboard = () => {
               </div>
 
               {/* Form */}
-              <form onSubmit={(e) => handleSubmit(e, 'psychiatrist')} className="px-6 py-5 space-y-5">
+            <form onSubmit={(e) => handleSubmit(e, 'psychiatrist')} className="px-6 py-5 space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Enter Name <span className="text-red-500">*</span></label>
+                <input
+                  type="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Enter name"
+                />
+              </div>
                 {/* Email */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Email Address <span className="text-red-500">*</span></label>
@@ -847,7 +862,19 @@ const AdminDashboard = () => {
               </div>
 
               {/* Form */}
-              <form onSubmit={(e) => handleSubmit(e, 'nurse')} className="px-6 py-5 space-y-5">
+            <form onSubmit={(e) => handleSubmit(e, 'nurse')} className="px-6 py-5 space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Enter Name <span className="text-red-500">*</span></label>
+                <input
+                  type="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Enter name"
+                />
+              </div>
                 {/* Email */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Email Address <span className="text-red-500">*</span></label>

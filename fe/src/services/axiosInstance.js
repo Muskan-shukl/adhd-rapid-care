@@ -2,7 +2,7 @@ import axios from 'axios';
 import { tokenManager } from './tokenManager';
 
 const axiosInstance = axios.create({
-    baseURL: process.env.REACT_APP_API_BASE_URL || 'https://adhdrapidcare-be.algofolks.com/api',
+    baseURL: process.env.REACT_APP_API_BASE_URL || 'http://localhost:5000/api',
     headers: {
         'Content-Type': 'application/json',
     },
