@@ -40,89 +40,95 @@ const Settings = () => {
         {/* Account Info */}
 <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
   {/* Header */}
-  <h2 className="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
+  <h2 className="text-lg font-semibold text-gray-700 mb-6 flex items-center gap-2">
     <img
-      src="/images/SVG (8).svg" // Update this path
+      src="/images/SVG (8).svg"
       alt="Account Icon"
       className="w-5 h-5 object-contain"
     />
     Account Information
   </h2>
 
-  <div className="flex flex-col sm:flex-row items-start gap-6">
-    {/* Left column: Profile image + timezone icon */}
-    <div className="flex flex-col items-center gap-4">
-      {/* Profile Image */}
+  <div className="flex flex-col sm:flex-row items-stretch gap-6">
+    {/* Left column: Profile image and Upload icon */}
+    <div className="flex flex-col justify-between items-center sm:w-28 flex-shrink-0">
       <img
         src="https://randomuser.me/api/portraits/women/44.jpg"
         alt="Profile"
-        className="w-28 h-28 rounded-full object-cover border border-blue-200"
+        className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
       />
-
-     
+      
+      <label className="cursor-pointer mt-4 sm:mt-0">
+        <input type="file" className="hidden" />
+        <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+          </svg>
+        </div>
+      </label>
     </div>
 
     {/* Right column: Form Fields */}
-    <div className="flex-1 w-full space-y-4">
+    <div className="flex-1 w-full flex flex-col">
       {/* Full Name */}
-      <div>
+      <div className="mb-4">
         <label className="block text-sm text-gray-600 font-medium mb-1">Full Name</label>
         <input
           type="text"
           placeholder="Sarah Johnson"
           readOnly
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none"
         />
       </div>
 
       {/* Email Address */}
-      <div>
+      <div className="mb-4">
         <label className="block text-sm text-gray-600 font-medium mb-1">Email Address</label>
         <input
           type="email"
           placeholder="sarah.johnson@adhdcare.com"
           readOnly
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none"
         />
       </div>
+      
+      {/* Spacer to push content down */}
+      <div className="flex-grow"></div>
 
-      {/* Timezone + Button */}
-      <div className="flex flex-col sm:flex-row items-end sm:items-center justify-between gap-4">
+      {/* Timezone + Button at the bottom */}
+      <div className="flex items-end gap-4">
         {/* Timezone Dropdown */}
-        <div className="w-full">
+        <div className="flex-1">
           <label className="block text-sm text-gray-600 font-medium mb-1">Timezone</label>
           <div className="relative w-full">
-  <select
-    defaultValue="ET"
-    className="appearance-none w-full border border-gray-300 rounded-md px-4 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 pr-10"
-  >
-    <option value="ET">Eastern Time (ET)</option>
-    <option value="CT">Central Time (CT)</option>
-    <option value="PT">Pacific Time (PT)</option>
-  </select>
-
-  {/* Custom Dropdown Icon */}
-  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-    <svg
-      className="w-4 h-4 text-black"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      viewBox="0 0 24 24"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-    </svg>
-  </div>
-</div>
-
+            <select
+              defaultValue="ET"
+              className="appearance-none w-full border border-gray-200 rounded-md px-4 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 pr-10"
+            >
+              <option value="ET">Eastern Time (ET)</option>
+              <option value="CT">Central Time (CT)</option>
+              <option value="PT">Pacific Time (PT)</option>
+            </select>
+            {/* Custom Dropdown Icon */}
+            <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+              <svg
+                className="w-4 h-4 text-gray-500"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
         </div>
 
         {/* Change Password Button */}
-        <div>
-          <button className="bg-white text-blue-600 text-xs font-medium px-4 py-2 rounded-md border border-blue-500 transition mb-8 whitespace-nowrap">
-  Change Password
-</button>
-
+        <div className="flex-shrink-0 ">
+          <button className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm whitespace-nowrap">
+            Change Password
+          </button>
         </div>
       </div>
     </div>

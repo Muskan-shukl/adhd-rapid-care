@@ -63,6 +63,14 @@ const AdminUsers = () => {
     }
   };
 
+
+  const getUserDisplayName = (user) => {
+  if (user.name) return user.name;
+  if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`;
+  if (user.firstName) return user.firstName;
+  return user.email.split('@')[0]; // fallback to email username
+};
+
   // Fetch users data
   const fetchUsers = async (page = 1, filters = {}, isInitialLoad = false) => {
     try {
@@ -474,163 +482,168 @@ const AdminUsers = () => {
 
             {/* Mobile Card View */}
             {users.length > 0 && (
-              <div className="block md:hidden space-y-4">
-                {users.map((user, index) => {
-                  const userStatus = getUserStatus(user);
-                  return (
-                    <div key={user._id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
-                      <div className="flex items-start space-x-3">
-                        <img
-                          className="h-12 w-12 rounded-full object-cover border-2 border-gray-200 flex-shrink-0"
-                          src={getAvatar(user.email)}
-                          alt={user.email}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between mb-2">
-                            <h3 className="text-sm font-medium text-gray-900 truncate">{user.email.split('@')[0]}</h3>
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${userStatus.color === 'green'
-                                ? 'bg-green-100 text-green-800'
-                                : userStatus.color === 'yellow'
-                                  ? 'bg-yellow-100 text-yellow-800'
-                                  : 'bg-gray-100 text-gray-800'
-                              }`}>
-                              <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${userStatus.color === 'green'
-                                  ? 'bg-green-500'
-                                  : userStatus.color === 'yellow'
-                                    ? 'bg-yellow-500'
-                                    : 'bg-gray-500'
-                                }`}></div>
-                              {userStatus.status}
-                            </span>
-                          </div>
-                          <p className="text-sm text-gray-600 mb-2 break-words">{user.email}</p>
-                          <div className="flex items-center justify-between">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getRoleColor(user.role)}`}>
-                              {getRoleLabel(user.role)}
-                            </span>
-                            <div className="flex space-x-2">
-                              <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
-                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                  <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd" />
-                                </svg>
-                              </button>
-                              <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
-                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                                </svg>
-                              </button>
-                              <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
-                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
-                                </svg>
-                              </button>
-                            </div>
-                          </div>
-                          <p className="text-xs text-gray-500 mt-2">{formatDateTime(user.lastLogin)}</p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+  <div className="block md:hidden space-y-4">
+    {users.map((user, index) => {
+      const userStatus = getUserStatus(user);
+      return (
+        <div key={user._id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+          <div className="flex items-start space-x-3">
+            <img
+              className="h-12 w-12 rounded-full object-cover border-2 border-gray-200 flex-shrink-0"
+              src={getAvatar(user.email)}
+              alt={getUserDisplayName(user)}
+            />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-medium text-gray-900 truncate">
+                  {getUserDisplayName(user)}
+                </h3>
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${userStatus.color === 'green'
+                    ? 'bg-green-100 text-green-800'
+                    : userStatus.color === 'yellow'
+                      ? 'bg-yellow-100 text-yellow-800'
+                      : 'bg-gray-100 text-gray-800'
+                  }`}>
+                  <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${userStatus.color === 'green'
+                      ? 'bg-green-500'
+                      : userStatus.color === 'yellow'
+                        ? 'bg-yellow-500'
+                        : 'bg-gray-500'
+                    }`}></div>
+                  {userStatus.status}
+                </span>
               </div>
-            )}
+              <p className="text-sm text-gray-600 mb-2 break-words">{user.email}</p>
+              <div className="flex items-center justify-between">
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getRoleColor(user.role)}`}>
+                  {getRoleLabel(user.role)}
+                </span>
+                <div className="flex space-x-2">
+                  <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                  <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                    </svg>
+                  </button>
+                  <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">{formatDateTime(user.lastLogin)}</p>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+)}
 
             {/* Desktop Table View */}
             {users.length > 0 && (
-              <div className="hidden md:block">
-                <div className="space-y-1">
-                  {/* Table Header */}
-                  <div className="py-4">
-                    <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
-                      <div className="col-span-3 text-left">User</div>
-                      <div className="col-span-2 text-left">Role</div>
-                      <div className="col-span-2 text-left">Status</div>
-                      <div className="col-span-3 text-left">Last Login</div>
-                      <div className="col-span-2 text-left">Actions</div>
+  <div className="hidden md:block">
+    <div className="space-y-1">
+      {/* Table Header */}
+      <div className="py-4">
+        <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
+          <div className="col-span-3 text-left">User</div>
+          <div className="col-span-2 text-left">Role</div>
+          <div className="col-span-2 text-left">Status</div>
+          <div className="col-span-3 text-left">Last Login</div>
+          <div className="col-span-2 text-left">Actions</div>
+        </div>
+      </div>
+
+      {/* Table Rows */}
+      <div className="space-y-2">
+        {users.map((user, index) => {
+          const userStatus = getUserStatus(user);
+          return (
+            <div
+              key={user._id}
+              className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+            >
+              <div className="grid grid-cols-12 gap-4 px-4 py-4">
+                {/* User Info */}
+                <div className="col-span-3 flex items-center">
+                  <img
+                    className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
+                    src={getAvatar(user.email)}
+                    alt={getUserDisplayName(user)}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium text-sm text-gray-900">
+                      {getUserDisplayName(user)}
                     </div>
-                  </div>
-
-                  {/* Table Rows */}
-                  <div className="space-y-2">
-                    {users.map((user, index) => {
-                      const userStatus = getUserStatus(user);
-                      return (
-                        <div
-                          key={user._id}
-                          className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
-                        >
-                          <div className="grid grid-cols-12 gap-4 px-4 py-4">
-                            {/* User Info */}
-                            <div className="col-span-3 flex items-center">
-                              <img
-                                className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
-                                src={getAvatar(user.email)}
-                                alt={user.email}
-                              />
-                              <div className="min-w-0 flex-1">
-                                <div className="font-medium text-sm text-gray-900">{user.email.split('@')[0]}</div>
-                                <div className="text-xs text-gray-500 break-words">{user.email}</div>
-                              </div>
-                            </div>
-
-                            {/* Role */}
-                            <div className="col-span-2">
-                              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
-                                {getRoleLabel(user.role)}
-                              </span>
-                            </div>
-
-                            {/* Status */}
-                            <div className="col-span-2">
-                              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${userStatus.color === 'green'
-                                  ? 'bg-green-100 text-green-800'
-                                  : userStatus.color === 'yellow'
-                                    ? 'bg-yellow-100 text-yellow-800'
-                                    : 'bg-gray-100 text-gray-800'
-                                }`}>
-                                <div className={`w-1.5 h-1.5 rounded-full mr-2 ${userStatus.color === 'green'
-                                    ? 'bg-green-500'
-                                    : userStatus.color === 'yellow'
-                                      ? 'bg-yellow-500'
-                                      : 'bg-gray-500'
-                                  }`} />
-                                {userStatus.status}
-                              </span>
-                            </div>
-
-                            {/* Last Login */}
-                            <div className="col-span-3 text-sm text-gray-600">
-                              {formatDateTime(user.lastLogin)}
-                            </div>
-
-                            {/* Actions */}
-                            <div className="col-span-2 flex items-center justify-start space-x-1">
-                              <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                  <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd" />
-                                </svg>
-                              </button>
-                              <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                                </svg>
-                              </button>
-                              <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
-                                </svg>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
+                    <div className="text-xs text-gray-500 break-words">{user.email}</div>
                   </div>
                 </div>
+
+                {/* Role */}
+                <div className="col-span-2">
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
+                    {getRoleLabel(user.role)}
+                  </span>
+                </div>
+
+                {/* Status */}
+                <div className="col-span-2">
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${userStatus.color === 'green'
+                      ? 'bg-green-100 text-green-800'
+                      : userStatus.color === 'yellow'
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-gray-100 text-gray-800'
+                    }`}>
+                    <div className={`w-1.5 h-1.5 rounded-full mr-2 ${userStatus.color === 'green'
+                        ? 'bg-green-500'
+                        : userStatus.color === 'yellow'
+                          ? 'bg-yellow-500'
+                          : 'bg-gray-500'
+                      }`} />
+                    {userStatus.status}
+                  </span>
+                </div>
+
+                {/* Last Login */}
+                <div className="col-span-3 text-sm text-gray-600">
+                  {formatDateTime(user.lastLogin)}
+                </div>
+
+                {/* Actions */}
+                <div className="col-span-2 flex items-center justify-start space-x-1">
+                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                    </svg>
+                  </button>
+                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                    </svg>
+                  </button>
+                </div>
               </div>
-            )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+)}
+
 
             {/* Pagination */}
             {users.length > 0 && (

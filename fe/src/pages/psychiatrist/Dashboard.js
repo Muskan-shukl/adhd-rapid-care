@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Layout from './Layout';
 
 const PsychiatristDashboard = () => {
+  const doctorName = "Dr. Emily Smith"
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
   // Mock data
@@ -46,10 +47,10 @@ const PsychiatristDashboard = () => {
   return (
     <Layout>
       {/* Welcome Header */}
-      <div className="mb-8">
-        <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-gray-900">Welcome back, Dr Smith</h1>
-          <p className="text-gray-600">Monday, Jan 15, 2024</p>
+    
+        <div className=" mb-8">
+          <h1 className="text-2xl font-semibold text-gray-900 ">  Welcome back, {doctorName}</h1>
+          <p className="text-gray-600 mt-2">Monday, 20 june, 2025</p>
         </div>
         
         {/* Stats Cards */}
@@ -110,7 +111,7 @@ const PsychiatristDashboard = () => {
             </div>
           </div>
         </div>
-      </div>
+    
 
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
         {/* Left Side - Today's Schedule */}
