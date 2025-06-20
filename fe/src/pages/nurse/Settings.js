@@ -51,22 +51,34 @@ const Settings = () => {
 
   <div className="flex flex-col sm:flex-row items-stretch gap-6">
     {/* Left column: Profile image and Upload icon */}
-    <div className="flex flex-col justify-between items-center sm:w-28 flex-shrink-0">
-      <img
-        src="https://randomuser.me/api/portraits/women/44.jpg"
-        alt="Profile"
-        className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
-      />
-      
-      <label className="cursor-pointer  mb-12">
-        <input type="file" className="hidden" />
-        <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-          </svg>
-        </div>
-      </label>
+  <div className="flex flex-col items-center sm:w-28 flex-shrink-0">
+  <img
+    src="https://randomuser.me/api/portraits/women/44.jpg"
+    alt="Profile"
+    className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
+  />
+
+  <label className="cursor-pointer mt-4">
+    <input type="file" className="hidden" />
+    <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
+      <svg
+        className="w-6 h-6"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+        ></path>
+      </svg>
     </div>
+  </label>
+</div>
+
 
     {/* Right column: Form Fields */}
     <div className="flex-1 w-full flex flex-col">
