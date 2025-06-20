@@ -4,6 +4,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import LandingPage from './pages/landing/LandingPage';
 
 // Coming Soon Component
 import ComingSoon from './components/ComingSoon';
@@ -22,29 +23,32 @@ function App() {
       <div className="App ">
         <Routes>
           {/* Auth Routes */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          
-          
-          
+
           {/* Other role-based nested routes */}
           <Route path="/*" element={<PatientRoutes />} />
           <Route path="/psy/*" element={<PsychiatristRoutes />} />
           <Route path="/nurse/*" element={<NurseRoutes />} />
           <Route path="/admin/*" element={<AdminRoutes />} />
-          
+
           {/* Logout Route */}
           <Route path="/logout" element={<Navigate to="/login" replace />} />
-          
+
           {/* Catch-all route for any unmatched paths */}
-          <Route path="*" element={<ComingSoon 
-            title="Page Not Found"
-            subtitle="This page doesn't exist yet"
-            description="The page you're looking for is either under development or doesn't exist. Please check the URL or navigate back to a valid section."
-          />} />
+          <Route
+            path="*"
+            element={
+              <ComingSoon
+                title="Page Not Found"
+                subtitle="This page doesn't exist yet"
+                description="The page you're looking for is either under development or doesn't exist. Please check the URL or navigate back to a valid section."
+              />
+            }
+          />
         </Routes>
       </div>
     </Router>
