@@ -150,11 +150,21 @@ const generateRefreshToken = (userId) => {
 exports.registerUser = async (req, res) => {
     try {
         console.log("✅ req.body:", req.body);
-        const { email, password, role, timezone } = req.body;
+        const {name, email, password, role, timezone } = req.body;
 
         
-        if (!email || !password) {
-            return res.status(400).json({ message: "Email and password are required." });
+        if (!name || !email || !password) {
+            return res.status(400).json({ message: "Name, email and password are required." });
+        }
+
+        // Validate role
+        const validRoles = ['patient', 'psychiatrist', 'nurse', 'admin', 'support'];
+        if (role && !validRoles.includes(role)) {
+            return res.status(400).json({ 
+                message: `Invalid role. Must be one of: ${validRoles.join(', ')}`,
+                providedRole: role,
+                validRoles: validRoles
+            });
         }
 
        
@@ -169,6 +179,7 @@ exports.registerUser = async (req, res) => {
 
         // Create user
         const user = await User.create({
+            name,
             email,
             passwordHash,
             role: role || 'patient',
@@ -185,7 +196,9 @@ exports.registerUser = async (req, res) => {
 
         res.status(201).json({
             user: {
+                
                 id: user._id,
+                name: user.name,
                 email: user.email,
                 role: user.role,
                 timezone: user.timezone,
@@ -236,6 +249,7 @@ exports.loginUser = async (req, res) => {
         res.json({
             user: {
                 id: user._id,
+                name: user.name,
                 email: user.email,
                 role: user.role,
                 timezone: user.timezone,

@@ -5,6 +5,7 @@ import { authAPI, handleAuthSuccess } from '../services/api';
 const Register = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
+    name:'',
     email: '',
     phone: '',
     password: '',
@@ -50,6 +51,7 @@ const Register = () => {
     try {
       // Simple API call using the new simplified function
       const response = await authAPI.register(
+        formData.name,
         formData.email,
         formData.password,
         'patient', // default role
@@ -89,6 +91,22 @@ const Register = () => {
             )}
 
             <form className="space-y-4" onSubmit={handleSubmit}>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                  Name
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="name"
+                  required
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  placeholder="Enter name"
+                />
+              </div>
+
               {/* Email Address */}
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">

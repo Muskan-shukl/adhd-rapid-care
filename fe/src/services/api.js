@@ -30,8 +30,8 @@ export const handleAuthSuccess = (response, navigate) => {
 
 // Auth APIs
 export const authAPI = {
-  register: async (email, password, role = 'patient', timezone = 'UTC') => {
-    const res = await axiosInstance.post('/users/signup', { email, password, role, timezone });
+  register: async (name, email, password, role = 'patient', timezone = 'UTC') => {
+    const res = await axiosInstance.post('/users/signup', { name, email, password, role, timezone });
     return res.data;
   },
 
