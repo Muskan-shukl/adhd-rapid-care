@@ -15,29 +15,30 @@ const NurseDashboard = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-      <div className="rounded-xl p-4 border border-gray-200 shadow-sm bg-green-50">
+  <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-green-50">
   {/* Icon with background */}
-  <div className="w-fit mb-2">
+  <div className="w-fit mb-3">
     <span className="bg-green-100 text-green-600 p-2 rounded-lg inline-flex items-center justify-center">
-      <CalendarDays className="w-4 h-4" />
+      <CalendarDays className="w-5 h-5" />
     </span>
   </div>
 
-  {/* Count */}
-  <span className="text-2xl font-bold text-gray-900">6</span>
+  {/* Metric Value */}
+  <p className="text-2xl font-bold text-gray-900">6</p>
 
-  {/* Label and Status */}
-  <div className="flex items-center justify-between mb-2">
-    <div className="text-sm text-gray-500 mb-1">Sessions Today</div>
+  {/* Label and Status Row */}
+  <div className="flex items-center justify-between mt-1">
+    <span className="text-sm text-gray-500">Sessions Today</span>
     <span className="text-sm text-green-600 font-medium">+2 from yesterday</span>
   </div>
 </div>
 
-        <div className="rounded-xl p-4 border border-gray-200 shadow-sm bg-yellow-50">
+
+        <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-yellow-50">
   {/* Icon with background */}
-  <div className="w-fit mb-2">
+  <div className="w-fit mb-3">
     <span className="bg-yellow-100 text-yellow-600 p-2 rounded-lg inline-flex items-center justify-center">
-      <StickyNote className="w-4 h-4" />
+      <StickyNote className="w-5 h-5" />
     </span>
   </div>
 
@@ -45,18 +46,18 @@ const NurseDashboard = () => {
   <span className="text-2xl font-bold text-gray-900">3</span>
 
   {/* Label and Status */}
-  <div className="flex items-center justify-between mb-2">
-    <div className="text-sm text-gray-500 mb-1">Notes Pending</div>
+  <div className="flex items-center justify-between mt-1">
+    <div className="text-sm text-gray-500 ">Notes Pending</div>
     <span className="text-sm text-yellow-600 font-medium">Action required</span>
   </div>
 </div>
 
 
-        <div className="rounded-xl p-4 border border-gray-200 shadow-sm bg-purple-50">
+        <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-purple-50">
   {/* Icon with background */}
-  <div className="w-fit mb-2">
+  <div className="w-fit mb-3">
     <span className="bg-purple-100 text-purple-600 p-2 rounded-lg inline-flex items-center justify-center">
-      <Users className="w-4 h-4" />
+      <Users className="w-5 h-5" />
     </span>
   </div>
 
@@ -64,8 +65,8 @@ const NurseDashboard = () => {
   <span className="text-2xl font-bold text-gray-900">28</span>
 
   {/* Label and Status */}
-  <div className="flex items-center justify-between mb-2">
-    <div className="text-sm text-gray-500 mb-1">Active Patients</div>
+  <div className="flex items-center justify-between mt-1">
+    <div className="text-sm text-gray-500 ">Active Patients</div>
     <span className="text-sm text-purple-600 font-medium">All on track</span>
   </div>
 </div>
@@ -94,7 +95,7 @@ const NurseDashboard = () => {
               name: "Michael Brown, 31",
               type: "Subscription Follow-up"
             }].map((session, idx) => (
-              <div key={idx} className="flex justify-between items-center bg-white border border-gray-300 rounded-lg p-4 mb-3">
+              <div key={idx} className="flex justify-between items-center p-4 border  border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition mb-3">
                 <div>
                   <div className="flex items-center gap-2 text-gray-600 font-medium">
                  
@@ -121,7 +122,7 @@ const NurseDashboard = () => {
               <input type="text" placeholder="Search patients..." className="px-4 py-2 border border-gray-300 rounded-md text-sm w-full md:w-64" />
             </div>
 
-            <div className="grid grid-cols-5 px-4 py-4 text-xs font-medium text-gray-600 bg-gray-100 rounded-lg">
+            <div className="grid grid-cols-5 px-4 py-4 text-xs mb-4 font-medium text-gray-600 bg-gray-100 rounded-lg">
               <div>Patient Name</div>
               <div>Diagnosis Status</div>
               <div>Subscription</div>

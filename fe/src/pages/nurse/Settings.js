@@ -58,7 +58,7 @@ const Settings = () => {
         className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
       />
       
-      <label className="cursor-pointer mt-4 sm:mt-0">
+      <label className="cursor-pointer  mb-12">
         <input type="file" className="hidden" />
         <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

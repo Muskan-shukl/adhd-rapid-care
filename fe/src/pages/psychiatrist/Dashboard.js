@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState ,useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from './Layout';
+import { userAPI } from '../../services/api';
+
 
 const PsychiatristDashboard = () => {
-  const doctorName = "Dr. Emily Smith"
+ 
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
-
+const [doctorName, setDoctorName] = useState('');
+  const [loadingProfile, setLoadingProfile] = useState(true);
   // Mock data
   const todaySchedule = [
     { id: 1, time: '09:00', patient: 'Sarah Wilson', type: 'Initial Assessment', status: 'scheduled', duration: '45 mins' },
@@ -43,14 +46,24 @@ const PsychiatristDashboard = () => {
       default: return 'bg-gray-100 text-gray-700 border-gray-200';
     }
   };
-
+  useEffect(() => {
+    const storedUser = localStorage.getItem('user'); // or whatever key you're using
+    if (storedUser) {
+      try {
+        const user = JSON.parse(storedUser);
+        setDoctorName(user.name); // ✅ Set the name from local storage
+      } catch (err) {
+        console.error('Failed to parse user from localStorage:', err);
+      }
+    }
+  }, []);
   return (
     <Layout>
       {/* Welcome Header */}
-    
+      <div className="mb-8">
         <div className=" mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900 ">  Welcome back, {doctorName}</h1>
-          <p className="text-gray-600 mt-2">Monday, 20 june, 2025</p>
+          <h1 className="text-2xl font-semibold text-gray-900"> Welcome back,  {doctorName || 'Doctor'}</h1>
+          <p className="text-gray-600 mt-2"> 20 june, 2025</p>
         </div>
         
         {/* Stats Cards */}
@@ -111,7 +124,7 @@ const PsychiatristDashboard = () => {
             </div>
           </div>
         </div>
-    
+      </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
         {/* Left Side - Today's Schedule */}

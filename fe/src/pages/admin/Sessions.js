@@ -221,7 +221,7 @@ const Session = () => {
               <div>Type</div>
               <div>Date & Time</div>
               <div>Status</div>
-              <div>Actions</div>
+              <div >Actions</div>
             </div>
 
             {sessionList.map((item, idx) => (
@@ -270,34 +270,34 @@ const Session = () => {
                   </span>
                 </div>
 
-                <div className="flex items-center space-x-3">
-                  <button className="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-md">Join</button>
-                  <button className="text-gray-400 hover:text-gray-600 text-xl">⋮</button>
-                </div>
+                <div className="flex items-center pl-3 space-x-3">
+  <button className="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-md">Join</button>
+  <button className="text-gray-400 hover:text-gray-600 text-xl">⋮</button>
+</div>
               </div>
             ))}
           </div>
         </div>
 
         {/* Sidebar */}
-        <div className="lg:w-[600px] flex flex-col gap-8 text-[15px]">
-          {/* Overview */}
-          <div className="bg-white p-8 rounded-xl shadow-md">
-            <h3 className="text-lg font-semibold text-[#2C1E66] mb-6">Overview</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-green-50 rounded-lg p-6 shadow-sm">
+       <div className="lg:w-[900px] flex flex-col gap-8 text-[15px]">
+  {/* Overview */}
+  <div className="bg-white p-8 rounded-xl shadow-md w-full">
+    <h3 className="text-lg font-semibold text-[#2C1E66] mb-6">Overview</h3>
+    <div className="grid grid-cols-2 gap-4">
+              <div className="bg-green-50 rounded-lg p-6 shadow-md">
                 <p className="text-xl font-bold">3</p>
                 <p className="text-xs text-gray-700">Ongoing</p>
               </div>
-              <div className="bg-red-50 rounded-lg p-6 shadow-sm">
+              <div className="bg-red-50 rounded-lg p-6 shadow-md">
                 <p className="text-xl font-bold">12</p>
                 <p className="text-xs text-gray-700">Pending</p>
               </div>
-              <div className="bg-purple-50 rounded-lg p-6 shadow-sm">
+              <div className="bg-purple-50 rounded-lg p-6 shadow-md">
                 <p className="text-xl font-bold">1030</p>
                 <p className="text-xs text-gray-700">Cancelled</p>
               </div>
-              <div className="bg-blue-50 rounded-lg p-6 shadow-sm">
+              <div className="bg-blue-50 rounded-lg p-6 shadow-md">
                 <p className="text-xl font-bold">450</p>
                 <p className="text-xs text-gray-700">Missed</p>
               </div>
@@ -305,7 +305,7 @@ const Session = () => {
           </div>
 
           {/* Today Schedule */}
-          <div className="bg-white p-5 rounded-xl shadow-md">
+       <div className="bg-white p-5 rounded-xl shadow-md w-full">
             <div className="flex justify-between mb-3 items-center ">
               <h3 className="text-lg font-semibold">Today Schedule</h3>
               <button className="text-xs text-blue-500 hover:underline">See All</button>
