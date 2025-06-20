@@ -319,7 +319,10 @@ const LandingPage = () => {
         <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <div className="text-left">
-              <span className="inline-block bg-sky-100 text-sky-700 text-sm font-semibold px-4 py-1 rounded-full">
+              <span
+                className="inline-block bg-primary/10 border border-[#045484] text-[#045484] text-sm font-medium px-4 py-1 rounded-full shadow-sm tracking-tight"
+                style={{ letterSpacing: 0.1 }}
+              >
                 Clinic Director and Chief Medical Officer
               </span>
               <h2 className="text-4xl font-bold text-gray-900 mt-4">
@@ -334,10 +337,10 @@ const LandingPage = () => {
               </p>
 
               <div className="mt-8">
-                <h3 className="text-xl font-bold text-gray-900">
+                <h3 className="text-xl font-semibold text-gray-900">
                   Academic Qualifications
                 </h3>
-                <div className="grid grid-cols-2 gap-x-8 mt-4 text-gray-600">
+                <div className="grid grid-cols-2 gap-x-8 mt-4 text-gray-900">
                   <ul className="space-y-2 list-disc list-inside">
                     <li>BSc (Hons)</li>
                     <li>PhD</li>
@@ -353,7 +356,7 @@ const LandingPage = () => {
               </div>
 
               <div className="mt-8">
-                <h3 className="text-xl font-bold text-gray-900">
+                <h3 className="text-xl font-semibold text-gray-900">
                   Current Leadership Positions
                 </h3>
                 <ul className="mt-4 space-y-2 text-gray-600 list-disc list-inside">
@@ -380,6 +383,13 @@ const LandingPage = () => {
                 alt="Professor John AM Gall"
                 className="rounded-2xl shadow-xl w-full"
               />
+              <div className="flex justify-between items-center mt-4">
+                <p className="text-gray-500">ADHDRapidCare Clinic Director</p>
+                <div className="bg-[#045484] text-white text-center text-sm font-semibold px-4 py-2 rounded-lg shadow-md">
+                  <p>International</p>
+                  <p>Medical Expert</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
