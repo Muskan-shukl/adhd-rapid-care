@@ -270,7 +270,7 @@ const Session = () => {
                   </span>
                 </div>
 
-                <div className="flex items-center pl-3 space-x-3">
+                <div className="flex items-center pl-4 space-x-3">
   <button className="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-md">Join</button>
   <button className="text-gray-400 hover:text-gray-600 text-xl">⋮</button>
 </div>
@@ -280,9 +280,9 @@ const Session = () => {
         </div>
 
         {/* Sidebar */}
-       <div className="lg:w-[900px] flex flex-col gap-8 text-[15px]">
+  <div className="w-full lg:w-1/4 flex flex-col gap-8 text-[15px]">
   {/* Overview */}
-  <div className="bg-white p-8 rounded-xl shadow-md w-full">
+ <div className="bg-white p-8 rounded-xl shadow-md w-full">
     <h3 className="text-lg font-semibold text-[#2C1E66] mb-6">Overview</h3>
     <div className="grid grid-cols-2 gap-4">
               <div className="bg-green-50 rounded-lg p-6 shadow-md">
