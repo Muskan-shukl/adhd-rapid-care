@@ -68,8 +68,8 @@ const Reports = () => {
 
   {/* Date Range */}
 <div className="flex flex-col sm:flex-row gap-4">
-  <div className="w-full">
-    <label className="text-xs text-gray-500">Start Date</label>
+  <div className="w-full mt-7">
+   
      <div className="relative">
       <input
         type="text"
@@ -83,7 +83,7 @@ const Reports = () => {
       </div>
     </div>
   </div>
-  <div className="w-full">
+  {/* <div className="w-full">
     <label className="text-xs text-gray-500">End Date</label>
     <div className="relative">
       <input
@@ -97,7 +97,7 @@ const Reports = () => {
         </svg>
       </div>
     </div>
-  </div>
+  </div> */}
 </div>
 
   {/* User Role */}
@@ -191,7 +191,7 @@ const Reports = () => {
   <div className="hidden md:block overflow-x-auto">
     <div className="min-w-[768px]">
       {/* Header */}
-      <div className="grid grid-cols-5 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-2 px-4 py-4 rounded">
+      <div className="grid grid-cols-5 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-md">
         <div>Report Name</div>
         <div>Type</div>
         <div>Date Generated</div>
