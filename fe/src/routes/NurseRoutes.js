@@ -5,6 +5,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import NurseDashboard from '../pages/nurse/Dashboard';
 import NurseSettings from '../pages/nurse/Settings';
 import NurseCalendar from '../pages/nurse/Calendar';
+import ComingSoon from '../components/ComingSoon';
 
 const NurseRoutes = () => {
   return (
@@ -13,7 +14,13 @@ const NurseRoutes = () => {
       <Route path="dashboard" element={<NurseDashboard />} />
       <Route path="settings" element={<NurseSettings />} /> {/* ✅ */}
       <Route path="calendar" element={<NurseCalendar />} />
+       <Route path="*" element={<ComingSoon 
+             title="Coming Soon"
+             subtitle="Nurse feature under development"
+             description="This nurse feature is currently being developed. Please check back soon for updates!"
+           />} />
     </Routes>
+    
   );
 };
 
