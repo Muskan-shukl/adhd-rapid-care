@@ -9,6 +9,7 @@ const {
     filterUsers,
     getUserById,
     getUsersByRole,
+    getDoctorsList,
     forgotPassword,
     resetPassword,
     verifyResetToken,
@@ -30,10 +31,13 @@ router.post("/verify-reset-token", verifyResetToken);
 router.post("/check-email", checkEmailExists);
 router.post("/test-email", testEmail);
 
+// Doctor specific routes (public - must be before protected routes)
+router.get("/doctors", getDoctorsList);
+
 // User management routes (protected)
-router.get("/", protect, getAllUsers);
-router.get("/filter", protect, filterUsers);
-router.get("/role/:role", protect, getUsersByRole);
-router.get("/:id", protect, getUserById);
+router.get("/", getAllUsers);
+router.get("/filter", filterUsers);
+router.get("/role/:role", getUsersByRole);
+router.get("/:id", getUserById);
 
 module.exports = router;

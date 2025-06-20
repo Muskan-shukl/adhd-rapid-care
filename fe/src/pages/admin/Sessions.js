@@ -1,7 +1,31 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from './Layout';
+import { userAPI } from '../../services/api';
 
 const Session = () => {
+  // State for doctors list
+  const [doctors, setDoctors] = useState([]);
+  const [loadingDoctors, setLoadingDoctors] = useState(true);
+  const [selectedProvider, setSelectedProvider] = useState('');
+
+  // Fetch doctors on component mount
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        setLoadingDoctors(true);
+        // Fetch all doctors with a large limit to get all psychiatrists
+        const response = await userAPI.getDoctorsList(1, 100);
+        setDoctors(response.doctors || []);
+      } catch (error) {
+        console.error('Error fetching doctors:', error);
+      } finally {
+        setLoadingDoctors(false);
+      }
+    };
+
+    fetchDoctors();
+  }, []);
+
   const sessionList = [
     {
       datetime: "2024-01-15T09:30:00",
@@ -161,20 +185,29 @@ const Session = () => {
           </div>
         </div>
 
-        {/* Provider */}
-        <div className="relative flex-1 min-w-[160px] max-w-[200px]">
-          <select className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option>Select Provider</option>
-            <option>Dr. Michael Chen</option>
-            <option>Dr. Emily Parker</option>
-            <option>Dr. James Wilson</option>
-          </select>
-          <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-            <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </div>
-        </div>
+                  {/* Provider */}
+          <div className="relative flex-1 min-w-[160px] max-w-[200px]">
+           <select 
+             className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+             value={selectedProvider}
+             onChange={(e) => setSelectedProvider(e.target.value)}
+             disabled={loadingDoctors}
+           >
+             <option value="">
+               {loadingDoctors ? 'Loading providers...' : 'Select Provider'}
+             </option>
+             {doctors.map((doctor) => (
+               <option key={doctor._id} value={doctor._id}>
+                 {doctor.name}
+               </option>
+             ))}
+           </select>
+           <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+             <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
+               <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+             </svg>
+           </div>
+         </div>
       </div>
 
       {/* Main Grid */}

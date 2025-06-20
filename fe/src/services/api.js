@@ -138,6 +138,14 @@ export const userAPI = {
     const res = await axiosInstance.get(`/users/${id}`);
     return res.data;
   },
+
+  // Get doctors list (psychiatrists) with pagination
+  getDoctorsList: async (page = 1, limit = 10) => {
+    const res = await axiosInstance.get(`/users/doctors?page=${page}&limit=${limit}`);
+    return res.data;
+  },
+
+
 };
 
 // Admin APIs (for admin operations - uses admin endpoints with admin authentication)

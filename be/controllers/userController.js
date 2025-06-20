@@ -783,4 +783,45 @@ exports.testEmail = async (req, res) => {
     }
 };
 
+// Get Doctors List (psychiatrists)
+exports.getDoctorsList = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        // Get total count of doctors
+        const totalDoctors = await User.countDocuments({ role: 'psychiatrist' });
+
+        // Get doctors with pagination
+        const doctors = await User.find({ role: 'psychiatrist' }, {
+            passwordHash: 0,
+            refreshToken: 0,
+            passwordResetToken: 0
+        })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+        const totalPages = Math.ceil(totalDoctors / limit);
+
+        res.json({
+            doctors,
+            pagination: {
+                currentPage: page,
+                totalPages,
+                totalDoctors,
+                hasNextPage: page < totalPages,
+                hasPrevPage: page > 1,
+                limit
+            },
+            message: "Doctors list retrieved successfully"
+        });
+    } catch (error) {
+        console.error("Get doctors list error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+
 
