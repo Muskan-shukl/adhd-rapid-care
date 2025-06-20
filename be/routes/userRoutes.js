@@ -34,7 +34,7 @@ router.post("/test-email", testEmail);
 // Doctor specific routes (public - must be before protected routes)
 router.get("/doctors", getDoctorsList);
 
-// User management routes (protected)
+// User management routes (unprotected)
 router.get("/", getAllUsers);
 router.get("/filter", filterUsers);
 router.get("/role/:role", getUsersByRole);

@@ -21,9 +21,9 @@ router.post("/refresh-token", adminRefreshToken);
 router.get("/profile", protectAdmin, getAdminProfile);
 
 // Admin user management routes
-router.get("/users", protectAdmin, getAllUsers);
-router.get("/users/filter", protectAdmin, filterUsers);
-router.get("/users/role/:role", protectAdmin, getUsersByRole);
-router.get("/users/:id", protectAdmin, getUserById);
+router.get("/users", getAllUsers);
+router.get("/users/filter", filterUsers);
+router.get("/users/role/:role", getUsersByRole);
+router.get("/users/:id", getUserById);
 
 module.exports = router; 
