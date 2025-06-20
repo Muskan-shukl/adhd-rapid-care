@@ -150,7 +150,7 @@ const generateRefreshToken = (userId) => {
 exports.registerUser = async (req, res) => {
     try {
         console.log("✅ req.body:", req.body);
-        const {name, email, password, role, timezone } = req.body;
+        const { name, email, password, role, timezone, profileImage } = req.body;
 
         
         if (!name || !email || !password) {
@@ -183,7 +183,9 @@ exports.registerUser = async (req, res) => {
             email,
             passwordHash,
             role: role || 'patient',
+            
             timezone: timezone || 'UTC',
+            profileImage: profileImage || undefined,
         });
 
         // Generate tokens
@@ -201,7 +203,9 @@ exports.registerUser = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 role: user.role,
+                
                 timezone: user.timezone,
+                profileImage: user.profileImage,
                 createdAt: user.createdAt
             },
             access_token,

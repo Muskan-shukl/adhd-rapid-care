@@ -8,11 +8,16 @@ const UserSchema = new mongoose.Schema({
         type: String,
         enum: ['patient', 'psychiatrist', 'nurse', 'admin', 'support'],
         default: 'patient',
-    },
+  },
+ 
     emailVerified: { type: Boolean, default: false },
     twoFAEnabled: { type: Boolean, default: false },
     lastLogin: { type: Date },
-    timezone: { type: String, default: 'UTC' },
+  timezone: { type: String, default: 'UTC' },
+  profileImage: {
+    type: String,
+    default: 'https://cdn-icons-png.flaticon.com/512/149/149071.png', // Replace with your default image URL
+  },
   refreshToken: { type: String }, // Store refresh token for invalidation
   passwordResetToken: { type: String }, // Store password reset token
   passwordResetExpires: { type: Date }, // Store password reset token expiry
