@@ -10,8 +10,8 @@ import AdminAudit from '../pages/admin/AuditLogs';
 import Reports from '../pages/admin/Reports';
 import AdminSettings from '../pages/admin/Settings';
 
-// Nurse Components
- // ✅
+// Coming Soon Component
+import ComingSoon from '../components/ComingSoon';
 
 const AdminRoutes = () => {
   return (
@@ -26,7 +26,12 @@ const AdminRoutes = () => {
       <Route path="reports" element={<Reports />} />
       <Route path="settings" element={<AdminSettings />} />
 
-      {/* Nurse Route */}
+           {/* Catch-all route for unimplemented nurse pages */}
+           <Route path="*" element={<ComingSoon 
+             title="Coming Soon"
+             subtitle="Nurse feature under development"
+             description="This nurse feature is currently being developed. Please check back soon for updates!"
+           />} />
      
     </Routes>
   );

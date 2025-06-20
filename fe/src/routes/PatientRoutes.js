@@ -4,11 +4,21 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 // Patient Components
 import PatientDashboard from '../pages/patient/Dashboard';
 
+// Coming Soon Component
+import ComingSoon from '../components/ComingSoon';
+
 const PatientRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<PatientDashboard />} />
+      
+      {/* Catch-all route for unimplemented patient pages */}
+      <Route path="*" element={<ComingSoon 
+        title="Coming Soon"
+        subtitle="Patient feature under development"
+        description="This patient feature is currently being developed. Please check back soon for updates!"
+      />} />
     </Routes>
   );
 };

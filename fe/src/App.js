@@ -5,7 +5,8 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 
-
+// Coming Soon Component
+import ComingSoon from './components/ComingSoon';
 
 // Route Components for other roles
 import PatientRoutes from './routes/PatientRoutes';
@@ -35,10 +36,15 @@ function App() {
           <Route path="/nurse/*" element={<NurseRoutes />} />
           <Route path="/admin/*" element={<AdminRoutes />} />
           
-       
-          
           {/* Logout Route */}
           <Route path="/logout" element={<Navigate to="/login" replace />} />
+          
+          {/* Catch-all route for any unmatched paths */}
+          <Route path="*" element={<ComingSoon 
+            title="Page Not Found"
+            subtitle="This page doesn't exist yet"
+            description="The page you're looking for is either under development or doesn't exist. Please check the URL or navigate back to a valid section."
+          />} />
         </Routes>
       </div>
     </Router>
