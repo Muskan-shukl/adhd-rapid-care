@@ -10,6 +10,7 @@ const {
     getUserById,
     getUsersByRole,
     getDoctorsList,
+    getDoctorById,
     forgotPassword,
     resetPassword,
     verifyResetToken,
@@ -33,6 +34,7 @@ router.post("/test-email", testEmail);
 
 // Doctor specific routes (public - must be before protected routes)
 router.get("/doctors", getDoctorsList);
+router.get("/doctors/:id", getDoctorById);
 
 // User management routes (unprotected)
 router.get("/", getAllUsers);
