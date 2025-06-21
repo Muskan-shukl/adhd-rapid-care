@@ -1,6 +1,116 @@
 const Availability = require("../models/Availability");
 const User = require("../models/user");
 
+// Helper function to add minutes to time string
+const addMinutes = (time, minsToAdd) => {
+    const [hour, minute] = time.split(":").map(Number);
+    const date = new Date(0, 0, 0, hour, minute + minsToAdd);
+    const h = String(date.getHours()).padStart(2, "0");
+    const m = String(date.getMinutes()).padStart(2, "0");
+    return `${h}:${m}`;
+};
+
+// Helper function to compare time strings
+const isBefore = (t1, t2) => {
+    const [h1, m1] = t1.split(":").map(Number);
+    const [h2, m2] = t2.split(":").map(Number);
+    return h1 < h2 || (h1 === h2 && m1 < m2);
+};
+
+// Helper function to get weekday from date
+const getWeekdayFromDate = (dateString) => {
+    const date = new Date(dateString);
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    return days[date.getDay()];
+};
+
+// Get available slots for a doctor on a specific date
+exports.getAvailableSlots = async (req, res) => {
+    try {
+        const { doctorId, date } = req.query;
+
+        if (!doctorId || !date) {
+            return res.status(400).json({ 
+                message: "doctorId and date query parameters are required. Format: ?doctorId=xxx&date=YYYY-MM-DD" 
+            });
+        }
+
+        // Validate date format
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+        if (!dateRegex.test(date)) {
+            return res.status(400).json({ 
+                message: "Date must be in YYYY-MM-DD format" 
+            });
+        }
+
+        // Get doctor's availability (using userId field as doctorId)
+        const doctor = await Availability.findOne({ userId: doctorId });
+        if (!doctor) {
+            return res.status(404).json({ message: "Doctor availability not found" });
+        }
+
+        // Get weekday from date
+        const weekday = getWeekdayFromDate(date);
+        const dayAvailability = doctor.availability[weekday];
+
+        // Check if doctor has availability for this day
+        if (!dayAvailability || !dayAvailability.start || !dayAvailability.end) {
+            return res.status(200).json({
+                message: "Doctor is not available on this day",
+                doctorId,
+                date,
+                weekday,
+                availableSlots: []
+            });
+        }
+
+        const slotDuration = doctor.slotDuration || 30;
+        const breakDuration = doctor.breakDuration || 10;
+
+        // Generate available slots based on availability window
+        const availableSlots = [];
+        let current = dayAvailability.start;
+
+        while (isBefore(current, dayAvailability.end)) {
+            const end = addMinutes(current, slotDuration);
+            
+            // Check if slot fits within availability window
+            if (isBefore(end, dayAvailability.end) || end === dayAvailability.end) {
+                availableSlots.push({ 
+                    start: current, 
+                    end: end,
+                    duration: slotDuration
+                });
+            }
+            
+            // Move to next slot (add slot duration + break duration)
+            current = addMinutes(end, breakDuration);
+        }
+
+        res.status(200).json({
+            message: "Available slots generated successfully",
+            doctor: {
+                id: doctorId,
+                timezone: doctor.timezone,
+                slotDuration,
+                breakDuration
+            },
+            date,
+            weekday,
+            availabilityWindow: {
+                start: dayAvailability.start,
+                end: dayAvailability.end
+            },
+            totalSlots: availableSlots.length,
+            availableSlots
+        });
+
+    } catch (error) {
+        console.error("Get available slots error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
 // Create or update availability
 exports.createDoctorAvailability = async (req, res) => {
     try {
@@ -60,8 +170,6 @@ exports.createDoctorAvailability = async (req, res) => {
     }
 };
 
-
-
 // Get availability by user ID from params (no authentication required)
 exports.getAvailabilityByUserId = async (req, res) => {
     try {
@@ -117,8 +225,6 @@ exports.getAllAvailabilities = async (req, res) => {
         res.status(500).json({ message: "Server error" });
     }
 };
-
-
 
 // Get availabilities by role (no authentication required)
 exports.getAvailabilitiesByRole = async (req, res) => {

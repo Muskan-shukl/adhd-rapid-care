@@ -3,17 +3,14 @@ const router = express.Router();
 
 const { 
     createDoctorAvailability,
-    getMyAvailability,
     getAvailabilityByUserId,
     getAllAvailabilities,
-    deleteAvailability,
     getAvailabilitiesByRole,
-    getAllPsychiatrists
+    getAvailableSlots
 } = require("../controllers/availabilityController");
 
 // Create or update doctor availability
 router.post("/", createDoctorAvailability);
-
 
 // Get availability by user ID from URL params
 router.get("/user/:userId", getAvailabilityByUserId);
@@ -25,5 +22,7 @@ router.get("/all", getAllAvailabilities);
 router.get("/role/:role", getAvailabilitiesByRole);
 
 
+// Get available slots for a doctor on a specific date
+router.get("/slots", getAvailableSlots);
 
 module.exports = router; 
