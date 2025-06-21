@@ -3,13 +3,13 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 
 // Patient Components
 import PatientDashboard from '../pages/patient/Dashboard';
-import Layout from '../pages/patient/Layout';
+// import Layout from '../pages/patient/Layout';
 // Coming Soon Component
 import ComingSoon from '../components/ComingSoon';
 
 const PatientRoutes = () => {
   return (
-    <Layout>
+    // <Layout>
     <Routes>
       <Route path="/" element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<PatientDashboard />} />
@@ -21,6 +21,8 @@ const PatientRoutes = () => {
         description="This patient feature is currently being developed. Please check back soon for updates!"
       />} />
     </Routes>
-    </Layout>
+    // </Layout>
   );
 };
+
+export default PatientRoutes;

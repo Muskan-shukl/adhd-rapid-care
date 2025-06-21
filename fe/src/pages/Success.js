@@ -1,6 +1,6 @@
 import React from 'react';
-import Header from './landing/Header';
-import Footer from './landing/Footer';
+// import Header from './landing/Header';
+// import Footer from './landing/Footer';
 
 const appointmentDetails = {
   doctor: {
@@ -24,9 +24,9 @@ const SuccessPage = () => {
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-50 bg-white shadow">
+      {/* <div className="sticky top-0 z-50 bg-white shadow">
         <Header />
-      </div>
+      </div> */}
 
       {/* Main Content */}
    <main className="flex-grow flex flex-col items-center justify-center px-4 py-10 font-sans">
@@ -71,9 +71,13 @@ const SuccessPage = () => {
 
 
       {/* Join Zoom */}
-      <button className="w-full bg-blue-400 text-white font-semibold py-3 rounded-lg hover:bg-blue-500 transition-colors mb-2">
-        Join Zoom Meeting
-      </button>
+     <button
+  className="w-full bg-blue-300 text-white font-semibold py-3 rounded-lg mb-2 cursor-not-allowed opacity-50"
+  disabled
+>
+  Join Zoom Meeting
+</button>
+
       <p className="text-center text-xs text-gray-400 mb-5">
         Link will be available 24 hours before session
       </p>
@@ -128,7 +132,7 @@ const SuccessPage = () => {
 
 
       {/* Always-visible Footer */}
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 };
