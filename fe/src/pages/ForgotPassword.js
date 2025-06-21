@@ -211,7 +211,7 @@ const ForgotPassword = () => {
 
                         <p className="text-center text-sm mt-4 text-gray-600">
                             Remember your password?{' '}
-                            <Link to="/" className="text-blue-600 hover:underline font-medium">Back to Login</Link>
+                            <Link to="/login" className="text-blue-600 hover:underline font-medium">Back to Login</Link>
                         </p>
                     </div>
                 </form>

@@ -1,8 +1,11 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 const Header = () => {
   // CSS variable for primary color
-  const primaryColor = "#045484";
+  const primaryColor = "#2563eb"; // blue-600
+  const hoverColor = "#1d4ed8"; // blue-700
+  const navigate = useNavigate();
 
   return (
     <header className="bg-white py-2 border-b border-gray-200 fixed top-0 left-0 right-0 z-50">
@@ -10,11 +13,7 @@ const Header = () => {
         <div className="relative flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <a
-              href="/"
-              className="flex items-center space-x-2"
-              style={{ color: primaryColor }}
-            >
+            <a href="/" className="flex items-center space-x-2 text-blue-600">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -46,67 +45,37 @@ const Header = () => {
           <div className="hidden md:flex items-center space-x-6 absolute left-1/2 transform -translate-x-1/2">
             <a
               href="#services"
-              className="text-gray-800 text-lg font-medium"
-              style={{ color: "#1f2937" }}
-              onMouseEnter={(e) => {
-                e.target.style.color = primaryColor;
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.color = "#1f2937";
-              }}
+              className="text-gray-800 hover:text-blue-600 text-lg font-medium transition-colors duration-200"
             >
               Services
             </a>
             <a
               href="#about"
-              className="text-gray-800 text-lg font-medium"
-              style={{ color: "#1f2937" }}
-              onMouseEnter={(e) => {
-                e.target.style.color = primaryColor;
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.color = "#1f2937";
-              }}
+              className="text-gray-800 hover:text-blue-600 text-lg font-medium transition-colors duration-200"
             >
               About
             </a>
             <a
               href="#pricing"
-              className="text-gray-800 text-lg font-medium"
-              style={{ color: "#1f2937" }}
-              onMouseEnter={(e) => {
-                e.target.style.color = primaryColor;
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.color = "#1f2937";
-              }}
+              className="text-gray-800 hover:text-blue-600 text-lg font-medium transition-colors duration-200"
             >
               Pricing
             </a>
             <a
               href="#contact"
-              className="text-gray-800 text-lg font-medium"
-              style={{ color: "#1f2937" }}
-              onMouseEnter={(e) => {
-                e.target.style.color = primaryColor;
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.color = "#1f2937";
-              }}
+              className="text-gray-800 hover:text-blue-600 text-lg font-medium transition-colors duration-200"
             >
               Contact
             </a>
           </div>
 
-          {/* Book Assessment Button */}
+          {/* Login Button */}
           <div>
             <button
-              className="text-white py-3 px-6 rounded-lg shadow-md transition-all duration-300 hover:opacity-90"
-              style={{
-                background: "linear-gradient(135deg, #2e86ab, #48cae4)",
-              }}
+              className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg shadow-md transition-all duration-300"
+              onClick={() => navigate("/login")}
             >
-              Book Assessment
+              Login
             </button>
           </div>
         </div>

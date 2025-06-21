@@ -13,7 +13,8 @@ import { useNavigate } from "react-router-dom";
 
 const LandingPage = () => {
   // CSS variable for primary color
-  const primaryColor = "#045484";
+  const primaryColor = "#2563eb"; // blue-600
+  const hoverColor = "#1d4ed8"; // blue-700
   const navigate = useNavigate();
 
   return (
@@ -56,7 +57,7 @@ const LandingPage = () => {
           <div className="max-w-4xl mx-auto flex flex-col items-center justify-center pt-8 sm:pt-16 pb-6 sm:pb-10 px-4 relative z-10">
             <div className="mb-2 mt-4">
               <span
-                className="inline-block bg-primary/10 border text-xs sm:text-sm font-medium px-3 sm:px-4 py-1 rounded-full shadow-sm tracking-tight text-center"
+                className="inline-block bg-blue-100 border text-xs sm:text-sm font-medium px-3 sm:px-4 py-1 rounded-full shadow-sm tracking-tight text-center"
                 style={{
                   borderColor: primaryColor,
                   color: primaryColor,
@@ -71,8 +72,7 @@ const LandingPage = () => {
               className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-center leading-tight mt-2 px-2"
               style={{ letterSpacing: "-0.02em" }}
             >
-              ADHD Diagnosis in{" "}
-              <span style={{ color: primaryColor }}>14 Days</span>{" "}
+              ADHD Diagnosis in <span className="text-blue-600">14 Days</span>{" "}
               <span className="text-black">-</span>
               <br />
               Guaranteed
@@ -84,10 +84,7 @@ const LandingPage = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-8 mt-6 sm:mt-10 mb-6 sm:mb-8 w-full max-w-4xl justify-center px-2">
               <div className="flex-1 bg-white rounded-2xl shadow-lg p-4 sm:p-6 flex items-center gap-3 sm:gap-5">
-                <BsClock
-                  className="text-3xl sm:text-4xl flex-shrink-0"
-                  style={{ color: primaryColor }}
-                />
+                <BsClock className="text-3xl sm:text-4xl flex-shrink-0 text-blue-600" />
                 <div>
                   <span className="font-bold text-base sm:text-lg text-black">
                     FAST
@@ -98,10 +95,7 @@ const LandingPage = () => {
                 </div>
               </div>
               <div className="flex-1 bg-white rounded-2xl shadow-lg p-4 sm:p-6 flex items-center gap-3 sm:gap-5">
-                <BsCurrencyDollar
-                  className="text-3xl sm:text-4xl flex-shrink-0"
-                  style={{ color: primaryColor }}
-                />
+                <BsCurrencyDollar className="text-3xl sm:text-4xl flex-shrink-0 text-blue-600" />
                 <div>
                   <span className="font-bold text-base sm:text-lg text-black">
                     BEST VALUE
@@ -112,10 +106,7 @@ const LandingPage = () => {
                 </div>
               </div>
               <div className="flex-1 bg-white rounded-2xl shadow-lg p-4 sm:p-6 flex items-center gap-3 sm:gap-5">
-                <BsAward
-                  className="text-3xl sm:text-4xl flex-shrink-0"
-                  style={{ color: primaryColor }}
-                />
+                <BsAward className="text-3xl sm:text-4xl flex-shrink-0 text-blue-600" />
                 <div>
                   <span className="font-bold text-base sm:text-lg text-black">
                     TRUSTED
@@ -128,29 +119,12 @@ const LandingPage = () => {
             </div>
             <div className="flex flex-col sm:flex-row sm:justify-center gap-3 sm:gap-4 mt-2 w-full max-w-md sm:max-w-none px-2">
               <button
-                className="text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
-                style={{
-                  background: "linear-gradient(135deg, #2e86ab, #48cae4)",
-                }}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
                 onClick={() => navigate("/doctor_list")}
               >
                 Book Your Assessment Today
               </button>
-              <button
-                className="bg-white border border-gray-300 text-gray-700 font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
-                style={{
-                  backgroundColor: "white",
-                  color: "#374151",
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.backgroundColor = primaryColor;
-                  e.target.style.color = "white";
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.backgroundColor = "white";
-                  e.target.style.color = "#374151";
-                }}
-              >
+              <button className="bg-white border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base">
                 Learn More
               </button>
             </div>
@@ -172,13 +146,7 @@ const LandingPage = () => {
             <div className="mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 text-left">
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200">
                 <div className="flex-shrink-0">
-                  <div
-                    className="flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 rounded-xl font-bold text-xl sm:text-2xl"
-                    style={{
-                      backgroundColor: "#e0f2fe",
-                      color: primaryColor,
-                    }}
-                  >
+                  <div className="flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 rounded-xl font-bold text-xl sm:text-2xl bg-blue-100 text-blue-600">
                     1
                   </div>
                 </div>
@@ -196,13 +164,7 @@ const LandingPage = () => {
 
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200">
                 <div className="flex-shrink-0">
-                  <div
-                    className="flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 rounded-xl font-bold text-xl sm:text-2xl"
-                    style={{
-                      backgroundColor: "#e0f2fe",
-                      color: primaryColor,
-                    }}
-                  >
+                  <div className="flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 rounded-xl font-bold text-xl sm:text-2xl bg-blue-100 text-blue-600">
                     2
                   </div>
                 </div>
@@ -220,13 +182,7 @@ const LandingPage = () => {
 
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200">
                 <div className="flex-shrink-0">
-                  <div
-                    className="flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 rounded-xl font-bold text-xl sm:text-2xl"
-                    style={{
-                      backgroundColor: "#e0f2fe",
-                      color: primaryColor,
-                    }}
-                  >
+                  <div className="flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 rounded-xl font-bold text-xl sm:text-2xl bg-blue-100 text-blue-600">
                     3
                   </div>
                 </div>
@@ -254,15 +210,12 @@ const LandingPage = () => {
               guidance
             </p>
 
-            <div className="mt-12 sm:mt-16 max-w-2xl mx-auto bg-white border border-sky-200 rounded-2xl p-6 sm:p-8 text-left">
+            <div className="mt-12 sm:mt-16 max-w-2xl mx-auto bg-white border border-blue-200 rounded-2xl p-6 sm:p-8 text-left">
               <div className="text-center">
                 <h3 className="text-xl sm:text-2xl font-semibold text-gray-900">
                   Comprehensive ADHD Assessment
                 </h3>
-                <p
-                  className="text-4xl sm:text-5xl font-semibold mt-3 sm:mt-4"
-                  style={{ color: primaryColor }}
-                >
+                <p className="text-4xl sm:text-5xl font-semibold mt-3 sm:mt-4 text-blue-600">
                   $1,399
                 </p>
                 <p className="mt-2 text-xs sm:text-sm text-gray-500">
@@ -270,9 +223,7 @@ const LandingPage = () => {
                 </p>
                 <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-gray-500">
                   OR AfterPay 4 payments of{" "}
-                  <span style={{ color: primaryColor, fontWeight: "bold" }}>
-                    $350
-                  </span>
+                  <span className="text-blue-600 font-bold">$350</span>
                 </p>
               </div>
 
@@ -405,10 +356,7 @@ const LandingPage = () => {
 
               <div className="mt-6 sm:mt-8">
                 <button
-                  className="w-full text-white font-semibold px-4 sm:px-6 py-3 sm:py-4 rounded-lg shadow-md transition duration-200 text-sm sm:text-base"
-                  style={{
-                    background: "linear-gradient(135deg, #2e86ab, #48cae4)",
-                  }}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-6 py-3 sm:py-4 rounded-lg shadow-md transition duration-200 text-sm sm:text-base"
                   onClick={() => navigate("/doctor_list")}
                 >
                   Book Assessment Now
@@ -422,7 +370,7 @@ const LandingPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 md:gap-16 items-center">
               <div className="text-left order-2 md:order-1">
                 <span
-                  className="inline-block bg-primary/10 border text-xs sm:text-sm font-medium px-3 sm:px-4 py-1 rounded-full shadow-sm tracking-tight"
+                  className="inline-block bg-blue-100 border text-xs sm:text-sm font-medium px-3 sm:px-4 py-1 rounded-full shadow-sm tracking-tight"
                   style={{
                     borderColor: primaryColor,
                     color: primaryColor,
@@ -494,10 +442,7 @@ const LandingPage = () => {
                     className="rounded-2xl shadow-xl w-full"
                   />
                   <div className="absolute bottom-[-25px] sm:bottom-[-35px] right-[-10px] sm:right-[-15px]">
-                    <div
-                      className="text-white text-center text-xs sm:text-sm font-semibold px-3 sm:px-4 py-3 sm:py-4 rounded-lg shadow-md"
-                      style={{ backgroundColor: primaryColor }}
-                    >
+                    <div className="bg-blue-600 text-white text-center text-xs sm:text-sm font-semibold px-3 sm:px-4 py-3 sm:py-4 rounded-lg shadow-md">
                       <p>International</p>
                       <p className="font-light">Medical Expert</p>
                     </div>
@@ -535,8 +480,7 @@ const LandingPage = () => {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="h-10 w-10 sm:h-12 sm:w-12"
-                    style={{ color: primaryColor }}
+                    className="h-10 w-10 sm:h-12 sm:w-12 text-blue-600"
                     aria-hidden="true"
                   >
                     <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
@@ -572,8 +516,7 @@ const LandingPage = () => {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="h-10 w-10 sm:h-12 sm:w-12"
-                    style={{ color: primaryColor }}
+                    className="h-10 w-10 sm:h-12 sm:w-12 text-blue-600"
                     aria-hidden="true"
                   >
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
@@ -604,8 +547,7 @@ const LandingPage = () => {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="h-10 w-10 sm:h-12 sm:w-12"
-                    style={{ color: primaryColor }}
+                    className="h-10 w-10 sm:h-12 sm:w-12 text-blue-600"
                     aria-hidden="true"
                   >
                     <path d="M21.801 10A10 10 0 1 1 17 3.335"></path>
@@ -677,10 +619,7 @@ const LandingPage = () => {
             <div className="mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
               {/* Online Booking Card */}
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 text-center flex flex-col">
-                <BsCalendarEvent
-                  className="text-3xl sm:text-4xl mx-auto mb-3 sm:mb-4"
-                  style={{ color: primaryColor }}
-                />
+                <BsCalendarEvent className="text-3xl sm:text-4xl mx-auto mb-3 sm:mb-4 text-blue-600" />
                 <h3 className="text-lg sm:text-xl font-semibold text-gray-800">
                   Online Booking
                 </h3>
@@ -688,10 +627,7 @@ const LandingPage = () => {
                   Available 24/7 through our secure booking platform
                 </p>
                 <button
-                  className="mt-4 sm:mt-6 w-full text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
-                  style={{
-                    background: "linear-gradient(135deg, #2e86ab, #48cae4)",
-                  }}
+                  className="mt-4 sm:mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
                   onClick={() => navigate("/doctor_list")}
                 >
                   Book Now
@@ -700,10 +636,7 @@ const LandingPage = () => {
 
               {/* Phone Consultation Card */}
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 text-center flex flex-col">
-                <BsTelephone
-                  className="text-3xl sm:text-4xl mx-auto mb-3 sm:mb-4"
-                  style={{ color: primaryColor }}
-                />
+                <BsTelephone className="text-3xl sm:text-4xl mx-auto mb-3 sm:mb-4 text-blue-600" />
                 <h3 className="text-lg sm:text-xl font-semibold text-gray-800">
                   Phone Consultation
                 </h3>
@@ -712,52 +645,21 @@ const LandingPage = () => {
                   <br />
                   (1-800-234-3227)
                 </p>
-                <button
-                  className="mt-4 sm:mt-6 w-full bg-white border border-gray-300 text-gray-700 font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
-                  style={{
-                    backgroundColor: "white",
-                    color: "#374151",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.target.style.backgroundColor = primaryColor;
-                    e.target.style.color = "white";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.backgroundColor = "white";
-                    e.target.style.color = "#374151";
-                  }}
-                >
+                <button className="mt-4 sm:mt-6 w-full bg-white border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base">
                   Call Now
                 </button>
               </div>
 
               {/* Email Support Card */}
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 text-center flex flex-col">
-                <BsEnvelope
-                  className="text-3xl sm:text-4xl mx-auto mb-3 sm:mb-4"
-                  style={{ color: primaryColor }}
-                />
+                <BsEnvelope className="text-3xl sm:text-4xl mx-auto mb-3 sm:mb-4 text-blue-600" />
                 <h3 className="text-lg sm:text-xl font-semibold text-gray-800">
                   Email Support
                 </h3>
                 <p className="mt-2 text-xs sm:text-sm text-gray-600 flex-grow">
                   info@adhdrapidcare.com
                 </p>
-                <button
-                  className="mt-4 sm:mt-6 w-full bg-white border border-gray-300 text-gray-700 font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
-                  style={{
-                    backgroundColor: "white",
-                    color: "#374151",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.target.style.backgroundColor = primaryColor;
-                    e.target.style.color = "white";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.backgroundColor = "white";
-                    e.target.style.color = "#374151";
-                  }}
-                >
+                <button className="mt-4 sm:mt-6 w-full bg-white border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base">
                   Send Email
                 </button>
               </div>

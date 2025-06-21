@@ -2,7 +2,8 @@ import React from "react";
 
 const Footer = () => {
   // CSS variable for primary color
-  const primaryColor = "#045484";
+  const primaryColor = "#2563eb"; // blue-600
+  const hoverColor = "#1d4ed8"; // blue-700
 
   return (
     <footer className="bg-gray-100 pt-20 pb-10">
@@ -21,8 +22,7 @@ const Footer = () => {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-8 w-8"
-                style={{ color: primaryColor }}
+                className="h-8 w-8 text-blue-600"
                 aria-hidden="true"
               >
                 <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
@@ -52,13 +52,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  style={{ color: "#4b5563" }}
-                  onMouseEnter={(e) => {
-                    e.target.style.color = primaryColor;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.color = "#4b5563";
-                  }}
+                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
                 >
                   ADHD Assessment
                 </a>
@@ -66,13 +60,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  style={{ color: "#4b5563" }}
-                  onMouseEnter={(e) => {
-                    e.target.style.color = primaryColor;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.color = "#4b5563";
-                  }}
+                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
                 >
                   Psychiatric Consultation
                 </a>
@@ -80,13 +68,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  style={{ color: "#4b5563" }}
-                  onMouseEnter={(e) => {
-                    e.target.style.color = primaryColor;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.color = "#4b5563";
-                  }}
+                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
                 >
                   Treatment Planning
                 </a>
@@ -94,13 +76,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  style={{ color: "#4b5563" }}
-                  onMouseEnter={(e) => {
-                    e.target.style.color = primaryColor;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.color = "#4b5563";
-                  }}
+                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
                 >
                   Medication Guidance
                 </a>
@@ -115,13 +91,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  style={{ color: "#4b5563" }}
-                  onMouseEnter={(e) => {
-                    e.target.style.color = primaryColor;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.color = "#4b5563";
-                  }}
+                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
                 >
                   About Us
                 </a>
@@ -129,13 +99,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  style={{ color: "#4b5563" }}
-                  onMouseEnter={(e) => {
-                    e.target.style.color = primaryColor;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.color = "#4b5563";
-                  }}
+                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
                 >
                   Our Team
                 </a>
@@ -143,13 +107,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  style={{ color: "#4b5563" }}
-                  onMouseEnter={(e) => {
-                    e.target.style.color = primaryColor;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.color = "#4b5563";
-                  }}
+                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
                 >
                   Privacy Policy
                 </a>
@@ -157,13 +115,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  style={{ color: "#4b5563" }}
-                  onMouseEnter={(e) => {
-                    e.target.style.color = primaryColor;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.color = "#4b5563";
-                  }}
+                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
                 >
                   Terms of Service
                 </a>
