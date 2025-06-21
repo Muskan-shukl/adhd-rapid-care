@@ -4,6 +4,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import SuccessPage from './pages/Success'; // ✅ Corrected path
 // import LandingPage from './pages/landing/LandingPage';
 
 // Coming Soon Component
@@ -44,6 +45,7 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/doctor_list" element={<DoctorList />} />
           <Route path="/doctor/:id" element={<DoctorDetails />} />
+          <Route path="/success" element={<SuccessPage />} /> {/* ✅ Success route */}
 
           {/* Protected role-based nested routes */}
           <Route

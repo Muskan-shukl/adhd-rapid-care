@@ -1,6 +1,7 @@
 import React, { useState ,useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from './Layout';
+
 import { userAPI } from '../../services/api';
 
 
@@ -46,24 +47,45 @@ const [doctorName, setDoctorName] = useState('');
       default: return 'bg-gray-100 text-gray-700 border-gray-200';
     }
   };
-  useEffect(() => {
-    const storedUser = localStorage.getItem('user'); // or whatever key you're using
-    if (storedUser) {
-      try {
-        const user = JSON.parse(storedUser);
-        setDoctorName(user.name); // ✅ Set the name from local storage
-      } catch (err) {
-        console.error('Failed to parse user from localStorage:', err);
+  const [loginDate, setLoginDate] = useState('');
+
+useEffect(() => {
+  const storedUser = localStorage.getItem('user');
+  if (storedUser) {
+    try {
+      const user = JSON.parse(storedUser);
+      setDoctorName(user.name); 
+      
+      // If loginDate doesn't exist, create it
+      if (!user.loginDate) {
+        const loginDate = new Date().toLocaleDateString('en-IN', {
+          weekday: 'short', // This gives 3-letter day (Mon, Tue, etc.)
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+        
+        // Update localStorage with the new date
+        const updatedUser = { ...user, loginDate };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setLoginDate(loginDate);
+      } else {
+        setLoginDate(user.loginDate);
       }
+    } catch (err) {
+      console.error('Failed to parse user from localStorage:', err);
     }
-  }, []);
+  }
+}, []);
   return (
     <Layout>
       {/* Welcome Header */}
       <div className="mb-8">
         <div className=" mb-8">
           <h1 className="text-2xl font-semibold text-gray-900"> Welcome back,  {doctorName || 'Doctor'}</h1>
-          <p className="text-gray-600 mt-2"> Thursday, 20 june, 2025</p>
+         <p className="text-gray-600 mt-2">
+  {loginDate || 'Login date not available'}
+</p>
         </div>
         
         {/* Stats Cards */}
