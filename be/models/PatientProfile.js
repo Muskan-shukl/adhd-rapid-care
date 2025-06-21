@@ -2,8 +2,8 @@ const mongoose = require('mongoose');
 
 const PatientProfileSchema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    firstName: String,
-    lastName: String,
+    name: { type: String, required: true },
+    email: { type: String, required: true },
     dateOfBirth: Date,
     countryCode: String,
     phone: String,

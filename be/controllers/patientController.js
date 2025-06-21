@@ -1,11 +1,14 @@
 const PatientProfile = require("../models/PatientProfile");
 const User = require("../models/user");
 
-// Create patient profile
+// Create or update patient profile
 exports.createPatientProfile = async (req, res) => {
     try {
-        const { firstName, lastName, phone, countryCode, dateOfBirth, emergencyContact, medicalHistory } = req.body;
-        const userId = req.user.id; // From JWT token
+        const { userId, name, email, phone, countryCode, dateOfBirth, emergencyContact, medicalHistory } = req.body;
+
+        if (!userId) {
+            return res.status(400).json({ message: "userId is required" });
+        }
 
         // Check if user exists and is a patient
         const user = await User.findById(userId);
@@ -18,30 +21,104 @@ exports.createPatientProfile = async (req, res) => {
         }
 
         // Check if patient profile already exists
-        const existingProfile = await PatientProfile.findOne({ user: userId });
+        let existingProfile = await PatientProfile.findOne({ user: userId });
+        
         if (existingProfile) {
-            return res.status(409).json({ message: "Patient profile already exists" });
+            // Update existing profile
+            existingProfile.name = name || existingProfile.name || user.name;
+            existingProfile.email = email || existingProfile.email || user.email;
+            existingProfile.phone = phone || existingProfile.phone;
+            existingProfile.countryCode = countryCode || existingProfile.countryCode;
+            existingProfile.dateOfBirth = dateOfBirth || existingProfile.dateOfBirth;
+            existingProfile.emergencyContact = emergencyContact || existingProfile.emergencyContact;
+            existingProfile.medicalHistory = medicalHistory || existingProfile.medicalHistory;
+
+            await existingProfile.save();
+
+            return res.status(200).json({
+                message: "Patient profile updated successfully",
+                patientProfile: existingProfile
+            });
+        } else {
+            // Create new patient profile
+            const patientProfile = await PatientProfile.create({
+                user: userId,
+                name: name || user.name,
+                email: email || user.email,
+                phone: phone || '',
+                countryCode: countryCode || '',
+                dateOfBirth: dateOfBirth || null,
+                emergencyContact: emergencyContact || {},
+                medicalHistory: medicalHistory || {},
+                intakeStatus: 'pending'
+            });
+
+            res.status(201).json({
+                message: "Patient profile created successfully",
+                patientProfile
+            });
+        }
+    } catch (error) {
+        console.error("Patient profile creation/update error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get patient profile by user ID
+exports.getPatientProfile = async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        if (!userId) {
+            return res.status(400).json({ message: "userId is required" });
         }
 
-        // Create patient profile
-        const patientProfile = await PatientProfile.create({
-            user: userId,
-            firstName: firstName || '',
-            lastName: lastName || '',
-            phone: phone || '',
-            countryCode: countryCode || '',
-            dateOfBirth: dateOfBirth || null,
-            emergencyContact: emergencyContact || {},
-            medicalHistory: medicalHistory || {},
-            intakeStatus: 'pending'
-        });
+        const patientProfile = await PatientProfile.findOne({ user: userId });
 
-        res.status(201).json({
-            message: "Patient profile created successfully",
+        if (!patientProfile) {
+            return res.status(404).json({ message: "Patient profile not found" });
+        }
+
+        res.status(200).json({
+            message: "Patient profile retrieved successfully",
             patientProfile
         });
     } catch (error) {
-        console.error("Patient profile creation error:", error);
+        console.error("Get patient profile error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get all patient profiles
+exports.getAllPatientProfiles = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        const totalProfiles = await PatientProfile.countDocuments();
+        
+        const patientProfiles = await PatientProfile.find()
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        const totalPages = Math.ceil(totalProfiles / limit);
+
+        res.status(200).json({
+            message: "Patient profiles retrieved successfully",
+            patientProfiles,
+            pagination: {
+                currentPage: page,
+                totalPages,
+                totalProfiles,
+                hasNextPage: page < totalPages,
+                hasPrevPage: page > 1,
+                limit
+            }
+        });
+    } catch (error) {
+        console.error("Get all patient profiles error:", error);
         res.status(500).json({ message: "Server error" });
     }
 };
