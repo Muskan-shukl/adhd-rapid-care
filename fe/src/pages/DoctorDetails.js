@@ -306,7 +306,8 @@ const DoctorDetails = () => {
                   className="-mb-px flex space-x-8 overflow-x-auto"
                   aria-label="Tabs"
                 >
-                  {["About", "Reviews", "Session Types", "FAQs"].map((tab) => (
+                  {/* {["About", "Reviews", "Session Types", "FAQs"].map((tab) => ( */}
+                  {["About", "Reviews", ].map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
@@ -374,6 +375,132 @@ const DoctorDetails = () => {
                         ))}
                       </div>
                     </div>
+                  </div>
+                )}
+
+                {activeTab === "Reviews" && (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xl font-bold text-gray-900">
+                        Patient Reviews
+                      </h3>
+                      <div className="flex items-center">
+                        <div className="flex text-yellow-400 mr-2">
+                          <FaStar />
+                          <FaStar />
+                          <FaStar />
+                          <FaStar />
+                          <FaStarHalfAlt />
+                        </div>
+                        <span className="font-bold text-gray-800">
+                          {doctor.rating}/5 ({doctor.reviews} reviews)
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      {[
+                        {
+                          name: "Sarah Johnson",
+                          rating: 5,
+                          date: "2 weeks ago",
+                          comment:
+                            "Dr. Ankur was very professional and took the time to listen to all my concerns. The consultation was thorough and I felt well-cared for.",
+                          avatar:
+                            "https://randomuser.me/api/portraits/women/32.jpg",
+                        },
+                        {
+                          name: "Michael Chen",
+                          rating: 4,
+                          date: "1 month ago",
+                          comment:
+                            "Great experience with Dr. Ankur. He explained everything clearly and made me feel comfortable throughout the session.",
+                          avatar:
+                            "https://randomuser.me/api/portraits/men/45.jpg",
+                        },
+                        {
+                          name: "Emily Rodriguez",
+                          rating: 5,
+                          date: "3 weeks ago",
+                          comment:
+                            "Excellent doctor! Very knowledgeable and caring. I would highly recommend Dr. Ankur to anyone looking for quality healthcare.",
+                          avatar:
+                            "https://randomuser.me/api/portraits/women/28.jpg",
+                        },
+                        {
+                          name: "David Thompson",
+                          rating: 4,
+                          date: "2 months ago",
+                          comment:
+                            "Professional and efficient. Dr. Ankur addressed my health concerns effectively and provided clear treatment recommendations.",
+                          avatar:
+                            "https://randomuser.me/api/portraits/men/67.jpg",
+                        },
+                        {
+                          name: "Lisa Wang",
+                          rating: 5,
+                          date: "1 month ago",
+                          comment:
+                            "Dr. Ankur is amazing! He's very patient and explains medical terms in a way that's easy to understand. Highly recommend!",
+                          avatar:
+                            "https://randomuser.me/api/portraits/women/55.jpg",
+                        },
+                      ].map((review, index) => (
+                        <div
+                          key={index}
+                          className="border border-gray-200 rounded-lg p-4"
+                        >
+                          <div className="flex items-start space-x-3">
+                            <img
+                              src={review.avatar}
+                              alt={review.name}
+                              className="w-10 h-10 rounded-full"
+                            />
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between">
+                                <h4 className="font-semibold text-gray-900">
+                                  {review.name}
+                                </h4>
+                                <span className="text-sm text-gray-500">
+                                  {review.date}
+                                </span>
+                              </div>
+                              <div className="flex items-center mt-1">
+                                {[...Array(5)].map((_, i) => (
+                                  <FaStar
+                                    key={i}
+                                    className={`${
+                                      i < review.rating
+                                        ? "text-yellow-400"
+                                        : "text-gray-300"
+                                    } text-sm`}
+                                  />
+                                ))}
+                              </div>
+                              <p className="mt-2 text-gray-600 text-sm">
+                                {review.comment}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "Session Types" && (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">
+                      No session types available at the moment.
+                    </p>
+                  </div>
+                )}
+
+                {activeTab === "FAQs" && (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">
+                      No FAQs available at the moment.
+                    </p>
                   </div>
                 )}
               </div>
