@@ -99,6 +99,7 @@ exports.getAllPatientProfiles = async (req, res) => {
         const totalProfiles = await PatientProfile.countDocuments();
         
         const patientProfiles = await PatientProfile.find()
+            .populate('assignedPsychiatrist', 'name email role')
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit);
@@ -119,6 +120,86 @@ exports.getAllPatientProfiles = async (req, res) => {
         });
     } catch (error) {
         console.error("Get all patient profiles error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get patient's assigned psychiatrist
+exports.getPatientAssignedPsychiatrist = async (req, res) => {
+    try {
+        const { patientId } = req.params;
+
+        if (!patientId) {
+            return res.status(400).json({ message: "patientId is required" });
+        }
+
+        const patientProfile = await PatientProfile.findOne({ user: patientId })
+            .populate('assignedPsychiatrist', 'name email role');
+
+        if (!patientProfile) {
+            return res.status(404).json({ message: "Patient profile not found" });
+        }
+
+        res.status(200).json({
+            message: "Patient's assigned psychiatrist retrieved successfully",
+            patientId,
+            assignedPsychiatrist: patientProfile.assignedPsychiatrist
+        });
+
+    } catch (error) {
+        console.error("Get assigned psychiatrist error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Assign or update psychiatrist for a patient
+exports.assignPsychiatrist = async (req, res) => {
+    try {
+        const { patientId } = req.params;
+        const { psychiatristId } = req.body;
+
+        if (!patientId || !psychiatristId) {
+            return res.status(400).json({ 
+                message: "patientId and psychiatristId are required" 
+            });
+        }
+
+        // Check if psychiatrist exists and has the correct role
+        const psychiatrist = await User.findById(psychiatristId);
+        if (!psychiatrist || psychiatrist.role !== 'psychiatrist') {
+            return res.status(404).json({ 
+                message: "Psychiatrist not found or user is not a psychiatrist" 
+            });
+        }
+
+        // Check if patient exists
+        const patient = await User.findById(patientId);
+        if (!patient || patient.role !== 'patient') {
+            return res.status(404).json({ 
+                message: "Patient not found or user is not a patient" 
+            });
+        }
+
+        // Update patient profile with assigned psychiatrist
+        const updatedProfile = await PatientProfile.findOneAndUpdate(
+            { user: patientId },
+            { assignedPsychiatrist: psychiatristId },
+            { new: true, upsert: false }
+        ).populate('assignedPsychiatrist', 'name email role');
+
+        if (!updatedProfile) {
+            return res.status(404).json({ 
+                message: "Patient profile not found" 
+            });
+        }
+
+        res.status(200).json({
+            message: "Psychiatrist assigned successfully",
+            patientProfile: updatedProfile
+        });
+
+    } catch (error) {
+        console.error("Assign psychiatrist error:", error);
         res.status(500).json({ message: "Server error" });
     }
 };

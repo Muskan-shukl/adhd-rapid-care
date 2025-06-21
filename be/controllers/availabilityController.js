@@ -239,6 +239,13 @@ exports.bookSlot = async (req, res) => {
             status: "scheduled"
         });
 
+        // Update patient profile with assigned psychiatrist
+        await PatientProfile.findOneAndUpdate(
+            { user: patientId },
+            { assignedPsychiatrist: doctorId },
+            { new: true, upsert: false }
+        );
+
         // Populate the session with doctor and patient details
         const populatedSession = await Session.findById(session._id)
             .populate('doctorId', 'name email')
