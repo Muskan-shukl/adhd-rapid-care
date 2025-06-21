@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import Layout from '../pages/nurse/Layout';
 
 // Nurse Components
 import NurseDashboard from '../pages/nurse/Dashboard';
@@ -9,6 +10,7 @@ import ComingSoon from '../components/ComingSoon';
 
 const NurseRoutes = () => {
   return (
+    <Layout>
     <Routes>
       <Route path="/" element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<NurseDashboard />} />
@@ -20,6 +22,7 @@ const NurseRoutes = () => {
              description="This nurse feature is currently being developed. Please check back soon for updates!"
            />} />
     </Routes>
+    </Layout>
     
   );
 };

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
-import Layout from './Layout';
+
 import { authAPI } from '../../services/api';
 import {
   Chart as ChartJS,
@@ -338,7 +338,7 @@ const AdminDashboard = () => {
   return (
       <>
     <div className={`${showDoctorModal || showNurseModal ? 'filter blur-sm' : ''} transition-all duration-300`}>
-      <Layout>
+    
       {/* Dashboard Content */}
           {/* Page Title */}
           <div className="mb-6 md:mb-8">
@@ -660,7 +660,7 @@ const AdminDashboard = () => {
               </div>
             </div>
           </div>
-  </Layout>
+ 
   </div>
           {/* Add Doctor Modal */}
         {showDoctorModal && (

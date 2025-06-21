@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Layout from "./Layout";
+
 
 const Settings = () => {
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -34,7 +34,7 @@ const Settings = () => {
   ];
 
   return (
-    <Layout>
+
       <div className="space-y-10">
 
         {/* Account Info */}
@@ -331,7 +331,7 @@ const Settings = () => {
           </button>
         </div>
       </div>
-    </Layout>
+
   );
 };
 

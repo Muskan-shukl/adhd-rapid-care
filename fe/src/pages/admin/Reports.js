@@ -34,8 +34,7 @@ const Reports = () => {
   };
 
   return (
-    <Layout>
-    
+  <div className="min-h-screen ">
           <div className="mb-6 md:mb-6">
             <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Download Reports</h1>
             <p className="text-gray-600 mt-2">    Quickly download your medical and session reports in one place.</p>
@@ -229,7 +228,7 @@ const Reports = () => {
 </div>
 
        
-     </Layout>
+     </div>
   );
 };
 

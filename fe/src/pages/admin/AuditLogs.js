@@ -105,7 +105,7 @@ const AdminAuditLogs = () => {
   };
 
   return (
-    <Layout>
+   <div className="min-h-screen ">
           <div className="mb-6 md:mb-8">
             <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Audit Logs</h1>
             <p className="text-gray-600 mt-2">  Keep an eye on important account activity and system changes, all in one place.</p>
@@ -329,7 +329,7 @@ const AdminAuditLogs = () => {
               </div>
             </div>
           </div>
-    </Layout>
+</div>
   );
 };
 

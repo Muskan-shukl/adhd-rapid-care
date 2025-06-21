@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import Layout from './Layout';
+
 import { userAPI } from '../../services/api';
 
 const Session = () => {
@@ -111,7 +111,7 @@ const Session = () => {
   ];
 
   return (
-    <Layout>
+  <div className="min-h-screen ">
       <div className="mb-6 md:mb-8">
         <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Sessions</h1>
         <p className="text-gray-600 mt-2">
@@ -329,7 +329,7 @@ const Session = () => {
           </div>
         </div>
       </div>
-    </Layout>
+ </div>
   );
 };
 

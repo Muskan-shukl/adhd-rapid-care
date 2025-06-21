@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import Layout from './Layout';
+
 import { adminAPI } from '../../services/api';
 import ContentLoader from 'react-content-loader';
 
@@ -313,7 +313,7 @@ const AdminUsers = () => {
 
   if (error) {
     return (
-      <Layout>
+   
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
           <p className="text-red-800">{error}</p>
           <button
@@ -323,13 +323,12 @@ const AdminUsers = () => {
             Retry
           </button>
         </div>
-      </Layout>
+   
     );
   }
 
   return (
-    <Layout>
-      {/* Header */}
+  <div className="min-h-screen ">
       <div className="mb-6 md:mb-8">
         <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Manage Users</h1>
         <p className="text-gray-600 mt-2">Add, edit, or review user accounts across your ADHD care platform.</p>
@@ -721,7 +720,7 @@ const AdminUsers = () => {
           </>
         )}
       </div>
-    </Layout>
+  </div>
   );
 };
 

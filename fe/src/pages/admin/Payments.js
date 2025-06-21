@@ -99,7 +99,7 @@ const AdminPayments = () => {
   };
 
   return (
-    <Layout>
+    <div className="min-h-screen ">
       {/* Header */}
          <div className="mb-6 md:mb-8">
             <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Payment Management</h1>
@@ -392,7 +392,7 @@ const AdminPayments = () => {
               </div>
             </div>
       </div>
-    </Layout>
+</div>
   );
 };
 

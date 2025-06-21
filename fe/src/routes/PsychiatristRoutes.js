@@ -1,30 +1,45 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
-// Psychiatrist Components
+
+// Psychiatrist Pages
 import PsychiatristDashboard from '../pages/psychiatrist/Dashboard';
 import PsychiatristCalendar from '../pages/psychiatrist/Calendar';
-import Settings from '../pages/psychiatrist/Settings'; 
+import Settings from '../pages/psychiatrist/Settings';
+import Patients from '../pages/psychiatrist/Patients';
+import Layout from '../pages/psychiatrist/Layout';
 
-// Coming Soon Component
-import ComingSoon from '../components/ComingSoon'; 
+// Coming Soon Fallback
+import ComingSoon from '../components/ComingSoon';
+
+
 
 const PsychiatristRoutes = () => {
   return (
+    <Layout>
     <Routes>
+   
       <Route path="/" element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<PsychiatristDashboard />} />
       <Route path="calendar" element={<PsychiatristCalendar />} />
       <Route path="settings" element={<Settings />} />
-      
-      {/* Catch-all route for unimplemented psychiatrist pages */}
-      <Route path="*" element={<ComingSoon 
-        title="Coming Soon"
-        subtitle="Psychiatrist feature under development"
-        description="This psychiatrist feature is currently being developed. Please check back soon for updates!"
-      />} />
+      <Route path="patients" element={<Patients />} />
+
+      {/* Fallback route */}
+      <Route
+        path="*"
+        element={
+          <ComingSoon
+            title="Coming Soon"
+            subtitle="Psychiatrist feature under development"
+            description="This psychiatrist feature is currently being developed. Please check back soon for updates!"
+          />
+        }
+      />
+     
     </Routes>
+    </Layout>
   );
 };
 
-export default PsychiatristRoutes; 
+export default PsychiatristRoutes;

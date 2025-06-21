@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Layout from "./Layout";
+
 
 const Settings = () => {
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -38,7 +38,7 @@ const [sessionDuration, setSessionDuration] = useState('30 minutes');
   const [bufferTime, setBufferTime] = useState("10 minutes");
   const [postSessionEmails, setPostSessionEmails] = useState(true);
   return (
-    <Layout>
+ 
       <div className="space-y-10">
 
         {/* Account Info */}
@@ -430,7 +430,7 @@ const [sessionDuration, setSessionDuration] = useState('30 minutes');
 </div>
 
       </div>
-    </Layout>
+
   );
 };
 

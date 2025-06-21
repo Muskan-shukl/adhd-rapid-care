@@ -9,13 +9,17 @@ import Payments from '../pages/admin/Payments';
 import AdminAudit from '../pages/admin/AuditLogs';
 import Reports from '../pages/admin/Reports';
 import AdminSettings from '../pages/admin/Settings';
+import Layout from '../pages/admin/Layout';
+
 
 // Coming Soon Component
 import ComingSoon from '../components/ComingSoon';
 
 const AdminRoutes = () => {
   return (
+    <Layout>
     <Routes>
+      
       {/* Admin Routes */}
       <Route path="/" element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<AdminDashboard />} />
@@ -26,7 +30,7 @@ const AdminRoutes = () => {
       <Route path="reports" element={<Reports />} />
       <Route path="settings" element={<AdminSettings />} />
 
-           {/* Catch-all route for unimplemented nurse pages */}
+      
            <Route path="*" element={<ComingSoon 
              title="Coming Soon"
              subtitle="Nurse feature under development"
@@ -34,6 +38,7 @@ const AdminRoutes = () => {
            />} />
      
     </Routes>
+    </Layout>
   );
 };
 

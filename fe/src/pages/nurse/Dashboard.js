@@ -1,76 +1,56 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Video } from 'lucide-react';
-import { CalendarDays, StickyNote, Users } from 'lucide-react';
-import Layout from "./Layout";
+import { Video, CalendarDays, StickyNote, Users } from 'lucide-react';
 
 const NurseDashboard = () => {
   return (
-    <Layout>
+    <div className=" ">
       {/* Top Stats */}
       <div className="mb-6 md:mb-8">
         <h2 className="text-xl md:text-2xl font-semibold text-gray-800">Welcome back, Nurse Emily</h2>
-        <p className="text-gray-600 mt-2">Tuesday,  18  June 2025</p>
+        <p className="text-gray-600 mt-2">Tuesday, 18 June 2025</p>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-  <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-green-50">
-  {/* Icon with background */}
-  <div className="w-fit mb-3">
-    <span className="bg-green-100 text-green-600 p-2 rounded-lg inline-flex items-center justify-center">
-      <CalendarDays className="w-5 h-5" />
-    </span>
-  </div>
-
-  {/* Metric Value */}
-  <p className="text-2xl font-bold text-gray-900">6</p>
-
-  {/* Label and Status Row */}
-  <div className="flex items-center justify-between mt-1">
-    <span className="text-sm text-gray-500">Sessions Today</span>
-    <span className="text-sm text-green-600 font-medium">+2 from yesterday</span>
-  </div>
-</div>
-
+        <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-green-50">
+          <div className="w-fit mb-3">
+            <span className="bg-green-100 text-green-600 p-2 rounded-lg inline-flex items-center justify-center">
+              <CalendarDays className="w-5 h-5" />
+            </span>
+          </div>
+          <p className="text-2xl font-bold text-gray-900">6</p>
+          <div className="flex items-center justify-between mt-1">
+            <span className="text-sm text-gray-500">Sessions Today</span>
+            <span className="text-sm text-green-600 font-medium">+2 from yesterday</span>
+          </div>
+        </div>
 
         <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-yellow-50">
-  {/* Icon with background */}
-  <div className="w-fit mb-3">
-    <span className="bg-yellow-100 text-yellow-600 p-2 rounded-lg inline-flex items-center justify-center">
-      <StickyNote className="w-5 h-5" />
-    </span>
-  </div>
-
-  {/* Count */}
-  <span className="text-2xl font-bold text-gray-900">3</span>
-
-  {/* Label and Status */}
-  <div className="flex items-center justify-between mt-1">
-    <div className="text-sm text-gray-500 ">Notes Pending</div>
-    <span className="text-sm text-yellow-600 font-medium">Action required</span>
-  </div>
-</div>
-
+          <div className="w-fit mb-3">
+            <span className="bg-yellow-100 text-yellow-600 p-2 rounded-lg inline-flex items-center justify-center">
+              <StickyNote className="w-5 h-5" />
+            </span>
+          </div>
+          <span className="text-2xl font-bold text-gray-900">3</span>
+          <div className="flex items-center justify-between mt-1">
+            <div className="text-sm text-gray-500">Notes Pending</div>
+            <span className="text-sm text-yellow-600 font-medium">Action required</span>
+          </div>
+        </div>
 
         <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-purple-50">
-  {/* Icon with background */}
-  <div className="w-fit mb-3">
-    <span className="bg-purple-100 text-purple-600 p-2 rounded-lg inline-flex items-center justify-center">
-      <Users className="w-5 h-5" />
-    </span>
-  </div>
-
-  {/* Count */}
-  <span className="text-2xl font-bold text-gray-900">28</span>
-
-  {/* Label and Status */}
-  <div className="flex items-center justify-between mt-1">
-    <div className="text-sm text-gray-500 ">Active Patients</div>
-    <span className="text-sm text-purple-600 font-medium">All on track</span>
-  </div>
-</div>
-
+          <div className="w-fit mb-3">
+            <span className="bg-purple-100 text-purple-600 p-2 rounded-lg inline-flex items-center justify-center">
+              <Users className="w-5 h-5" />
+            </span>
+          </div>
+          <span className="text-2xl font-bold text-gray-900">28</span>
+          <div className="flex items-center justify-between mt-1">
+            <div className="text-sm text-gray-500">Active Patients</div>
+            <span className="text-sm text-purple-600 font-medium">All on track</span>
+          </div>
+        </div>
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
@@ -86,19 +66,21 @@ const NurseDashboard = () => {
               </div>
             </div>
 
-            {[{
-              time: "2:00 PM - 2:15 PM",
-              name: "Sarah Wilson, 24",
-              type: "Medication Check-in"
-            }, {
-              time: "3:30 PM - 3:45 PM",
-              name: "Michael Brown, 31",
-              type: "Subscription Follow-up"
-            }].map((session, idx) => (
-              <div key={idx} className="flex justify-between items-center p-4 border  border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition mb-3">
+            {[
+              {
+                time: "2:00 PM - 2:15 PM",
+                name: "Sarah Wilson, 24",
+                type: "Medication Check-in"
+              },
+              {
+                time: "3:30 PM - 3:45 PM",
+                name: "Michael Brown, 31",
+                type: "Subscription Follow-up"
+              }
+            ].map((session, idx) => (
+              <div key={idx} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition mb-3">
                 <div>
                   <div className="flex items-center gap-2 text-gray-600 font-medium">
-                 
                     <span>{session.time}</span>
                   </div>
                   <div className="text-sm font-semibold text-gray-900 mt-1">{session.name}</div>
@@ -130,49 +112,41 @@ const NurseDashboard = () => {
               <div>Actions</div>
             </div>
 
-           <div className="space-y-3 mt-2">
-  {[{
-    name: "Sarah Wilson",
-    diagnosis: "ADHD / Under Review",
-    status: "Active",
-    nextVisit: "22 June 2025 at 10:00 AM",
-    image: "/images/Akriti Mehta.png" // Add image path
-  }, {
-    name: "Michael Brown",
-    diagnosis: "ADHD / Confirmed",
-    status: "Paused",
-    nextVisit: " 25 June 2025 at 2:00 PM",
-    image: "/images/Akriti Mehta.png" // Add image path
-  }].map((p, idx) => (
-    <div key={idx} className="grid grid-cols-5 items-center px-4 py-3 border border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition">
-      
-      {/* Name with Image */}
-      <div className="flex items-center gap-2 text-sm text-gray-900 font-medium">
-        <img src={p.image} alt={p.name} className="w-8 h-8 rounded-full object-cover" />
-        {p.name}
-      </div>
-
-      {/* Diagnosis */}
-      <div className="text-sm text-gray-600">{p.diagnosis}</div>
-
-      {/* Status Badge */}
-      <div>
-        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-          p.status === "Active" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
-        }`}>{p.status}</span>
-      </div>
-
-      {/* Next Visit */}
-      <div className="text-sm text-gray-600">{p.nextVisit}</div>
-
-      {/* Profile Link */}
-      <div>
-        <Link to="/profile" className="text-blue-600 font-medium hover:underline text-sm">View Profile</Link>
-      </div>
-    </div>
-  ))}
-</div>
-
+            <div className="space-y-3 mt-2">
+              {[
+                {
+                  name: "Sarah Wilson",
+                  diagnosis: "ADHD / Under Review",
+                  status: "Active",
+                  nextVisit: "22 June 2025 at 10:00 AM",
+                  image: "/images/Akriti Mehta.png"
+                },
+                {
+                  name: "Michael Brown",
+                  diagnosis: "ADHD / Confirmed",
+                  status: "Paused",
+                  nextVisit: "25 June 2025 at 2:00 PM",
+                  image: "/images/Akriti Mehta.png"
+                }
+              ].map((p, idx) => (
+                <div key={idx} className="grid grid-cols-5 items-center px-4 py-3 border border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition">
+                  <div className="flex items-center gap-2 text-sm text-gray-900 font-medium">
+                    <img src={p.image} alt={p.name} className="w-8 h-8 rounded-full object-cover" />
+                    {p.name}
+                  </div>
+                  <div className="text-sm text-gray-600">{p.diagnosis}</div>
+                  <div>
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${p.status === "Active" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}>
+                      {p.status}
+                    </span>
+                  </div>
+                  <div className="text-sm text-gray-600">{p.nextVisit}</div>
+                  <div>
+                    <Link to="/profile" className="text-blue-600 font-medium hover:underline text-sm">View Profile</Link>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -189,11 +163,7 @@ const NurseDashboard = () => {
                 <span>3 session notes pending completion</span>
               </li>
               <li className="flex items-start gap-3 bg-yellow-50 text-yellow-800 px-4 py-3 rounded-lg">
-               <img
-      src="/images/MARGIN_WRAPPER.svg" // Update this path
-      alt="Account Icon"
-      className="w-5 h-5 object-contain"
-    />
+                <img src="/images/MARGIN_WRAPPER.svg" alt="Reminder Icon" className="w-5 h-5 object-contain" />
                 <span>2 patients due for review</span>
               </li>
               <li className="flex items-start gap-3 bg-blue-50 text-blue-800 px-4 py-3 rounded-lg">
@@ -206,56 +176,30 @@ const NurseDashboard = () => {
           </div>
 
           {/* Quick Actions */}
-        <div className="bg-white shadow rounded-lg p-6">
-  <h2 className="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h2>
-  <div className="grid grid-cols-1 gap-3 text-sm">
-
-    {/* Add Clinical Note */}
-    <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
-       <img
-      src="/images/SVG (11).svg" // Update this path
-      alt="Account Icon"
-      className="w-5 h-5 object-contain"
-    />
-      Add Clinical Note
-    </button>
-
-    {/* View All Sessions */}
-    <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
-        <img
-      src="/images/SVG (13).svg" // Update this path
-      alt="Account Icon"
-      className="w-5 h-5 object-contain"
-    />
-      View All Sessions
-    </button>
-
-    {/* Download Reports */}
-    <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4  py-4  rounded-md hover:bg-gray-50 transition">
-        <img
-      src="/images/SVG (12).svg" // Update this path
-      alt="Account Icon"
-      className="w-5 h-5 object-contain"
-    />
-      Download Reports
-    </button>
-
-    {/* Contact Admin */}
-    <button className="flex items-center gap-3 text-gray-900 border border-gray-200  py-4 px-4 rounded-md hover:bg-gray-50 transition">
-       <img
-      src="/images/h216.svg" // Update this path
-      alt="Account Icon"
-      className="w-5 h-5 object-contain"
-    />
-      Contact Admin
-    </button>
-
-  </div>
-</div>
-
+          <div className="bg-white shadow rounded-lg p-6">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h2>
+            <div className="grid grid-cols-1 gap-3 text-sm">
+              <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
+                <img src="/images/SVG (11).svg" alt="Note" className="w-5 h-5 object-contain" />
+                Add Clinical Note
+              </button>
+              <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
+                <img src="/images/SVG (13).svg" alt="Sessions" className="w-5 h-5 object-contain" />
+                View All Sessions
+              </button>
+              <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
+                <img src="/images/SVG (12).svg" alt="Reports" className="w-5 h-5 object-contain" />
+                Download Reports
+              </button>
+              <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
+                <img src="/images/h216.svg" alt="Admin" className="w-5 h-5 object-contain" />
+                Contact Admin
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-    </Layout>
+    </div>
   );
 };
 

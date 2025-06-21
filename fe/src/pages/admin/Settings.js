@@ -66,7 +66,7 @@ const PasswordInput = ({ placeholder, className = '' }) => {
 
 const Settings = () => {
   return (
-    <Layout>
+     <div className="min-h-screen ">
       <div className="mb-6 md:mb-8">
   <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Platform Settings</h1>
   <p className="text-gray-600 mt-2">
@@ -310,8 +310,7 @@ const Settings = () => {
         <button className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100">Cancel</button>
         <button className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">Save Changes</button>
       </div>
-
-    </Layout>
+</div>
   );
 };
 

@@ -78,7 +78,7 @@ useEffect(() => {
   }
 }, []);
   return (
-    <Layout>
+       <div className="min-h-screen ">
       {/* Welcome Header */}
       <div className="mb-8">
         <div className=" mb-8">
@@ -323,7 +323,7 @@ useEffect(() => {
 
         </div>
       </div>
-    </Layout>
+   </div>
   );
 };
 

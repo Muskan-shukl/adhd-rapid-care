@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import Layout from './Layout';
+
 
 const Calendar = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -220,7 +220,7 @@ const Calendar = () => {
   const monthDates = getMonthDates();
 
   return (
-    <Layout sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
+  
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -453,7 +453,7 @@ const Calendar = () => {
           </div>
         </div>
       </div>
-    </Layout>
+
   );
 };
 
