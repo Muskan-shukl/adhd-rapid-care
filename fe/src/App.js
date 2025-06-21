@@ -5,7 +5,7 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import SuccessPage from './pages/Success'; // ✅ Corrected path
-// import LandingPage from './pages/landing/LandingPage';
+import LandingPage from './pages/landing/LandingPage';
 
 // Coming Soon Component
 import ComingSoon from './components/ComingSoon';
@@ -38,8 +38,8 @@ function App() {
       <div className="App ">
         <Routes>
           {/* Auth Routes */}
-          {/* <Route path="/" element={<LandingPage />} /> */}
-          <Route path="/" element={<Login />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />

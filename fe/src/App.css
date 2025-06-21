@@ -1,3 +1,29 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Custom slider styles */
+.slider-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: #2563eb; /* blue-600 */
+  cursor: pointer;
+  border-radius: 50%;
+  margin-top: -6px; /* Centers the thumb on the track */
+}
+
+.slider-thumb::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: #2563eb; /* blue-600 */
+  cursor: pointer;
+  border-radius: 50%;
+  border: none;
+}
+
+/* To style the track, you might need more specific selectors depending on your setup */
+.slider-thumb {
+  background: linear-gradient(to right, #2563eb 50%, #d1d5db 50%);
+}
