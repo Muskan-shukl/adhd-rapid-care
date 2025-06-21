@@ -6,7 +6,11 @@ const {
     getAvailabilityByUserId,
     getAllAvailabilities,
     getAvailabilitiesByRole,
-    getAvailableSlots
+    getAvailableSlots,
+    bookSlot,
+    getPatientBookings,
+    getDoctorBookings,
+    cancelBooking
 } = require("../controllers/availabilityController");
 
 // Create or update doctor availability
@@ -24,5 +28,11 @@ router.get("/role/:role", getAvailabilitiesByRole);
 
 // Get available slots for a doctor on a specific date
 router.get("/slots", getAvailableSlots);
+
+// Session/Booking routes
+router.post('/book', bookSlot); // Book a slot
+router.get('/bookings/patient/:patientId', getPatientBookings); // Get patient's bookings
+router.get('/bookings/doctor/:doctorId', getDoctorBookings); // Get doctor's bookings
+router.put('/cancel/:sessionId', cancelBooking); // Cancel a booking
 
 module.exports = router; 

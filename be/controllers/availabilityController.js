@@ -1,5 +1,6 @@
 const Availability = require("../models/Availability");
 const User = require("../models/user");
+const Session = require("../models/Session");
 
 // Helper function to convert AM/PM time to 24-hour format
 const convertTo24Hour = (time12h) => {
@@ -106,6 +107,14 @@ exports.getAvailableSlots = async (req, res) => {
         const slotDuration = doctor.slotDuration || 30;
         const breakDuration = doctor.breakDuration || 10;
 
+        // Get booked sessions for this doctor on this date
+        const bookedSessions = await Session.find({ 
+            doctorId, 
+            date, 
+            status: "scheduled" 
+        });
+        const bookedTimes = bookedSessions.map(session => session.startTime);
+
         // Generate available slots based on availability window
         const availableSlots = [];
         let current = dayAvailability.start; // AM/PM format
@@ -113,13 +122,15 @@ exports.getAvailableSlots = async (req, res) => {
         while (isBefore(current, dayAvailability.end)) {
             const end = addMinutes(current, slotDuration);
             
-            // Check if slot fits within availability window
+            // Check if slot fits within availability window and is not booked
             if (isBefore(end, dayAvailability.end) || end === dayAvailability.end) {
-                availableSlots.push({ 
-                    start: current, 
-                    end: end,
-                    duration: slotDuration
-                });
+                if (!bookedTimes.includes(current)) {
+                    availableSlots.push({ 
+                        start: current, 
+                        end: end,
+                        duration: slotDuration
+                    });
+                }
             }
             
             // Move to next slot (add slot duration + break duration)
@@ -141,11 +152,191 @@ exports.getAvailableSlots = async (req, res) => {
                 end: dayAvailability.end
             },
             totalSlots: availableSlots.length,
+            bookedSlots: bookedTimes.length,
             availableSlots
         });
 
     } catch (error) {
         console.error("Get available slots error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Book a slot (create a session)
+exports.bookSlot = async (req, res) => {
+    try {
+        console.log("Booking request received:", req.body);
+        
+        // Handle both field name variations: startTime/endTime or start/end
+        const { 
+            doctorId, 
+            patientId, 
+            date, 
+            startTime: startTimeField, 
+            endTime: endTimeField,
+            start,
+            end 
+        } = req.body;
+
+        const startTime = startTimeField || start;
+        const endTime = endTimeField || end;
+
+        // Validate required fields
+        if (!doctorId || !patientId || !date || !startTime || !endTime) {
+            return res.status(400).json({ 
+                message: "All fields are required: doctorId, patientId, date, startTime/start, endTime/end",
+                received: { doctorId, patientId, date, startTime, endTime }
+            });
+        }
+
+        // Validate date format
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+        if (!dateRegex.test(date)) {
+            return res.status(400).json({ 
+                message: "Date must be in YYYY-MM-DD format" 
+            });
+        }
+
+        // Check if doctor exists and is a psychiatrist
+        const doctor = await User.findById(doctorId);
+        if (!doctor || doctor.role !== 'psychiatrist') {
+            return res.status(404).json({ message: "Doctor not found or not a psychiatrist" });
+        }
+
+        // Check if patient exists
+        const patient = await User.findById(patientId);
+        if (!patient) {
+            return res.status(404).json({ message: "Patient not found" });
+        }
+
+        // Check if the slot is already booked
+        const existingSession = await Session.findOne({
+            doctorId,
+            date,
+            startTime,
+            status: "scheduled"
+        });
+
+        if (existingSession) {
+            return res.status(409).json({ message: "This slot is already booked" });
+        }
+
+        // Calculate duration
+        const start24h = convertTo24Hour(startTime);
+        const end24h = convertTo24Hour(endTime);
+        const startMinutes = parseInt(start24h.split(':')[0]) * 60 + parseInt(start24h.split(':')[1]);
+        const endMinutes = parseInt(end24h.split(':')[0]) * 60 + parseInt(end24h.split(':')[1]);
+        const duration = endMinutes - startMinutes;
+
+        // Create the session
+        const session = await Session.create({
+            doctorId,
+            patientId,
+            date,
+            startTime,
+            endTime,
+            duration,
+            status: "scheduled"
+        });
+
+        // Populate the session with doctor and patient details
+        const populatedSession = await Session.findById(session._id)
+            .populate('doctorId', 'name email')
+            .populate('patientId', 'name email');
+
+        res.status(201).json({
+            message: "Slot booked successfully",
+            session: populatedSession
+        });
+
+    } catch (error) {
+        console.error("Book slot error:", error);
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({
+                message: "Validation error",
+                errors: Object.values(error.errors).map(e => e.message)
+            });
+        }
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get patient's bookings
+exports.getPatientBookings = async (req, res) => {
+    try {
+        const { patientId } = req.params;
+
+        if (!patientId) {
+            return res.status(400).json({ message: "patientId is required" });
+        }
+
+        const sessions = await Session.find({ patientId })
+            .populate('doctorId', 'name email')
+            .populate('patientId', 'name email')
+            .sort({ date: 1, startTime: 1 });
+
+        res.status(200).json({
+            message: "Patient bookings retrieved successfully",
+            bookings: sessions
+        });
+
+    } catch (error) {
+        console.error("Get patient bookings error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get doctor's bookings
+exports.getDoctorBookings = async (req, res) => {
+    try {
+        const { doctorId } = req.params;
+
+        if (!doctorId) {
+            return res.status(400).json({ message: "doctorId is required" });
+        }
+
+        const sessions = await Session.find({ doctorId })
+            .populate('doctorId', 'name email')
+            .populate('patientId', 'name email')
+            .sort({ date: 1, startTime: 1 });
+
+        res.status(200).json({
+            message: "Doctor bookings retrieved successfully",
+            bookings: sessions
+        });
+
+    } catch (error) {
+        console.error("Get doctor bookings error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Cancel a booking
+exports.cancelBooking = async (req, res) => {
+    try {
+        const { sessionId } = req.params;
+
+        if (!sessionId) {
+            return res.status(400).json({ message: "sessionId is required" });
+        }
+
+        const session = await Session.findByIdAndUpdate(
+            sessionId,
+            { status: "cancelled" },
+            { new: true }
+        ).populate('doctorId', 'name email').populate('patientId', 'name email');
+
+        if (!session) {
+            return res.status(404).json({ message: "Session not found" });
+        }
+
+        res.status(200).json({
+            message: "Booking cancelled successfully",
+            session
+        });
+
+    } catch (error) {
+        console.error("Cancel booking error:", error);
         res.status(500).json({ message: "Server error" });
     }
 };
