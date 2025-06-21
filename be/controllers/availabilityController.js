@@ -1,19 +1,58 @@
 const Availability = require("../models/Availability");
 const User = require("../models/user");
 
-// Helper function to add minutes to time string
-const addMinutes = (time, minsToAdd) => {
-    const [hour, minute] = time.split(":").map(Number);
+// Helper function to convert AM/PM time to 24-hour format
+const convertTo24Hour = (time12h) => {
+    const [time, modifier] = time12h.split(/\s+/);
+    let [hours, minutes] = time.split(':');
+    
+    if (hours === '12') {
+        hours = '00';
+    }
+    
+    if (modifier.toUpperCase() === 'PM') {
+        hours = parseInt(hours, 10) + 12;
+    }
+    
+    return `${hours.toString().padStart(2, '0')}:${minutes}`;
+};
+
+// Helper function to convert 24-hour time to AM/PM format
+const convertTo12Hour = (time24h) => {
+    const [hours, minutes] = time24h.split(':');
+    const hour = parseInt(hours, 10);
+    
+    if (hour === 0) {
+        return `12:${minutes} AM`;
+    } else if (hour < 12) {
+        return `${hour}:${minutes} AM`;
+    } else if (hour === 12) {
+        return `12:${minutes} PM`;
+    } else {
+        return `${hour - 12}:${minutes} PM`;
+    }
+};
+
+// Helper function to add minutes to time string (works with 24-hour format)
+const addMinutes = (time12h, minsToAdd) => {
+    // Convert to 24-hour format for calculation
+    const time24h = convertTo24Hour(time12h);
+    const [hour, minute] = time24h.split(":").map(Number);
     const date = new Date(0, 0, 0, hour, minute + minsToAdd);
     const h = String(date.getHours()).padStart(2, "0");
     const m = String(date.getMinutes()).padStart(2, "0");
-    return `${h}:${m}`;
+    
+    // Convert back to 12-hour format
+    return convertTo12Hour(`${h}:${m}`);
 };
 
-// Helper function to compare time strings
-const isBefore = (t1, t2) => {
-    const [h1, m1] = t1.split(":").map(Number);
-    const [h2, m2] = t2.split(":").map(Number);
+// Helper function to compare time strings (AM/PM format)
+const isBefore = (time1_12h, time2_12h) => {
+    const time1_24h = convertTo24Hour(time1_12h);
+    const time2_24h = convertTo24Hour(time2_12h);
+    
+    const [h1, m1] = time1_24h.split(":").map(Number);
+    const [h2, m2] = time2_24h.split(":").map(Number);
     return h1 < h2 || (h1 === h2 && m1 < m2);
 };
 
@@ -69,7 +108,7 @@ exports.getAvailableSlots = async (req, res) => {
 
         // Generate available slots based on availability window
         const availableSlots = [];
-        let current = dayAvailability.start;
+        let current = dayAvailability.start; // AM/PM format
 
         while (isBefore(current, dayAvailability.end)) {
             const end = addMinutes(current, slotDuration);

@@ -5,12 +5,12 @@ const TimeSlotSchema = new mongoose.Schema({
   start: {
     type: String,
     required: true,
-    match: /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 
+    match: /^(1[0-2]|0?[1-9]):[0-5][0-9]\s?(AM|PM)$/i, // AM/PM format validation (e.g., "9:00 AM", "1:30 PM")
   },
   end: {
     type: String,
     required: true,
-    match: /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 
+    match: /^(1[0-2]|0?[1-9]):[0-5][0-9]\s?(AM|PM)$/i, // AM/PM format validation (e.g., "9:00 AM", "1:30 PM")
   }
 }, { _id: false });
 
@@ -59,20 +59,45 @@ const AvailabilitySchema = new mongoose.Schema({
   timestamps: true 
 });
 
+// Helper function to convert AM/PM time to 24-hour format for comparison
+const convertTo24Hour = (time12h) => {
+  const [time, modifier] = time12h.split(/\s+/);
+  let [hours, minutes] = time.split(':');
+  
+  if (hours === '12') {
+    hours = '00';
+  }
+  
+  if (modifier.toUpperCase() === 'PM') {
+    hours = parseInt(hours, 10) + 12;
+  }
+  
+  return `${hours.toString().padStart(2, '0')}:${minutes}`;
+};
+
 // Validate that end time is after start time for each time slot
 AvailabilitySchema.pre('save', function(next) {
   const validateTimeSlot = (timeSlot) => {
     if (!timeSlot || !timeSlot.start || !timeSlot.end) return true; // Allow empty slots
-    const startTime = new Date(`1970-01-01T${timeSlot.start}:00`);
-    const endTime = new Date(`1970-01-01T${timeSlot.end}:00`);
-    return endTime > startTime;
+    
+    try {
+      const start24 = convertTo24Hour(timeSlot.start);
+      const end24 = convertTo24Hour(timeSlot.end);
+      
+      const startTime = new Date(`1970-01-01T${start24}:00`);
+      const endTime = new Date(`1970-01-01T${end24}:00`);
+      
+      return endTime > startTime;
+    } catch (error) {
+      return false; // Invalid time format
+    }
   };
 
   // Validate availability time slots
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   for (const day of days) {
     if (this.availability[day] && !validateTimeSlot(this.availability[day])) {
-      return next(new Error(`Invalid time slot for ${day}: end time must be after start time`));
+      return next(new Error(`Invalid time slot for ${day}: end time must be after start time and in correct AM/PM format`));
     }
   }
 
