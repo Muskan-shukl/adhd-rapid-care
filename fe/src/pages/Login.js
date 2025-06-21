@@ -28,19 +28,10 @@ const Login = () => {
     setLoading(true);
 
     try {
-      let response;
-      
-      
-      // Simple check for admin vs user login
-      if (email === 'admin@adhdcare.com') {
-        console.log('Admin login detected - calling adminLogin API');
-        response = await authAPI.adminLogin(email, password);
-        console.log('Admin login response:', response);
-      } else {
-        console.log('User login detected - calling regular login API');
-        response = await authAPI.login(email, password);
-        console.log('User login response:', response);
-      }
+      // Use unified login API for all users including admin
+      console.log('Using unified login API');
+      const response = await authAPI.login(email, password);
+      console.log('Login response:', response);
       
       // Handle success with the helper function
       console.log('Calling handleAuthSuccess with response:', response);

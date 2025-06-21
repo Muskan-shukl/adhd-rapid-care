@@ -9,22 +9,20 @@ export const handleAuthSuccess = (response, navigate) => {
   const userWithRole = { ...user, role: user.role || 'admin' };
   tokenManager.setUser(userWithRole);
   
-  console.log('handleAuthSuccess - User data:', userWithRole);
-  console.log('handleAuthSuccess - User role:', userWithRole.role);
-  
   if (userWithRole.role === 'admin') {
-    console.log('Navigating to admin dashboard: /admin/dashboard');
     navigate('/admin/dashboard');
   } else if (userWithRole.role === 'psychiatrist') {
-    console.log('Navigating to psychiatrist dashboard: /psy/dashboard');
     navigate('/psy/dashboard');
   } else if (userWithRole.role === 'nurse') {
-    console.log('Navigating to nurse dashboard: /nurse/dashboard');
     navigate('/nurse/dashboard');
   } else {
-    console.log('Navigating to patient dashboard: /dashboard');
     navigate('/dashboard');
   }
+};
+
+// Handle logout and redirect
+export const handleLogout = async () => {
+  await authAPI.logout();
 };
 
 
@@ -40,58 +38,41 @@ export const authAPI = {
     return res.data;
   },
 
-  adminLogin: async (email, password) => {
-    const res = await axiosInstance.post('/admin/login', { email, password });
-    return res.data;
-  },
+
 
   logout: async () => {
-    const refreshToken = localStorage.getItem('refresh_token');
-    if (refreshToken) {
-      await axiosInstance.post('/users/logout', { refresh_token: refreshToken });
+    try {
+      // Call logout endpoint
+      await axiosInstance.post('/users/logout', {});
+    } catch (error) {
+      // Even if logout API fails, still clear local data
+      console.error('Logout API error:', error);
+    } finally {
+      // Always clear all localStorage data
+      tokenManager.clearTokens();
+      
+      // Redirect to login page
+      window.location.href = '/';
     }
-    tokenManager.clearTokens();
-  },
-
-  adminLogout: async () => {
-    const refreshToken = localStorage.getItem('refresh_token');
-    if (refreshToken) {
-      await axiosInstance.post('/admin/logout', { refresh_token: refreshToken });
-    }
-    tokenManager.clearTokens();
   },
 
   refreshToken: async () => {
-    const refreshToken = tokenManager.getRefreshToken();
+    const refreshToken = tokenManager.generateRefreshToken();
     if (!refreshToken) {
       throw new Error('No refresh token available');
     }
     
-    const res = await axiosInstance.post('/users/refresh-token', { 
-      refresh_token: refreshToken 
+    const res = await axiosInstance.post('/users/refresh-token', {
+      refresh_token: refreshToken
     });
     
     const { access_token } = res.data;
-    tokenManager.setTokens(access_token, refreshToken);
+    tokenManager.setTokens(access_token);
     
     return res.data;
   },
 
-  adminRefreshToken: async () => {
-    const refreshToken = tokenManager.getRefreshToken();
-    if (!refreshToken) {
-      throw new Error('No refresh token available');
-    }
-    
-    const res = await axiosInstance.post('/admin/refresh-token', { 
-      refresh_token: refreshToken 
-    });
-    
-    const { access_token } = res.data;
-    tokenManager.setTokens(access_token, refreshToken);
-    
-    return res.data;
-  },
+
 
   forgotPassword: async (email) => {
     const res = await axiosInstance.post('/users/forgot-password', { email });
@@ -148,10 +129,10 @@ export const userAPI = {
 
 };
 
-// Admin APIs (for admin operations - uses admin endpoints with admin authentication)
+// Admin APIs (for admin operations - now uses user endpoints since admin is in user table)
 export const adminAPI = {
   getAllUsers: async (page = 1, limit = 10) => {
-    const res = await axiosInstance.get(`/admin/users?page=${page}&limit=${limit}`);
+    const res = await axiosInstance.get(`/users?page=${page}&limit=${limit}`);
     return res.data;
   },
 
@@ -164,39 +145,24 @@ export const adminAPI = {
       }
     });
 
-    const res = await axiosInstance.get(`/admin/users/filter?${queryParams.toString()}`);
+    const res = await axiosInstance.get(`/users/filter?${queryParams.toString()}`);
     return res.data;
   },
 
   getUsersByRole: async (role, page = 1, limit = 10) => {
-    const res = await axiosInstance.get(`/admin/users/role/${role}?page=${page}&limit=${limit}`);
+    const res = await axiosInstance.get(`/users/role/${role}?page=${page}&limit=${limit}`);
     return res.data;
   },
 
   getUserById: async (id) => {
-    const res = await axiosInstance.get(`/admin/users/${id}`);
+    const res = await axiosInstance.get(`/users/${id}`);
     return res.data;
   },
 
   getProfile: async () => {
-    const res = await axiosInstance.get('/admin/profile');
-    return res.data;
-  },
-
-  refreshToken: async () => {
-    const refreshToken = tokenManager.getRefreshToken();
-    if (!refreshToken) {
-      throw new Error('No refresh token available');
-    }
-    
-    const res = await axiosInstance.post('/admin/refresh-token', { 
-      refresh_token: refreshToken 
-    });
-    
-    const { access_token } = res.data;
-    tokenManager.setTokens(access_token, refreshToken);
-    
-    return res.data;
+    // For admin profile, we can get current user info from token
+    const user = tokenManager.getUser();
+    return { user };
   },
 };
 

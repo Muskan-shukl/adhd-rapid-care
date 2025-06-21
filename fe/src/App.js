@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -8,6 +8,7 @@ import ResetPassword from './pages/ResetPassword';
 
 // Coming Soon Component
 import ComingSoon from './components/ComingSoon';
+import ProtectedRoute from './components/ProtectedRoute';
 
 // Route Components for other roles
 import PatientRoutes from './routes/PatientRoutes';
@@ -16,9 +17,20 @@ import NurseRoutes from './routes/NurseRoutes';
 import AdminRoutes from './routes/AdminRoutes';
 import DoctorList from './pages/DoctorList';
 
+// Token refresh manager
+import { tokenRefreshManager } from './services/tokenRefreshManager';
+
 import './App.css';
 
 function App() {
+  useEffect(() => {
+    // Initialize token refresh manager
+    // Cleanup on unmount
+    return () => {
+      tokenRefreshManager.destroy();
+    };
+  }, []);
+
   return (
     <Router>
       <div className="App ">
@@ -31,14 +43,30 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path='/doctor_list' element={<DoctorList />}/>
 
-          {/* Other role-based nested routes */}
-          <Route path="/*" element={<PatientRoutes />} />
-          <Route path="/psy/*" element={<PsychiatristRoutes />} />
-          <Route path="/nurse/*" element={<NurseRoutes />} />
-          <Route path="/admin/*" element={<AdminRoutes />} />
+          {/* Protected role-based nested routes */}
+          <Route path="/*" element={
+            <ProtectedRoute allowedRoles={['patient']}>
+              <PatientRoutes />
+            </ProtectedRoute>
+          } />
+          <Route path="/psy/*" element={
+            <ProtectedRoute allowedRoles={['psychiatrist']}>
+              <PsychiatristRoutes />
+            </ProtectedRoute>
+          } />
+          <Route path="/nurse/*" element={
+            <ProtectedRoute allowedRoles={['nurse']}>
+              <NurseRoutes />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/*" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminRoutes />
+            </ProtectedRoute>
+          } />
 
           {/* Logout Route */}
-          <Route path="/logout" element={<Navigate to="/login" replace />} />
+          <Route path="/logout" element={<Navigate to="/" replace />} />
 
           {/* Catch-all route for any unmatched paths */}
           <Route

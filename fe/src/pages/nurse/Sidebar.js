@@ -1,23 +1,9 @@
 import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { authAPI } from '../../services/api';
+import { Link, useLocation } from 'react-router-dom';
+import { handleLogout } from '../../services/api';
 
 const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
   const location = useLocation();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    try {
-      await authAPI.logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Logout error:', error);
-      // Still navigate to login even if API call fails
-      localStorage.removeItem('token');
-      localStorage.removeItem('refresh_token');
-      navigate('/login');
-    }
-  };
 
   const menuItems = [
     {

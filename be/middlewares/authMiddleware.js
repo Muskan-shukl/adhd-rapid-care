@@ -1,6 +1,5 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
-const Admin = require('../models/Admin');
 
 // Protect routes - verify JWT token
 const protect = async (req, res, next) => {
@@ -12,7 +11,7 @@ const protect = async (req, res, next) => {
       token = req.headers.authorization.split(' ')[1];
 
       // Verify token
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ADHDRapidCare@2025');
 
       // Get user from token
       req.user = await User.findById(decoded.id).select('-passwordHash -refreshToken');
@@ -23,7 +22,9 @@ const protect = async (req, res, next) => {
 
       next();
     } catch (error) {
-      console.error(error);
+      if (error.name === 'TokenExpiredError') {
+        return res.status(401).json({ message: 'Token expired' });
+      }
       res.status(401).json({ message: 'Not authorized - token failed' });
     }
   }
@@ -43,15 +44,15 @@ const protectAdmin = async (req, res, next) => {
       token = req.headers.authorization.split(' ')[1];
 
       // Verify token
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
       // Check if token has admin role
       if (decoded.role !== 'admin') {
         return res.status(403).json({ message: 'Not authorized - admin access required' });
       }
 
-      // Get admin from token (Admin model)
-      req.user = await Admin.findById(decoded.id).select('-password -refreshToken');
+      // Get admin from token (User model now)
+      req.user = await User.findById(decoded.id).select('-passwordHash -refreshToken');
 
       if (!req.user) {
         return res.status(401).json({ message: 'Not authorized - admin not found' });

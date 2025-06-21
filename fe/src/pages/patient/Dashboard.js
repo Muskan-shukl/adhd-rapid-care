@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { handleLogout } from '../../services/api';
 
 const PatientDashboard = () => {
   return (
@@ -10,9 +10,12 @@ const PatientDashboard = () => {
         Welcome to your portal. Begin your ADHD assessment or manage appointments.
       </p>
 
-      <Link to="/logout" className="bg-red-600 text-white px-6 py-2 rounded-md hover:bg-red-700">
+      <button 
+        onClick={handleLogout}
+        className="bg-red-600 text-white px-6 py-2 rounded-md hover:bg-red-700"
+      >
         Logout
-      </Link>
+      </button>
     </div>
   );
 };

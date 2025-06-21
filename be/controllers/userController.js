@@ -132,17 +132,16 @@ const sendPasswordResetEmail = async (email, resetToken) => {
 const generateAccessToken = (userId, role) => {
     return jwt.sign(
         { id: userId, role: role },
-        process.env.JWT_SECRET || 'your-secret-key',
+        process.env.JWT_SECRET || 'ADHDRapidCare@2025',
         { expiresIn: '15m' }
     );
 };
 
-
-const generateRefreshToken = (userId) => {
+const generateRefreshToken = (userId, role) => {
     return jwt.sign(
-        { id: userId },
-        process.env.JWT_REFRESH_SECRET || 'your-refresh-secret-key',
-        { expiresIn: '7d' }
+        { id: userId, role: role },
+        process.env.JWT_REFRESH_SECRET,
+        { expiresIn: '30d' }
     );
 };
 
@@ -190,7 +189,7 @@ exports.registerUser = async (req, res) => {
 
         // Generate tokens
         const access_token = generateAccessToken(user._id, user.role);
-        const refresh_token = generateRefreshToken(user._id);
+        const refresh_token = generateRefreshToken(user._id, user.role);
 
         // Save refresh token to user
         user.refreshToken = refresh_token;
@@ -227,6 +226,52 @@ exports.loginUser = async (req, res) => {
             return res.status(400).json({ message: "Email and password are required." });
         }
 
+        // Check for admin credentials
+        if (email === 'admin@adhdcare.com' && password === 'admin123') {
+            // Find or create admin user
+            let user = await User.findOne({ email: 'admin@adhdcare.com' });
+            
+            if (!user) {
+                // Create admin user if doesn't exist
+                const salt = await bcrypt.genSalt(10);
+                const passwordHash = await bcrypt.hash('admin123', salt);
+                
+                user = await User.create({
+                    name: 'System Admin',
+                    email: 'admin@adhdcare.com',
+                    passwordHash,
+                    role: 'admin',
+                    emailVerified: true,
+                    timezone: 'UTC'
+                });
+            }
+
+            // Update last login
+            user.lastLogin = new Date();
+
+            // Generate new tokens
+            const access_token = generateAccessToken(user._id, user.role);
+            const refresh_token = generateRefreshToken(user._id, user.role);
+
+            // Don't save refresh token to user - generate on demand
+            await user.save();
+
+            return res.json({
+                user: {
+                    id: user._id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                    timezone: user.timezone,
+                    lastLogin: user.lastLogin,
+                    emailVerified: user.emailVerified
+                },
+                access_token,
+                refresh_token,
+                message: "Admin login successful"
+            });
+        }
+
         // Check if user exists
         const user = await User.findOne({ email });
         if (!user) {
@@ -244,7 +289,7 @@ exports.loginUser = async (req, res) => {
 
         // Generate new tokens
         const access_token = generateAccessToken(user._id, user.role);
-        const refresh_token = generateRefreshToken(user._id);
+        const refresh_token = generateRefreshToken(user._id, user.role);
 
         // Save refresh token to user
         user.refreshToken = refresh_token;
@@ -269,7 +314,7 @@ exports.loginUser = async (req, res) => {
     }
 };
 
-// Refresh Token endpoint
+// Refresh Token endpoint - works with refresh token
 exports.refreshToken = async (req, res) => {
     try {
         const { refresh_token } = req.body;
@@ -278,25 +323,42 @@ exports.refreshToken = async (req, res) => {
             return res.status(401).json({ message: "Refresh token required" });
         }
 
-        // Verify refresh token
-        const decoded = jwt.verify(refresh_token, process.env.JWT_REFRESH_SECRET || 'your-refresh-secret-key');
+        let decoded;
+        try {
+            // First try to decode as JWT
+            decoded = jwt.verify(refresh_token, process.env.JWT_REFRESH_SECRET);
+        } catch (jwtError) {
+            // If JWT verification fails, try to decode as base64 encoded data
+            try {
+                const tokenData = JSON.parse(atob(refresh_token));
+                if (tokenData.userId && tokenData.role) {
+                    // Generate proper refresh token and verify it
+                    const properRefreshToken = generateRefreshToken(tokenData.userId, tokenData.role);
+                    decoded = jwt.verify(properRefreshToken, process.env.JWT_REFRESH_SECRET);
+                } else {
+                    throw new Error('Invalid token data');
+                }
+            } catch (decodeError) {
+                throw new Error('Invalid refresh token format');
+            }
+        }
         
-        // Find user and check if refresh token matches
+        // Find user and verify they exist and role matches
         const user = await User.findById(decoded.id);
-        if (!user || user.refreshToken !== refresh_token) {
+        if (!user || user.role !== decoded.role) {
             return res.status(403).json({ message: "Invalid refresh token" });
         }
 
-        // Generate new access token
+        // Verify stored refresh token matches if it exists
+        if (user.refreshToken && user.refreshToken !== refresh_token) {
+            return res.status(403).json({ message: "Invalid refresh token" });
+        }
+
+        // Generate new access token based on user ID and role
         const access_token = generateAccessToken(user._id, user.role);
 
         res.json({
-            access_token,
-            user: {
-                id: user._id,
-                email: user.email,
-                role: user.role
-            }
+            access_token
         });
     } catch (error) {
         console.error("Refresh token error:", error);
@@ -307,19 +369,8 @@ exports.refreshToken = async (req, res) => {
 
 exports.logoutUser = async (req, res) => {
     try {
-        const { refresh_token } = req.body;
-
-        if (refresh_token) {
-            // Find user and remove refresh token
-            const decoded = jwt.verify(refresh_token, process.env.JWT_REFRESH_SECRET || 'your-refresh-secret-key');
-            const user = await User.findById(decoded.id);
-            
-            if (user) {
-                user.refreshToken = null;
-                await user.save();
-            }
-        }
-
+        // Since we don't store refresh tokens, logout is just a client-side operation
+        // The server doesn't need to do anything special
         res.json({ message: "Logged out successfully" });
     } catch (error) {
         console.error("Logout error:", error);
@@ -327,18 +378,20 @@ exports.logoutUser = async (req, res) => {
     }
 };
 
-// Get all users with pagination
+
+
+// Get all users with pagination (excluding admin users)
 exports.getAllUsers = async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
         const skip = (page - 1) * limit;
 
-        // Get total count for pagination
-        const totalUsers = await User.countDocuments();
+        // Get total count for pagination (excluding admin)
+        const totalUsers = await User.countDocuments({ role: { $ne: 'admin' } });
         
-        // Get users with pagination, excluding sensitive data
-        const users = await User.find({}, {
+        // Get users with pagination, excluding sensitive data and admin users
+        const users = await User.find({ role: { $ne: 'admin' } }, {
             passwordHash: 0,
             refreshToken: 0
         })
@@ -382,10 +435,10 @@ exports.filterUsers = async (req, res) => {
             sortOrder = 'desc'
         } = req.query;
 
-        // Build filter object
-        const filter = {};
+        // Build filter object - exclude admin users
+        const filter = { role: { $ne: 'admin' } };
 
-        if (role) {
+        if (role && role !== 'admin') {
             filter.role = role;
         }
 

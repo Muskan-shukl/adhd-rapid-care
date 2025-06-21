@@ -28,37 +28,27 @@ axiosInstance.interceptors.response.use(
             originalRequest._retry = true;
 
             try {
-                const refreshToken = tokenManager.getRefreshToken();
+                const refreshToken = tokenManager.generateRefreshToken();
                 
                 if (!refreshToken) {
                     // No refresh token available, redirect to login
-                    console.log('🔄 No refresh token available, redirecting to login');
                     tokenManager.clearTokens();
-                    window.location.href = '/login';
+                    window.location.href = '/';
                     return Promise.reject(error);
                 }
 
-                // Determine if user is admin to call correct refresh endpoint
-                const user = tokenManager.getUser();
-                const isAdmin = user && user.role === 'admin';
-                
-                const refreshEndpoint = isAdmin 
-                    ? `${process.env.REACT_APP_API_BASE_URL || 'https://adhdrapidcare-be.algofolks.com/api'}/admin/refresh-token`
-                    : `${process.env.REACT_APP_API_BASE_URL || 'https://adhdrapidcare-be.algofolks.com/api'}/users/refresh-token`;
+                // Use unified user endpoint for all token refreshes
+                const refreshEndpoint = `${process.env.REACT_APP_API_BASE_URL || 'http://localhost:5000/api'}/users/refresh-token`;
 
-                console.log(`🔄 Access token expired, refreshing using ${isAdmin ? 'admin' : 'user'} endpoint`);
-
-                // Call appropriate refresh token endpoint
+                // Call refresh token endpoint with refresh token
                 const refreshResponse = await axios.post(refreshEndpoint, {
                     refresh_token: refreshToken
                 });
 
                 const { access_token } = refreshResponse.data;
                 
-                // Update stored access token
-                tokenManager.setTokens(access_token, refreshToken);
-                
-                console.log('✅ Token refresh successful, retrying original request');
+                // Update stored access token (don't store refresh token)
+                tokenManager.setTokens(access_token);
                 
                 // Update authorization header for the original request
                 originalRequest.headers.Authorization = `Bearer ${access_token}`;
@@ -68,17 +58,8 @@ axiosInstance.interceptors.response.use(
                 
             } catch (refreshError) {
                 // Refresh token failed, clear tokens and redirect to login
-                console.error('❌ Token refresh failed:', refreshError);
                 tokenManager.clearTokens();
-                
-                // Redirect to appropriate login page based on current path
-                const currentPath = window.location.pathname;
-                if (currentPath.startsWith('/admin')) {
-                    window.location.href = '/login'; // Admin login
-                } else {
-                    window.location.href = '/login'; // Regular login
-                }
-                
+                window.location.href = '/';
                 return Promise.reject(refreshError);
             }
         }

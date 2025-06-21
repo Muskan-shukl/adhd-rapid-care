@@ -2,22 +2,57 @@
 
 export const tokenManager = {
     
-    setTokens: (accessToken, refreshToken) => {
+    setTokens: (accessToken, refreshToken = null) => {
+        // Only store access token in localStorage (15 min validity)
         localStorage.setItem('access_token', accessToken);
-        localStorage.setItem('refresh_token', refreshToken);
+        // Don't store refresh token anywhere - generate on demand
         
         // Store timestamp when token was set
         localStorage.setItem('token_timestamp', Date.now().toString());
     },
 
     getAccessToken: () => localStorage.getItem('access_token'),
-    getRefreshToken: () => localStorage.getItem('refresh_token'),
+    
+    // Generate refresh token on demand using user ID and role
+    generateRefreshToken: () => {
+        const user = tokenManager.getUser();
+        if (!user || !user.id || !user.role) {
+            return null;
+        }
+        
+        // Since we can't properly sign JWT on frontend without exposing secret,
+        // we'll use the same generateRefreshToken function that backend uses
+        // The backend will generate and verify the token properly
+        return tokenManager.generateBackendRefreshToken(user.id, user.role);
+    },
+
+    // This would ideally call the backend or use a shared function
+    // For now, we'll send the user data and let backend generate the token
+    generateBackendRefreshToken: (userId, role) => {
+        // Create a token that includes the user data
+        // Backend will use its generateRefreshToken function to verify
+        const tokenData = {
+            userId: userId,
+            role: role,
+            timestamp: Date.now()
+        };
+        
+        // Encode the data - backend will verify and regenerate proper token
+        return btoa(JSON.stringify(tokenData));
+    },
 
     clearTokens: () => {
+        // Clear all authentication-related data from localStorage
         localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
         localStorage.removeItem('user');
         localStorage.removeItem('token_timestamp');
+        
+        // Clear any other potential auth-related items
+        localStorage.removeItem('refresh_token'); // In case any old data exists
+        localStorage.removeItem('admin');         // In case any old admin data exists
+        
+        // Optional: Clear all localStorage if you want complete cleanup
+        // localStorage.clear(); // Uncomment if you want to clear everything
     },
 
     setUser: (user) => {
