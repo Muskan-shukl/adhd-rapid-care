@@ -261,7 +261,7 @@ const Register = () => {
               <div className="text-center">
                 <p className="text-sm text-gray-600">
                   Already have an account?{' '}
-                  <Link to="/" className="font-medium text-blue-600 hover:text-blue-500">
+                  <Link to="/login" className="font-medium text-blue-600 hover:text-blue-500">
                     Log In
                   </Link>
                 </p>

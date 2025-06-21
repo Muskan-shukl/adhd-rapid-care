@@ -9,10 +9,12 @@ import {
   BsTelephone,
   BsEnvelope,
 } from "react-icons/bs";
+import { useNavigate } from "react-router-dom";
 
 const LandingPage = () => {
   // CSS variable for primary color
   const primaryColor = "#045484";
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-white relative overflow-hidden">
@@ -39,13 +41,13 @@ const LandingPage = () => {
           />
           <div className="absolute inset-0 flex flex-col items-start justify-start pointer-events-none z-0 p-4 sm:p-10">
             <p
-              className="text-[40px] sm:text-[60px] md:text-[80px] font-extrabold text-black opacity-5"
+              className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-black opacity-5"
               style={{ letterSpacing: "0.1em", lineHeight: "1" }}
             >
               TRUSTED
             </p>
             <p
-              className="text-[40px] sm:text-[60px] md:text-[80px] font-extrabold text-black opacity-5"
+              className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-black opacity-5"
               style={{ letterSpacing: "0.1em", lineHeight: "1" }}
             >
               CLINIC
@@ -130,6 +132,7 @@ const LandingPage = () => {
                 style={{
                   background: "linear-gradient(135deg, #2e86ab, #48cae4)",
                 }}
+                onClick={() => navigate("/doctor_list")}
               >
                 Book Your Assessment Today
               </button>
@@ -406,6 +409,7 @@ const LandingPage = () => {
                   style={{
                     background: "linear-gradient(135deg, #2e86ab, #48cae4)",
                   }}
+                  onClick={() => navigate("/doctor_list")}
                 >
                   Book Assessment Now
                 </button>
@@ -688,6 +692,7 @@ const LandingPage = () => {
                   style={{
                     background: "linear-gradient(135deg, #2e86ab, #48cae4)",
                   }}
+                  onClick={() => navigate("/doctor_list")}
                 >
                   Book Now
                 </button>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Header from "./landing/Header"; // Assuming Header is in this path
 import {
   FaRegClock,
@@ -21,6 +21,7 @@ import moment from "moment";
 
 const DoctorDetails = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
   const [activeTab, setActiveTab] = useState("About");
   const [currentWeek, setCurrentWeek] = useState(moment().startOf("week"));
   const [days, setDays] = useState([]);
@@ -29,48 +30,179 @@ const DoctorDetails = () => {
   );
   const [selectedTime, setSelectedTime] = useState("10:30 AM");
 
-  const doctor = {
-    name: "Dr. Lisa Morgan",
-    degrees: "Psychiatrist, MBBS, MD",
-    experience: "12+ Years Experience",
-    languages: ["English", "Hindi"],
-    gender: "Female",
-    image: "https://randomuser.me/api/portraits/women/31.jpg", // Placeholder image
-    rating: 4.8,
-    reviews: 32,
-    sessions: "1000+",
-    professionalSummary:
-      "Dr. Lisa Morgan is a highly experienced psychiatrist specializing in adult ADHD, anxiety disorders, and depression. With over 12 years of clinical experience, she provides compassionate and evidence-based care to her patients.",
-    educationAndCertifications: [
-      {
-        title: "MBBS, MD in Psychiatry",
-        institution: "Stanford University School of Medicine",
-      },
-      {
-        title: "Board Certification",
-        institution: "American Board of Psychiatry and Neurology",
-      },
-    ],
-    areasOfExpertise: [
-      "Adult ADHD Treatment",
-      "Depression Management",
-      "Stress Management",
-      "Anxiety Disorders",
-      "Cognitive Behavioral Therapy",
-      "Sleep Disorders",
-    ],
-    specializations: [
-      "Attention Deficit Hyperactivity Disorder (ADHD)",
-      "Anxiety and Stress Management",
-      "Depression Treatment",
-      "Obsessive-Compulsive Disorder (OCD)",
-    ],
-    certifications: [
-      "Board Certification in Psychiatry",
-      "Medical License",
-      "Professional Membership",
-    ],
+  // Mock doctors data - in a real app, this would come from an API
+  const doctorsData = {
+    1: {
+      name: "Dr. Ankur Krishna",
+      degrees: "General Practitioner, MBBS, FRACGP",
+      experience: "10+ Years Experience",
+      languages: ["English", "Hindi"],
+      gender: "Male",
+      image: "https://randomuser.me/api/portraits/men/31.jpg",
+      rating: 4.8,
+      reviews: 32,
+      sessions: "1000+",
+      professionalSummary:
+        "Dr. Ankur Krishna is an experienced GP with a focus on preventive care and chronic disease management. Specialized in family medicine and more.",
+      educationAndCertifications: [
+        {
+          title: "MBBS, FRACGP",
+          institution: "Medical University",
+        },
+        {
+          title: "Board Certification",
+          institution: "General Practice Board",
+        },
+      ],
+      areasOfExpertise: [
+        "Preventive Care",
+        "Chronic Disease Management",
+        "Family Medicine",
+        "General Health Checkups",
+        "Vaccination",
+        "Health Screening",
+      ],
+      specializations: [
+        "General Practice",
+        "Family Medicine",
+        "Preventive Healthcare",
+        "Chronic Disease Management",
+      ],
+      certifications: [
+        "Board Certification in General Practice",
+        "Medical License",
+        "Professional Membership",
+      ],
+    },
+    2: {
+      name: "Dr. Sarah Mitchell",
+      degrees: "Psychiatrist, MD, PhD",
+      experience: "15+ Years Experience",
+      languages: ["English", "Spanish"],
+      gender: "Female",
+      image: "https://randomuser.me/api/portraits/women/44.jpg",
+      rating: 4.9,
+      reviews: 45,
+      sessions: "1500+",
+      professionalSummary:
+        "Dr. Sarah Mitchell is a board-certified psychiatrist with expertise in anxiety, depression, and stress management. Specialized in cognitive therapy.",
+      educationAndCertifications: [
+        {
+          title: "MD, PhD in Psychiatry",
+          institution: "Harvard Medical School",
+        },
+        {
+          title: "Board Certification",
+          institution: "American Board of Psychiatry and Neurology",
+        },
+      ],
+      areasOfExpertise: [
+        "Anxiety Disorders",
+        "Depression Treatment",
+        "Stress Management",
+        "Cognitive Behavioral Therapy",
+        "Mood Disorders",
+        "Psychiatric Evaluation",
+      ],
+      specializations: [
+        "Psychiatry",
+        "Anxiety and Depression",
+        "Cognitive Behavioral Therapy",
+        "Stress Management",
+      ],
+      certifications: [
+        "Board Certification in Psychiatry",
+        "Medical License",
+        "Professional Membership",
+      ],
+    },
+    3: {
+      name: "Dr. Rajesh Kumar",
+      degrees: "General Practitioner, MBBS",
+      experience: "8+ Years Experience",
+      languages: ["English", "Hindi", "Tamil"],
+      gender: "Male",
+      image: "https://randomuser.me/api/portraits/men/54.jpg",
+      rating: 4.7,
+      reviews: 28,
+      sessions: "800+",
+      professionalSummary:
+        "Dr. Rajesh Kumar is a dedicated family physician with a focus on preventive healthcare and chronic disease management.",
+      educationAndCertifications: [
+        {
+          title: "MBBS",
+          institution: "Medical College",
+        },
+        {
+          title: "Board Certification",
+          institution: "General Practice Board",
+        },
+      ],
+      areasOfExpertise: [
+        "Family Medicine",
+        "Preventive Healthcare",
+        "Chronic Disease Management",
+        "General Health Checkups",
+        "Vaccination",
+        "Health Screening",
+      ],
+      specializations: [
+        "General Practice",
+        "Family Medicine",
+        "Preventive Healthcare",
+        "Chronic Disease Management",
+      ],
+      certifications: [
+        "Board Certification in General Practice",
+        "Medical License",
+        "Professional Membership",
+      ],
+    },
+    4: {
+      name: "Dr. Emily Chen",
+      degrees: "Psychiatrist, MD",
+      experience: "12+ Years Experience",
+      languages: ["English", "Mandarin"],
+      gender: "Female",
+      image: "https://randomuser.me/api/portraits/women/65.jpg",
+      rating: 4.8,
+      reviews: 38,
+      sessions: "1200+",
+      professionalSummary:
+        "Dr. Emily Chen is specialized in mood disorders and anxiety management. Expert in both pharmacological and psychotherapy.",
+      educationAndCertifications: [
+        {
+          title: "MD in Psychiatry",
+          institution: "Yale School of Medicine",
+        },
+        {
+          title: "Board Certification",
+          institution: "American Board of Psychiatry and Neurology",
+        },
+      ],
+      areasOfExpertise: [
+        "Mood Disorders",
+        "Anxiety Management",
+        "Pharmacological Treatment",
+        "Psychotherapy",
+        "Depression Treatment",
+        "Bipolar Disorder",
+      ],
+      specializations: [
+        "Psychiatry",
+        "Mood Disorders",
+        "Anxiety Management",
+        "Psychotherapy",
+      ],
+      certifications: [
+        "Board Certification in Psychiatry",
+        "Medical License",
+        "Professional Membership",
+      ],
+    },
   };
+
+  const doctor = doctorsData[id] || doctorsData[1]; // Default to first doctor if ID not found
 
   useEffect(() => {
     const weekStart = currentWeek;
@@ -131,14 +263,14 @@ const DoctorDetails = () => {
                       {doctor.gender}
                     </span>
                   </div>
-                  <div className="mt-4 flex flex-col sm:flex-row gap-3">
+                  {/* <div className="mt-4 flex flex-col sm:flex-row gap-3">
                     <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition w-full sm:w-auto">
                       Book Appointment
                     </button>
                     <button className="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg font-semibold hover:bg-gray-100 transition w-full sm:w-auto">
                       Send Message
                     </button>
-                  </div>
+                  </div> */}
                 </div>
               </div>
               <div className="mt-6 p-4 bg-gray-100 rounded-lg flex flex-col sm:flex-row items-center sm:justify-between text-gray-800 text-sm space-y-4 sm:space-y-0">
@@ -313,7 +445,10 @@ const DoctorDetails = () => {
                 {times.map((time) => (
                   <button
                     key={time}
-                    onClick={() => setSelectedTime(time)}
+                    onClick={() => {
+                      setSelectedTime(time);
+                      navigate("/success");
+                    }}
                     className={`w-full text-center p-3 rounded-lg border ${
                       selectedTime === time
                         ? "bg-blue-600 text-white border-blue-600"

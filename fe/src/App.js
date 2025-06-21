@@ -82,7 +82,7 @@ function App() {
           />
 
           {/* Logout Route */}
-          <Route path="/logout" element={<Navigate to="/" replace />} />
+          <Route path="/logout" element={<Navigate to="/login" replace />} />
 
           {/* Catch-all route for any unmatched paths */}
           <Route
