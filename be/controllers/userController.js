@@ -880,5 +880,46 @@ exports.getDoctorsList = async (req, res) => {
     }
 };
 
+// Get Doctor by ID (specific doctor by ID)
+exports.getDoctorById = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!id) {
+            return res.status(400).json({ message: "Doctor ID is required" });
+        }
+
+        // Find doctor by ID and ensure role is psychiatrist
+        const doctor = await User.findOne({ 
+            _id: id, 
+            role: 'psychiatrist' 
+        }, {
+            passwordHash: 0,
+            refreshToken: 0,
+            passwordResetToken: 0,
+            passwordResetExpires: 0
+        });
+
+        if (!doctor) {
+            return res.status(404).json({ message: "Doctor not found" });
+        }
+
+        // You can add additional doctor-specific data here if needed
+        // For example, get doctor's availability, ratings, specializations, etc.
+        
+        res.json({
+            doctor,
+            message: "Doctor details retrieved successfully"
+        });
+
+    } catch (error) {
+        console.error("Get doctor by ID error:", error);
+        if (error.name === 'CastError') {
+            return res.status(400).json({ message: "Invalid doctor ID format" });
+        }
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
 
 
