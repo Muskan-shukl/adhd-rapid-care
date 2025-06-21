@@ -1,13 +1,20 @@
 import React from "react";
 
 const Header = () => {
+  // CSS variable for primary color
+  const primaryColor = "#045484";
+
   return (
     <header className="bg-white py-2 border-b border-gray-200 fixed top-0 left-0 right-0 z-50">
       <nav className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <a href="/" className="flex items-center space-x-2 text-[#045484]">
+            <a
+              href="/"
+              className="flex items-center space-x-2"
+              style={{ color: primaryColor }}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -39,25 +46,53 @@ const Header = () => {
           <div className="hidden md:flex items-center space-x-6 absolute left-1/2 transform -translate-x-1/2">
             <a
               href="#services"
-              className="text-gray-800 hover:text-[#045484] text-lg font-medium"
+              className="text-gray-800 text-lg font-medium"
+              style={{ color: "#1f2937" }}
+              onMouseEnter={(e) => {
+                e.target.style.color = primaryColor;
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.color = "#1f2937";
+              }}
             >
               Services
             </a>
             <a
               href="#about"
-              className="text-gray-800 hover:text-[#045484] text-lg font-medium"
+              className="text-gray-800 text-lg font-medium"
+              style={{ color: "#1f2937" }}
+              onMouseEnter={(e) => {
+                e.target.style.color = primaryColor;
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.color = "#1f2937";
+              }}
             >
               About
             </a>
             <a
               href="#pricing"
-              className="text-gray-800 hover:text-[#045484] text-lg font-medium"
+              className="text-gray-800 text-lg font-medium"
+              style={{ color: "#1f2937" }}
+              onMouseEnter={(e) => {
+                e.target.style.color = primaryColor;
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.color = "#1f2937";
+              }}
             >
               Pricing
             </a>
             <a
               href="#contact"
-              className="text-gray-800 hover:text-[#045484] text-lg font-medium"
+              className="text-gray-800 text-lg font-medium"
+              style={{ color: "#1f2937" }}
+              onMouseEnter={(e) => {
+                e.target.style.color = primaryColor;
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.color = "#1f2937";
+              }}
             >
               Contact
             </a>

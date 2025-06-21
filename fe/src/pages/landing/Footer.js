@@ -1,6 +1,9 @@
 import React from "react";
 
 const Footer = () => {
+  // CSS variable for primary color
+  const primaryColor = "#045484";
+
   return (
     <footer className="bg-gray-100 pt-20 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -18,7 +21,8 @@ const Footer = () => {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-8 w-8 text-[#045484]"
+                className="h-8 w-8"
+                style={{ color: primaryColor }}
                 aria-hidden="true"
               >
                 <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
@@ -46,22 +50,58 @@ const Footer = () => {
             <h3 className="text-lg font-semibold text-gray-800">Services</h3>
             <ul className="space-y-2 text-gray-600">
               <li>
-                <a href="#" className="hover:text-[#045484]">
+                <a
+                  href="#"
+                  style={{ color: "#4b5563" }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = primaryColor;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = "#4b5563";
+                  }}
+                >
                   ADHD Assessment
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-[#045484]">
+                <a
+                  href="#"
+                  style={{ color: "#4b5563" }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = primaryColor;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = "#4b5563";
+                  }}
+                >
                   Psychiatric Consultation
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-[#045484]">
+                <a
+                  href="#"
+                  style={{ color: "#4b5563" }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = primaryColor;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = "#4b5563";
+                  }}
+                >
                   Treatment Planning
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-[#045484]">
+                <a
+                  href="#"
+                  style={{ color: "#4b5563" }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = primaryColor;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = "#4b5563";
+                  }}
+                >
                   Medication Guidance
                 </a>
               </li>
@@ -73,22 +113,58 @@ const Footer = () => {
             <h3 className="text-lg font-semibold text-gray-800">Company</h3>
             <ul className="space-y-2 text-gray-600">
               <li>
-                <a href="#" className="hover:text-[#045484]">
+                <a
+                  href="#"
+                  style={{ color: "#4b5563" }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = primaryColor;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = "#4b5563";
+                  }}
+                >
                   About Us
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-[#045484]">
+                <a
+                  href="#"
+                  style={{ color: "#4b5563" }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = primaryColor;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = "#4b5563";
+                  }}
+                >
                   Our Team
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-[#045484]">
+                <a
+                  href="#"
+                  style={{ color: "#4b5563" }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = primaryColor;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = "#4b5563";
+                  }}
+                >
                   Privacy Policy
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-[#045484]">
+                <a
+                  href="#"
+                  style={{ color: "#4b5563" }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = primaryColor;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = "#4b5563";
+                  }}
+                >
                   Terms of Service
                 </a>
               </li>
