@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 const User = require("../models/user");
+const PatientProfile = require("../models/PatientProfile");
 
 // Configure email transporter
 const createEmailTransporter = () => {
@@ -194,6 +195,31 @@ exports.registerUser = async (req, res) => {
         // Save refresh token to user
         user.refreshToken = refresh_token;
         await user.save();
+
+        // Auto-create patient profile if role is patient
+        if (user.role === 'patient') {
+            try {
+                await PatientProfile.create({
+                    user: user._id,
+                    name: user.name, // From user data
+                    email: user.email, // From user data
+                    dateOfBirth: null, // Default null
+                    countryCode: null, // Default null
+                    phone: null, // Default null
+                    emergencyContact: {
+                        name: null,
+                        phone: null
+                    }, // Default empty object with null values
+                    medicalHistory: {}, // Default empty object
+                    intakeStatus: 'pending', // Default status
+                    assignedPsychiatrist: null // Default null
+                });
+                console.log(`✅ Patient profile created for user: ${user.name} (${user.email}) with all fields initialized`);
+            } catch (profileError) {
+                console.error("❌ Error creating patient profile:", profileError);
+                // Don't fail registration if profile creation fails
+            }
+        }
 
         res.status(201).json({
             user: {
