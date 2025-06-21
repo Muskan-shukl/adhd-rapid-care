@@ -1,0 +1,363 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import Header from "./landing/Header"; // Assuming Header is in this path
+import {
+  FaRegClock,
+  FaLanguage,
+  FaUser,
+  FaStar,
+  FaStarHalfAlt,
+  FaRegComments,
+  FaUserMd,
+  FaAward,
+  FaFileAlt,
+  FaGraduationCap,
+  FaCertificate,
+  FaCheckCircle,
+  FaChevronLeft,
+  FaChevronRight,
+} from "react-icons/fa";
+import moment from "moment";
+
+const DoctorDetails = () => {
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("About");
+  const [currentWeek, setCurrentWeek] = useState(moment().startOf("week"));
+  const [days, setDays] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(
+    moment().format("YYYY-MM-DD")
+  );
+  const [selectedTime, setSelectedTime] = useState("10:30 AM");
+
+  const doctor = {
+    name: "Dr. Lisa Morgan",
+    degrees: "Psychiatrist, MBBS, MD",
+    experience: "12+ Years Experience",
+    languages: ["English", "Hindi"],
+    gender: "Female",
+    image: "https://randomuser.me/api/portraits/women/31.jpg", // Placeholder image
+    rating: 4.8,
+    reviews: 32,
+    sessions: "1000+",
+    professionalSummary:
+      "Dr. Lisa Morgan is a highly experienced psychiatrist specializing in adult ADHD, anxiety disorders, and depression. With over 12 years of clinical experience, she provides compassionate and evidence-based care to her patients.",
+    educationAndCertifications: [
+      {
+        title: "MBBS, MD in Psychiatry",
+        institution: "Stanford University School of Medicine",
+      },
+      {
+        title: "Board Certification",
+        institution: "American Board of Psychiatry and Neurology",
+      },
+    ],
+    areasOfExpertise: [
+      "Adult ADHD Treatment",
+      "Depression Management",
+      "Stress Management",
+      "Anxiety Disorders",
+      "Cognitive Behavioral Therapy",
+      "Sleep Disorders",
+    ],
+    specializations: [
+      "Attention Deficit Hyperactivity Disorder (ADHD)",
+      "Anxiety and Stress Management",
+      "Depression Treatment",
+      "Obsessive-Compulsive Disorder (OCD)",
+    ],
+    certifications: [
+      "Board Certification in Psychiatry",
+      "Medical License",
+      "Professional Membership",
+    ],
+  };
+
+  useEffect(() => {
+    const weekStart = currentWeek;
+    const weekDays = [];
+    for (let i = 0; i <= 6; i++) {
+      weekDays.push(moment(weekStart).add(i, "days"));
+    }
+    setDays(weekDays);
+  }, [currentWeek]);
+
+  const handlePrevWeek = () => {
+    setCurrentWeek(currentWeek.clone().subtract(1, "week"));
+  };
+
+  const handleNextWeek = () => {
+    setCurrentWeek(currentWeek.clone().add(1, "week"));
+  };
+
+  const isDateBeforeToday = (date) => {
+    return date.isBefore(moment(), "day");
+  };
+
+  const times = ["09:00 AM", "10:30 AM", "02:00 PM", "03:30 PM"];
+
+  return (
+    <div className="bg-gray-50 min-h-screen">
+      <Header />
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
+          {/* Left Column */}
+          <div className="lg:col-span-2 space-y-8">
+            {/* Doctor Info */}
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <div className="flex flex-col sm:flex-row items-start">
+                <img
+                  className="h-28 w-28 rounded-full flex-shrink-0 mx-auto sm:mx-0"
+                  src={doctor.image}
+                  alt={doctor.name}
+                />
+                <div className="ml-0 sm:ml-6 mt-4 sm:mt-0 flex-1 w-full">
+                  <h1 className="text-2xl md:text-3xl font-bold text-gray-900 text-center sm:text-left">
+                    {doctor.name}
+                  </h1>
+                  <p className="text-gray-700 mt-1 text-center sm:text-left">
+                    {doctor.degrees}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3 text-sm text-gray-800">
+                    <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                      <FaRegClock className="mr-2" />
+                      {doctor.experience}
+                    </span>
+                    <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                      <FaLanguage className="mr-2" />
+                      {doctor.languages.join(", ")}
+                    </span>
+                    <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                      <FaUser className="mr-2" />
+                      {doctor.gender}
+                    </span>
+                  </div>
+                  <div className="mt-4 flex flex-col sm:flex-row gap-3">
+                    <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition w-full sm:w-auto">
+                      Book Appointment
+                    </button>
+                    <button className="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg font-semibold hover:bg-gray-100 transition w-full sm:w-auto">
+                      Send Message
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-6 p-4 bg-gray-100 rounded-lg flex flex-col sm:flex-row items-center sm:justify-between text-gray-800 text-sm space-y-4 sm:space-y-0">
+                <div className="flex items-center">
+                  <div className="flex text-yellow-400">
+                    <FaStar />
+                    <FaStar />
+                    <FaStar />
+                    <FaStar />
+                    <FaStarHalfAlt />
+                  </div>
+                  <span className="ml-2 font-bold">{doctor.rating}/5</span>
+                </div>
+                <div className="flex items-center">
+                  <FaRegComments className="mr-2" />
+                  <span className="font-semibold">
+                    {doctor.reviews} Patient Reviews
+                  </span>
+                </div>
+                <div className="flex items-center">
+                  <FaUserMd className="mr-2" />
+                  <span className="font-semibold">
+                    {doctor.sessions} Sessions
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Tabs */}
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <div className="border-b border-gray-200">
+                <nav
+                  className="-mb-px flex space-x-8 overflow-x-auto"
+                  aria-label="Tabs"
+                >
+                  {["About", "Reviews", "Session Types", "FAQs"].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={`${
+                        activeTab === tab
+                          ? "border-blue-600 text-blue-600"
+                          : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                      } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+
+              <div className="py-6">
+                {activeTab === "About" && (
+                  <div className="space-y-8">
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">
+                        Professional Summary
+                      </h3>
+                      <p className="mt-2 text-gray-600">
+                        {doctor.professionalSummary}
+                      </p>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">
+                        Education & Certifications
+                      </h3>
+                      <ul className="mt-4 space-y-4">
+                        {doctor.educationAndCertifications.map(
+                          (item, index) => (
+                            <li key={index} className="flex items-start">
+                              <div className="flex-shrink-0 pt-1">
+                                {item.title.includes("Board") ? (
+                                  <FaCertificate className="text-blue-600 text-2xl" />
+                                ) : (
+                                  <FaGraduationCap className="text-blue-600 text-2xl" />
+                                )}
+                              </div>
+                              <div className="ml-4">
+                                <p className="font-semibold text-gray-800">
+                                  {item.title}
+                                </p>
+                                <p className="text-gray-600">
+                                  {item.institution}
+                                </p>
+                              </div>
+                            </li>
+                          )
+                        )}
+                      </ul>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">
+                        Areas of Expertise
+                      </h3>
+                      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2">
+                        {doctor.areasOfExpertise.map((item, index) => (
+                          <div key={index} className="flex items-center">
+                            <FaCheckCircle className="text-blue-600 mr-3 text-xl" />
+                            <span className="text-gray-800">{item}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column */}
+          <div className="space-y-8">
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <h3 className="text-xl font-bold text-gray-900 mb-4">
+                Book Appointment
+              </h3>
+              <div className="flex items-center justify-between mb-4">
+                {!currentWeek.isSame(moment().startOf("week"), "week") ? (
+                  <button
+                    onClick={handlePrevWeek}
+                    className="p-2 rounded-full hover:bg-gray-100"
+                  >
+                    <FaChevronLeft />
+                  </button>
+                ) : (
+                  <div className="w-9 h-9" />
+                )}
+                <div className="text-center font-semibold">
+                  {currentWeek.format("MMMM YYYY")}
+                </div>
+                <button
+                  onClick={handleNextWeek}
+                  className="p-2 rounded-full hover:bg-gray-100"
+                >
+                  <FaChevronRight />
+                </button>
+              </div>
+              <div className="bg-gray-100 rounded-lg p-2">
+                <div className="flex justify-between text-sm text-center text-gray-500">
+                  {days.map((day) => {
+                    const isBeforeToday = isDateBeforeToday(day);
+                    const isSelected =
+                      day.format("YYYY-MM-DD") === selectedDate;
+                    return (
+                      <div
+                        key={day.format("YYYY-MM-DD")}
+                        onClick={() =>
+                          !isBeforeToday &&
+                          setSelectedDate(day.format("YYYY-MM-DD"))
+                        }
+                        className={`py-2 px-1 rounded-lg flex-1 ${
+                          isSelected
+                            ? "bg-blue-600 text-white cursor-pointer"
+                            : isBeforeToday
+                            ? "text-gray-400 cursor-not-allowed"
+                            : "cursor-pointer"
+                        }`}
+                      >
+                        <div>{day.format("ddd")}</div>
+                        <div
+                          className={`font-bold text-lg mt-1 ${
+                            !isSelected && !isBeforeToday ? "text-gray-600" : ""
+                          }`}
+                        >
+                          {day.format("D")}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="mt-6 space-y-2">
+                {times.map((time) => (
+                  <button
+                    key={time}
+                    onClick={() => setSelectedTime(time)}
+                    className={`w-full text-center p-3 rounded-lg border ${
+                      selectedTime === time
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "border-gray-300 hover:bg-gray-100"
+                    }`}
+                  >
+                    {time}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-lg border border-gray-200">
+              <h3 className="text-xl font-bold text-gray-900">
+                Specializations
+              </h3>
+              <ul className="mt-4 space-y-3">
+                {doctor.specializations.map((item, index) => (
+                  <li key={index} className="flex items-center text-gray-800">
+                    <FaAward className="text-blue-600 mr-3 text-xl" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-white p-6 rounded-lg border border-gray-200">
+              <h3 className="text-xl font-bold text-gray-900">
+                Certifications
+              </h3>
+              <ul className="mt-4 space-y-3">
+                {doctor.certifications.map((item, index) => (
+                  <li key={index} className="flex items-center text-gray-800">
+                    <FaFileAlt className="text-blue-600 mr-3 text-xl" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DoctorDetails;

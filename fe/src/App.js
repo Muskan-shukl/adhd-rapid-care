@@ -16,6 +16,7 @@ import PsychiatristRoutes from './routes/PsychiatristRoutes';
 import NurseRoutes from './routes/NurseRoutes';
 import AdminRoutes from './routes/AdminRoutes';
 import DoctorList from './pages/DoctorList';
+import DoctorDetails from "./pages/DoctorDetails";
 
 // Token refresh manager
 import { tokenRefreshManager } from './services/tokenRefreshManager';
@@ -41,29 +42,42 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path='/doctor_list' element={<DoctorList />}/>
+          <Route path="/doctor_list" element={<DoctorList />} />
+          <Route path="/doctor/:id" element={<DoctorDetails />} />
 
           {/* Protected role-based nested routes */}
-          <Route path="/*" element={
-            <ProtectedRoute allowedRoles={['patient']}>
-              <PatientRoutes />
-            </ProtectedRoute>
-          } />
-          <Route path="/psy/*" element={
-            <ProtectedRoute allowedRoles={['psychiatrist']}>
-              <PsychiatristRoutes />
-            </ProtectedRoute>
-          } />
-          <Route path="/nurse/*" element={
-            <ProtectedRoute allowedRoles={['nurse']}>
-              <NurseRoutes />
-            </ProtectedRoute>
-          } />
-          <Route path="/admin/*" element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminRoutes />
-            </ProtectedRoute>
-          } />
+          <Route
+            path="/*"
+            element={
+              <ProtectedRoute allowedRoles={["patient"]}>
+                <PatientRoutes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/psy/*"
+            element={
+              <ProtectedRoute allowedRoles={["psychiatrist"]}>
+                <PsychiatristRoutes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/nurse/*"
+            element={
+              <ProtectedRoute allowedRoles={["nurse"]}>
+                <NurseRoutes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/*"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminRoutes />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Logout Route */}
           <Route path="/logout" element={<Navigate to="/" replace />} />
