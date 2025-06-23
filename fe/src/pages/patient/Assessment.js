@@ -101,7 +101,7 @@ const Assessment = () => {
     <Layout>
       <div className="bg-white p-8 rounded-lg w-full mx-auto">
         <div className="mb-8">
-          <p className="flex items-center text-sm text-gray-600 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+          <p className="flex items-center text-sm text-gray-600 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
             <svg
               className="w-5 h-5 mr-3 text-blue-600"
               fill="currentColor"
@@ -126,9 +126,9 @@ const Assessment = () => {
                   <div
                     className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center text-lg transition-colors duration-300 ${
                       index + 1 === currentStep
-                        ? "bg-blue-500 text-white"
+                        ? "bg-blue-600 text-white"
                         : index + 1 < currentStep
-                        ? "bg-blue-500 text-white"
+                        ? "bg-blue-600 text-white"
                         : "bg-white text-gray-500 border-2 border-gray-300"
                     }`}
                   >
@@ -163,7 +163,7 @@ const Assessment = () => {
                 {index < steps.length - 1 && (
                   <div
                     className={`flex-1 h-1 transition-colors duration-300 ${
-                      index < currentStep - 1 ? "bg-blue-500" : "bg-gray-300"
+                      index < currentStep - 1 ? "bg-blue-600" : "bg-gray-300"
                     }`}
                   ></div>
                 )}
@@ -417,7 +417,7 @@ const HistoryQuestionRow = ({
               value={detailsValue}
               onChange={onChange}
               placeholder="Please specify"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500 transition-all"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-600 transition-all"
             />
           )}
         </div>
@@ -771,7 +771,7 @@ const BasicInfoForm = ({ data, onChange }) => {
                 </option>
               ))}
             </select>
-            <button className="px-4 py-3 border border-blue-500 text-blue-600 rounded-lg hover:bg-blue-50 whitespace-nowrap">
+            <button className="px-4 py-3 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 whitespace-nowrap">
               Auto-detect
             </button>
           </div>
