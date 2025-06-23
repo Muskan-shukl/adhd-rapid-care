@@ -23,7 +23,7 @@ router.get("/all", protect, getAllAvailabilities); // Get all availabilities (st
 router.get("/role/:role", protect,  getAvailabilitiesByRole); // Get availabilities by role (staff only)
 
 // Protected booking routes
-router.get("/slots", protect, getAvailableSlots); // Get available slots for a doctor on a specific date
+router.get("/slots", getAvailableSlots); // Get available slots for a doctor on a specific date
 router.post('/book', protect, bookSlot); // Book a slot
 router.get('/bookings/patient/:patientId', protect, getPatientBookings); // Get patient's bookings
 router.get('/bookings/doctor/:doctorId', protect, getDoctorBookings); // Get doctor's bookings

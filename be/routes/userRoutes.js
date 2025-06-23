@@ -15,14 +15,19 @@ const {
     resetPassword,
     verifyResetToken,
     checkEmailExists,
-    testEmail
+    testEmail,
+    googleAuth,
+  
 } = require("../controllers/userController");
 const { protect, authorize } = require("../middlewares/authMiddleware");
 
 // Public authentication routes (no protection needed)
 router.post("/signup", registerUser);
 router.post("/login", loginUser);
+router.post("/google-auth", googleAuth);
 router.post("/refresh-token", refreshToken);
+
+
 
 // Public password reset routes (no protection needed)
 router.post("/forgot-password", forgotPassword);

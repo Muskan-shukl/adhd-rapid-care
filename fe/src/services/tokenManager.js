@@ -39,15 +39,26 @@ export const tokenManager = {
     // Check if user is authenticated AND token is valid
     isAuthenticated: () => {
         const token = localStorage.getItem('access_token');
-        if (!token) return false;
+        const user = tokenManager.getUser();
         
-        // Check if token is expired
-        if (tokenManager.isTokenExpired()) {
-            console.log('🔴 Token expired - user considered logged out');
+        if (!token) {
             return false;
         }
         
-        return true;
+        // If token exists and is not expired, user is authenticated
+        if (!tokenManager.isTokenExpired()) {
+            return true;
+        }
+        
+        // If token is expired but we have user data, we can attempt refresh
+        if (user && user.id && user.role) {
+            console.log('🔴 Token expired but user data exists - refresh possible');
+            return true; // Let the axios interceptor handle the refresh
+        }
+        
+        // No valid token and no user data to refresh with
+        console.log('🔴 No valid token or user data - not authenticated');
+        return false;
     },
 
     isAdmin: () => {

@@ -3,7 +3,12 @@ const mongoose = require('mongoose');
 const UserSchema = new mongoose.Schema({
     name: { type: String, required: true }, 
     email: { type: String, required: true, unique: true },
-    passwordHash: { type: String, required: true },
+    passwordHash: { 
+        type: String, 
+        required: function() {
+            return this.authProvider === 'local' || !this.authProvider;
+        }
+    },
     role: {
         type: String,
         enum: ['patient', 'psychiatrist', 'nurse', 'admin', 'support'],
@@ -17,6 +22,11 @@ const UserSchema = new mongoose.Schema({
   profileImage: {
     type: String,
     default: 'https://cdn-icons-png.flaticon.com/512/149/149071.png', // Replace with your default image URL
+  },
+  authProvider: {
+    type: String,
+    enum: ['local', 'google'],
+    default: 'local'
   },
   refreshToken: { type: String }, // Store refresh token for invalidation
   passwordResetToken: { type: String }, // Store password reset token

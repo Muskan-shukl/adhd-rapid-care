@@ -38,7 +38,10 @@ export const authAPI = {
     return res.data;
   },
 
-
+  googleAuth: async (credential) => {
+    const res = await axiosInstance.post('/users/google-auth', { credential });
+    return res.data;
+  },
 
   logout: async () => {
     try {

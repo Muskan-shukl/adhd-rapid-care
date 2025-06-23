@@ -2,8 +2,12 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
+const { OAuth2Client } = require('google-auth-library');
 const User = require("../models/user");
 const PatientProfile = require("../models/PatientProfile");
+
+// Initialize Google OAuth client
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // Configure email transporter
 const createEmailTransporter = () => {
@@ -966,6 +970,123 @@ exports.getDoctorById = async (req, res) => {
             return res.status(400).json({ message: "Invalid doctor ID format" });
         }
         res.status(500).json({ message: "Server error" });
+    }
+};
+
+
+// Google OAuth Authentication
+exports.googleAuth = async (req, res) => {
+    try {
+        const { credential } = req.body;
+
+        if (!credential) {
+            return res.status(400).json({ message: "Google credential is required" });
+        }
+
+        console.log('🔍 Google OAuth Debug Info:');
+        console.log('Backend GOOGLE_CLIENT_ID:', process.env.GOOGLE_CLIENT_ID);
+        console.log('Credential received (first 50 chars):', credential.substring(0, 50) + '...');
+
+        // Verify the Google token
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+
+        const payload = ticket.getPayload();
+        console.log('✅ Google token verified successfully');
+        console.log('Token payload audience:', payload.aud);
+        console.log('Expected audience:', process.env.GOOGLE_CLIENT_ID);
+        
+        const { email, name, picture, email_verified } = payload;
+
+        if (!email_verified) {
+            return res.status(400).json({ message: "Email not verified by Google" });
+        }
+
+        // Check if user already exists
+        let user = await User.findOne({ email });
+
+        if (user) {
+            // User exists, log them in
+            const access_token = generateAccessToken(user._id, user.role);
+            const refresh_token = generateRefreshToken(user._id, user.role);
+
+            // Update refresh token
+            user.refreshToken = refresh_token;
+            await user.save();
+
+            return res.status(200).json({
+                message: "Login successful",
+                access_token,
+                refresh_token,
+                user: {
+                    id: user._id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                    profileImage: user.profileImage,
+                    emailVerified: true
+                }
+            });
+        } else {
+            // Create new user
+            user = await User.create({
+                name,
+                email,
+                passwordHash: '', // No password for Google users
+                role: 'patient', // Default role
+                profileImage: picture,
+                emailVerified: true,
+                timezone: 'UTC',
+                authProvider: 'google'
+            });
+
+            // Generate tokens
+            const access_token = generateAccessToken(user._id, user.role);
+            const refresh_token = generateRefreshToken(user._id, user.role);
+
+            // Save refresh token
+            user.refreshToken = refresh_token;
+            await user.save();
+
+            // Auto-create patient profile if role is patient
+            if (user.role === 'patient') {
+                await PatientProfile.create({
+                    userId: user._id,
+                    personalInfo: {
+                        fullName: name,
+                        email: email,
+                        profileImage: picture
+                    },
+                    assessmentStatus: 'not_started',
+                    consentGiven: false
+                });
+            }
+
+            return res.status(201).json({
+                message: "Account created successfully with Google",
+                access_token,
+                refresh_token,
+                user: {
+                    id: user._id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                    profileImage: user.profileImage,
+                    emailVerified: true
+                }
+            });
+        }
+
+    } catch (error) {
+        console.error("Google OAuth error:", error);
+        
+        if (error.message && error.message.includes('Token used too early')) {
+            return res.status(400).json({ message: "Invalid Google token. Please try again." });
+        }
+        
+        res.status(500).json({ message: "Google authentication failed" });
     }
 };
 

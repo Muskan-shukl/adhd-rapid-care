@@ -4,6 +4,7 @@ import { Eye, EyeOff } from 'lucide-react';
 
 import { Link, useNavigate } from 'react-router-dom';
 import { authAPI, handleAuthSuccess } from '../services/api';
+import GoogleLoginButton from '../components/GoogleLoginButton';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -12,7 +13,6 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
 
   // Simple form submit handler
   const handleSubmit = async (e) => {
@@ -43,6 +43,16 @@ const Login = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleGoogleSuccess = (result) => {
+    console.log('Google login successful:', result);
+    setError('');
+  };
+
+  const handleGoogleError = (error) => {
+    console.error('Google login error:', error);
+    setError(error.message || 'Google authentication failed. Please try again.');
   };
 
   return (
@@ -131,6 +141,19 @@ const Login = () => {
               >
                 {loading ? 'Logging in...' : 'Login'}
               </button>
+            </div>
+
+            {/* Google Sign In */}
+            <div className="mt-4">
+              <GoogleLoginButton
+                onSuccess={handleGoogleSuccess}
+                onError={handleGoogleError}
+                disabled={loading}
+                text="Sign in with Google"
+                theme="outline"
+                size="large"
+                className="w-full"
+              />
             </div>
 
             <p className="text-center text-sm mt-4 text-gray-600">
