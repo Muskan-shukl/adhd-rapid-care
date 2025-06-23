@@ -12,27 +12,21 @@ const {
     getDoctorBookings,
     cancelBooking
 } = require("../controllers/availabilityController");
+const { protect } = require("../middlewares/authMiddleware");
 
-// Create or update doctor availability
-router.post("/", createDoctorAvailability);
+// Protected availability management routes
+router.post("/", protect, createDoctorAvailability); // Create or update doctor availability
 
-// Get availability by user ID from URL params
-router.get("/user/:userId", getAvailabilityByUserId);
+// Protected availability viewing routes
+router.get("/user/:userId", protect, getAvailabilityByUserId); // Get availability by user ID
+router.get("/all", protect, getAllAvailabilities); // Get all availabilities (staff only)
+router.get("/role/:role", protect,  getAvailabilitiesByRole); // Get availabilities by role (staff only)
 
-// Get all availabilities with pagination
-router.get("/all", getAllAvailabilities);
-
-// Get availabilities by role (psychiatrist, nurse, admin)
-router.get("/role/:role", getAvailabilitiesByRole);
-
-
-// Get available slots for a doctor on a specific date
-router.get("/slots", getAvailableSlots);
-
-// Session/Booking routes
-router.post('/book', bookSlot); // Book a slot
-router.get('/bookings/patient/:patientId', getPatientBookings); // Get patient's bookings
-router.get('/bookings/doctor/:doctorId', getDoctorBookings); // Get doctor's bookings
-router.put('/cancel/:sessionId', cancelBooking); // Cancel a booking
+// Protected booking routes
+router.get("/slots", protect, getAvailableSlots); // Get available slots for a doctor on a specific date
+router.post('/book', protect, bookSlot); // Book a slot
+router.get('/bookings/patient/:patientId', protect, getPatientBookings); // Get patient's bookings
+router.get('/bookings/doctor/:doctorId', protect, getDoctorBookings); // Get doctor's bookings
+router.put('/cancel/:sessionId', protect, cancelBooking); // Cancel a booking
 
 module.exports = router; 

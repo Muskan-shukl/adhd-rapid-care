@@ -10,20 +10,20 @@ const {
     getUsersByRole,
     getUserById
 } = require("../controllers/adminController");
-const { protectAdmin } = require("../middlewares/authMiddleware");
+const { protectAdmin, authorize } = require("../middlewares/authMiddleware");
 
-// Admin authentication routes
+// Public admin authentication routes
 router.post("/login", adminLogin);
-router.post("/logout", adminLogout);
 router.post("/refresh-token", adminRefreshToken);
 
-// Protected admin routes
+// Protected admin routes (admin only)
+router.post("/logout", protectAdmin, adminLogout);
 router.get("/profile", protectAdmin, getAdminProfile);
 
-// Admin user management routes
-router.get("/users", getAllUsers);
-router.get("/users/filter", filterUsers);
-router.get("/users/role/:role", getUsersByRole);
-router.get("/users/:id", getUserById);
+// Protected admin user management routes (admin only)
+router.get("/users", protectAdmin, getAllUsers);
+router.get("/users/filter", protectAdmin, filterUsers);
+router.get("/users/role/:role", protectAdmin, getUsersByRole);
+router.get("/users/:id", protectAdmin, getUserById);
 
 module.exports = router; 
