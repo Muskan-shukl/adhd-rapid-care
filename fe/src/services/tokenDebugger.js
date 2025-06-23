@@ -9,10 +9,12 @@ export const tokenDebugger = {
         const user = tokenManager.getUser();
         const timeUntilExpiry = tokenManager.getTimeUntilExpiry();
         const isExpired = tokenManager.isTokenExpired();
+        const isAuthenticated = tokenManager.isAuthenticated();
 
         const status = {
             hasToken: !!token,
             hasUser: !!user,
+            isAuthenticated: isAuthenticated,
             timeUntilExpiry: {
                 minutes: Math.floor(timeUntilExpiry / 1000 / 60),
                 seconds: Math.floor((timeUntilExpiry % (60 * 1000)) / 1000)

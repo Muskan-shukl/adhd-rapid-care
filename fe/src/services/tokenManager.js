@@ -36,7 +36,19 @@ export const tokenManager = {
         return user ? JSON.parse(user) : null;
     },
 
-    isAuthenticated: () => !!localStorage.getItem('access_token'),
+    // Check if user is authenticated AND token is valid
+    isAuthenticated: () => {
+        const token = localStorage.getItem('access_token');
+        if (!token) return false;
+        
+        // Check if token is expired
+        if (tokenManager.isTokenExpired()) {
+            console.log('🔴 Token expired - user considered logged out');
+            return false;
+        }
+        
+        return true;
+    },
 
     isAdmin: () => {
         const user = tokenManager.getUser();
