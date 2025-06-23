@@ -188,5 +188,15 @@ export const paymentAPI = {
       cancelUrl
     });
     return res.data;
-  }
+  },
+};
+
+// Availability APIs
+export const availabilityAPI = {
+  getAvailableSlots: async (doctorId, date) => {
+    const res = await axiosInstance.get(
+      `/availability/slots?doctorId=${doctorId}&date=${date}`
+    );
+    return res.data;
+  },
 };

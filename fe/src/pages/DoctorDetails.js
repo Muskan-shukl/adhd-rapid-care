@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import Header from "./landing/Header"; // Assuming Header is in this path
 import {
   FaRegClock,
@@ -18,21 +18,30 @@ import {
   FaChevronRight,
 } from "react-icons/fa";
 import moment from "moment";
-import { userAPI } from "../services/api";
+import { userAPI, availabilityAPI } from "../services/api";
 
 const DoctorDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const location = useLocation();
   const [doctor, setDoctor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("About");
   const [currentWeek, setCurrentWeek] = useState(moment().startOf("week"));
   const [days, setDays] = useState([]);
-  const [selectedDate, setSelectedDate] = useState(
-    moment().format("YYYY-MM-DD")
-  );
-  const [selectedTime, setSelectedTime] = useState("10:30 AM");
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    const dateFromUrl = params.get("date");
+    if (dateFromUrl && moment(dateFromUrl, "YYYY-MM-DD", true).isValid()) {
+      return dateFromUrl;
+    }
+    return null;
+  });
+  const [selectedTime, setSelectedTime] = useState(null);
+  const [availableSlots, setAvailableSlots] = useState([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotsError, setSlotsError] = useState(null);
 
   const handleGoBack = () => {
     navigate(-1);
@@ -117,12 +126,54 @@ const DoctorDetails = () => {
     setDays(weekDays);
   }, [currentWeek]);
 
+  useEffect(() => {
+    if (selectedDate) {
+      const fetchSlots = async () => {
+        setSlotsLoading(true);
+        setSlotsError(null);
+        setAvailableSlots([]);
+        try {
+          const response = await availabilityAPI.getAvailableSlots(
+            id,
+            selectedDate
+          );
+          setAvailableSlots(response.availableSlots || []);
+        } catch (err) {
+          setSlotsError("Failed to fetch available slots. Please try again.");
+          console.error("Error fetching slots:", err);
+        } finally {
+          setSlotsLoading(false);
+        }
+      };
+      fetchSlots();
+    }
+  }, [selectedDate, id]);
+
   const handlePrevWeek = () => {
     setCurrentWeek(currentWeek.clone().subtract(1, "week"));
   };
 
   const handleNextWeek = () => {
     setCurrentWeek(currentWeek.clone().add(1, "week"));
+  };
+
+  const handleDateSelect = async (date) => {
+    setSelectedDate(date);
+    setSelectedTime(null);
+    navigate(`/doctor/${id}?date=${date}`, { replace: true });
+  };
+
+  const handleTimeSelect = (time) => {
+    setSelectedTime(time);
+    // Navigate to booking confirmation or payment page
+    navigate("/success", {
+      state: {
+        doctorId: id,
+        doctorName: doctor?.name,
+        selectedDate,
+        selectedTime: time,
+      },
+    });
   };
 
   const isDateBeforeToday = (date) => {
@@ -512,7 +563,7 @@ const DoctorDetails = () => {
                         key={day.format("YYYY-MM-DD")}
                         onClick={() =>
                           !isBeforeToday &&
-                          setSelectedDate(day.format("YYYY-MM-DD"))
+                          handleDateSelect(day.format("YYYY-MM-DD"))
                         }
                         className={`py-2 px-1 rounded-lg flex-1 ${
                           isSelected
@@ -535,23 +586,76 @@ const DoctorDetails = () => {
                   })}
                 </div>
               </div>
-              <div className="mt-6 space-y-2">
-                {times.map((time) => (
-                  <button
-                    key={time}
-                    onClick={() => {
-                      setSelectedTime(time);
-                      navigate("/success");
-                    }}
-                    className={`w-full text-center p-3 rounded-lg border ${
-                      selectedTime === time
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "border-gray-300 hover:bg-gray-100"
-                    }`}
-                  >
-                    {time}
-                  </button>
-                ))}
+
+              {/* Available Slots Section */}
+              <div className="mt-6">
+                {selectedDate && (
+                  <div className="mb-4">
+                    <h4 className="text-lg font-semibold text-gray-900 mb-2">
+                      Available Slots for{" "}
+                      {moment(selectedDate).format("MMMM D, YYYY")}
+                    </h4>
+
+                    {slotsLoading && (
+                      <div className="text-center py-4">
+                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
+                        <p className="mt-2 text-sm text-gray-600">
+                          Loading available slots...
+                        </p>
+                      </div>
+                    )}
+
+                    {slotsError && (
+                      <div className="text-center py-4">
+                        <p className="text-red-600 text-sm">{slotsError}</p>
+                        <button
+                          onClick={() => handleDateSelect(selectedDate)}
+                          className="mt-2 text-blue-600 hover:text-blue-700 text-sm font-medium"
+                        >
+                          Try Again
+                        </button>
+                      </div>
+                    )}
+
+                    {!slotsLoading &&
+                      !slotsError &&
+                      availableSlots.length === 0 && (
+                        <div className="text-center py-4">
+                          <p className="text-gray-500 text-sm">
+                            No available slots for this date.
+                          </p>
+                        </div>
+                      )}
+
+                    {!slotsLoading &&
+                      !slotsError &&
+                      availableSlots.length > 0 && (
+                        <div className="space-y-2">
+                          {availableSlots.map((slot, index) => (
+                            <button
+                              key={index}
+                              onClick={() => handleTimeSelect(slot.start)}
+                              className={`w-full text-center p-3 rounded-lg border transition-colors ${
+                                selectedTime === slot.start
+                                  ? "bg-blue-600 text-white border-blue-600"
+                                  : "border-gray-300 hover:bg-gray-100 text-gray-800"
+                              }`}
+                            >
+                              {slot.start} - {slot.end}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                  </div>
+                )}
+
+                {!selectedDate && (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500 text-sm">
+                      Please select a date to view available slots.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
