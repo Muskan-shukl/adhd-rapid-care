@@ -328,6 +328,7 @@ exports.loginUser = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 role: user.role,
+                profileImage: user.profileImage,
                 timezone: user.timezone,
                 lastLogin: user.lastLogin,
                 emailVerified: user.emailVerified
