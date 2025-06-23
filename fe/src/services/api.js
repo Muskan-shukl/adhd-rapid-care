@@ -16,7 +16,7 @@ export const handleAuthSuccess = (response, navigate) => {
   } else if (userWithRole.role === 'nurse') {
     navigate('/nurse/dashboard');
   } else {
-    navigate('/dashboard');
+    navigate("/dashboard");
   }
 };
 
@@ -71,7 +71,7 @@ export const authAPI = {
     
     const { access_token } = res.data;
     tokenManager.setTokens(access_token);
-    
+
     return res.data;
   },
 
@@ -197,6 +197,13 @@ export const availabilityAPI = {
     const res = await axiosInstance.get(
       `/availability/slots?doctorId=${doctorId}&date=${date}`
     );
+    return res.data;
+  },
+};
+
+export const sessionAPI = {
+  getAdminSessions: async () => {
+    const res = await axiosInstance.get("/admin/sessions");
     return res.data;
   },
 };
