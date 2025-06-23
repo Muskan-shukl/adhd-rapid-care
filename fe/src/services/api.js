@@ -128,8 +128,11 @@ export const userAPI = {
     const res = await axiosInstance.get(`/users/doctors?page=${page}&limit=${limit}`);
     return res.data;
   },
-
-
+  // Get individual doctor details by ID
+  getDoctorById: async (id) => {
+    const res = await axiosInstance.get(`/users/doctors/${id}`);
+    return res.data;
+  },
 };
 
 // Admin APIs (for admin operations - now uses user endpoints since admin is in user table)
