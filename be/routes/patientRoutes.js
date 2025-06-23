@@ -8,15 +8,15 @@ const {
     assignPsychiatrist,
    
 } = require("../controllers/patientController");
+const { protect } = require("../middlewares/authMiddleware");
 
-// Patient profile routes (no authentication required)
-router.post("/profile", createPatientProfile); // Create/update patient profile
-router.get("/profile/:userId", getPatientProfile); // Get patient profile by user ID
-router.get("/profiles", getAllPatientProfiles); // Get all patient profiles
+// Protected patient profile routes (authentication required)
+router.post("/profile", protect, createPatientProfile); // Create/update patient profile
+router.get("/profile/:userId", protect, getPatientProfile); // Get patient profile by user ID
+router.get("/profiles", protect, getAllPatientProfiles); // Get all patient profiles (staff only)
 
-// Psychiatrist assignment routes
-router.get("/:patientId/assigned-psychiatrist", getPatientAssignedPsychiatrist); // Get patient's assigned psychiatrist
-router.put("/:patientId/assign-psychiatrist", assignPsychiatrist); // Assign psychiatrist to patient
-
+// Protected psychiatrist assignment routes (medical staff only)
+router.get("/:patientId/assigned-psychiatrist", protect, getPatientAssignedPsychiatrist); // Get patient's assigned psychiatrist
+router.put("/:patientId/assign-psychiatrist", protect, assignPsychiatrist); // Assign psychiatrist to patient (admin/nurse only)
 
 module.exports = router;

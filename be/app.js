@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require("cors");
 const userRoutes = require("./routes/userRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 const patientRoutes = require('./routes/patientRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const errorHandler = require("./middlewares/errorMiddleware");
@@ -14,9 +15,9 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use("/api/users", userRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/patients", patientRoutes);
 app.use("/api/availability", availabilityRoutes);
-
 
 // Error handler
 app.use(errorHandler);

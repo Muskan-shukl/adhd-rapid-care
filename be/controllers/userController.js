@@ -349,45 +349,65 @@ exports.refreshToken = async (req, res) => {
             return res.status(401).json({ message: "Refresh token required" });
         }
 
+        console.log('🔄 Token refresh request received');
+
         let decoded;
+        let userId, userRole;
+
         try {
             // First try to decode as JWT
-            decoded = jwt.verify(refresh_token, process.env.JWT_REFRESH_SECRET);
+            const jwtSecret = process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET || 'ADHDRapidCare@2025';
+            decoded = jwt.verify(refresh_token, jwtSecret);
+            userId = decoded.id;
+            userRole = decoded.role;
+            console.log('✅ JWT refresh token verified');
         } catch (jwtError) {
+            console.log('⚠️ JWT verification failed, trying base64 decode...');
+            
             // If JWT verification fails, try to decode as base64 encoded data
             try {
                 const tokenData = JSON.parse(atob(refresh_token));
+                console.log('🔍 Decoded token data:', { userId: tokenData.userId, role: tokenData.role });
+                
                 if (tokenData.userId && tokenData.role) {
-                    // Generate proper refresh token and verify it
-                    const properRefreshToken = generateRefreshToken(tokenData.userId, tokenData.role);
-                    decoded = jwt.verify(properRefreshToken, process.env.JWT_REFRESH_SECRET);
+                    userId = tokenData.userId;
+                    userRole = tokenData.role;
+                    console.log('✅ Base64 refresh token decoded successfully');
                 } else {
-                    throw new Error('Invalid token data');
+                    throw new Error('Invalid token data structure');
                 }
             } catch (decodeError) {
-                throw new Error('Invalid refresh token format');
+                console.error('❌ Base64 decode failed:', decodeError.message);
+                return res.status(403).json({ message: "Invalid refresh token format" });
             }
         }
         
         // Find user and verify they exist and role matches
-        const user = await User.findById(decoded.id);
-        if (!user || user.role !== decoded.role) {
-            return res.status(403).json({ message: "Invalid refresh token" });
+        const user = await User.findById(userId);
+        if (!user) {
+            console.log('❌ User not found for ID:', userId);
+            return res.status(403).json({ message: "Invalid refresh token - user not found" });
         }
 
-        // Verify stored refresh token matches if it exists
-        if (user.refreshToken && user.refreshToken !== refresh_token) {
-            return res.status(403).json({ message: "Invalid refresh token" });
+        if (user.role !== userRole) {
+            console.log('❌ Role mismatch:', { userRole: user.role, tokenRole: userRole });
+            return res.status(403).json({ message: "Invalid refresh token - role mismatch" });
         }
 
+        // For base64 tokens, we don't verify against stored refresh token
+        // since we generate them on-demand on the frontend
+        
         // Generate new access token based on user ID and role
         const access_token = generateAccessToken(user._id, user.role);
+        
+        console.log('✅ New access token generated for user:', user.email);
 
         res.json({
-            access_token
+            access_token,
+            message: "Token refreshed successfully"
         });
     } catch (error) {
-        console.error("Refresh token error:", error);
+        console.error("❌ Refresh token error:", error.message);
         res.status(403).json({ message: "Invalid refresh token" });
     }
 };

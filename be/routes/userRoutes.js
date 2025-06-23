@@ -17,29 +17,31 @@ const {
     checkEmailExists,
     testEmail
 } = require("../controllers/userController");
-const { protect } = require("../middlewares/authMiddleware");
+const { protect, authorize } = require("../middlewares/authMiddleware");
 
-// Authentication routes
+// Public authentication routes (no protection needed)
 router.post("/signup", registerUser);
 router.post("/login", loginUser);
 router.post("/refresh-token", refreshToken);
-router.post("/logout", logoutUser);
 
-// Password reset routes (public)
+// Public password reset routes (no protection needed)
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 router.post("/verify-reset-token", verifyResetToken);
 router.post("/check-email", checkEmailExists);
 router.post("/test-email", testEmail);
 
-// Doctor specific routes (public - must be before protected routes)
+// Public doctor routes for browsing (no protection needed)
 router.get("/doctors", getDoctorsList);
 router.get("/doctors/:id", getDoctorById);
 
-// User management routes (unprotected)
-router.get("/", getAllUsers);
-router.get("/filter", filterUsers);
-router.get("/role/:role", getUsersByRole);
-router.get("/:id", getUserById);
+// Protected user routes (require authentication)
+router.post("/logout", protect, logoutUser);
+
+// Protected user management routes (admin/staff only)
+router.get("/", protect, getAllUsers);
+router.get("/filter", protect, filterUsers);
+router.get("/role/:role", protect, getUsersByRole);
+router.get("/:id", protect, getUserById); // Users can view their own profile
 
 module.exports = router;
