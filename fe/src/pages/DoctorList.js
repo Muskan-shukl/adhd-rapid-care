@@ -60,6 +60,10 @@ const DoctorList = () => {
     navigate(`/doctor/${doctorId}`);
   };
 
+  const handleGoBack = () => {
+    navigate(-1);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Sticky Header */}
@@ -70,12 +74,34 @@ const DoctorList = () => {
       {/* Main Content */}
       <main className="flex-grow pt-28 pb-12 container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-left mb-8">
-          <h1 className="text-xl md:text-2xl font-semibold text-gray-800 mb-1">
-            Find a Doctor
-          </h1>
-          <p className="text-gray-600 mt-2">
-            Connect with qualified healthcare professionals
-          </p>
+          <div className="flex items-center gap-3 mb-4">
+            <button
+              onClick={handleGoBack}
+              className="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+            >
+              <svg
+                className="w-5 h-5 text-gray-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+            </button>
+            <div>
+              <h1 className="text-xl md:text-2xl font-semibold text-gray-800 mb-1">
+                Find a Doctor
+              </h1>
+              <p className="text-gray-600">
+                Connect with qualified healthcare professionals
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Doctor Cards */}
