@@ -1,5 +1,5 @@
 import React from "react";
-import Layout from "./Layout";
+
 import {
   CalendarIcon,
   ClockIcon,
@@ -247,7 +247,7 @@ const RecentNotifications = () => (
 
 const PatientDashboard = () => {
   return (
-    <Layout>
+
       <div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
@@ -263,7 +263,7 @@ const PatientDashboard = () => {
           </div>
         </div>
       </div>
-    </Layout>
+
   );
 };
 
