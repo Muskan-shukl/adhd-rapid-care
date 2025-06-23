@@ -6,7 +6,9 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import SuccessPage from './pages/Success'; // ✅ Corrected path
 import LandingPage from './pages/landing/LandingPage';
-
+import Payment from "./pages/Payment";
+import Success from "./pages/Success";
+import Cancel from "./pages/Cancel";
 // Coming Soon Component
 import ComingSoon from './components/ComingSoon';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -41,7 +43,9 @@ function App() {
           <Route path="/doctors" element={<DoctorList />} />
           <Route path="/doctor/:id" element={<DoctorDetails />} />
           <Route path="/success" element={<SuccessPage />} /> {/* ✅ Success route */}
-
+          <Route path="/payment" element={<Payment />} />
+          <Route path="/payment/success" element={<Success />} />
+          <Route path="/payment/cancel" element={<Cancel />} />
           {/* Protected role-based nested routes */}
           <Route
             path="/*"

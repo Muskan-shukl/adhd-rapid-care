@@ -176,3 +176,14 @@ export const patientAPI = {
 };
 
 
+export const paymentAPI = {
+  createCheckoutSession: async ({ type, patientId, successUrl, cancelUrl }) => {
+    const res = await axiosInstance.post('/payments/create-checkout-session', {
+      type,
+      patientId,
+      successUrl,
+      cancelUrl
+    });
+    return res.data;
+  }
+};
