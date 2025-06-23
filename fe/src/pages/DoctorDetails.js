@@ -36,7 +36,7 @@ const DoctorDetails = () => {
     if (dateFromUrl && moment(dateFromUrl, "YYYY-MM-DD", true).isValid()) {
       return dateFromUrl;
     }
-    return null;
+    return moment().format("YYYY-MM-DD");
   });
   const [selectedTime, setSelectedTime] = useState(null);
   const [availableSlots, setAvailableSlots] = useState([]);
@@ -149,6 +149,16 @@ const DoctorDetails = () => {
     }
   }, [selectedDate, id]);
 
+  useEffect(() => {
+    // Sync URL with selectedDate state
+    if (selectedDate) {
+      const params = new URLSearchParams(location.search);
+      if (params.get("date") !== selectedDate) {
+        navigate(`/doctor/${id}?date=${selectedDate}`, { replace: true });
+      }
+    }
+  }, [selectedDate, id, navigate, location.search]);
+
   const handlePrevWeek = () => {
     setCurrentWeek(currentWeek.clone().subtract(1, "week"));
   };
@@ -157,10 +167,9 @@ const DoctorDetails = () => {
     setCurrentWeek(currentWeek.clone().add(1, "week"));
   };
 
-  const handleDateSelect = async (date) => {
+  const handleDateSelect = (date) => {
     setSelectedDate(date);
     setSelectedTime(null);
-    navigate(`/doctor/${id}?date=${date}`, { replace: true });
   };
 
   const handleTimeSelect = (time) => {
