@@ -25,7 +25,13 @@
    },
    status: {
      type: String,
+     enum: ['scheduled', 'completed', 'cancelled', 'no_show'],
      default: 'scheduled'
+   },
+   type: {
+     type: String,
+     enum: ['initial_consultation', 'follow_up', 'assessment', 'medication_review', 'consultation'],
+     default: 'consultation'
    },
    duration: {
      type: Number,
@@ -34,5 +40,12 @@
  }, { 
    timestamps: true 
  });
+ 
+ // Indexes for better query performance
+ SessionSchema.index({ doctorId: 1, date: 1 });
+ SessionSchema.index({ patientId: 1, date: 1 });
+ SessionSchema.index({ status: 1 });
+ SessionSchema.index({ type: 1 });
+ SessionSchema.index({ date: 1 });
  
  module.exports = mongoose.model('Session', SessionSchema); 
