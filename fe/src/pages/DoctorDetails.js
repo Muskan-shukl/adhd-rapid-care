@@ -18,10 +18,14 @@ import {
   FaChevronRight,
 } from "react-icons/fa";
 import moment from "moment";
+import { userAPI } from "../services/api";
 
 const DoctorDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [doctor, setDoctor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("About");
   const [currentWeek, setCurrentWeek] = useState(moment().startOf("week"));
   const [days, setDays] = useState([]);
@@ -34,179 +38,75 @@ const DoctorDetails = () => {
     navigate(-1);
   };
 
-  // Mock doctors data - in a real app, this would come from an API
-  const doctorsData = {
-    1: {
-      name: "Dr. Ankur Krishna",
-      degrees: "General Practitioner, MBBS, FRACGP",
-      experience: "10+ Years Experience",
-      languages: ["English", "Hindi"],
-      gender: "Male",
-      image: "https://randomuser.me/api/portraits/men/31.jpg",
-      rating: 4.8,
-      reviews: 32,
-      sessions: "1000+",
-      professionalSummary:
-        "Dr. Ankur Krishna is an experienced GP with a focus on preventive care and chronic disease management. Specialized in family medicine and more.",
-      educationAndCertifications: [
-        {
-          title: "MBBS, FRACGP",
-          institution: "Medical University",
-        },
-        {
-          title: "Board Certification",
-          institution: "General Practice Board",
-        },
-      ],
-      areasOfExpertise: [
-        "Preventive Care",
-        "Chronic Disease Management",
-        "Family Medicine",
-        "General Health Checkups",
-        "Vaccination",
-        "Health Screening",
-      ],
-      specializations: [
-        "General Practice",
-        "Family Medicine",
-        "Preventive Healthcare",
-        "Chronic Disease Management",
-      ],
-      certifications: [
-        "Board Certification in General Practice",
-        "Medical License",
-        "Professional Membership",
-      ],
-    },
-    2: {
-      name: "Dr. Sarah Mitchell",
-      degrees: "Psychiatrist, MD, PhD",
-      experience: "15+ Years Experience",
-      languages: ["English", "Spanish"],
-      gender: "Female",
-      image: "https://randomuser.me/api/portraits/women/44.jpg",
-      rating: 4.9,
-      reviews: 45,
-      sessions: "1500+",
-      professionalSummary:
-        "Dr. Sarah Mitchell is a board-certified psychiatrist with expertise in anxiety, depression, and stress management. Specialized in cognitive therapy.",
-      educationAndCertifications: [
-        {
-          title: "MD, PhD in Psychiatry",
-          institution: "Harvard Medical School",
-        },
-        {
-          title: "Board Certification",
-          institution: "American Board of Psychiatry and Neurology",
-        },
-      ],
-      areasOfExpertise: [
-        "Anxiety Disorders",
-        "Depression Treatment",
-        "Stress Management",
-        "Cognitive Behavioral Therapy",
-        "Mood Disorders",
-        "Psychiatric Evaluation",
-      ],
-      specializations: [
-        "Psychiatry",
-        "Anxiety and Depression",
-        "Cognitive Behavioral Therapy",
-        "Stress Management",
-      ],
-      certifications: [
-        "Board Certification in Psychiatry",
-        "Medical License",
-        "Professional Membership",
-      ],
-    },
-    3: {
-      name: "Dr. Rajesh Kumar",
-      degrees: "General Practitioner, MBBS",
-      experience: "8+ Years Experience",
-      languages: ["English", "Hindi", "Tamil"],
-      gender: "Male",
-      image: "https://randomuser.me/api/portraits/men/54.jpg",
-      rating: 4.7,
-      reviews: 28,
-      sessions: "800+",
-      professionalSummary:
-        "Dr. Rajesh Kumar is a dedicated family physician with a focus on preventive healthcare and chronic disease management.",
-      educationAndCertifications: [
-        {
-          title: "MBBS",
-          institution: "Medical College",
-        },
-        {
-          title: "Board Certification",
-          institution: "General Practice Board",
-        },
-      ],
-      areasOfExpertise: [
-        "Family Medicine",
-        "Preventive Healthcare",
-        "Chronic Disease Management",
-        "General Health Checkups",
-        "Vaccination",
-        "Health Screening",
-      ],
-      specializations: [
-        "General Practice",
-        "Family Medicine",
-        "Preventive Healthcare",
-        "Chronic Disease Management",
-      ],
-      certifications: [
-        "Board Certification in General Practice",
-        "Medical License",
-        "Professional Membership",
-      ],
-    },
-    4: {
-      name: "Dr. Emily Chen",
-      degrees: "Psychiatrist, MD",
-      experience: "12+ Years Experience",
-      languages: ["English", "Mandarin"],
-      gender: "Female",
-      image: "https://randomuser.me/api/portraits/women/65.jpg",
-      rating: 4.8,
-      reviews: 38,
-      sessions: "1200+",
-      professionalSummary:
-        "Dr. Emily Chen is specialized in mood disorders and anxiety management. Expert in both pharmacological and psychotherapy.",
-      educationAndCertifications: [
-        {
-          title: "MD in Psychiatry",
-          institution: "Yale School of Medicine",
-        },
-        {
-          title: "Board Certification",
-          institution: "American Board of Psychiatry and Neurology",
-        },
-      ],
-      areasOfExpertise: [
-        "Mood Disorders",
-        "Anxiety Management",
-        "Pharmacological Treatment",
-        "Psychotherapy",
-        "Depression Treatment",
-        "Bipolar Disorder",
-      ],
-      specializations: [
-        "Psychiatry",
-        "Mood Disorders",
-        "Anxiety Management",
-        "Psychotherapy",
-      ],
-      certifications: [
-        "Board Certification in Psychiatry",
-        "Medical License",
-        "Professional Membership",
-      ],
-    },
-  };
+  useEffect(() => {
+    const fetchDoctorDetails = async () => {
+      try {
+        setLoading(true);
+        const response = await userAPI.getDoctorById(id);
+        const doctorData = response.doctor;
 
-  const doctor = doctorsData[id] || doctorsData[1]; // Default to first doctor if ID not found
+        // Combine API data with hardcoded data to match component structure
+        const fullDoctorDetails = {
+          ...doctorData, // API data: _id, name, email, role, profileImage
+          image:
+            doctorData.profileImage ||
+            "https://randomuser.me/api/portraits/men/31.jpg",
+          degrees: `${
+            doctorData.role === "psychiatrist"
+              ? "Psychiatrist"
+              : "General Practitioner, MBBS"
+          }`,
+          experience: "10+ Years Experience",
+          languages: ["English", "Hindi"],
+          gender: "Male",
+          rating: 4.8,
+          reviews: 32,
+          sessions: "1000+",
+          professionalSummary: `Dr. ${doctorData.name} is an experienced ${doctorData.role} with a focus on preventive care and chronic disease management. Specialized in family medicine and more.`,
+          educationAndCertifications: [
+            {
+              title: "MBBS, FRACGP",
+              institution: "Medical University",
+            },
+            {
+              title: "Board Certification",
+              institution: "General Practice Board",
+            },
+          ],
+          areasOfExpertise: [
+            "Preventive Care",
+            "Chronic Disease Management",
+            "Family Medicine",
+            "General Health Checkups",
+            "Vaccination",
+            "Health Screening",
+          ],
+          specializations: [
+            "General Practice",
+            "Family Medicine",
+            "Preventive Healthcare",
+            "Chronic Disease Management",
+          ],
+          certifications: [
+            "Board Certification in General Practice",
+            "Medical License",
+            "Professional Membership",
+          ],
+        };
+
+        setDoctor(fullDoctorDetails);
+      } catch (err) {
+        setError("Failed to fetch doctor details.");
+        console.error("Error fetching doctor:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (id) {
+      fetchDoctorDetails();
+    }
+  }, [id]);
 
   useEffect(() => {
     const weekStart = currentWeek;
@@ -230,6 +130,49 @@ const DoctorDetails = () => {
   };
 
   const times = ["09:00 AM", "10:30 AM", "02:00 PM", "03:30 PM"];
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading doctor details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">{error}</p>
+          <button
+            onClick={handleGoBack}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!doctor) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600 mb-4">Doctor not found.</p>
+          <button
+            onClick={handleGoBack}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-gray-50 min-h-screen">
