@@ -4,13 +4,13 @@ import { Routes, Route, Navigate } from "react-router-dom";
 // Patient Components
 import PatientDashboard from "../pages/patient/Dashboard";
 import Assessment from "../pages/patient/Assessment";
-// import Layout from '../pages/patient/Layout';
+ import Layout from '../pages/patient/Layout';
 // Coming Soon Component
 import ComingSoon from "../components/ComingSoon";
 
 const PatientRoutes = () => {
   return (
-    // <Layout>
+  <Layout>
     <Routes>
       <Route path="/" element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<PatientDashboard />} />
@@ -28,7 +28,7 @@ const PatientRoutes = () => {
         }
       />
     </Routes>
-    // </Layout>
+   </Layout>
   );
 };
 

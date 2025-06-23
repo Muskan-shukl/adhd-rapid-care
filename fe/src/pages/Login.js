@@ -14,46 +14,39 @@ const Login = () => {
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Simple form submit handler
+  const handleGoogleSuccess = (credentialResponse) => {
+    console.log('Google login success:', credentialResponse);
+    // You can call your backend here with the token
+  };
+
+  const handleGoogleError = () => {
+    console.error('Google login failed');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-
-    // Basic validation
     if (!email || !password) {
       setError('Please fill in all fields');
       return;
     }
 
     setLoading(true);
-
     try {
-      // Use unified login API for all users including admin
-      console.log('Using unified login API');
       const response = await authAPI.login(email, password);
-      console.log('Login response:', response);
-      
-      // Handle success with the helper function
-      console.log('Calling handleAuthSuccess with response:', response);
       handleAuthSuccess(response, navigate);
-      
     } catch (error) {
       console.error('Login error:', error);
-      setError(error.message || 'Login failed. Please check your credentials.');
+      if (error.response && error.response.status === 400) {
+        setError('Invalid email or password');
+      } else {
+        setError(error.message || 'Login failed. Please check your credentials.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleGoogleSuccess = (result) => {
-    console.log('Google login successful:', result);
-    setError('');
-  };
-
-  const handleGoogleError = (error) => {
-    console.error('Google login error:', error);
-    setError(error.message || 'Google authentication failed. Please try again.');
-  };
 
   return (
     
@@ -78,19 +71,21 @@ const Login = () => {
             {/* Email Input */}
             <div className="mt-4">
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-              <input
-                type="email"
-                name="email"
-                id="email"
-                placeholder="john@email.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (error) setError(''); // Clear error when typing
-                }}
-                required
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              />
+             <input
+  type="email"
+  name="email"
+  id="email"
+  placeholder="john@email.com"
+  value={email}
+  onChange={(e) => {
+    setEmail(e.target.value);
+    if (error) setError('');
+  }}
+  required
+  className={`w-full px-3 py-2.5 border rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 sm:text-sm 
+    ${error ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'}`}
+/>
+
               
             </div>
 
@@ -98,19 +93,20 @@ const Login = () => {
         <div className="mt-4 relative">
   <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">Password</label>
 
-  <input
-    type={showPassword ? "text" : "password"}
-    name="password"
-    id="password"
-    placeholder="Your Password"
-    value={password}
-    onChange={(e) => {
-      setPassword(e.target.value);
-      if (error) setError('');
-    }}
-    required
-    className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm pr-10"
-  />
+ <input
+  type={showPassword ? "text" : "password"}
+  name="password"
+  id="password"
+  placeholder="Your Password"
+  value={password}
+  onChange={(e) => {
+    setPassword(e.target.value);
+    if (error) setError('');
+  }}
+  required
+  className={`w-full px-3 py-2.5 border rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 sm:text-sm pr-10 
+    ${error ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'}`}
+/>
 
   {/* Eye toggle button */}
   <button
