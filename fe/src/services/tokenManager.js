@@ -2,7 +2,7 @@
 
 export const tokenManager = {
     
-    setTokens: (accessToken, refreshToken = null) => {
+    setTokens: (accessToken) => {
         // Only store access token in localStorage (15 min validity)
         localStorage.setItem('access_token', accessToken);
         // Don't store refresh token anywhere - generate on demand
@@ -13,34 +13,6 @@ export const tokenManager = {
 
     getAccessToken: () => localStorage.getItem('access_token'),
     
-    // Generate refresh token on demand using user ID and role
-    generateRefreshToken: () => {
-        const user = tokenManager.getUser();
-        if (!user || !user.id || !user.role) {
-            return null;
-        }
-        
-        // Since we can't properly sign JWT on frontend without exposing secret,
-        // we'll use the same generateRefreshToken function that backend uses
-        // The backend will generate and verify the token properly
-        return tokenManager.generateBackendRefreshToken(user.id, user.role);
-    },
-
-    // This would ideally call the backend or use a shared function
-    // For now, we'll send the user data and let backend generate the token
-    generateBackendRefreshToken: (userId, role) => {
-        // Create a token that includes the user data
-        // Backend will use its generateRefreshToken function to verify
-        const tokenData = {
-            userId: userId,
-            role: role,
-            timestamp: Date.now()
-        };
-        
-        // Encode the data - backend will verify and regenerate proper token
-        return btoa(JSON.stringify(tokenData));
-    },
-
     clearTokens: () => {
         // Clear all authentication-related data from localStorage
         localStorage.removeItem('access_token');
@@ -71,29 +43,7 @@ export const tokenManager = {
         return user && user.role === 'admin';
     },
 
-    // Check if access token is likely expired (15 minutes)
-    isTokenExpired: () => {
-        const timestamp = localStorage.getItem('token_timestamp');
-        if (!timestamp) return true;
-        
-        const tokenAge = Date.now() - parseInt(timestamp);
-        const fifteenMinutes = 15 * 60 * 1000; // 15 minutes in milliseconds
-        
-        return tokenAge > fifteenMinutes;
-    },
-
-    // Check if token needs refresh (12 minutes - refresh before expiry)
-    shouldRefreshToken: () => {
-        const timestamp = localStorage.getItem('token_timestamp');
-        if (!timestamp) return false;
-        
-        const tokenAge = Date.now() - parseInt(timestamp);
-        const twelveMinutes = 12 * 60 * 1000; // 12 minutes in milliseconds
-        
-        return tokenAge > twelveMinutes;
-    },
-
-    // Decode JWT token (basic decode without verification)
+    // Decode JWT token
     decodeToken: (token) => {
         try {
             const base64Url = token.split('.')[1];
@@ -117,5 +67,44 @@ export const tokenManager = {
         const decoded = tokenManager.decodeToken(token);
         return decoded ? decoded.exp * 1000 : null; // Convert to milliseconds
     },
+
+    // Get time until token expires (in milliseconds) - for debugging only
+    getTimeUntilExpiry: () => {
+        const expiration = tokenManager.getTokenExpiration();
+        if (!expiration) {
+            // Fallback to timestamp-based calculation
+            const timestamp = localStorage.getItem('token_timestamp');
+            if (!timestamp) return 0;
+            
+            const tokenAge = Date.now() - parseInt(timestamp);
+            const fifteenMinutes = 15 * 60 * 1000;
+            return Math.max(0, fifteenMinutes - tokenAge);
+        }
+        
+        return Math.max(0, expiration - Date.now());
+    },
+
+    // Check if token is expired - for debugging only
+    isTokenExpired: () => {
+        return tokenManager.getTimeUntilExpiry() <= 0;
+    },
+
+    // Check if token needs refresh (13 minutes - refresh 2 min before expiry)
+    shouldRefreshToken: () => {
+        const timestamp = localStorage.getItem('token_timestamp');
+        if (!timestamp) return false;
+        
+        const tokenAge = Date.now() - parseInt(timestamp);
+        const thirteenMinutes = 13 * 60 * 1000; // 13 minutes in milliseconds
+        
+        return tokenAge > thirteenMinutes;
+    },
+
+    // Check if token expires within specified minutes
+    expiresWithin: (minutes) => {
+        const timeUntilExpiry = tokenManager.getTimeUntilExpiry();
+        const targetTime = minutes * 60 * 1000; // Convert minutes to milliseconds
+        return timeUntilExpiry <= targetTime;
+    }
 };
   

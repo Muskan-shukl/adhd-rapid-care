@@ -1,61 +1,37 @@
 import { tokenManager } from './tokenManager';
-import axiosInstance from './axiosInstance';
 
 class TokenRefreshManager {
   constructor() {
     this.isRefreshing = false;
     this.refreshPromise = null;
-    this.refreshInterval = null;
     this.init();
   }
 
   init() {
-    // Start background token refresh check
-    this.startBackgroundRefresh();
-    
-    // Listen for token changes
-    this.setupTokenListener();
-  }
-
-  startBackgroundRefresh() {
-    // Check every minute if token needs refresh
-    this.refreshInterval = setInterval(() => {
-      this.checkAndRefreshToken();
-    }, 60 * 1000); // 1 minute
-  }
-
-  async checkAndRefreshToken() {
-    if (!tokenManager.isAuthenticated()) {
-      return;
-    }
-
-    const tokenExp = tokenManager.getTokenExpiration();
-    if (!tokenExp) return;
-
-    const now = Date.now();
-    const timeUntilExpiry = tokenExp - now;
-    const fiveMinutes = 5 * 60 * 1000;
-
-    // Refresh if token expires in less than 5 minutes
-    if (timeUntilExpiry < fiveMinutes && timeUntilExpiry > 0) {
-      await this.refreshTokenSilently();
-    }
+    console.log('🚀 TokenRefreshManager initialized (reactive refresh on 401 errors only)');
   }
 
   async refreshTokenSilently() {
     if (this.isRefreshing) {
+      console.log('⏳ Refresh already in progress, waiting for completion...');
       return this.refreshPromise;
     }
 
+    console.log('🔄 Starting token refresh...');
     this.isRefreshing = true;
     this.refreshPromise = this.performRefresh();
 
     try {
-      await this.refreshPromise;
+      const result = await this.refreshPromise;
+      console.log('✅ Token refresh completed successfully');
+      return result;
     } catch (error) {
+      console.error('❌ Token refresh failed:', error);
       // If refresh fails, redirect to login
+      console.log('🚪 Redirecting to login due to refresh failure...');
       tokenManager.clearTokens();
       window.location.href = '/';
+      throw error;
     } finally {
       this.isRefreshing = false;
       this.refreshPromise = null;
@@ -63,10 +39,19 @@ class TokenRefreshManager {
   }
 
   async performRefresh() {
-    const refreshToken = tokenManager.generateRefreshToken();
-    if (!refreshToken) {
-      throw new Error('No refresh token available');
+    const user = tokenManager.getUser();
+    if (!user || !user.id || !user.role) {
+      throw new Error('No user data available for refresh');
     }
+
+    console.log(`🔑 Refreshing token for user: ${user.email} (${user.role})`);
+
+    // Create a proper refresh token payload
+    const refreshTokenPayload = {
+      userId: user.id,
+      role: user.role,
+      timestamp: Date.now()
+    };
 
     const response = await fetch(`${process.env.REACT_APP_API_BASE_URL || 'https://adhdrapidcare-be.algofolks.com/api'}/users/refresh-token`, {
       method: 'POST',
@@ -74,53 +59,23 @@ class TokenRefreshManager {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        refresh_token: refreshToken
+        refresh_token: btoa(JSON.stringify(refreshTokenPayload))
       })
     });
 
     if (!response.ok) {
-      throw new Error('Token refresh failed');
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Token refresh failed');
     }
 
     const data = await response.json();
     const { access_token } = data;
     
-    // Update stored access token (don't store refresh token)
+    // Update stored access token
     tokenManager.setTokens(access_token);
+    console.log('💾 New access token stored successfully');
     
     return data;
-  }
-
-  setupTokenListener() {
-    // Listen for storage changes (for multiple tabs)
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'access_token' && !e.newValue) {
-        // Token was cleared (logout), stop refresh
-        this.stopBackgroundRefresh();
-      } else if (e.key === 'access_token' && e.newValue) {
-        // Token was set (login), start refresh
-        this.startBackgroundRefresh();
-      }
-    });
-    
-    // Also listen for direct localStorage clearing
-    const originalClear = localStorage.clear;
-    localStorage.clear = () => {
-      this.stopBackgroundRefresh();
-      originalClear.call(localStorage);
-    };
-  }
-
-  stopBackgroundRefresh() {
-    if (this.refreshInterval) {
-      clearInterval(this.refreshInterval);
-      this.refreshInterval = null;
-    }
-  }
-
-  destroy() {
-    this.stopBackgroundRefresh();
-    window.removeEventListener('storage', this.setupTokenListener);
   }
 }
 

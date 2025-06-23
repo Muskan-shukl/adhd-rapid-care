@@ -19,20 +19,15 @@ import AdminRoutes from './routes/AdminRoutes';
 import DoctorList from './pages/DoctorList';
 import DoctorDetails from "./pages/DoctorDetails";
 
-// Token refresh manager
-import { tokenRefreshManager } from './services/tokenRefreshManager';
+// Token refresh manager - initializes automatically on import
+import './services/tokenRefreshManager';
+
+// Token debugger for development
+import './services/tokenDebugger';
 
 import './App.css';
 
 function App() {
-  useEffect(() => {
-    // Initialize token refresh manager
-    // Cleanup on unmount
-    return () => {
-      tokenRefreshManager.destroy();
-    };
-  }, []);
-
   return (
     <Router>
       <div className="App ">

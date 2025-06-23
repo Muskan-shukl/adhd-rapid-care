@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { tokenManager } from './tokenManager';
+import { tokenRefreshManager } from './tokenRefreshManager';
 
 const axiosInstance = axios.create({
     baseURL: process.env.REACT_APP_API_BASE_URL || 'https://adhdrapidcare-be.algofolks.com/api',
@@ -8,8 +9,8 @@ const axiosInstance = axios.create({
     },
 });
 
-// Request interceptor to add access token
-axiosInstance.interceptors.request.use((config) => {
+// Request interceptor to add access token only
+axiosInstance.interceptors.request.use(async (config) => {
     const token = tokenManager.getAccessToken();
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -17,47 +18,37 @@ axiosInstance.interceptors.request.use((config) => {
     return config;
 });
 
-// Response interceptor to handle token refresh
+// Response interceptor to handle 401 errors with immediate token refresh
 axiosInstance.interceptors.response.use(
     (response) => response,
     async (error) => {
         const originalRequest = error.config;
 
-        // Check if error is 401 and we haven't already tried to refresh
+        // Check if error is 401 (token expired) and we haven't already tried to refresh
         if (error.response?.status === 401 && !originalRequest._retry) {
             originalRequest._retry = true;
 
+            console.log('🔴 401 Unauthorized - Token expired, refreshing immediately...');
+
             try {
-                const refreshToken = tokenManager.generateRefreshToken();
+                // Immediately refresh the token
+                await tokenRefreshManager.refreshTokenSilently();
                 
-                if (!refreshToken) {
-                    // No refresh token available, redirect to login
-                    tokenManager.clearTokens();
-                    window.location.href = '/';
-                    return Promise.reject(error);
+                // Update authorization header for the original request with new token
+                const newToken = tokenManager.getAccessToken();
+                if (newToken) {
+                    originalRequest.headers.Authorization = `Bearer ${newToken}`;
+                    console.log('🔄 Retrying API call with refreshed token');
+                    
+                    // Retry the original request
+                    return axiosInstance(originalRequest);
+                } else {
+                    throw new Error('No token available after refresh');
                 }
-
-                // Use unified user endpoint for all token refreshes
-                const refreshEndpoint = `${process.env.REACT_APP_API_BASE_URL || 'http://localhost:5000/api'}/users/refresh-token`;
-
-                // Call refresh token endpoint with refresh token
-                const refreshResponse = await axios.post(refreshEndpoint, {
-                    refresh_token: refreshToken
-                });
-
-                const { access_token } = refreshResponse.data;
-                
-                // Update stored access token (don't store refresh token)
-                tokenManager.setTokens(access_token);
-                
-                // Update authorization header for the original request
-                originalRequest.headers.Authorization = `Bearer ${access_token}`;
-                
-                // Retry the original request
-                return axiosInstance(originalRequest);
                 
             } catch (refreshError) {
-                // Refresh token failed, clear tokens and redirect to login
+                console.error('❌ Token refresh failed:', refreshError);
+                // Refresh failed, clear tokens and redirect to login
                 tokenManager.clearTokens();
                 window.location.href = '/';
                 return Promise.reject(refreshError);
