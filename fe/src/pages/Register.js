@@ -16,59 +16,89 @@ const Register = () => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [formErrors, setFormErrors] = useState({});
+  // ✅ Handles form field changes
+const handleChange = (e) => {
+  const { name, value, type, checked } = e.target;
+  setFormData((prev) => ({
+    ...prev,
+    [name]: type === 'checkbox' ? checked : value,
+  }));
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
-    // Clear error when user starts typing
-    if (error) setError('');
-  };
+  if (error) setError('');
+};
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
+// ✅ Handles form submission
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError('');
+  setFormErrors({});
 
-    // Simple validation
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
+  const errors = {};
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const passwordRegex =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&])[A-Za-z\d@$!%*?#&]{8,}$/;
 
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters long');
-      return;
-    }
+  if (!formData.name.trim()) {
+    errors.name = 'Name is required';
+  }
 
-    if (!formData.agreedToTerms) {
-      setError('Please agree to the Terms of Service and Privacy Policy');
-      return;
-    }
+  if (!formData.email) {
+    errors.email = 'Email is required';
+  } else if (!emailRegex.test(formData.email)) {
+    errors.email = 'Please enter a valid email address';
+  }
 
-    setLoading(true);
+  if (!formData.password) {
+    errors.password = 'Password is required';
+  } else if (!passwordRegex.test(formData.password)) {
+    errors.password =
+      'Password must be at least 8 characters and include uppercase, lowercase, number, and special character';
+  }
 
-    try {
-      // Simple API call using the new simplified function
-      const response = await authAPI.register(
-        formData.name,
-        formData.email,
-        formData.password,
-        'patient', // default role
-        formData.timezone
-      );
-      
-      // Handle success with the helper function
-      handleAuthSuccess(response, navigate);
-      
-    } catch (error) {
-      console.error('Registration error:', error);
+  if (!formData.confirmPassword) {
+    errors.confirmPassword = 'Confirm password is required';
+  } else if (formData.password !== formData.confirmPassword) {
+    errors.confirmPassword = 'Passwords do not match';
+  }
+
+  if (!formData.agreedToTerms) {
+    errors.agreedToTerms = 'You must agree to the terms';
+  }
+
+  if (Object.keys(errors).length > 0) {
+    setFormErrors(errors);
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const response = await authAPI.register(
+      formData.name,
+      formData.email,
+      formData.password,
+      'patient',
+      formData.timezone
+    );
+    handleAuthSuccess(response, navigate);
+  } catch (error) {
+    console.error('Registration error:', error);
+    if (error.response && error.response.data) {
+      const message = error.response.data.message?.toLowerCase();
+      if (message?.includes('email')) {
+        setFormErrors({ email: 'Email already exists' });
+      } else {
+        setError(error.response.data.message || 'Registration failed. Please try again.');
+      }
+    } else {
       setError(error.message || 'Registration failed. Please try again.');
-    } finally {
-      setLoading(false);
     }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const handleGoogleSuccess = (result) => {
     console.log('Google registration successful:', result);
@@ -112,6 +142,9 @@ const Register = () => {
                   className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   placeholder="Enter name"
                 />
+                {formErrors.name && (
+  <p className="text-red-500 text-xs mt-1">{formErrors.name}</p>
+)}
               </div>
 
               {/* Email Address */}
@@ -129,6 +162,9 @@ const Register = () => {
                   className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   placeholder="john@email.com"
                 />
+                {formErrors.email && (
+  <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>
+)}
               </div>
 
               {/* Phone Number */}
@@ -163,6 +199,7 @@ const Register = () => {
                   className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   placeholder="Your password"
                 />
+             
               </div>
 
               {/* Confirm Password */}
@@ -180,6 +217,9 @@ const Register = () => {
                   className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   placeholder="Confirm password"
                 />
+                   {formErrors.password && (
+  <p className="text-red-500 text-xs mt-1">{formErrors.password}</p>
+)}
               </div>
 
               {/* Timezone */}
@@ -214,6 +254,9 @@ const Register = () => {
                   onChange={handleChange}
                   className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded mt-1"
                 />
+                {formErrors.agreedToTerms && (
+  <p className="text-red-500 text-xs mt-1">{formErrors.agreedToTerms}</p>
+)}
                 <label htmlFor="agreedToTerms" className="ml-2 block text-sm text-gray-900">
                   I agree to the{' '}
                   <Link to="/terms" className="text-blue-600 hover:text-blue-500">

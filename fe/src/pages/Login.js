@@ -96,6 +96,7 @@ const Login = () => {
  <input
   type={showPassword ? "text" : "password"}
   name="password"
+  
   id="password"
   placeholder="Your Password"
   value={password}
