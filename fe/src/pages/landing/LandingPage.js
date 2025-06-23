@@ -441,7 +441,7 @@ const LandingPage = () => {
                     alt="Professor John AM Gall"
                     className="rounded-2xl shadow-xl w-full"
                   />
-                  <div className="absolute bottom-[-25px] sm:bottom-[-35px] right-[-10px] sm:right-[-15px]">
+                  <div className="absolute bottom-3 right-4 transform translate-x-1/4 translate-y-1/2">
                     <div className="bg-blue-600 text-white text-center text-xs sm:text-sm font-semibold px-3 sm:px-4 py-3 sm:py-4 rounded-lg shadow-md">
                       <p>International</p>
                       <p className="font-light">Medical Expert</p>
