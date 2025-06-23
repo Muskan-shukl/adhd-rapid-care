@@ -74,10 +74,10 @@ const DoctorList = () => {
       {/* Main Content */}
       <main className="flex-grow pt-28 pb-12 container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-left mb-8">
-          <div className="flex items-center gap-3 mb-4">
+          <div className="flex items-start gap-3 mb-4">
             <button
               onClick={handleGoBack}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+              className="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-colors mt-1"
             >
               <svg
                 className="w-5 h-5 text-gray-600"

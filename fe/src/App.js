@@ -38,7 +38,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/doctor_list" element={<DoctorList />} />
+          <Route path="/doctors" element={<DoctorList />} />
           <Route path="/doctor/:id" element={<DoctorDetails />} />
           <Route path="/success" element={<SuccessPage />} /> {/* ✅ Success route */}
 

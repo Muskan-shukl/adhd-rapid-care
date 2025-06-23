@@ -628,7 +628,7 @@ const LandingPage = () => {
                 </p>
                 <button
                   className="mt-4 sm:mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
-                  onClick={() => navigate("/doctor_list")}
+                  onClick={() => navigate("/doctors")}
                 >
                   Book Now
                 </button>
