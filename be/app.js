@@ -8,6 +8,7 @@ const paymentRoutes = require('./routes/paymentRoutes');
 const sessionRoutes = require('./routes/sessionRoutes');
 const errorHandler = require("./middlewares/errorMiddleware");
 const assessment = require('./routes/assessmentRoutes')
+const doctorRoutes = require('./routes/doctorRoutes');
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use("/api/availability", availabilityRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/admin/sessions", sessionRoutes);
 app.use("/api/assessment", assessment)
+app.use('/api/doctor', doctorRoutes);
 
 // Error handler
 app.use(errorHandler);
