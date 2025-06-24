@@ -1,6 +1,57 @@
 import React, { useState, useEffect } from "react";
-
 import { userAPI, sessionAPI } from "../../services/api";
+
+// Table-specific Skeleton Loader
+const TableSkeleton = () => (
+  <div className="w-full">
+    {/* Table Header Skeleton */}
+    <div className="hidden md:grid grid-cols-6 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
+      <div>Patient Name</div>
+      <div>Provider</div>
+      <div>Type</div>
+      <div>Date & Time</div>
+      <div>Status</div>
+      <div>Actions</div>
+    </div>
+
+    {/* Table Rows Skeleton */}
+    <div>
+      {[1, 2, 3, 4, 5].map((item) => (
+        <div
+          key={item}
+          className="grid grid-cols-1 md:grid-cols-6 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm border-gray-200"
+        >
+          {/* Patient Name */}
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+            <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
+          </div>
+
+          {/* Provider */}
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+            <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+          </div>
+
+          {/* Type */}
+          <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
+
+          {/* Date & Time */}
+          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+
+          {/* Status */}
+          <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
+
+          {/* Actions */}
+          <div className="flex items-center space-x-3">
+            <div className="h-6 bg-gray-200 rounded w-12 animate-pulse"></div>
+            <div className="h-4 bg-gray-200 rounded w-4 animate-pulse"></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
 const Session = () => {
   // State for doctors list
@@ -75,7 +126,7 @@ const Session = () => {
   ];
 
   return (
-    <div className="min-h-screen ">
+    <div className="min-h-screen">
       <div className="mb-6 md:mb-8">
         <h1 className="text-xl md:text-2xl font-semibold text-gray-800">
           Sessions
@@ -226,20 +277,20 @@ const Session = () => {
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Session Table */}
         <div className="flex-1 overflow-x-auto">
-          <div className="w-full">
-            <div className="hidden md:grid grid-cols-6 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
-              <div>Patient Name</div>
-              <div>Provider</div>
-              <div>Type</div>
-              <div>Date & Time</div>
-              <div>Status</div>
-              <div>Actions</div>
-            </div>
+          {loadingSessions ? (
+            <TableSkeleton />
+          ) : (
+            <div className="w-full">
+              <div className="hidden md:grid grid-cols-6 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
+                <div>Patient Name</div>
+                <div>Provider</div>
+                <div>Type</div>
+                <div>Date & Time</div>
+                <div>Status</div>
+                <div>Actions</div>
+              </div>
 
-            {loadingSessions ? (
-              <p>Loading sessions...</p>
-            ) : (
-              sessions.map((item, idx) => (
+              {sessions.map((item, idx) => (
                 <div
                   key={idx}
                   className="grid grid-cols-1 md:grid-cols-6 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm hover:bg-blue-50 transition border-gray-200 hover:border-blue-300"
@@ -272,7 +323,7 @@ const Session = () => {
                     </span>
                   </div>
 
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-gray-600 px-4">
                     {new Date(item.createdAt)
                       .toLocaleString("en-GB", {
                         day: "2-digit",
@@ -310,9 +361,52 @@ const Session = () => {
                     </button>
                   </div>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
+           <div className="flex flex-wrap justify-between items-center mt-6 gap-4">
+  {/* Left Text */}
+  <p className="text-sm text-gray-500">Showing 1–3 of 12 sessions</p>
+
+  {/* Pagination Navigation */}
+  <nav className="inline-flex rounded-md shadow-sm">
+    <button
+      className="inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm text-gray-500 hover:bg-gray-50"
+    >
+      <span className="sr-only">Previous</span>
+      <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+        <path
+          fillRule="evenodd"
+          d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+          clipRule="evenodd"
+        />
+      </svg>
+    </button>
+
+    <button className="px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+      1
+    </button>
+    <button className="px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+      2
+    </button>
+    <button className="px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+      3
+    </button>
+
+    <button
+      className="inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm text-gray-500 hover:bg-gray-50"
+    >
+      <span className="sr-only">Next</span>
+      <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+        <path
+          fillRule="evenodd"
+          d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+          clipRule="evenodd"
+        />
+      </svg>
+    </button>
+  </nav>
+</div>
         </div>
 
         {/* Sidebar */}
@@ -375,6 +469,7 @@ const Session = () => {
           </div>
         </div>
       </div>
+      
     </div>
   );
 };

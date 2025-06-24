@@ -3,6 +3,54 @@ import { useNavigate } from "react-router-dom";
 import Header from "./landing/Header";
 import { userAPI } from "../services/api"; // Import the API service
 
+// Skeleton Loader Component for Doctor Cards
+const DoctorCardSkeleton = () => (
+  <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+    <div className="flex items-start gap-6">
+      {/* Profile Image Skeleton */}
+      <div className="w-24 h-24 bg-gray-200 rounded-full animate-pulse flex-shrink-0"></div>
+      
+      <div className="flex-1 min-w-0">
+        {/* Name Skeleton */}
+        <div className="h-6 bg-gray-200 rounded w-32 mb-2 animate-pulse"></div>
+        
+        {/* Specialization Skeleton */}
+        <div className="h-4 bg-gray-200 rounded w-24 mb-3 animate-pulse"></div>
+
+        {/* Details Skeleton */}
+        <div className="space-y-2 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+            <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+          </div>
+          <div className="flex gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+              <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+              <div className="h-4 bg-gray-200 rounded w-16 animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Availability Skeleton */}
+        <div className="h-4 bg-gray-200 rounded w-32 mb-3 animate-pulse"></div>
+
+        {/* Description Skeleton */}
+        <div className="space-y-2 mb-6">
+          <div className="h-4 bg-gray-200 rounded w-full animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-3/4 animate-pulse"></div>
+        </div>
+
+        {/* Button Skeleton */}
+        <div className="h-5 bg-gray-200 rounded w-20 animate-pulse"></div>
+      </div>
+    </div>
+  </div>
+);
+
 const DoctorList = () => {
   const navigate = useNavigate();
 
@@ -63,49 +111,6 @@ const DoctorList = () => {
     setCurrentPage(page);
   };
 
-  // Loading state
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex flex-col">
-        <div className="sticky top-0 z-50 bg-white shadow">
-          <Header />
-        </div>
-        <main className="flex-grow pt-28 pb-12 container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-gray-600">Loading doctors...</p>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex flex-col">
-        <div className="sticky top-0 z-50 bg-white shadow">
-          <Header />
-        </div>
-        <main className="flex-grow pt-28 pb-12 container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <p className="text-red-600 mb-4">{error}</p>
-              <button
-                onClick={handleGoBack}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition"
-              >
-                Go Back
-              </button>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Sticky Header */}
@@ -146,89 +151,112 @@ const DoctorList = () => {
           </div>
         </div>
 
+        {/* Error Display */}
+        {error && (
+          <div className="flex items-center justify-center h-64 mb-8">
+            <div className="text-center">
+              <p className="text-red-600 mb-4">{error}</p>
+              <button
+                onClick={handleGoBack}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition"
+              >
+                Go Back
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Doctor Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
-          {doctors.map((doc, index) => (
-            <div
-              key={doc.id}
-              className="bg-white rounded-xl shadow-md border border-gray-200 p-6"
-            >
-              <div className="flex items-start gap-6">
-                <img
-                  src={doc.image}
-                  alt={doc.name}
-                  className="w-24 h-24 rounded-full object-cover flex-shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-xl font-bold text-gray-800 mb-1">
-                    {doc.name}
-                  </h3>
-                  <p className="text-sm font-medium text-blue-600 mb-3">
-                    {doc.specialization}
-                  </p>
+          {loading ? (
+            // Show skeleton loaders while loading
+            Array.from({ length: 6 }).map((_, index) => (
+              <DoctorCardSkeleton key={index} />
+            ))
+          ) : (
+            // Show actual doctor cards when loaded
+            doctors.map((doc, index) => (
+              <div
+                key={doc.id}
+                className="bg-white rounded-xl shadow-md border border-gray-200 p-6"
+              >
+                <div className="flex items-start gap-6">
+                  <img
+                    src={doc.image}
+                    alt={doc.name}
+                    className="w-24 h-24 rounded-full object-cover flex-shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xl font-bold text-gray-800 mb-1">
+                      {doc.name}
+                    </h3>
+                    <p className="text-sm font-medium text-blue-600 mb-3">
+                      {doc.specialization}
+                    </p>
 
-                  <div className="text-sm text-gray-600 mb-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <img
-                        src="/images/SVG (17).svg"
-                        alt="Language"
-                        className="w-4 h-4 opacity-60"
-                      />
-                      <span>Speaks: {doc.languages}</span>
-                    </div>
-
-                    <div className="flex gap-4">
-                      <div className="flex items-center gap-2">
-                        <svg
-                          className="w-4 h-4 text-gray-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                          />
-                        </svg>
-                        <span>{doc.gender}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
+                    <div className="text-sm text-gray-600 mb-4">
+                      <div className="flex items-center gap-2 mb-2">
                         <img
-                          src="/images/SVG (18).svg"
-                          alt="Experience"
+                          src="/images/SVG (17).svg"
+                          alt="Language"
                           className="w-4 h-4 opacity-60"
                         />
-                        <span>{doc.experience}</span>
+                        <span>Speaks: {doc.languages}</span>
+                      </div>
+
+                      <div className="flex gap-4">
+                        <div className="flex items-center gap-2">
+                          <svg
+                            className="w-4 h-4 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="2"
+                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                            />
+                          </svg>
+                          <span>{doc.gender}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <img
+                            src="/images/SVG (18).svg"
+                            alt="Experience"
+                            className="w-4 h-4 opacity-60"
+                          />
+                          <span>{doc.experience}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <p className="text-sm font-semibold text-blue-600 mb-3">
-                    Available: {doc.availability}
-                  </p>
+                    <p className="text-sm font-semibold text-blue-600 mb-3">
+                      Available: {doc.availability}
+                    </p>
 
-                  <p className="text-sm text-gray-500 mb-6 leading-relaxed line-clamp-2">
-                    {doc.description}
-                  </p>
+                    <p className="text-sm text-gray-500 mb-6 leading-relaxed line-clamp-2">
+                      {doc.description}
+                    </p>
 
-                  <div className="flex items-center gap-4">
-                    <button
-                      onClick={() => handleViewProfile(doc.id)}
-                      className="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
-                    >
-                      View Profile
-                    </button>
+                    <div className="flex items-center gap-4">
+                      <button
+                        onClick={() => handleViewProfile(doc.id)}
+                        className="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                      >
+                        View Profile
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
 
-        {/* Pagination */}
-        {totalPages > 0 && (
+        {/* Pagination - Only show when not loading and no error */}
+        {!loading && !error && totalPages > 0 && (
           <div className="flex justify-center items-center gap-2">
             <button
               onClick={() => handlePageChange(currentPage - 1)}
