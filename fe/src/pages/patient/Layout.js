@@ -20,7 +20,7 @@ const Layout = ({ children }) => {
       {/* Content */}
       <div className="flex-1 flex flex-col lg:ml-0">
         <Header toggleSidebar={toggleSidebar} />
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto bg-white">
           <div className="p-8">{children}</div>
         </main>
       </div>

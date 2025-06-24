@@ -9,12 +9,12 @@ import {
 } from "@heroicons/react/24/solid";
 
 const YourJourney = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+  <div className="bg-white p-6 rounded-2xl shadow-sm ">
     <h2 className="text-lg font-semibold text-gray-800 mb-4">Your Journey</h2>
     <div className="flex items-center justify-between">
       <div className="flex flex-col items-center text-center w-1/4">
         <div className="relative mb-2">
-          <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center">
+          {/* <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center">
             <svg
               className="w-5 h-5"
               fill="none"
@@ -28,6 +28,9 @@ const YourJourney = () => (
                 d="M5 13l4 4L19 7"
               />
             </svg>
+          </div> */}
+          <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+            <CheckCircleIcon className="w-5 h-5 text-white" />
           </div>
         </div>
         <p className="text-xs font-medium text-gray-700">Paid Assessment</p>
@@ -37,7 +40,7 @@ const YourJourney = () => (
 
       <div className="flex flex-col items-center text-center w-1/4">
         <div className="relative mb-2">
-          <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center">
+          {/* <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center">
             <svg
               className="w-5 h-5"
               fill="none"
@@ -51,6 +54,9 @@ const YourJourney = () => (
                 d="M5 13l4 4L19 7"
               />
             </svg>
+          </div> */}
+          <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+            <CheckCircleIcon className="w-5 h-5 text-white" />
           </div>
         </div>
         <p className="text-xs font-medium text-gray-700">
@@ -82,7 +88,7 @@ const YourJourney = () => (
 );
 
 const NextAppointment = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+  <div className="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-blue-500">
     <div className="flex justify-between items-start">
       <div>
         <h2 className="text-lg font-semibold text-gray-800">
@@ -114,7 +120,7 @@ const NextAppointment = () => (
 );
 
 const AssessmentStatus = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+  <div className="bg-white p-6 rounded-2xl shadow-sm ">
     <div className="flex justify-between items-center mb-2">
       <h2 className="text-lg font-semibold text-gray-800">Assessment Status</h2>
       <span className="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
@@ -135,7 +141,7 @@ const AssessmentStatus = () => (
 );
 
 const NextStep = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+  <div className="bg-white p-6 rounded-2xl shadow-sm ">
     <h2 className="text-lg font-semibold text-gray-800">Next Step</h2>
     <p className="text-gray-600 mt-1 mb-4">
       Schedule your next nurse session to continue your ADHD care journey.
@@ -147,7 +153,7 @@ const NextStep = () => (
 );
 
 const SubscriptionStatus = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+  <div className="bg-white p-6 rounded-2xl shadow-sm ">
     <h2 className="text-lg font-semibold text-gray-800 mb-4">
       Subscription Status
     </h2>
@@ -172,7 +178,7 @@ const SubscriptionStatus = () => (
 );
 
 const LatestPayment = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+  <div className="bg-white p-6 rounded-2xl shadow-sm ">
     <h2 className="text-lg font-semibold text-gray-800 mb-4">Latest Payment</h2>
     <div className="flex items-start">
       <div className="bg-gray-100 p-2 rounded-lg mr-4">
@@ -194,7 +200,7 @@ const LatestPayment = () => (
 );
 
 const RecentNotifications = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+  <div className="bg-white p-6 rounded-2xl shadow-sm ">
     <h2 className="text-lg font-semibold text-gray-800 mb-4">
       Recent Notifications
     </h2>
@@ -247,23 +253,21 @@ const RecentNotifications = () => (
 
 const PatientDashboard = () => {
   return (
-
-      <div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            <YourJourney />
-            <NextAppointment />
-            <AssessmentStatus />
-            <NextStep />
-          </div>
-          <div className="space-y-8">
-            <SubscriptionStatus />
-            <LatestPayment />
-            <RecentNotifications />
-          </div>
+    <div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-8">
+          <YourJourney />
+          <NextAppointment />
+          <AssessmentStatus />
+          <NextStep />
+        </div>
+        <div className="space-y-8">
+          <SubscriptionStatus />
+          <LatestPayment />
+          <RecentNotifications />
         </div>
       </div>
-
+    </div>
   );
 };
 

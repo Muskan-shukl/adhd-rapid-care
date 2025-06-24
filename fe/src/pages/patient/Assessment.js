@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Layout from "./Layout";
+// import Layout from "./Layout";
 
 const Assessment = () => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -98,7 +98,7 @@ const Assessment = () => {
   };
 
   return (
-    <Layout>
+    // <Layout>
       <div className="bg-white p-8 rounded-lg w-full mx-auto">
         <div className="mb-8">
           <p className="flex items-center text-sm text-gray-600 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
@@ -248,7 +248,7 @@ const Assessment = () => {
           </div>
         </>
       </div>
-    </Layout>
+    // </Layout>
   );
 };
 
