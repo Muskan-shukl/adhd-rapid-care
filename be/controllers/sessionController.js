@@ -5,95 +5,103 @@ const User = require('../models/user');
 exports.getSessions = async (req, res) => {
     try {
         const {
+            patientName,
+            doctorName,
             status,
             type,
-            dateFrom,
-            dateTo,
-            doctorId,
-            patientId,
+            date, // Single session date
             page = 1,
             limit = 10,
             sortBy = 'date',
             sortOrder = 'desc'
         } = req.query;
 
-        // Build filter object
-        const filter = {};
-
-        // Status filter
-        if (status) {
-            filter.status = status;
-        }
-
-        // Type filter (if you have a type field in your session model)
-        if (type) {
-            filter.type = type;
-        }
-
-        // Date range filter
-        if (dateFrom || dateTo) {
-            filter.date = {};
-            if (dateFrom) {
-                filter.date.$gte = dateFrom;
-            }
-            if (dateTo) {
-                filter.date.$lte = dateTo;
-            }
-        }
-
-        // Doctor filter
-        if (doctorId) {
-            filter.doctorId = doctorId;
-        }
-
-        // Patient filter
-        if (patientId) {
-            filter.patientId = patientId;
-        }
-
-        // Pagination
         const skip = (parseInt(page) - 1) * parseInt(limit);
         const sort = { [sortBy]: sortOrder === 'desc' ? -1 : 1 };
 
-        // Get total count for pagination
-        const totalSessions = await Session.countDocuments(filter);
+        const pipeline = [];
 
-        // Get sessions with population
-        const sessions = await Session.find(filter)
-            .populate('doctorId', 'name email role profileImage')
-            .populate('patientId', 'name email role profileImage')
-            .sort(sort)
-            .skip(skip)
-            .limit(parseInt(limit));
+        // Step 1: Match basic filters
+        const matchStage = {};
+        if (status) matchStage.status = status;
+        if (type) matchStage.type = type;
+        if (date) matchStage.date = date; // exact match
 
-        // Calculate pagination info
+        pipeline.push({ $match: matchStage });
+
+        // Step 2: Join doctor
+        pipeline.push({
+            $lookup: {
+                from: 'users',
+                localField: 'doctorId',
+                foreignField: '_id',
+                as: 'doctor'
+            }
+        });
+        pipeline.push({ $unwind: '$doctor' });
+
+        // Step 3: Join patient
+        pipeline.push({
+            $lookup: {
+                from: 'users',
+                localField: 'patientId',
+                foreignField: '_id',
+                as: 'patient'
+            }
+        });
+        pipeline.push({ $unwind: '$patient' });
+
+        // Step 4: Name search
+        const nameFilters = [];
+        if (patientName) nameFilters.push({ 'patient.name': { $regex: patientName, $options: 'i' } });
+        if (doctorName) nameFilters.push({ 'doctor.name': { $regex: doctorName, $options: 'i' } });
+        if (nameFilters.length > 0) {
+            pipeline.push({ $match: { $and: nameFilters } });
+        }
+
+        // Step 5: Sort and paginate
+        pipeline.push({ $sort: sort });
+
+        const countPipeline = [...pipeline];
+        countPipeline.push({ $count: 'total' });
+
+        pipeline.push({ $skip: skip });
+        pipeline.push({ $limit: parseInt(limit) });
+
+        // Step 6: Execute
+        const [sessions, totalResult] = await Promise.all([
+            Session.aggregate(pipeline),
+            Session.aggregate(countPipeline)
+        ]);
+
+        const totalSessions = totalResult[0]?.total || 0;
         const totalPages = Math.ceil(totalSessions / parseInt(limit));
         const hasNextPage = parseInt(page) < totalPages;
         const hasPrevPage = parseInt(page) > 1;
 
-        // Format response
+        // Step 7: Format result
         const formattedSessions = sessions.map(session => ({
             id: session._id,
             doctor: {
-                id: session.doctorId._id,
-                name: session.doctorId.name,
-                email: session.doctorId.email,
-                role: session.doctorId.role,
-                profileImage: session.doctorId.profileImage
+                id: session.doctor._id,
+                name: session.doctor.name,
+                email: session.doctor.email,
+                role: session.doctor.role,
+                profileImage: session.doctor.profileImage
             },
             patient: {
-                id: session.patientId._id,
-                name: session.patientId.name,
-                email: session.patientId.email,
-                role: session.patientId.role,
-                profileImage: session.patientId.profileImage
+                id: session.patient._id,
+                name: session.patient.name,
+                email: session.patient.email,
+                role: session.patient.role,
+                profileImage: session.patient.profileImage
             },
             date: session.date,
             startTime: session.startTime,
             endTime: session.endTime,
             status: session.status,
             duration: session.duration,
-            type: session.type || 'consultation', // Default type if not specified
+            type: session.type || 'consultation',
             createdAt: session.createdAt,
             updatedAt: session.updatedAt
         }));
@@ -112,12 +120,11 @@ exports.getSessions = async (req, res) => {
                     limit: parseInt(limit)
                 },
                 filters: {
+                    patientName: patientName || null,
+                    doctorName: doctorName || null,
                     status: status || null,
                     type: type || null,
-                    dateFrom: dateFrom || null,
-                    dateTo: dateTo || null,
-                    doctorId: doctorId || null,
-                    patientId: patientId || null
+                    date: date || null
                 }
             }
         });
@@ -131,6 +138,7 @@ exports.getSessions = async (req, res) => {
         });
     }
 };
+
 
 // Get session by ID
 exports.getSessionById = async (req, res) => {
@@ -190,74 +198,78 @@ exports.getSessionById = async (req, res) => {
     }
 };
 
-// Get session statistics
-exports.getSessionStats = async (req, res) => {
+// Get session overview (counts by status)
+exports.getSessionOverview = async (req, res) => {
     try {
-        const { dateFrom, dateTo } = req.query;
-
-        // Build date filter
-        const dateFilter = {};
-        if (dateFrom || dateTo) {
-            dateFilter.date = {};
-            if (dateFrom) dateFilter.date.$gte = dateFrom;
-            if (dateTo) dateFilter.date.$lte = dateTo;
-        }
-
-        // Get statistics
-        const totalSessions = await Session.countDocuments(dateFilter);
-        const scheduledSessions = await Session.countDocuments({ ...dateFilter, status: 'scheduled' });
-        const completedSessions = await Session.countDocuments({ ...dateFilter, status: 'completed' });
-        const cancelledSessions = await Session.countDocuments({ ...dateFilter, status: 'cancelled' });
-
-        // Get sessions by type
-        const sessionsByType = await Session.aggregate([
-            { $match: dateFilter },
-            {
-                $group: {
-                    _id: '$type',
-                    count: { $sum: 1 }
-                }
-            }
+        // Aggregate counts for each status
+        const counts = await Session.aggregate([
+            { $group: { _id: "$status", count: { $sum: 1 } } }
         ]);
 
-        // Get sessions by status
-        const sessionsByStatus = await Session.aggregate([
-            { $match: dateFilter },
-            {
-                $group: {
-                    _id: '$status',
-                    count: { $sum: 1 }
-                }
+        // Map counts to status
+        let overview = {
+            scheduled: 0,
+            in_progress: 0,
+            completed: 0,
+            cancelled: 0
+        };
+        counts.forEach(item => {
+            if (item._id === 'scheduled') {
+                overview.scheduled = item.count;
+            } else if (item._id === 'in_progress') {
+                overview.in_progress = item.count;
+            } else if (item._id === 'completed') {
+                overview.completed = item.count;
+            } else if (item._id === 'cancelled') {
+                overview.cancelled = item.count;
             }
-        ]);
+        });
 
         res.json({
             success: true,
-            message: 'Session statistics retrieved successfully',
-            data: {
-                total: totalSessions,
-                byStatus: {
-                    scheduled: scheduledSessions,
-                    completed: completedSessions,
-                    cancelled: cancelledSessions
-                },
-                byType: sessionsByType.reduce((acc, item) => {
-                    acc[item._id || 'consultation'] = item.count;
-                    return acc;
-                }, {}),
-                breakdown: {
-                    byStatus: sessionsByStatus,
-                    byType: sessionsByType
-                }
-            }
+            data: overview
         });
-
     } catch (error) {
-        console.error('Get session stats error:', error);
+        console.error('Get session overview error:', error);
         res.status(500).json({
             success: false,
-            message: 'Failed to retrieve session statistics',
+            message: 'Failed to retrieve session overview',
             error: error.message
         });
     }
-}; 
+};
+
+// Get today's schedule (all sessions for today with doctor and patient names and start time)
+exports.getTodaySchedule = async (req, res) => {
+    try {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const todayStr = `${yyyy}-${mm}-${dd}`;
+
+        const sessions = await Session.find({ date: todayStr })
+            .populate('doctorId', 'name')
+            .populate('patientId', 'name')
+            .sort({ startTime: 1 });
+
+        const result = sessions.map(session => ({
+            patientName: session.patientId.name,
+            doctorName: session.doctorId.name,
+            startTime: session.startTime
+        }));
+
+        res.json({
+            success: true,
+            data: result
+        });
+    } catch (error) {
+        console.error('Get today schedule error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve today schedule',
+            error: error.message
+        });
+    }
+};
+

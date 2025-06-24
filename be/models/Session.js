@@ -25,7 +25,7 @@
    },
    status: {
      type: String,
-     enum: ['scheduled', 'completed', 'cancelled', 'no_show'],
+     enum: ['scheduled', 'in_progress', 'completed', 'cancelled'],
      default: 'scheduled'
    },
    type: {
