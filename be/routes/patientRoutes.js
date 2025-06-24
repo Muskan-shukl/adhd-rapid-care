@@ -6,7 +6,7 @@ const {
     getAllPatientProfiles,
     getPatientAssignedPsychiatrist,
     assignPsychiatrist,
-   
+    getPatientsForDoctor
 } = require("../controllers/patientController");
 const { protect } = require("../middlewares/authMiddleware");
 
@@ -18,5 +18,7 @@ router.get("/profiles", protect, getAllPatientProfiles); // Get all patient prof
 // Protected psychiatrist assignment routes (medical staff only)
 router.get("/:patientId/assigned-psychiatrist", protect, getPatientAssignedPsychiatrist); // Get patient's assigned psychiatrist
 router.put("/:patientId/assign-psychiatrist", protect, assignPsychiatrist); // Assign psychiatrist to patient (admin/nurse only)
+
+router.get('/doctor/:doctorId', protect, getPatientsForDoctor);
 
 module.exports = router;

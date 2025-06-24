@@ -1,5 +1,6 @@
 const PatientProfile = require("../models/PatientProfile");
 const User = require("../models/user");
+const Session = require('../models/Session');
 
 // Create or update patient profile
 exports.createPatientProfile = async (req, res) => {
@@ -201,6 +202,91 @@ exports.assignPsychiatrist = async (req, res) => {
     } catch (error) {
         console.error("Assign psychiatrist error:", error);
         res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get all patients for a particular doctor
+exports.getPatientsForDoctor = async (req, res) => {
+    try {
+        const { doctorId } = req.params;
+        const { search = '', status, sortBy = 'name', sortOrder = 'asc', page = 1, limit = 10 } = req.query;
+        const PatientProfile = require('../models/PatientProfile');
+
+        // Build filter
+        const filter = { assignedPsychiatrist: doctorId };
+        if (search) {
+            filter.$or = [
+                { name: { $regex: search, $options: 'i' } },
+                { email: { $regex: search, $options: 'i' } }
+            ];
+        }
+        if (status) {
+            filter.status = status;
+        }
+
+        // Pagination
+        const skip = (parseInt(page) - 1) * parseInt(limit);
+        const total = await PatientProfile.countDocuments(filter);
+
+        // Query
+        let patients = await PatientProfile.find(filter)
+            .populate('user', 'name email')
+            .skip(skip)
+            .limit(parseInt(limit));
+
+        // For each patient, find the last session date with this doctor
+        let results = await Promise.all(patients.map(async (patient) => {
+            const lastSession = await Session.findOne({
+                doctorId: doctorId,
+                patientId: patient.user._id
+            }).sort({ date: -1 });
+            return {
+                ...patient.toObject(),
+                lastSessionDate: lastSession ? lastSession.date : null
+            };
+        }));
+
+        // Sort
+        if (sortBy === 'lastSession') {
+            results = results.sort((a, b) => {
+                if (!a.lastSessionDate && !b.lastSessionDate) return 0;
+                if (!a.lastSessionDate) return 1;
+                if (!b.lastSessionDate) return -1;
+                if (sortOrder === 'asc') {
+                    return a.lastSessionDate.localeCompare(b.lastSessionDate);
+                } else {
+                    return b.lastSessionDate.localeCompare(a.lastSessionDate);
+                }
+            });
+        } else if (sortBy === 'name') {
+            results = results.sort((a, b) => {
+                const nameA = a.user.name.toLowerCase();
+                const nameB = b.user.name.toLowerCase();
+                if (sortOrder === 'asc') {
+                    return nameA.localeCompare(nameB);
+                } else {
+                    return nameB.localeCompare(nameA);
+                }
+            });
+        }
+
+        res.json({
+            success: true,
+            data: results,
+            pagination: {
+                total,
+                page: parseInt(page),
+                limit: parseInt(limit),
+                totalPages: Math.ceil(total / parseInt(limit))
+            }
+        });
+    } catch (error) {
+        console.error('Get patients for doctor error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve patients for doctor',
+            error: error.message
+        });
     }
 };
 
