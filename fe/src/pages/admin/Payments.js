@@ -1,5 +1,7 @@
 import React from 'react';
 import Layout from './Layout';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 const AdminPayments = () => {
   const payments = [
@@ -74,7 +76,8 @@ const AdminPayments = () => {
       invoice: 'View'
     }
   ];
-
+const [dateRange, setDateRange] = React.useState([null, null]);
+const [startDate, endDate] = dateRange;
   function formatDateTime(datetimeStr) {
     const date = new Date(datetimeStr);
     const options = {
@@ -147,8 +150,8 @@ const AdminPayments = () => {
 
                 {/* Search */}
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Search</label>
-                  <div className="relative">
+                  {/* <label className="block text-xs text-gray-500 mb-1">Search</label> */}
+                  <div className="relative width full">
                     <input
                       type="text"
                       placeholder="Search by name or email"
@@ -164,13 +167,17 @@ const AdminPayments = () => {
 
                 {/* Date Range */}
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Date Range</label>
+                  {/* <label className="block text-xs text-gray-500 mb-1">Date Range</label> */}
                   <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="Select date range"
-                      className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                    />
+                    <DatePicker
+            selectsRange
+            startDate={startDate}
+            endDate={endDate}
+            onChange={(update) => setDateRange(update)}
+            isClearable
+            placeholderText="Select date range"
+            className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-blue-500 bg-white"
+          />
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -181,7 +188,7 @@ const AdminPayments = () => {
 
                 {/* Status Dropdown */}
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Status</label>
+                  {/* <label className="block text-xs text-gray-500 mb-1">Status</label> */}
                   <div className="relative w-full">
   <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
     <option>All Status</option>
@@ -209,7 +216,7 @@ const AdminPayments = () => {
 
                 {/* Payment Type Dropdown */}
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Payment Type</label>
+                  {/* <label className="block text-xs text-gray-500 mb-1">Payment Type</label> */}
                   <div className="relative w-full">
   <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
     <option>All Types</option>

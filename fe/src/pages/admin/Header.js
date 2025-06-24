@@ -1,9 +1,23 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BellIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
 const Header = ({ toggleSidebar }) => {
+  const [user, setUser] = useState({ name: '', profileImage: '' });
+
+  useEffect(() => {
+    // Try to get user data from localStorage
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      const parsedUser = JSON.parse(storedUser);
+      setUser({
+        name: parsedUser.name || 'User',
+        profileImage: parsedUser.profileImage || 'https://i.pravatar.cc/150?img=3',
+      });
+    }
+  }, []);
+
   return (
-    <header className="bg-gray-200 py-3  flex items-center justify-between border-b border-gray-300 sticky top-0 z-30">
+    <header className="bg-gray-200 py-3 flex items-center justify-between border-b border-gray-300 sticky top-0 z-30">
       {/* Left: Hamburger on small screens */}
       <div className="md:hidden">
         <button onClick={toggleSidebar} className="text-gray-700 focus:outline-none px-4">
@@ -13,7 +27,7 @@ const Header = ({ toggleSidebar }) => {
         </button>
       </div>
 
-      {/* Search (hidden on small screens) */}
+      {/* Search bar (hidden on small screens) */}
       <div className="hidden md:flex items-center">
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -27,18 +41,18 @@ const Header = ({ toggleSidebar }) => {
         </div>
       </div>
 
-      {/* Profile (hidden on small screens) */}
+      {/* Profile section */}
       <div className="hidden md:flex items-center space-x-4">
         <div className="p-2 bg-white rounded-full shadow hover:shadow-md cursor-pointer">
           <BellIcon className="h-5 w-5 text-gray-600" />
         </div>
         <div className="flex items-center space-x-3 pl-4 pr-6">
           <img
-            src="https://i.pravatar.cc/150?img=3"
-            alt="Tony"
+            src={user.profileImage}
+            alt={user.name}
             className="h-9 w-9 rounded-full object-cover border-2 border-white shadow-sm"
           />
-          <span className="text-sm text-gray-800 font-medium">Tony</span>
+          <span className="text-sm text-gray-800 font-medium">{user.name}</span>
         </div>
       </div>
     </header>

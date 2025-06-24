@@ -1,7 +1,21 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BellIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
 const Header = ({ toggleSidebar }) => {
+  const [user, setUser] = useState({ name: '', profileImage: '' });
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      const parsed = JSON.parse(storedUser);
+      setUser({
+        name: parsed.name || 'User',
+        profileImage:
+          parsed.profileImage || 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
+      });
+    }
+  }, []);
+
   return (
     <header className="bg-gray-200 py-3 flex items-center justify-between border-b border-teal-200 sticky top-0 z-30">
       {/* Left: Hamburger on small screens */}
@@ -34,15 +48,15 @@ const Header = ({ toggleSidebar }) => {
         </div>
         <div className="flex items-center space-x-3 pl-4 pr-6">
           <img
-            src="https://i.pravatar.cc/150?img=5"
-            alt="Nurse Sarah"
+            src={user.profileImage}
+            alt={user.name}
             className="h-9 w-9 rounded-full object-cover border-2 border-white shadow-sm"
           />
-          <span className="text-sm text-gray-800 font-medium">Nurse Sarah</span>
+          <span className="text-sm text-gray-800 font-medium">{user.name}</span>
         </div>
       </div>
     </header>
   );
 };
 
-export default Header; 
+export default Header;

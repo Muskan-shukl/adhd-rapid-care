@@ -1,14 +1,22 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Video, CalendarDays, StickyNote, Users } from 'lucide-react';
-
 const NurseDashboard = () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const today = new Date();
+  const formattedDate = today.toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+
   return (
     <div className=" ">
       {/* Top Stats */}
       <div className="mb-6 md:mb-8">
-        <h2 className="text-xl md:text-2xl font-semibold text-gray-800">Welcome back, Nurse Emily</h2>
-        <p className="text-gray-600 mt-2">Tuesday, 18 June 2025</p>
+        <h2 className="text-xl md:text-2xl font-semibold text-gray-800"> Welcome back, Nurse {user?.name }</h2>
+        <p className="text-gray-600 mt-2">{formattedDate}</p>
       </div>
 
       {/* Summary Cards */}

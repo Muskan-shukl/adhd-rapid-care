@@ -9,81 +9,61 @@ import {
 } from "@heroicons/react/24/solid";
 
 const YourJourney = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm ">
-    <h2 className="text-lg font-semibold text-gray-800 mb-4">Your Journey</h2>
-    <div className="flex items-center justify-between">
-      <div className="flex flex-col items-center text-center w-1/4">
-        <div className="relative mb-2">
-          {/* <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center">
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-          </div> */}
-          <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-            <CheckCircleIcon className="w-5 h-5 text-white" />
+  <div className="bg-white  rounded-2xl shadow-sm ">
+    <div className="mb-6 md:mb-8">
+            <h1 className="text-xl md:text-2xl font-semibold text-gray-800"> Your Journey</h1>
+          <p className="text-gray-600 mt-2">
+  A quick look at your ADHD care progress.
+</p>
           </div>
+
+   <div className="flex items-center justify-between p-4">
+    {/* Step 1 */}
+    <div className="flex flex-col items-center text-center w-full">
+      <div className="mb-2">
+        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+          <CheckCircleIcon className="w-5 h-5 text-white" />
         </div>
-        <p className="text-xs font-medium text-gray-700">Paid Assessment</p>
       </div>
-
-      <div className="flex-1 h-0.5 bg-blue-600 -mx-2"></div>
-
-      <div className="flex flex-col items-center text-center w-1/4">
-        <div className="relative mb-2">
-          {/* <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center">
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-          </div> */}
-          <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-            <CheckCircleIcon className="w-5 h-5 text-white" />
-          </div>
-        </div>
-        <p className="text-xs font-medium text-gray-700">
-          Submitted Assessment
-        </p>
-      </div>
-
-      <div className="flex-1 h-0.5 bg-blue-200 -mx-2"></div>
-
-      <div className="flex flex-col items-center text-center w-1/4">
-        <div className="relative mb-2">
-          <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-            <div className="w-4 h-4 rounded-full bg-white"></div>
-          </div>
-        </div>
-        <p className="text-xs font-medium text-blue-600">Booked Consultation</p>
-      </div>
-
-      <div className="flex-1 h-0.5 bg-gray-200 -mx-2"></div>
-
-      <div className="flex flex-col items-center text-center w-1/4">
-        <div className="relative mb-2">
-          <div className="w-8 h-8 rounded-full bg-gray-300"></div>
-        </div>
-        <p className="text-xs font-medium text-gray-500">Final Diagnosis</p>
-      </div>
+      <p className="text-xs font-medium text-gray-700">Paid Assessment</p>
     </div>
+
+    <div className="flex-1 h-0.5 bg-blue-600"></div>
+
+    {/* Step 2 */}
+    <div className="flex flex-col items-center text-center w-full">
+      <div className="mb-2">
+        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+          <CheckCircleIcon className="w-5 h-5 text-white" />
+        </div>
+      </div>
+      <p className="text-xs font-medium text-gray-700">Submitted Assessment</p>
+    </div>
+
+    <div className="flex-1 h-0.5 bg-blue-600"></div>
+
+    {/* Step 3 (current step) */}
+    <div className="flex flex-col items-center text-center w-full">
+      <div className="mb-2">
+        <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold">
+          3
+        </div>
+      </div>
+      <p className="text-xs font-medium text-blue-600">Booked Consultation</p>
+    </div>
+
+    <div className="flex-1 h-0.5 bg-gray-300"></div>
+
+    {/* Step 4 */}
+    <div className="flex flex-col items-center text-center w-full">
+      <div className="mb-2">
+        <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center text-sm font-semibold">
+          4
+        </div>
+      </div>
+      <p className="text-xs font-medium text-gray-500">Final Diagnosis</p>
+    </div>
+  </div>
   </div>
 );
 

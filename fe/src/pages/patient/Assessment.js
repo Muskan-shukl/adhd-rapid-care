@@ -1,7 +1,9 @@
 import React, { useState } from "react";
-// import Layout from "./Layout";
+import { useNavigate } from 'react-router-dom';
 
 const Assessment = () => {
+  const navigate = useNavigate();
+  
   const [currentStep, setCurrentStep] = useState(1);
   const [basicInfo, setBasicInfo] = useState({
     age: "",
@@ -66,15 +68,22 @@ const Assessment = () => {
     setCurrentStep((prev) => prev - 1);
   };
 
+  const steps = ["Data check", "Basic Info", "Symptoms", "Impact", "History", "Consent"];
+
+
   const submitAssessment = () => {
     const allData = { basicInfo, symptoms, impact, history, consent };
+
+    if (!allConsented) {
+      console.log("Not all consents given");
+      return;
+    }
+
     console.log("Submitting assessment:", allData);
-    alert("Assessment submitted successfully!");
-    // Here you would typically send the data to your backend
+    navigate("/assessment-results");
   };
 
-  const steps = ["Basic Info", "Symptoms", "Impact", "History", "Consent"];
-
+  // ... rest of the component
   const allConsented = Object.values(consent).every(Boolean);
 
   const renderStepContent = () => {
@@ -91,548 +100,158 @@ const Assessment = () => {
         return <HistoryStep data={history} onChange={handleHistoryChange} />;
       case 5:
         return <ConsentStep data={consent} onChange={handleConsentChange} />;
-      // Add cases for other steps here
       default:
         return <div>Unknown Step</div>;
     }
   };
 
   return (
-    // <Layout>
-      <div className="bg-white p-8 rounded-lg w-full mx-auto">
-        <div className="mb-8">
-          <p className="flex items-center text-sm text-gray-600 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
-            <svg
-              className="w-5 h-5 mr-3 text-blue-600"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path
-                fillRule="evenodd"
-                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                clipRule="evenodd"
-              />
-            </svg>
-            Please answer honestly and thoroughly. Your answers will be reviewed
-            by a psychiatrist and assist in your ADHD diagnosis.
-          </p>
-        </div>
-
-        <div className="mb-12">
-          <div className="flex items-center">
-            {steps.map((step, index) => (
-              <React.Fragment key={index}>
-                <div className="relative w-20 flex-shrink-0">
-                  <div
-                    className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center text-lg transition-colors duration-300 ${
-                      index + 1 === currentStep
-                        ? "bg-blue-600 text-white"
-                        : index + 1 < currentStep
-                        ? "bg-blue-600 text-white"
-                        : "bg-white text-gray-500 border-2 border-gray-300"
-                    }`}
-                  >
-                    {index + 1 < currentStep ? (
-                      <svg
-                        className="w-6 h-6"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M5 13l4 4L19 7"
-                        ></path>
-                      </svg>
-                    ) : (
-                      index + 1
-                    )}
-                  </div>
-                  <p
-                    className={`absolute top-full w-full mt-2 text-sm text-center ${
-                      index + 1 === currentStep
-                        ? "text-blue-600 font-semibold"
-                        : "text-gray-500"
-                    }`}
-                  >
-                    {step}
-                  </p>
-                </div>
-                {index < steps.length - 1 && (
-                  <div
-                    className={`flex-1 h-1 transition-colors duration-300 ${
-                      index < currentStep - 1 ? "bg-blue-600" : "bg-gray-300"
-                    }`}
-                  ></div>
-                )}
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-          {renderStepContent()}
-        </div>
-
-        <>
-          <div className="mt-8 flex justify-between items-center">
-            <button
-              onClick={prevStep}
-              disabled={currentStep === 1}
-              className="px-6 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed flex items-center"
-            >
-              <svg
-                className="w-4 h-4 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M15 19l-7-7 7-7"
-                ></path>
-              </svg>
-              Back
-            </button>
-            {currentStep < steps.length ? (
-              <button
-                onClick={nextStep}
-                className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 flex items-center"
-              >
-                Next
-                <svg
-                  className="w-4 h-4 ml-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 5l7 7-7 7"
-                  ></path>
-                </svg>
-              </button>
-            ) : (
-              <button
-                onClick={submitAssessment}
-                disabled={!allConsented}
-                className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300"
-              >
-                Submit Assessment
-              </button>
-            )}
-          </div>
-
-          <div className="mt-4">
-            <p className="text-sm text-blue-600 flex items-center">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5 inline mr-2"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              Progress automatically saved
-            </p>
-          </div>
-        </>
-      </div>
-    // </Layout>
-  );
-};
-
-const ConsentStep = ({ data, onChange }) => {
-  const consentItems = [
-    {
-      id: "clinicalAssessment",
-      text: "I understand this is a clinical assessment, not a final diagnosis.",
-    },
-    {
-      id: "dataReview",
-      text: "My data will be securely reviewed by licensed professionals.",
-    },
-    {
-      id: "aiTools",
-      text: "I consent to the use of AI tools for initial analysis.",
-    },
-    { id: "terms", text: "I accept the terms and privacy policy" },
-  ];
-
-  return (
-    <div>
-      <h2 className="text-2xl font-bold text-gray-800">
-        Consent & Acknowledgement
-      </h2>
-      <p className="text-gray-600 mt-1 mb-8">
-        Before submitting, please review and accept the following terms.
-      </p>
-      <div className="space-y-4">
-        {consentItems.map((item) => (
-          <label
-            key={item.id}
-            className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer"
-          >
-            <input
-              type="checkbox"
-              name={item.id}
-              checked={data[item.id]}
-              onChange={onChange}
-              className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-            />
-            <span className="ml-4 text-sm text-gray-800">{item.text}</span>
-          </label>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const HistoryStep = ({ data, onChange }) => {
-  const questions = [
-    {
-      id: "diagnosedADHD",
-      text: "Have you been previously diagnosed with ADHD?",
-    },
-    {
-      id: "anxietyDepression",
-      text: "Do you have a history of anxiety or depression?",
-    },
-    {
-      id: "medications",
-      text: "Do you take any prescription medications?",
-      detailsId: "medicationsDetails",
-    },
-    {
-      id: "allergies",
-      text: "Any known allergies or reactions to meds?",
-      detailsId: "allergiesDetails",
-    },
-    {
-      id: "selfHarm",
-      text: "Have you ever had thoughts of self-harm or suicide?",
-      warning: true,
-    },
-    {
-      id: "substanceUse",
-      text: "Any substance use (alcohol, nicotine, cannabis)?",
-    },
-  ];
-
-  return (
-    <div>
-      <h2 className="text-2xl font-bold text-gray-800">
-        Medical & Mental Health History
-      </h2>
-      <p className="text-gray-600 mt-1 mb-8">
-        Your history helps us understand possible co-occuring conditions or risk
-        factors.
-      </p>
-      <div className="space-y-6">
-        {questions.map((q) => (
-          <HistoryQuestionRow
-            key={q.id}
-            questionId={q.id}
-            questionText={q.text}
-            detailsId={q.detailsId}
-            value={data[q.id]}
-            detailsValue={q.detailsId ? data[q.detailsId] : ""}
-            onChange={onChange}
-            hasWarning={q.warning}
-          />
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const HistoryQuestionRow = ({
-  questionId,
-  questionText,
-  detailsId,
-  value,
-  detailsValue,
-  onChange,
-  hasWarning,
-}) => {
-  const showDetails = !!detailsId;
-  return (
-    <div className="p-5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-      <div className="flex items-center">
-        <p className="text-sm text-gray-800 mr-2">{questionText}</p>
-        {hasWarning && (
+    <div className="bg-white p-8 rounded-lg w-full mx-auto">
+      <div className="mb-8">
+        <p className="flex items-center text-sm text-gray-600 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
           <svg
-            className="w-5 h-5 text-red-500 flex-shrink-0"
+            className="w-5 h-5 mr-3 text-blue-600"
             fill="currentColor"
             viewBox="0 0 20 20"
           >
             <path
               fillRule="evenodd"
-              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-4a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
               clipRule="evenodd"
             />
           </svg>
+          Please answer honestly and thoroughly. Your answers will be reviewed
+          by a psychiatrist and assist in your ADHD diagnosis.
+        </p>
+      </div>
+
+      <div className="mb-12">
+        <div className="flex items-center">
+          {steps.map((step, index) => (
+            <React.Fragment key={index}>
+              <div className="relative w-20 flex-shrink-0">
+                <div
+                  className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center text-lg transition-colors duration-300 ${
+                    index + 1 === currentStep
+                      ? "bg-blue-600 text-white"
+                      : index + 1 < currentStep
+                      ? "bg-blue-600 text-white"
+                      : "bg-white text-gray-500 border-2 border-gray-300"
+                  }`}
+                >
+                  {index + 1 < currentStep ? (
+                    <svg
+                      className="w-6 h-6"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M5 13l4 4L19 7"
+                      ></path>
+                    </svg>
+                  ) : (
+                    index + 1
+                  )}
+                </div>
+                <p
+                  className={`absolute top-full w-full mt-2 text-sm text-center ${
+                    index + 1 === currentStep
+                      ? "text-blue-600 font-semibold"
+                      : "text-gray-500"
+                  }`}
+                >
+                  {step}
+                </p>
+              </div>
+              {index < steps.length - 1 && (
+                <div
+                  className={`flex-1 h-1 transition-colors duration-300 ${
+                    index < currentStep - 1 ? "bg-blue-600" : "bg-gray-300"
+                  }`}
+                ></div>
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+        {renderStepContent()}
+      </div>
+
+      <div className="mt-8 flex justify-between items-center">
+        <button
+          onClick={prevStep}
+          disabled={currentStep === 1}
+          className="px-6 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed flex items-center"
+        >
+          <svg
+            className="w-4 h-4 mr-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M15 19l-7-7 7-7"
+            ></path>
+          </svg>
+          Back
+        </button>
+        {currentStep < steps.length ? (
+          <button
+            onClick={nextStep}
+            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 flex items-center"
+          >
+            Next
+            <svg
+              className="w-4 h-4 ml-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M9 5l7 7-7 7"
+              ></path>
+            </svg>
+          </button>
+        ) : (
+          <button
+    onClick={submitAssessment}  // Fix: Changed from string to function
+    disabled={!allConsented}
+    className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300"
+  >
+    Submit Assessment
+  </button>
+
         )}
       </div>
-      <div className="mt-4 flex items-center justify-between">
-        <div className="flex items-center space-x-6">
-          <label className="flex items-center cursor-pointer">
-            <input
-              type="radio"
-              name={questionId}
-              value="Yes"
-              checked={value === "Yes"}
-              onChange={onChange}
-              className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-            />
-            <span className="ml-2 text-sm text-gray-700">Yes</span>
-          </label>
-          <label className="flex items-center cursor-pointer">
-            <input
-              type="radio"
-              name={questionId}
-              value="No"
-              checked={value === "No"}
-              onChange={onChange}
-              className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-            />
-            <span className="ml-2 text-sm text-gray-700">No</span>
-          </label>
-        </div>
-        <div className="w-56">
-          {showDetails && (
-            <input
-              type="text"
-              name={detailsId}
-              value={detailsValue}
-              onChange={onChange}
-              placeholder="Please specify"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-600 transition-all"
-            />
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
 
-const ImpactStep = ({ data, onChange }) => {
-  const emotionalRegulationOptions = [
-    "Never",
-    "Rarely",
-    "Sometimes",
-    "Often",
-    "Very Often",
-  ];
-  return (
-    <div>
-      <h2 className="text-2xl font-bold text-gray-800">Daily Life Impact</h2>
-      <p className="text-gray-600 mt-1 mb-8">
-        Please tell us how ADHD symptoms affect different areas of your life.
-      </p>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <ImpactSlider
-          title="Work & Academic Performance"
-          question="How much does it affect your performance?"
-          name="workPerformance"
-          value={data.workPerformance}
-          onChange={onChange}
-        />
-        <ImpactSlider
-          title="Social & Family Relationships"
-          question="How much does it affect your relationships?"
-          name="socialRelationships"
-          value={data.socialRelationships}
-          onChange={onChange}
-        />
-        <ImpactSlider
-          title="Sleep & Daily Activities"
-          question="How much does it affect your sleep and daily routine?"
-          name="sleepActivities"
-          value={data.sleepActivities}
-          onChange={onChange}
-        />
-
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <h4 className="font-semibold text-gray-800">Emotional Regulation</h4>
-          <p className="text-sm text-gray-600 mt-1">
-            How often do you feel overwhelmed or frustrated?
-          </p>
-          <div className="mt-6">
-            <select
-              name="emotionalRegulation"
-              value={data.emotionalRegulation}
-              onChange={onChange}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50"
-            >
-              <option value="">Select frequency</option>
-              {emotionalRegulationOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const ImpactSlider = ({ title, question, name, value, onChange }) => {
-  const progress = (value / 100) * 100;
-  const sliderStyle = {
-    background: `linear-gradient(to right, #3b82f6 ${progress}%, #e5e7eb ${progress}%)`,
-  };
-  return (
-    <>
-      <style>{`
-        .slider-thumb::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 16px;
-          height: 16px;
-          background: #3b82f6;
-          border-radius: 50%;
-          cursor: pointer;
-          margin-top: -4px;
-        }
-        .slider-thumb::-moz-range-thumb {
-          width: 16px;
-          height: 16px;
-          background: #3b82f6;
-          border-radius: 50%;
-          cursor: pointer;
-        }
-      `}</style>
-      <div className="bg-white p-6 rounded-lg border border-gray-200">
-        <h4 className="font-semibold text-gray-800">{title}</h4>
-        <p className="text-sm text-gray-600 mt-1">{question}</p>
-        <div className="mt-8">
-          <input
-            type="range"
-            min="0"
-            max="100"
-            name={name}
-            value={value}
-            onChange={onChange}
-            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
-            style={sliderStyle}
-          />
-          <div className="flex justify-between text-sm text-gray-500 mt-2">
-            <span>Not at all</span>
-            <span>Severely</span>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-};
-
-const SymptomsStep = ({ data, onChange }) => {
-  const inattentionQuestions = [
-    "I have trouble sustaining attention in tasks or play activities",
-    "I often lose things necessary for tasks or activities",
-    "I frequently forget to complete tasks",
-    "I have difficulty following through on instructions",
-    "I often avoid tasks that require sustained mental effort",
-    "I struggle to organize tasks and activities",
-    "I become easily distracted by unrelated stimuli",
-    "I often forget important appointments or deadlines",
-  ];
-
-  const hyperactivityQuestions = [
-    "I often fidget or tap my hands/feet",
-    "I have difficulty shaping seated when expected to",
-    "I often talk excessively",
-    "I have trouble waiting my turn",
-    "I often interrupt others",
-    "I frequently engage in physical activities at inappropriate times",
-    "I have difficulty playing or engaging in leisure activities quietly",
-    "I often blurt out answers before questions are completed",
-  ];
-
-  const options = ["Never", "Rarely", "Sometimes", "Often", "Very Often"];
-
-  return (
-    <div>
-      <h2 className="text-2xl font-bold text-gray-800">Symptoms Assessment</h2>
-      <p className="text-gray-600 mt-1 mb-8">
-        Based on DSM-5 criteria, please indicate how frequently you experience
-        the following symptoms.
-      </p>
-
-      <div className="mb-8">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">
-          Inattention Symptoms
-        </h3>
-        <div className="space-y-2">
-          {inattentionQuestions.map((question, index) => (
-            <QuestionRow
-              key={`inattention-${index}`}
-              question={question}
-              questionId={`inattention_${index}`}
-              data={data}
-              onChange={onChange}
-              options={options}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">
-          Hyperactivity/Impulsivity Symptoms
-        </h3>
-        <div className="space-y-2">
-          {hyperactivityQuestions.map((question, index) => (
-            <QuestionRow
-              key={`hyperactivity-${index}`}
-              question={question}
-              questionId={`hyperactivity_${index}`}
-              data={data}
-              onChange={onChange}
-              options={options}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const QuestionRow = ({ question, questionId, data, onChange, options }) => {
-  return (
-    <div className="flex justify-between items-center p-3 rounded-lg hover:bg-gray-50 -mx-3">
-      <p className="text-sm text-gray-800 w-2/5 pr-4">{question}</p>
-      <div className="flex items-center space-x-8">
-        {options.map((option) => (
-          <label
-            key={option}
-            className="flex items-center space-x-2 text-sm text-gray-600 cursor-pointer"
+      <div className="mt-4">
+        <p className="text-sm text-blue-600 flex items-center">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5 inline mr-2"
+            viewBox="0 0 20 20"
+            fill="currentColor"
           >
-            <input
-              type="radio"
-              name={questionId}
-              value={option}
-              checked={data[questionId] === option}
-              onChange={onChange}
-              className="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500"
+            <path
+              fillRule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clipRule="evenodd"
             />
-            <span>{option}</span>
-          </label>
-        ))}
+          </svg>
+          Progress automatically saved
+        </p>
       </div>
     </div>
   );
@@ -642,32 +261,13 @@ const BasicInfoForm = ({ data, onChange }) => {
   const ageRanges = ["18-24", "25-34", "35-44", "45-54", "55+"];
   const languages = ["English", "Spanish", "French", "German"];
   const timezones = [
-    "UTC-12:00",
-    "UTC-11:00",
-    "UTC-10:00",
-    "UTC-09:00",
-    "UTC-08:00",
-    "UTC-07:00",
-    "UTC-06:00",
-    "UTC-05:00",
-    "UTC-04:00",
-    "UTC-03:00",
-    "UTC-02:00",
-    "UTC-01:00",
-    "UTC+00:00",
-    "UTC+01:00",
-    "UTC+02:00",
-    "UTC+03:00",
-    "UTC+04:00",
-    "UTC+05:00",
-    "UTC+06:00",
-    "UTC+07:00",
-    "UTC+08:00",
-    "UTC+09:00",
-    "UTC+10:00",
-    "UTC+11:00",
-    "UTC+12:00",
+    "UTC-12:00", "UTC-11:00", "UTC-10:00", "UTC-09:00", "UTC-08:00",
+    "UTC-07:00", "UTC-06:00", "UTC-05:00", "UTC-04:00", "UTC-03:00",
+    "UTC-02:00", "UTC-01:00", "UTC+00:00", "UTC+01:00", "UTC+02:00",
+    "UTC+03:00", "UTC+04:00", "UTC+05:00", "UTC+06:00", "UTC+07:00",
+    "UTC+08:00", "UTC+09:00", "UTC+10:00", "UTC+11:00", "UTC+12:00",
   ];
+
   return (
     <div>
       <h2 className="text-2xl font-bold text-gray-800">Basic Information</h2>
@@ -776,6 +376,391 @@ const BasicInfoForm = ({ data, onChange }) => {
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  );
+};
+
+const SymptomsStep = ({ data, onChange }) => {
+  const inattentionQuestions = [
+    "I have trouble sustaining attention in tasks or play activities",
+    "I often lose things necessary for tasks or activities",
+    "I frequently forget to complete tasks",
+    "I have difficulty following through on instructions",
+    "I often avoid tasks that require sustained mental effort",
+    "I struggle to organize tasks and activities",
+    "I become easily distracted by unrelated stimuli",
+    "I often forget important appointments or deadlines",
+  ];
+
+  const hyperactivityQuestions = [
+    "I often fidget or tap my hands/feet",
+    "I have difficulty staying seated when expected to",
+    "I often talk excessively",
+    "I have trouble waiting my turn",
+    "I often interrupt others",
+    "I frequently engage in physical activities at inappropriate times",
+    "I have difficulty playing or engaging in leisure activities quietly",
+    "I often blurt out answers before questions are completed",
+  ];
+
+  const options = ["Never", "Rarely", "Sometimes", "Often", "Very Often"];
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gray-800">Symptoms Assessment</h2>
+      <p className="text-gray-600 mt-1 mb-8">
+        Based on DSM-5 criteria, please indicate how frequently you experience
+        the following symptoms.
+      </p>
+
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+          Inattention Symptoms
+        </h3>
+        <div className="space-y-2">
+          {inattentionQuestions.map((question, index) => (
+            <QuestionRow
+              key={`inattention-${index}`}
+              question={question}
+              questionId={`inattention_${index}`}
+              data={data}
+              onChange={onChange}
+              options={options}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+          Hyperactivity/Impulsivity Symptoms
+        </h3>
+        <div className="space-y-2">
+          {hyperactivityQuestions.map((question, index) => (
+            <QuestionRow
+              key={`hyperactivity-${index}`}
+              question={question}
+              questionId={`hyperactivity_${index}`}
+              data={data}
+              onChange={onChange}
+              options={options}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const QuestionRow = ({ question, questionId, data, onChange, options }) => {
+  return (
+    <div className="flex justify-between items-center p-3 rounded-lg hover:bg-gray-50 -mx-3">
+      <p className="text-sm text-gray-800 w-2/5 pr-4">{question}</p>
+      <div className="flex items-center space-x-8">
+        {options.map((option) => (
+          <label
+            key={option}
+            className="flex items-center space-x-2 text-sm text-gray-600 cursor-pointer"
+          >
+            <input
+              type="radio"
+              name={questionId}
+              value={option}
+              checked={data[questionId] === option}
+              onChange={onChange}
+              className="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <span>{option}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const ImpactStep = ({ data, onChange }) => {
+  const emotionalRegulationOptions = [
+    "Never", "Rarely", "Sometimes", "Often", "Very Often",
+  ];
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gray-800">Daily Life Impact</h2>
+      <p className="text-gray-600 mt-1 mb-8">
+        Please tell us how ADHD symptoms affect different areas of your life.
+      </p>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <ImpactSlider
+          title="Work & Academic Performance"
+          question="How much does it affect your performance?"
+          name="workPerformance"
+          value={data.workPerformance}
+          onChange={onChange}
+        />
+        <ImpactSlider
+          title="Social & Family Relationships"
+          question="How much does it affect your relationships?"
+          name="socialRelationships"
+          value={data.socialRelationships}
+          onChange={onChange}
+        />
+        <ImpactSlider
+          title="Sleep & Daily Activities"
+          question="How much does it affect your sleep and daily routine?"
+          name="sleepActivities"
+          value={data.sleepActivities}
+          onChange={onChange}
+        />
+
+        <div className="bg-white p-6 rounded-lg border border-gray-200">
+          <h4 className="font-semibold text-gray-800">Emotional Regulation</h4>
+          <p className="text-sm text-gray-600 mt-1">
+            How often do you feel overwhelmed or frustrated?
+          </p>
+          <div className="mt-6">
+            <select
+              name="emotionalRegulation"
+              value={data.emotionalRegulation}
+              onChange={onChange}
+              className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50"
+            >
+              <option value="">Select frequency</option>
+              {emotionalRegulationOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ImpactSlider = ({ title, question, name, value, onChange }) => {
+  const progress = (value / 100) * 100;
+  const sliderStyle = {
+    background: `linear-gradient(to right, #3b82f6 ${progress}%, #e5e7eb ${progress}%)`,
+  };
+
+  return (
+    <>
+      <style>{`
+        .slider-thumb::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          appearance: none;
+          width: 16px;
+          height: 16px;
+          background: #3b82f6;
+          border-radius: 50%;
+          cursor: pointer;
+          margin-top: -4px;
+        }
+        .slider-thumb::-moz-range-thumb {
+          width: 16px;
+          height: 16px;
+          background: #3b82f6;
+          border-radius: 50%;
+          cursor: pointer;
+        }
+      `}</style>
+      <div className="bg-white p-6 rounded-lg border border-gray-200">
+        <h4 className="font-semibold text-gray-800">{title}</h4>
+        <p className="text-sm text-gray-600 mt-1">{question}</p>
+        <div className="mt-8">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            name={name}
+            value={value}
+            onChange={onChange}
+            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
+            style={sliderStyle}
+          />
+          <div className="flex justify-between text-sm text-gray-500 mt-2">
+            <span>Not at all</span>
+            <span>Severely</span>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+const HistoryStep = ({ data, onChange }) => {
+  const questions = [
+    {
+      id: "diagnosedADHD",
+      text: "Have you been previously diagnosed with ADHD?",
+    },
+    {
+      id: "anxietyDepression",
+      text: "Do you have a history of anxiety or depression?",
+    },
+    {
+      id: "medications",
+      text: "Do you take any prescription medications?",
+      detailsId: "medicationsDetails",
+    },
+    {
+      id: "allergies",
+      text: "Any known allergies or reactions to meds?",
+      detailsId: "allergiesDetails",
+    },
+    {
+      id: "selfHarm",
+      text: "Have you ever had thoughts of self-harm or suicide?",
+      warning: true,
+    },
+    {
+      id: "substanceUse",
+      text: "Any substance use (alcohol, nicotine, cannabis)?",
+    },
+  ];
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gray-800">
+        Medical & Mental Health History
+      </h2>
+      <p className="text-gray-600 mt-1 mb-8">
+        Your history helps us understand possible co-occuring conditions or risk
+        factors.
+      </p>
+      <div className="space-y-6">
+        {questions.map((q) => (
+          <HistoryQuestionRow
+            key={q.id}
+            questionId={q.id}
+            questionText={q.text}
+            detailsId={q.detailsId}
+            value={data[q.id]}
+            detailsValue={q.detailsId ? data[q.detailsId] : ""}
+            onChange={onChange}
+            hasWarning={q.warning}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const HistoryQuestionRow = ({
+  questionId,
+  questionText,
+  detailsId,
+  value,
+  detailsValue,
+  onChange,
+  hasWarning,
+}) => {
+  const showDetails = !!detailsId;
+  
+  return (
+    <div className="p-5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+      <div className="flex items-center">
+        <p className="text-sm text-gray-800 mr-2">{questionText}</p>
+        {hasWarning && (
+          <svg
+            className="w-5 h-5 text-red-500 flex-shrink-0"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              fillRule="evenodd"
+              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-4a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z"
+              clipRule="evenodd"
+            />
+          </svg>
+        )}
+      </div>
+      <div className="mt-4 flex items-center justify-between">
+        <div className="flex items-center space-x-6">
+          <label className="flex items-center cursor-pointer">
+            <input
+              type="radio"
+              name={questionId}
+              value="Yes"
+              checked={value === "Yes"}
+              onChange={onChange}
+              className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+            />
+            <span className="ml-2 text-sm text-gray-700">Yes</span>
+          </label>
+          <label className="flex items-center cursor-pointer">
+            <input
+              type="radio"
+              name={questionId}
+              value="No"
+              checked={value === "No"}
+              onChange={onChange}
+              className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+            />
+            <span className="ml-2 text-sm text-gray-700">No</span>
+          </label>
+        </div>
+        <div className="w-56">
+          {showDetails && (
+            <input
+              type="text"
+              name={detailsId}
+              value={detailsValue}
+              onChange={onChange}
+              placeholder="Please specify"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-600 transition-all"
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ConsentStep = ({ data, onChange }) => {
+  const consentItems = [
+    {
+      id: "clinicalAssessment",
+      text: "I understand this is a clinical assessment, not a final diagnosis.",
+    },
+    {
+      id: "dataReview",
+      text: "My data will be securely reviewed by licensed professionals.",
+    },
+    {
+      id: "aiTools",
+      text: "I consent to the use of AI tools for initial analysis.",
+    },
+    { id: "terms", text: "I accept the terms and privacy policy" },
+  ];
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gray-800">
+        Consent & Acknowledgement
+      </h2>
+      <p className="text-gray-600 mt-1 mb-8">
+        Before submitting, please review and accept the following terms.
+      </p>
+      <div className="space-y-4">
+        {consentItems.map((item) => (
+          <label
+            key={item.id}
+            className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              name={item.id}
+              checked={data[item.id]}
+              onChange={onChange}
+              className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <span className="ml-4 text-sm text-gray-800">{item.text}</span>
+          </label>
+        ))}
       </div>
     </div>
   );

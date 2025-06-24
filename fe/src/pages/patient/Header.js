@@ -1,9 +1,19 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { BellIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 
 const Header = ({ toggleSidebar }) => {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    // Load user from localStorage
+    const userData = localStorage.getItem("user");
+    if (userData) {
+      setUser(JSON.parse(userData));
+    }
+  }, []);
+
   return (
-    <header className="bg-gray-200 py-3  flex items-center justify-between border-b border-gray-300 sticky top-0 z-30">
+    <header className="bg-gray-200 py-3 flex items-center justify-between border-b border-gray-300 sticky top-0 z-30">
       {/* Left: Hamburger on small screens */}
       <div className="md:hidden">
         <button
@@ -45,14 +55,18 @@ const Header = ({ toggleSidebar }) => {
         <div className="p-2 bg-white rounded-full shadow hover:shadow-md cursor-pointer">
           <BellIcon className="h-5 w-5 text-gray-600" />
         </div>
-        <div className="flex items-center space-x-3 pl-4 pr-6">
-          <img
-            src="https://i.pravatar.cc/150?img=5"
-            alt="Patient"
-            className="h-9 w-9 rounded-full object-cover border-2 border-white shadow-sm"
-          />
-          <span className="text-sm text-gray-800 font-medium">Patient</span>
-        </div>
+        {user && (
+          <div className="flex items-center space-x-3 pl-4 pr-6">
+            <img
+              src={user.profileImage || "https://i.pravatar.cc/150?img=5"}
+              alt={user.name || "Patient"}
+              className="h-9 w-9 rounded-full object-cover border-2 border-white shadow-sm"
+            />
+            <span className="text-sm text-gray-800 font-medium">
+              {user.name || "Patient"}
+            </span>
+          </div>
+        )}
       </div>
     </header>
   );
