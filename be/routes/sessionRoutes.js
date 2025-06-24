@@ -3,10 +3,12 @@ const router = express.Router();
 const { 
     getSessions, 
     getSessionById, 
+    getSessionOverview
 } = require('../controllers/sessionController');
 const { protect } = require('../middlewares/authMiddleware');
 
 // Protected session routes (authentication required)
+router.get('/overview', protect, getSessionOverview);
 router.get('/', protect, getSessions);
 router.get('/:id', protect, getSessionById);
 

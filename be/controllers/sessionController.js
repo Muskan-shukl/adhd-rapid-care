@@ -198,3 +198,44 @@ exports.getSessionById = async (req, res) => {
     }
 };
 
+// Get session overview (counts by status)
+exports.getSessionOverview = async (req, res) => {
+    try {
+        // Aggregate counts for each status
+        const counts = await Session.aggregate([
+            { $group: { _id: "$status", count: { $sum: 1 } } }
+        ]);
+
+        // Map counts to status
+        let overview = {
+            scheduled: 0,
+            in_progress: 0,
+            completed: 0,
+            cancelled: 0
+        };
+        counts.forEach(item => {
+            if (item._id === 'scheduled') {
+                overview.scheduled = item.count;
+            } else if (item._id === 'in_progress') {
+                overview.in_progress = item.count;
+            } else if (item._id === 'completed') {
+                overview.completed = item.count;
+            } else if (item._id === 'cancelled') {
+                overview.cancelled = item.count;
+            }
+        });
+
+        res.json({
+            success: true,
+            data: overview
+        });
+    } catch (error) {
+        console.error('Get session overview error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve session overview',
+            error: error.message
+        });
+    }
+};
+
