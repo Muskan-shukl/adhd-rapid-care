@@ -18,6 +18,7 @@ const PatientProfileSchema = new mongoose.Schema({
         default: 'pending'
     },
     assignedPsychiatrist: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    status: { type: String, enum: ['active', 'inactive'], default: 'active' }
 }, { timestamps: true });
 
 module.exports = mongoose.model('PatientProfile', PatientProfileSchema);
