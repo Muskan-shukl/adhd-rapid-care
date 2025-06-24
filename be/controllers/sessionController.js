@@ -10,6 +10,8 @@ exports.getSessions = async (req, res) => {
             status,
             type,
             date, // Single session date
+            dateFrom,
+            dateTo,
             page = 1,
             limit = 10,
             sortBy = 'date',
@@ -25,8 +27,14 @@ exports.getSessions = async (req, res) => {
         const matchStage = {};
         if (status) matchStage.status = status;
         if (type) matchStage.type = type;
-        if (date) matchStage.date = date; // exact match
-
+        // Date filter logic
+        if (dateFrom || dateTo) {
+            matchStage.date = {};
+            if (dateFrom) matchStage.date.$gte = dateFrom;
+            if (dateTo) matchStage.date.$lte = dateTo;
+        } else if (date) {
+            matchStage.date = date; // exact match if no range
+        }
         pipeline.push({ $match: matchStage });
 
         // Step 2: Join doctor
@@ -124,7 +132,9 @@ exports.getSessions = async (req, res) => {
                     doctorName: doctorName || null,
                     status: status || null,
                     type: type || null,
-                    date: date || null
+                    date: date || null,
+                    dateFrom: dateFrom || null,
+                    dateTo: dateTo || null
                 }
             }
         });
