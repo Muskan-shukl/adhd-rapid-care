@@ -1,7 +1,7 @@
 const Availability = require("../models/Availability");
 const User = require("../models/user");
 const Session = require("../models/Session");
-
+const PatientProfile = require('../models/PatientProfile');
 // Helper function to convert AM/PM time to 24-hour format
 const convertTo24Hour = (time12h) => {
     const [time, modifier] = time12h.split(/\s+/);
