@@ -1,5 +1,6 @@
 const PatientProfile = require("../models/PatientProfile");
 const User = require("../models/user");
+const Session = require('../models/Session');
 
 // Create or update patient profile
 exports.createPatientProfile = async (req, res) => {
@@ -201,6 +202,40 @@ exports.assignPsychiatrist = async (req, res) => {
     } catch (error) {
         console.error("Assign psychiatrist error:", error);
         res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get all patients for a particular doctor
+exports.getPatientsForDoctor = async (req, res) => {
+    try {
+        const { doctorId } = req.params;
+        const PatientProfile = require('../models/PatientProfile');
+        const patients = await PatientProfile.find({ assignedPsychiatrist: doctorId })
+            .populate('user', 'name email');
+
+        // For each patient, find the last session date with this doctor
+        const results = await Promise.all(patients.map(async (patient) => {
+            const lastSession = await Session.findOne({
+                doctorId: doctorId,
+                patientId: patient.user._id
+            }).sort({ date: -1 });
+            return {
+                ...patient.toObject(),
+                lastSessionDate: lastSession ? lastSession.date : null
+            };
+        }));
+
+        res.json({
+            success: true,
+            data: results
+        });
+    } catch (error) {
+        console.error('Get patients for doctor error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve patients for doctor',
+            error: error.message
+        });
     }
 };
 
