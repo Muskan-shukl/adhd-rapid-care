@@ -239,3 +239,37 @@ exports.getSessionOverview = async (req, res) => {
     }
 };
 
+// Get today's schedule (all sessions for today with doctor and patient names and start time)
+exports.getTodaySchedule = async (req, res) => {
+    try {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const todayStr = `${yyyy}-${mm}-${dd}`;
+
+        const sessions = await Session.find({ date: todayStr })
+            .populate('doctorId', 'name')
+            .populate('patientId', 'name')
+            .sort({ startTime: 1 });
+
+        const result = sessions.map(session => ({
+            patientName: session.patientId.name,
+            doctorName: session.doctorId.name,
+            startTime: session.startTime
+        }));
+
+        res.json({
+            success: true,
+            data: result
+        });
+    } catch (error) {
+        console.error('Get today schedule error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve today schedule',
+            error: error.message
+        });
+    }
+};
+
