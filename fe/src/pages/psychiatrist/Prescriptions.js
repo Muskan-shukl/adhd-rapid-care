@@ -157,7 +157,7 @@ const Prescriptions = () => {
                 onClick={openForm}
                 className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm w-full"
               >
-                + New
+                + New Prescriptions
               </button>
               <button className="text-gray-600 hover:text-gray-800 text-sm flex items-center gap-1 w-full justify-center">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">

@@ -1,5 +1,6 @@
-import React from 'react';
-import Layout from './Layout';
+import React, { useState } from 'react';
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 const AdminAuditLogs = () => {
   const auditLogs = [
@@ -80,18 +81,21 @@ const AdminAuditLogs = () => {
     }
   ];
 
-  function formatDateTime(datetimeStr) {
-    const date = new Date(datetimeStr);
-    const options = {
+  const [dateRange, setDateRange] = useState([null, null]);
+  const [startDate, endDate] = dateRange;
+
+  const formatDateTime = (datetimeStr) => {
+    const isoStr = datetimeStr.replace(' ', 'T');
+    const date = new Date(isoStr);
+    return date.toLocaleString('en-GB', {
       day: '2-digit',
       month: 'long',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-      hour12: true,
-    };
-    return date.toLocaleString('en-GB', options).replace(',', ' at');
-  }
+      hour12: true
+    }).replace(',', ' at');
+  };
 
   const getActionColor = (color) => {
     switch (color) {
@@ -104,233 +108,155 @@ const AdminAuditLogs = () => {
     }
   };
 
+  const filteredLogs = auditLogs.filter((log) => {
+    if (startDate && endDate) {
+      const logDate = new Date(log.dateTime.replace(' ', 'T'));
+      return logDate >= startDate && logDate <= endDate;
+    }
+    return true;
+  });
+
   return (
-   <div className="min-h-screen ">
-          <div className="mb-6 md:mb-8">
-            <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Audit Logs</h1>
-            <p className="text-gray-600 mt-2">  Keep an eye on important account activity and system changes, all in one place.</p>
-</div>
-         
+    <div className="min-h-screen">
+      <div className="mb-6 md:mb-8">
+        <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Audit Logs</h1>
+        <p className="text-gray-600 mt-2">Keep an eye on important account activity and system changes, all in one place.</p>
+      </div>
 
-          {/* Additional Stats */}
-  
-     
-              
-
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                {/* Search */}
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">Search</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="Search by user, email, or IP"
-                      className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                    />
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Date Range */}
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">Date Range</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="Select date range"
-                      className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                    />
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Action Type Dropdown */}
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">Action Type</label>
-                 <div className="relative w-full">
-  <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-    <option>All Actions</option>
-    <option>LOGIN_SUCCESS</option>
-    <option>LOGIN_FAILED</option>
-    <option>VIEW_RECORD</option>
-    <option>UPDATE_RECORD</option>
-    <option>DELETE_RECORD</option>
-    <option>DATA_EXPORT</option>
-  </select>
-
-  {/* Dropdown Icon */}
-  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-    <svg
-      className="w-4 h-4 text-black"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      viewBox="0 0 24 24"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-    </svg>
-  </div>
-</div>
-
-                </div>
-
-                {/* Resource Type Dropdown */}
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">Resource Type</label>
-                  <div className="relative w-full">
-  <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-    <option>All Types</option>
-    <option>session</option>
-    <option>patient</option>
-    <option>prescription</option>
-    <option>assessment</option>
-    <option>report</option>
-  </select>
-
-  {/* Dropdown Icon */}
-  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-    <svg
-      className="w-4 h-4 text-black"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      viewBox="0 0 24 24"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-    </svg>
-  </div>
-</div>
-
-                </div>
-              </div>
-        
-
-            {/* Styled Table */}
-         <div className="space-y-1">
-  {/* Table Header */}
-  <div className="py-4">
-    <div className="hidden md:grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
-      <div className="col-span-2 text-left">User</div>
-      <div className="col-span-2 text-left">Action</div>
-      <div className="col-span-1 text-left">Resource Type</div>
-      <div className="col-span-2 text-left">Date</div>
-      <div className="col-span-2 text-left">Resource ID</div>
-      <div className="col-span-2 text-left">IP Address</div>
-      <div className="col-span-1 text-left">Details</div>
-    </div>
-  </div>
-
-  {/* Table Rows */}
-  <div className="space-y-2">
-    {auditLogs.map((log, index) => (
-      <div
-        key={index}
-        className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start md:items-center px-4 md:px-6 py-4 text-sm">
-          {/* User */}
-          <div className="md:col-span-2 flex items-center">
-            <img
-              className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
-              src={log.user.avatar}
-              alt={log.user.name}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div>
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search by user, email, or IP"
+              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             />
-            <div className="min-w-0 flex-1">
-              <div className="font-medium text-gray-900">{log.user.name}</div>
-              <div className="text-xs text-gray-500 break-words">{log.user.email}</div>
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
             </div>
           </div>
+        </div>
 
-          {/* Action */}
-          <div className="md:col-span-2">
-            <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getActionColor(log.actionColor)}`}>
-              {log.action}
-            </span>
+        <div>
+          <div className="relative max-w-[250px] w-full">
+            <DatePicker
+              selectsRange
+              startDate={startDate}
+              endDate={endDate}
+              onChange={(update) => setDateRange(update)}
+              placeholderText="Select date range"
+              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              isClearable
+              dateFormat="MMM dd, yyyy"
+            />
+            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
           </div>
+        </div>
 
-          {/* Resource Type */}
-          <div className="md:col-span-1 text-gray-600">{log.resourceType}</div>
-
-          {/* Date */}
-          <div className="md:col-span-2 text-gray-600">{formatDateTime(log.dateTime)}</div>
-
-          {/* Resource ID */}
-          <div className="md:col-span-2 font-mono break-words text-gray-600">{log.resourceId}</div>
-
-          {/* IP + Device */}
-          <div className="md:col-span-2">
-            <div className="text-gray-600 break-words">{log.ipAddress}</div>
-            <div className="text-xs text-gray-500 break-words">{log.deviceInfo}</div>
+        <div>
+          <div className="relative w-full">
+            <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option>All Actions</option>
+              <option>LOGIN_SUCCESS</option>
+              <option>LOGIN_FAILED</option>
+              <option>VIEW_RECORD</option>
+              <option>UPDATE_RECORD</option>
+              <option>DELETE_RECORD</option>
+              <option>DATA_EXPORT</option>
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+              <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
           </div>
+        </div>
 
-          {/* Details */}
-          <div className="md:col-span-1">
-            <button className="text-blue-600 hover:text-blue-800 font-medium">
-              {log.details}
-            </button>
+        <div>
+          <div className="relative w-full">
+            <select className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option>All Types</option>
+              <option>session</option>
+              <option>patient</option>
+              <option>prescription</option>
+              <option>assessment</option>
+              <option>report</option>
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+              <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
           </div>
         </div>
       </div>
-    ))}
-  </div>
-</div>
 
-       
-
-          {/* Pagination */}
-          <div className="bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
-            <div className="flex-1 flex justify-between sm:hidden">
-              <button className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                Previous
-              </button>
-              <button className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                Next
-              </button>
-            </div>
-            <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm text-gray-700">
-                  Showing <span className="font-medium">1</span> to <span className="font-medium">5</span> of{' '}
-                  <span className="font-medium">234</span> results
-                </p>
-              </div>
-              <div>
-                <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
-                  <button className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
-                    <span className="sr-only">Previous</span>
-                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                  <button className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                    1
-                  </button>
-                  <button className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                    2
-                  </button>
-                  <button className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                    3
-                  </button>
-                  <button className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
-                    <span className="sr-only">Next</span>
-                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                </nav>
-              </div>
-            </div>
+      {/* Table */}
+      <div className="space-y-1">
+        <div className="py-4">
+          <div className="hidden md:grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
+            <div className="col-span-2">User</div>
+            <div className="col-span-2">Action</div>
+            <div className="col-span-1">Resource</div>
+            <div className="col-span-2">Date</div>
+            <div className="col-span-2">Resource ID</div>
+            <div className="col-span-2">IP Address</div>
+            <div className="col-span-1">Details</div>
           </div>
-</div>
+        </div>
+
+        <div className="space-y-2">
+          {filteredLogs.map((log, index) => (
+            <div key={index} className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start md:items-center px-4 md:px-6 py-4 text-sm">
+                <div className="md:col-span-2 flex items-center">
+                  <img className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200" src={log.user.avatar} alt={log.user.name} />
+                  <div>
+                    <div className="font-medium text-gray-900">{log.user.name}</div>
+                    <div className="text-xs text-gray-500">{log.user.email}</div>
+                  </div>
+                </div>
+                <div className="md:col-span-2">
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getActionColor(log.actionColor)}`}>
+                    {log.action}
+                  </span>
+                </div>
+                <div className="md:col-span-1 text-gray-600">{log.resourceType}</div>
+                <div className="md:col-span-2 text-gray-600">{formatDateTime(log.dateTime)}</div>
+                <div className="md:col-span-2 font-mono text-gray-600 break-all">{log.resourceId}</div>
+                <div className="md:col-span-2 text-gray-600">{log.ipAddress}<div className="text-xs text-gray-500">{log.deviceInfo}</div></div>
+                <div className="md:col-span-1">
+                  <button className="text-blue-600 hover:text-blue-800 font-medium">{log.details}</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Pagination Footer */}
+      <div className="bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
+        <p className="text-sm text-gray-700">Showing 1 to 5 of 234 results</p>
+        <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+          <button className="px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm text-gray-500 hover:bg-gray-50">
+            <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
+          </button>
+          <button className="px-4 py-2 border border-gray-300 bg-white text-sm text-gray-700">1</button>
+          <button className="px-4 py-2 border border-gray-300 bg-white text-sm text-gray-700">2</button>
+          <button className="px-4 py-2 border border-gray-300 bg-white text-sm text-gray-700">3</button>
+          <button className="px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm text-gray-500 hover:bg-gray-50">
+            <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" /></svg>
+          </button>
+        </nav>
+      </div>
+    </div>
   );
 };
 
-export default AdminAuditLogs; 
+export default AdminAuditLogs;

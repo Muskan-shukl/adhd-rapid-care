@@ -1,9 +1,36 @@
-import React, { useState } from "react";
-
+import React, { useState, useEffect } from "react";
+import { userAPI } from "../../services/api"; // update this path if needed
 
 const Settings = () => {
-  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  // ----- User Info State -----
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [profileImage, setProfileImage] = useState("");
+  const [timezone, setTimezone] = useState("");
+useEffect(() => {
+  const fetchUserInfo = () => {
+    try {
+      const userString = localStorage.getItem("user"); // must be stored at login
+      if (userString) {
+        const user = JSON.parse(userString);
+        setName(user.name || "");
+        setEmail(user.email || "");
+        setProfileImage(user.profileImage || "");
+        setTimezone(user.timezone || "Asia/Kolkata");
+      } else {
+        console.warn("User info not found in localStorage.");
+      }
+    } catch (error) {
+      console.error("Error fetching user info from localStorage:", error);
+    }
+  };
 
+  fetchUserInfo();
+}, []);
+
+
+  // ----- Availability State -----
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const [availability, setAvailability] = useState(
     days.map(() => ({
       enabled: true,
@@ -11,12 +38,6 @@ const Settings = () => {
       to: "5:00 PM",
     }))
   );
-const [sessionDuration, setSessionDuration] = useState('30 minutes');
-  const [autoJoin, setAutoJoin] = useState(false);
-  const [notesPopup, setNotesPopup] = useState(false);
-  const [manualApproval, setManualApproval] = useState(false);
-  const [autoStartZoom, setAutoStartZoom] = useState(true);
-  const [emailReminders, setEmailReminders] = useState(true);
 
   const handleToggle = (index) => {
     const updated = [...availability];
@@ -35,121 +56,100 @@ const [sessionDuration, setSessionDuration] = useState('30 minutes');
     "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM",
     "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM",
   ];
-  const [bufferTime, setBufferTime] = useState("10 minutes");
+
+  // ----- Other Settings State -----
+  const [sessionDuration, setSessionDuration] = useState("30 minutes");
+  const [autoJoin, setAutoJoin] = useState(false);
+  const [notesPopup, setNotesPopup] = useState(false);
+  const [manualApproval, setManualApproval] = useState(false);
+  const [emailReminders, setEmailReminders] = useState(true);
   const [postSessionEmails, setPostSessionEmails] = useState(true);
+  const [bufferTime, setBufferTime] = useState("10 minutes");
+
+  // ... your existing state for availability, toggles, etc.
+
   return (
- 
-      <div className="space-y-10">
+    <div className="space-y-10">
+      {/* Account Info */}
+      <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+        <h2 className="text-lg font-semibold text-gray-700 mb-6 flex items-center gap-2">
+          <img src="/images/SVG (8).svg" alt="Account Icon" className="w-5 h-5 object-contain" />
+          Account Information
+        </h2>
 
-        {/* Account Info */}
-<div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-  {/* Header */}
-  <h2 className="text-lg font-semibold text-gray-700 mb-6 flex items-center gap-2">
-    <img
-      src="/images/SVG (8).svg"
-      alt="Account Icon"
-      className="w-5 h-5 object-contain"
-    />
-    Account Information
-  </h2>
+        <div className="flex flex-col sm:flex-row items-stretch gap-6">
+          {/* Profile Image */}
+          <div className="flex flex-col items-center sm:w-28 flex-shrink-0">
+            <img
+              src={profileImage || "https://cdn-icons-png.flaticon.com/512/149/149071.png"}
+              alt="Profile"
+              className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
+            />
+            <label className="cursor-pointer mt-1 ml-16">
+              <input type="file" className="hidden" />
+              <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              </div>
+            </label>
+          </div>
 
-  <div className="flex flex-col sm:flex-row items-stretch gap-6">
-    {/* Left column: Profile image and Upload icon */}
- <div className="flex flex-col items-center sm:w-28 flex-shrink-0">
-  <img
-    src="https://randomuser.me/api/portraits/women/44.jpg"
-    alt="Profile"
-    className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
-  />
+          {/* Form Fields */}
+          <div className="flex-1 w-full flex flex-col">
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Full Name</label>
+              <input
+                type="text"
+                value={name || "Not Available"}
+                readOnly
+                className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm"
+              />
+            </div>
 
-  <label className="cursor-pointer mt-1 ml-16">
-    <input type="file" className="hidden" />
-    <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
-      <svg
-        className="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-        ></path>
-      </svg>
-    </div>
-  </label>
-</div>
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Email Address</label>
+              <input
+                type="email"
+                value={email || "Not Available"} 
+                readOnly
+                className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm"
+              />
+            </div>
 
+            {/* Timezone Dropdown */}
+            <div className="flex items-end gap-4 mt-auto">
+              <div className="flex-1">
+                <label className="block text-sm text-gray-600 font-medium mb-1">Timezone</label>
+                <div className="relative w-full">
+                  <select
+                    value={timezone}
+                    onChange={(e) => setTimezone(e.target.value)}
+                    className="appearance-none w-full border border-gray-200 rounded-md px-4 py-2 text-sm bg-white pr-10 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  >
+                    <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
+                    <option value="Australia/Sydney">Australia (Sydney)</option>
+                    <option value="America/New_York">New York (EST)</option>
+                    <option value="Europe/London">London (GMT)</option>
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+                    <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
 
-    {/* Right column: Form Fields */}
-    <div className="flex-1 w-full flex flex-col">
-      {/* Full Name */}
-      <div className="mb-4">
-        <label className="block text-sm text-gray-600 font-medium mb-1">Full Name</label>
-        <input
-          type="text"
-          placeholder="Sarah Johnson"
-          readOnly
-          className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none"
-        />
-      </div>
-
-      {/* Email Address */}
-      <div className="mb-4">
-        <label className="block text-sm text-gray-600 font-medium mb-1">Email Address</label>
-        <input
-          type="email"
-          placeholder="sarah.johnson@adhdcare.com"
-          readOnly
-          className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none"
-        />
-      </div>
-      
-      {/* Spacer to push content down */}
-      <div className="flex-grow"></div>
-
-      {/* Timezone + Button at the bottom */}
-      <div className="flex items-end gap-4">
-        {/* Timezone Dropdown */}
-        <div className="flex-1">
-          <label className="block text-sm text-gray-600 font-medium mb-1">Timezone</label>
-          <div className="relative w-full">
-            <select
-              defaultValue="ET"
-              className="appearance-none w-full border border-gray-200 rounded-md px-4 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 pr-10"
-            >
-              <option value="ET">Eastern Time (ET)</option>
-              <option value="CT">Central Time (CT)</option>
-              <option value="PT">Pacific Time (PT)</option>
-            </select>
-            {/* Custom Dropdown Icon */}
-            <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-              <svg
-                className="w-4 h-4 text-gray-500"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
+              {/* Password Button */}
+              <div className="flex-shrink-0">
+                <button className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm whitespace-nowrap">
+                  Change Password
+                </button>
+              </div>
             </div>
           </div>
         </div>
-
-        {/* Change Password Button */}
-        <div className="flex-shrink-0 ">
-          <button className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm whitespace-nowrap">
-            Change Password
-          </button>
-        </div>
       </div>
-    </div>
-  </div>
-</div>
  
 
 

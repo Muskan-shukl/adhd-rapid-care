@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 import { userAPI, sessionAPI } from "../../services/api";
 
-// Table-specific Skeleton Loader
+// Skeleton Loader Component
 const TableSkeleton = () => (
   <div className="w-full">
-    {/* Table Header Skeleton */}
     <div className="hidden md:grid grid-cols-6 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
       <div>Patient Name</div>
       <div>Provider</div>
@@ -13,61 +14,44 @@ const TableSkeleton = () => (
       <div>Status</div>
       <div>Actions</div>
     </div>
-
-    {/* Table Rows Skeleton */}
-    <div>
-      {[1, 2, 3, 4, 5].map((item) => (
-        <div
-          key={item}
-          className="grid grid-cols-1 md:grid-cols-6 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm border-gray-200"
-        >
-          {/* Patient Name */}
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
-            <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
-          </div>
-
-          {/* Provider */}
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
-            <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
-          </div>
-
-          {/* Type */}
-          <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
-
-          {/* Date & Time */}
-          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
-
-          {/* Status */}
-          <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
-
-          {/* Actions */}
-          <div className="flex items-center space-x-3">
-            <div className="h-6 bg-gray-200 rounded w-12 animate-pulse"></div>
-            <div className="h-4 bg-gray-200 rounded w-4 animate-pulse"></div>
-          </div>
+    {[...Array(5)].map((_, idx) => (
+      <div
+        key={idx}
+        className="grid grid-cols-1 md:grid-cols-6 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm border-gray-200"
+      >
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
         </div>
-      ))}
-    </div>
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+        </div>
+        <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
+        <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+        <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
+        <div className="flex items-center space-x-3">
+          <div className="h-6 bg-gray-200 rounded w-12 animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-4 animate-pulse"></div>
+        </div>
+      </div>
+    ))}
   </div>
 );
 
 const Session = () => {
-  // State for doctors list
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
   const [selectedProvider, setSelectedProvider] = useState("");
-
   const [sessions, setSessions] = useState([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
+  const [dateRange, setDateRange] = useState([null, null]);
+  const [startDate, endDate] = dateRange;
 
-  // Fetch doctors on component mount
   useEffect(() => {
     const fetchDoctors = async () => {
       try {
         setLoadingDoctors(true);
-        // Fetch all doctors with a large limit to get all psychiatrists
         const response = await userAPI.getDoctorsList(1, 100);
         setDoctors(response.doctors || []);
       } catch (error) {
@@ -76,7 +60,6 @@ const Session = () => {
         setLoadingDoctors(false);
       }
     };
-
     fetchDoctors();
   }, []);
 
@@ -85,16 +68,13 @@ const Session = () => {
       try {
         setLoadingSessions(true);
         const response = await sessionAPI.getAdminSessions();
-        if (response.success) {
-          setSessions(response.data.sessions);
-        }
+        if (response.success) setSessions(response.data.sessions);
       } catch (error) {
         console.error("Error fetching sessions:", error);
       } finally {
         setLoadingSessions(false);
       }
     };
-
     fetchSessions();
   }, []);
 
@@ -109,18 +89,6 @@ const Session = () => {
       time: "4:00 PM",
       name: "Robert Williams",
       provider: "Dr. Emily Parker",
-      image: "/images/Akriti Mehta.png",
-    },
-    {
-      time: "4:30 PM",
-      name: "Maria Garcia",
-      provider: "Dr. James Wilson",
-      image: "/images/Akriti Mehta.png",
-    },
-    {
-      time: "5:00 PM",
-      name: "David Brown",
-      provider: "Dr. Sarah Lee",
       image: "/images/Akriti Mehta.png",
     },
   ];
@@ -163,28 +131,34 @@ const Session = () => {
 
         {/* Date Range */}
         <div className="flex-1 min-w-[200px] max-w-[250px]">
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Select date range"
-              className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-            />
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg
-                className="w-4 h-4 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-            </div>
+            <div className="relative max-w-[250px] w-full">
+          <DatePicker
+            selectsRange
+            startDate={startDate}
+            endDate={endDate}
+            onChange={(update) => setDateRange(update)}
+            placeholderText="Select date range"
+            className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            isClearable
+            dateFormat="MMM dd, yyyy"
+          />
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+            <svg
+              className="w-4 h-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
           </div>
+        </div>
+
         </div>
 
         {/* Status */}
@@ -323,7 +297,7 @@ const Session = () => {
                     </span>
                   </div>
 
-                  <div className="text-sm text-gray-600 px-4">
+                  <div className="text-sm text-gray-600">
                     {new Date(item.createdAt)
                       .toLocaleString("en-GB", {
                         day: "2-digit",
@@ -364,49 +338,6 @@ const Session = () => {
               ))}
             </div>
           )}
-           <div className="flex flex-wrap justify-between items-center mt-6 gap-4">
-  {/* Left Text */}
-  <p className="text-sm text-gray-500">Showing 1–3 of 12 sessions</p>
-
-  {/* Pagination Navigation */}
-  <nav className="inline-flex rounded-md shadow-sm">
-    <button
-      className="inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm text-gray-500 hover:bg-gray-50"
-    >
-      <span className="sr-only">Previous</span>
-      <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-        <path
-          fillRule="evenodd"
-          d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-          clipRule="evenodd"
-        />
-      </svg>
-    </button>
-
-    <button className="px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-      1
-    </button>
-    <button className="px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-      2
-    </button>
-    <button className="px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-      3
-    </button>
-
-    <button
-      className="inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm text-gray-500 hover:bg-gray-50"
-    >
-      <span className="sr-only">Next</span>
-      <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-        <path
-          fillRule="evenodd"
-          d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-          clipRule="evenodd"
-        />
-      </svg>
-    </button>
-  </nav>
-</div>
         </div>
 
         {/* Sidebar */}
@@ -469,7 +400,6 @@ const Session = () => {
           </div>
         </div>
       </div>
-      
     </div>
   );
 };
