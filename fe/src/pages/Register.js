@@ -38,10 +38,15 @@ const handleSubmit = async (e) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const passwordRegex =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&])[A-Za-z\d@$!%*?#&]{8,}$/;
+ const nameRegex = /^[A-Za-z\s]+$/;
+
 
   if (!formData.name.trim()) {
-    errors.name = 'Name is required';
-  }
+  errors.name = 'Name is required';
+} else if (!nameRegex.test(formData.name)) {
+  errors.name = 'Name can only contain letters and spaces';
+}
+
 
   if (!formData.email) {
     errors.email = 'Email is required';
