@@ -19,9 +19,9 @@ const priceDisplayMap = {
 
 exports.createCheckoutSession = async (req, res) => {
     try {
-        const { patientId, type, successUrl, cancelUrl } = req.body;
+        const { patientId, type, successUrl, cancelUrl, bookingData } = req.body;
 
-        console.log('🧪 Received payment request:', { type, patientId });
+        console.log('🧪 Received payment request:', { type, patientId, hasBookingData: !!bookingData });
         console.log('✅ Allowed types:', Object.keys(priceMap));
 
         if (!priceMap[type]) {
@@ -103,7 +103,8 @@ exports.createCheckoutSession = async (req, res) => {
                 patientId: patientId || '',
                 type: type,
                 amount: displayPrice.toString(),
-                sessionId: '' // Will be updated after session creation
+                sessionId: '', // Will be updated after session creation
+                bookingData: bookingData ? JSON.stringify(bookingData) : '' // Store booking data
             }
         });
 
@@ -113,7 +114,8 @@ exports.createCheckoutSession = async (req, res) => {
                 patientId: patientId || '',
                 type: type,
                 amount: displayPrice.toString(),
-                sessionId: session.id
+                sessionId: session.id,
+                bookingData: bookingData ? JSON.stringify(bookingData) : '' // Store booking data
             }
         });
 
@@ -129,7 +131,8 @@ exports.createCheckoutSession = async (req, res) => {
                 sessionId: session.id,
                 patientId: patientId || null,
                 type: type,
-                amount: displayPrice
+                amount: displayPrice,
+                bookingData: bookingData ? JSON.stringify(bookingData) : '' // Store booking data
             }
         });
 
@@ -138,7 +141,8 @@ exports.createCheckoutSession = async (req, res) => {
             paymentId: payment._id,
             patientId: patientId || 'anonymous',
             amount: displayPrice,
-            paymentIntent: session.payment_intent || 'pending'
+            paymentIntent: session.payment_intent || 'pending',
+            hasBookingData: !!bookingData
         });
 
         res.json({ 
@@ -190,6 +194,9 @@ exports.handleWebhook = async (req, res) => {
                     }
                 );
                 console.log('✅ Payment record updated:', session.payment_intent);
+
+                // Note: Session booking is now handled on the frontend after payment success
+                // This ensures the user is authenticated when booking the session
                 break;
             
             case 'payment_intent.payment_failed':

@@ -18,7 +18,14 @@ import {
   FaChevronRight,
 } from "react-icons/fa";
 import moment from "moment";
-import { userAPI, availabilityAPI } from "../services/api";
+import { 
+  userAPI, 
+  availabilityAPI, 
+  savePendingBooking, 
+  canProceedWithBooking,
+  createBookingData 
+} from "../services/api";
+import { tokenManager } from "../services/tokenManager";
 
 const DoctorDetails = () => {
   const navigate = useNavigate();
@@ -172,30 +179,40 @@ const DoctorDetails = () => {
     setSelectedTime(null);
   };
 
-  const handleTimeSelect = (time) => {
-    // Check login status (adjust this logic if you use a different auth method)
-    const isLoggedIn = !!localStorage.getItem('token');
-
-    if (!isLoggedIn) {
-      // Save intended booking info
-      sessionStorage.setItem('pendingBooking', JSON.stringify({
+  const handleTimeSelect = (time, endTime) => {
+    // Check if user can proceed with booking using reusable function
+    if (!canProceedWithBooking()) {
+      // Save intended booking info using reusable function
+      const bookingData = {
         doctorId: id,
         doctorName: doctor?.name,
         selectedDate,
         selectedTime: time,
-      }));
+        selectedEndTime: endTime,
+        redirectTo: '/payment'
+      };
+      savePendingBooking(bookingData);
+      
       // Redirect to login
       navigate('/login');
       return;
     }
 
-    // If logged in, proceed to payment/confirmation
-    navigate("/success", {
+    // If authenticated, proceed directly to payment
+    const user = tokenManager.getUser();
+    const bookingData = createBookingData(
+      id,
+      user.id || user._id,
+      selectedDate,
+      time,
+      endTime
+    );
+
+    navigate("/payment", {
       state: {
-        doctorId: id,
+        ...bookingData,
         doctorName: doctor?.name,
-        selectedDate,
-        selectedTime: time,
+        patientId: user.id || user._id
       },
     });
   };
@@ -658,7 +675,7 @@ const DoctorDetails = () => {
                           {availableSlots.map((slot, index) => (
                             <button
                               key={index}
-                              onClick={() => handleTimeSelect(slot.start)}
+                              onClick={() => handleTimeSelect(slot.start, slot.end)}
                               className={`w-full text-center p-3 rounded-lg border transition-colors ${
                                 selectedTime === slot.start
                                   ? "bg-blue-600 text-white border-blue-600"

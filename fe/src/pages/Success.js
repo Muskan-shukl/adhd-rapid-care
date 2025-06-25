@@ -1,19 +1,146 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { 
+  bookingAPI,
+  canProceedWithBooking,
+  validateBookingData,
+  handleAPIError,
+  processPaymentSuccess
+} from '../services/api';
+import { tokenManager } from '../services/tokenManager';
 
 const SuccessPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [bookingData, setBookingData] = useState(null);
+  const [sessionData, setSessionData] = useState(null);
+
+  const sessionId = searchParams.get('session_id');
+  const bookingParam = searchParams.get('booking');
+
+  useEffect(() => {
+    const doProcessPaymentSuccess = async () => {
+      try {
+        if (!canProceedWithBooking()) {
+          setError('Authentication required. Please log in.');
+          setLoading(false);
+          return;
+        }
+        if (!bookingParam) {
+          setError('Booking information not found.');
+          setLoading(false);
+          return;
+        }
+        const booking = JSON.parse(decodeURIComponent(bookingParam));
+        setBookingData(booking);
+        const bookingResponse = await processPaymentSuccess(booking, navigate);
+        console.log('Booking API response:', bookingResponse);
+        if (!bookingResponse || !bookingResponse.session) {
+          setError(
+            bookingResponse && bookingResponse.message
+              ? bookingResponse.message
+              : 'Booking failed. Please try again or contact support.'
+          );
+          setLoading(false);
+          return;
+        }
+        setSessionData(bookingResponse.session);
+        setLoading(false);
+      } catch (err) {
+        console.error('Error processing payment success:', err);
+        setError(handleAPIError(err, 'Failed to complete booking. Please contact support.'));
+        setLoading(false);
+      }
+    };
+    doProcessPaymentSuccess();
+  }, [sessionId, bookingParam, navigate]);
+
+  const generateGoogleCalendarLink = () => {
+    if (!bookingData || !sessionData) return '#';
+
+    const title = encodeURIComponent(`Session with ${bookingData.doctorName}`);
+    const location = encodeURIComponent("Zoom Meeting");
+    const details = encodeURIComponent("Please complete the assessment before your session.");
+
+    // Convert date and time to ISO format
+    const dateTime = new Date(`${bookingData.date}T${bookingData.startTime}`);
+    const endDateTime = new Date(`${bookingData.date}T${bookingData.endTime}`);
+    
+    const start = dateTime.toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
+    const end = endDateTime.toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
+
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&location=${location}&sf=true&output=xml`;
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Processing your booking...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center max-w-md mx-auto px-4">
+          <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Booking Error</h2>
+          <p className="text-gray-600 mb-6">{error}</p>
+          <button
+            onClick={() => navigate('/doctors')}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!bookingData || !sessionData) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">Invalid booking data</p>
+          <button
+            onClick={() => navigate('/doctors')}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const appointmentDetails = {
     doctor: {
-      name: 'Dr. Lisa Morgan',
+      name: bookingData.doctorName,
       specialization: 'Psychiatrist, MBBS, MD',
       image: 'https://i.pravatar.cc/150?img=1',
     },
-    date: 'Wednesday, July 17th, 2025',
-    time: '10:30 AM – 11:00 AM',
+    date: new Date(bookingData.date).toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    }),
+    time: `${bookingData.startTime} – ${bookingData.endTime}`,
     location: 'Online Session (Zoom)',
-    duration: '30 minutes',
+    duration: sessionData.duration
+      ? `${sessionData.duration} minutes`
+      : 'N/A',
+    sessionId: sessionData._id
   };
 
   const importantInfo = [
@@ -21,17 +148,6 @@ const SuccessPage = () => {
     'Please complete your assessment beforehand',
     'Need help? Contact support at support@adhdrapidcare.com',
   ];
-
-  const generateGoogleCalendarLink = () => {
-    const title = encodeURIComponent("Session with Dr. Lisa Morgan");
-    const location = encodeURIComponent("Zoom Meeting");
-    const details = encodeURIComponent("Please complete the assessment before your session.");
-
-    const start = new Date("2025-07-17T10:30:00").toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
-    const end = new Date("2025-07-17T11:00:00").toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
-
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&location=${location}&sf=true&output=xml`;
-  };
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 font-sans">
@@ -44,8 +160,8 @@ const SuccessPage = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-2xl font-semibold text-blue-600 mb-1">Appointment Confirmed!</h2>
-            <p className="text-gray-500 text-sm">Your session has been successfully booked</p>
+            <h2 className="text-2xl font-semibold text-blue-600 mb-1">Payment Successful!</h2>
+            <p className="text-gray-500 text-sm">Your session has been booked and confirmed</p>
           </div>
 
           {/* Appointment Card */}
@@ -88,7 +204,7 @@ const SuccessPage = () => {
               </button>
 
               <button
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/dashboard')}
                 className="inline-flex items-center justify-center px-4 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-all"
               >
                 Go to Dashboard

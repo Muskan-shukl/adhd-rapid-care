@@ -2,6 +2,10 @@
 import axiosInstance from './axiosInstance';
 import { tokenManager } from './tokenManager'; 
 
+// ============================================================================
+// AUTHENTICATION & NAVIGATION HELPERS
+// ============================================================================
+
 export const handleAuthSuccess = (response, navigate) => {
   tokenManager.setTokens(response.access_token, response.refresh_token);
 
@@ -34,8 +38,37 @@ export const handleLogout = async () => {
   await authAPI.logout();
 };
 
+// ============================================================================
+// BOOKING FLOW UTILITIES
+// ============================================================================
 
-// Auth APIs
+// Save pending booking data for later use
+export const savePendingBooking = (bookingData) => {
+  sessionStorage.setItem('pendingBooking', JSON.stringify(bookingData));
+};
+
+// Get pending booking data
+export const getPendingBooking = () => {
+  const pending = sessionStorage.getItem('pendingBooking');
+  return pending ? JSON.parse(pending) : null;
+};
+
+// Clear pending booking data
+export const clearPendingBooking = () => {
+  sessionStorage.removeItem('pendingBooking');
+};
+
+// Check if user can proceed with booking
+export const canProceedWithBooking = () => {
+  const isAuthenticated = tokenManager.isAuthenticated();
+  const user = tokenManager.getUser();
+  return isAuthenticated && user;
+};
+
+// ============================================================================
+// AUTH APIs
+// ============================================================================
+
 export const authAPI = {
   register: async (name, email, password, role = 'patient', timezone = 'UTC', profileImage, ) => {
     const res = await axiosInstance.post('/users/signup', { name, email, password, role, timezone, profileImage, });
@@ -84,8 +117,6 @@ export const authAPI = {
     return res.data;
   },
 
-
-
   forgotPassword: async (email) => {
     const res = await axiosInstance.post('/users/forgot-password', { email });
     return res.data;
@@ -102,7 +133,10 @@ export const authAPI = {
   },
 };
 
-// User Management APIs (for regular users)
+// ============================================================================
+// USER MANAGEMENT APIs
+// ============================================================================
+
 export const userAPI = {
   getAllUsers: async (page = 1, limit = 10) => {
     const res = await axiosInstance.get(`/users?page=${page}&limit=${limit}`);
@@ -137,6 +171,7 @@ export const userAPI = {
     const res = await axiosInstance.get(`/users/doctors?page=${page}&limit=${limit}`);
     return res.data;
   },
+  
   // Get individual doctor details by ID
   getDoctorById: async (id) => {
     const res = await axiosInstance.get(`/users/doctors/${id}`);
@@ -144,7 +179,10 @@ export const userAPI = {
   },
 };
 
-// Admin APIs (for admin operations - now uses user endpoints since admin is in user table)
+// ============================================================================
+// ADMIN APIs
+// ============================================================================
+
 export const adminAPI = {
   getAllUsers: async (page = 1, limit = 10) => {
     const res = await axiosInstance.get(`/users?page=${page}&limit=${limit}`);
@@ -181,26 +219,18 @@ export const adminAPI = {
   },
 };
 
-// Patient APIs
+// ============================================================================
+// PATIENT APIs
+// ============================================================================
+
 export const patientAPI = {
   createProfile: (profileData) => axiosInstance.post('/patients/profile', profileData).then(res => res.data),
-
 };
 
+// ============================================================================
+// AVAILABILITY APIs
+// ============================================================================
 
-export const paymentAPI = {
-  createCheckoutSession: async ({ type, patientId, successUrl, cancelUrl }) => {
-    const res = await axiosInstance.post('/payments/create-checkout-session', {
-      type,
-      patientId,
-      successUrl,
-      cancelUrl
-    });
-    return res.data;
-  },
-};
-
-// Availability APIs
 export const availabilityAPI = {
   getAvailableSlots: async (doctorId, date) => {
     const res = await axiosInstance.get(
@@ -210,9 +240,127 @@ export const availabilityAPI = {
   },
 };
 
+// ============================================================================
+// BOOKING APIs
+// ============================================================================
+
+export const bookingAPI = {
+  // Book a slot (create a session)
+  bookSlot: async (bookingData) => {
+    const res = await axiosInstance.post('/availability/book', bookingData);
+    return res.data;
+  },
+};
+
+// ============================================================================
+// PAYMENT APIs
+// ============================================================================
+
+export const paymentAPI = {
+  createCheckoutSession: async ({ type, patientId, successUrl, cancelUrl, bookingData }) => {
+    const res = await axiosInstance.post('/payments/create-checkout-session', {
+      type,
+      patientId,
+      successUrl,
+      cancelUrl,
+      bookingData
+    });
+    return res.data;
+  },
+};
+
+// ============================================================================
+// SESSION APIs
+// ============================================================================
+
 export const sessionAPI = {
   getAdminSessions: async () => {
     const res = await axiosInstance.get("/admin/sessions");
     return res.data;
   },
+};
+
+// ============================================================================
+// UTILITY FUNCTIONS
+// ============================================================================
+
+// Create booking data object
+export const createBookingData = (doctorId, patientId, date, startTime, endTime) => {
+  return {
+    doctorId,
+    patientId,
+    date: typeof date === 'string' ? date : date.format('YYYY-MM-DD'),
+    startTime,
+    endTime,
+  };
+};
+
+// Handle API errors consistently
+export const handleAPIError = (error, defaultMessage = 'An error occurred') => {
+  console.error('API Error:', error);
+  
+  if (error.response?.data?.message) {
+    return error.response.data.message;
+  }
+  
+  if (error.message) {
+    return error.message;
+  }
+  
+  return defaultMessage;
+};
+
+// ============================================================================
+// COMPOSITE FUNCTIONS (High-level operations)
+// ============================================================================
+
+// Complete booking flow
+export const completeBookingFlow = async (bookingData, paymentType, navigate) => {
+  try {
+    // Get current user
+    const user = tokenManager.getUser();
+    if (!user) {
+      throw new Error('User not authenticated');
+    }
+    
+    // Create checkout session
+    const checkoutResponse = await paymentAPI.createCheckoutSession({
+      type: paymentType,
+      patientId: user.id || user._id,
+      bookingData,
+      successUrl: `${window.location.origin}/payment/success?session_id={CHECKOUT_SESSION_ID}&booking=${encodeURIComponent(JSON.stringify(bookingData))}`,
+      cancelUrl: `${window.location.origin}/payment/cancel`
+    });
+    
+    // Redirect to Stripe checkout
+    window.location.href = checkoutResponse.url;
+    
+  } catch (error) {
+    throw new Error(handleAPIError(error, 'Failed to initiate booking'));
+  }
+};
+
+// Process payment success and book session
+export const processPaymentSuccess = async (bookingData, navigate) => {
+  try {
+    // Get current user
+    const user = tokenManager.getUser();
+    if (!user) {
+      throw new Error('User not authenticated');
+    }
+    
+    // Book the session
+    const bookingResponse = await bookingAPI.bookSlot({
+      doctorId: bookingData.doctorId,
+      patientId: user.id || user._id,
+      date: bookingData.date,
+      startTime: bookingData.startTime,
+      endTime: bookingData.endTime,
+    });
+    
+    return bookingResponse;
+    
+  } catch (error) {
+    throw new Error(handleAPIError(error, 'Failed to complete booking'));
+  }
 };
