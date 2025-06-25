@@ -34,10 +34,7 @@ app.use(express.static(path.join(__dirname, '../fe/build')));
 // Serve uploaded images from public/images directory
 app.use('/images', express.static(path.join(__dirname, '../fe/public/images')));
 
-// Handle React routing - serve index.html for any non-API routes
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../fe/build/index.html'));
-});
+
 
 // Error handler
 app.use(errorHandler);
