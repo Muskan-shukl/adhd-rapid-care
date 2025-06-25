@@ -17,9 +17,24 @@ const {
     checkEmailExists,
     testEmail,
     googleAuth,
+    updateUserProfile,
   
 } = require("../controllers/userController");
 const { protect, authorize } = require("../middlewares/authMiddleware");
+const multer = require('multer');
+const path = require('path');
+
+// Multer storage config for profile images
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, path.join(__dirname, '../../fe/public/images'));
+    },
+    filename: function (req, file, cb) {
+        const ext = path.extname(file.originalname);
+        cb(null, `profile_${req.params.id}_${Date.now()}${ext}`);
+    }
+});
+const upload = multer({ storage });
 
 // Public authentication routes (no protection needed)
 router.post("/signup", registerUser);
@@ -48,5 +63,6 @@ router.get("/", protect, getAllUsers);
 router.get("/filter", protect, filterUsers);
 router.get("/role/:role", protect, getUsersByRole);
 router.get("/:id", protect, getUserById); // Users can view their own profile
+router.put("/:id", protect, upload.single('profileImage'), updateUserProfile);
 
 module.exports = router;

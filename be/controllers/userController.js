@@ -1090,5 +1090,71 @@ exports.googleAuth = async (req, res) => {
     }
 };
 
+// Update user profile (name, email, timezone, profileImage) for doctor, nurse, or patient
+exports.updateUserProfile = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const name = req.body.name;
+        const email = req.body.email;
+        const timezone = req.body.timezone;
+        let profileImage = req.body.profileImage;
+        if (req.file) {
+            profileImage = `/images/${req.file.filename}`;
+        }
+
+        if (req.user._id.toString() !== id) {
+            return res.status(403).json({ message: "Unauthorized" });
+        }
+
+        const user = await User.findById(id);
+        if (!user || !['psychiatrist', 'nurse', 'patient'].includes(user.role)) {
+            return res.status(404).json({ message: "User not found or not allowed" });
+        }
+
+        user.name = name || user.name;
+        user.email = email || user.email;
+        user.timezone = timezone || user.timezone;
+        user.profileImage = profileImage || user.profileImage;
+
+        await user.save();
+
+        res.json({
+            message: "Profile updated successfully",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                timezone: user.timezone,
+                profileImage: user.profileImage,
+                role: user.role
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Upload profile image for doctor, nurse, or patient
+exports.uploadProfileImage = async (req, res) => {
+    try {
+        const { id } = req.params;
+        // Only allow user to upload their own image
+        if (req.user._id.toString() !== id) {
+            return res.status(403).json({ message: "Unauthorized" });
+        }
+        if (!req.file) {
+            return res.status(400).json({ message: "No file uploaded" });
+        }
+        // The file is saved in fe/public/images
+        const imageUrl = `/images/${req.file.filename}`;
+        res.json({
+            message: "Image uploaded successfully",
+            imageUrl
+        });
+    } catch (error) {
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
 
 
