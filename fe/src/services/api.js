@@ -425,6 +425,11 @@ export const doctorAPI = {
     return res.data;
   },
 
+  getDashboardMetrics: async (doctorId) => {
+    const res = await axiosInstance.get(`/doctor/${doctorId}/dashboard-metrics`);
+    return res.data;
+  },
+ 
   // Get assessments for a specific doctor
   getAssessmentsByDoctorId: async (doctorId, filters = {}) => {
     const queryParams = new URLSearchParams();
@@ -452,6 +457,12 @@ export const doctorAPI = {
 
     const url = `/doctor/${doctorId}/prescriptions?${queryParams.toString()}`;
     const res = await axiosInstance.get(url);
+    return res.data;
+  },
+
+  // Get today's sessions for a specific doctor
+  getTodaySessionsByDoctorId: async (doctorId) => {
+    const res = await axiosInstance.get(`/doctor/${doctorId}/today-sessions`);
     return res.data;
   },
 };

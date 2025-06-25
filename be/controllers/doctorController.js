@@ -252,4 +252,91 @@ exports.createPrescription = async (req, res) => {
       error: error.message
     });
   }
+};
+
+// Get dashboard metrics for a doctor
+exports.getDashboardMetrics = async (req, res) => {
+  try {
+    const doctorId = req.params.doctorId;
+    const today = new Date().toISOString().slice(0, 10); // 'YYYY-MM-DD'
+
+    // 1. Sessions Today
+    const sessionsToday = await Session.countDocuments({
+      doctorId,
+      date: today
+    });
+
+    // 2. Pending Response (pending assessments)
+    const patientIds = await PatientProfile.find({ assignedPsychiatrist: doctorId }).distinct('_id');
+    const pendingResponse = await Assessment.countDocuments({
+      patient: { $in: patientIds },
+      reviewedAt: null
+    });
+
+    // 3. Average Session Length (in minutes)
+    const sessions = await Session.find({ doctorId });
+    const avgSessionLength = sessions.length
+      ? Math.round(sessions.reduce((sum, s) => sum + (s.duration || 0), 0) / sessions.length)
+      : 0;
+
+    // 4. Active Patients
+    const activePatients = await PatientProfile.countDocuments({
+      assignedPsychiatrist: doctorId,
+      status: 'active'
+    });
+
+    res.json({
+      sessionsToday,
+      pendingResponse,
+      avgSessionLength,
+      activePatients
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch dashboard metrics' });
+  }
+};
+
+// Get today's sessions for a doctor
+exports.getTodaySessionsByDoctorId = async (req, res) => {
+  try {
+    const { doctorId } = req.params;
+    const today = new Date().toISOString().slice(0, 10); // 'YYYY-MM-DD'
+
+    // Get today's sessions
+    const todaySessions = await Session.find({
+      doctorId: doctorId,
+      date: today
+    })
+    .populate('patientId', 'name email profileImage')
+    .sort({ startTime: 1 });
+
+    // Format sessions for frontend
+    const formattedSessions = todaySessions.map(session => ({
+      id: session._id,
+      patient: {
+        id: session.patientId._id,
+        name: session.patientId.name,
+        email: session.patientId.email,
+        profileImage: session.patientId.profileImage
+      },
+      date: session.date,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      status: session.status,
+      duration: session.duration,
+      type: session.type || 'consultation'
+    }));
+
+    res.json({
+      success: true,
+      data: formattedSessions
+    });
+  } catch (error) {
+    console.error('Get today sessions error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to get today sessions',
+      error: error.message
+    });
+  }
 }; 

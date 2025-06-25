@@ -2,7 +2,7 @@ import React, { useState ,useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from './Layout';
 
-import { userAPI } from '../../services/api';
+import { userAPI, doctorAPI, sessionAPI } from '../../services/api';
 
 
 const PsychiatristDashboard = () => {
@@ -10,14 +10,16 @@ const PsychiatristDashboard = () => {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 const [doctorName, setDoctorName] = useState('');
   const [loadingProfile, setLoadingProfile] = useState(true);
+  const [dashboardMetrics, setDashboardMetrics] = useState({
+    sessionsToday: 0,
+    pendingResponse: 0,
+    avgSessionLength: 0,
+    activePatients: 0,
+  });
+  const [loadingMetrics, setLoadingMetrics] = useState(true);
+  const [todaySchedule, setTodaySchedule] = useState([]);
+  const [loadingSchedule, setLoadingSchedule] = useState(true);
   // Mock data
-  const todaySchedule = [
-    { id: 1, time: '09:00', patient: 'Sarah Wilson', type: 'Initial Assessment', status: 'scheduled', duration: '45 mins' },
-    { id: 2, time: '10:30', patient: 'Michael Brown', type: 'Follow-up', status: 'completed', duration: '30 mins' },
-    { id: 3, time: '14:00', patient: 'Diana Smith', type: 'Therapy Session', status: 'in-progress', duration: '60 mins' },
-    { id: 4, time: '15:30', patient: 'Robert Johnson', type: 'Medication Review', status: 'scheduled', duration: '30 mins' },
-  ];
-
   const urgentCases = [
     { id: 1, patient: 'John Carter', issue: 'Severe Anxiety', priority: 'high', time: '2 hours ago' },
     { id: 2, patient: 'Emma Davis', issue: 'Medication Side Effects', priority: 'medium', time: '4 hours ago' },
@@ -72,6 +74,29 @@ useEffect(() => {
       } else {
         setLoginDate(user.loginDate);
       }
+      // Fetch metrics
+      doctorAPI.getDashboardMetrics(user.id || user._id)
+        .then(data => {
+          setDashboardMetrics(data);
+          setLoadingMetrics(false);
+        })
+        .catch(() => setLoadingMetrics(false));
+      // Fetch today's schedule
+      doctorAPI.getTodaySessionsByDoctorId(user.id || user._id)
+        .then(data => {
+          // Map/transform if needed
+          const mapped = (data.data || []).map(session => ({
+            id: session.id,
+            time: session.startTime ? session.startTime.slice(0,5) : '',
+            patient: session.patient?.name || 'Unknown',
+            type: session.type || 'Session',
+            status: session.status || 'scheduled',
+            duration: session.duration ? `${session.duration} mins` : '',
+          }));
+          setTodaySchedule(mapped);
+          setLoadingSchedule(false);
+        })
+        .catch(() => setLoadingSchedule(false));
     } catch (err) {
       console.error('Failed to parse user from localStorage:', err);
     }
@@ -101,7 +126,7 @@ useEffect(() => {
   </div>
 
   {/* Metric Value */}
-  <p className="text-2xl font-bold text-gray-900">6</p>
+  <p className="text-2xl font-bold text-gray-900">{loadingMetrics ? '--' : dashboardMetrics.sessionsToday}</p>
 
   {/* Label and Status Row */}
   <div className="flex items-center justify-between mt-1">
@@ -121,7 +146,7 @@ useEffect(() => {
   </div>
 
   {/* Metric Value */}
-  <p className="text-2xl font-bold text-gray-900">22</p>
+  <p className="text-2xl font-bold text-gray-900">{loadingMetrics ? '--' : dashboardMetrics.pendingResponse}</p>
 
   {/* Label and Status Row */}
   <div className="flex items-center justify-between mt-1">
@@ -143,7 +168,7 @@ useEffect(() => {
 
   {/* Metric Value */}
   <p className="text-2xl font-bold text-gray-900">
-    28 <span className="text-sm font-normal text-gray-600">mins</span>
+              {loadingMetrics ? '--' : dashboardMetrics.avgSessionLength} <span className="text-sm font-normal text-gray-600">mins</span>
   </p>
 
   {/* Label and Status Row */}
@@ -165,7 +190,7 @@ useEffect(() => {
   </div>
 
   {/* Metric Value */}
-  <p className="text-2xl font-bold text-gray-900">34</p>
+  <p className="text-2xl font-bold text-gray-900">{loadingMetrics ? '--' : dashboardMetrics.activePatients}</p>
 
   {/* Label and Status Row */}
   <div className="flex items-center justify-between mt-1">
@@ -187,7 +212,11 @@ useEffect(() => {
             </div>
             
             <div className="space-y-3">
-              {todaySchedule.map((appointment) => (
+              {loadingSchedule ? (
+                <div className="text-center text-gray-400 py-8">Loading schedule...</div>
+              ) : todaySchedule.length === 0 ? (
+                <div className="text-center text-gray-400 py-8">No sessions scheduled for today.</div>
+              ) : todaySchedule.map((appointment) => (
                 <div key={appointment.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                   <div className="flex items-center space-x-4">
                     <div className="text-center min-w-[60px]">
