@@ -90,28 +90,7 @@ const Payment = () => {
           <p className="text-gray-600">Choose your consultation type and complete payment</p>
         </div>
 
-        {/* Booking Summary */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Booking Summary</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-            <div>
-              <span className="text-gray-500">Doctor:</span>
-              <span className="ml-2 font-medium">{booking.doctorName}</span>
-            </div>
-            <div>
-              <span className="text-gray-500">Date:</span>
-              <span className="ml-2 font-medium">{booking.date}</span>
-            </div>
-            <div>
-              <span className="text-gray-500">Time:</span>
-              <span className="ml-2 font-medium">{booking.startTime} - {booking.endTime}</span>
-            </div>
-            <div>
-              <span className="text-gray-500">Patient:</span>
-              <span className="ml-2 font-medium">{user.name}</span>
-            </div>
-          </div>
-        </div>
+        
 
         {/* Payment Plans */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
