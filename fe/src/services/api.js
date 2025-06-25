@@ -9,6 +9,15 @@ export const handleAuthSuccess = (response, navigate) => {
   const userWithRole = { ...user, role: user.role || 'admin' };
   tokenManager.setUser(userWithRole);
   
+  // Check for pending booking after login
+  const pendingBooking = sessionStorage.getItem('pendingBooking');
+  if (pendingBooking) {
+    const bookingData = JSON.parse(pendingBooking);
+    sessionStorage.removeItem('pendingBooking');
+    navigate('/payment', { state: bookingData });
+    return;
+  }
+
   if (userWithRole.role === 'admin') {
     navigate('/admin/dashboard');
   } else if (userWithRole.role === 'psychiatrist') {
@@ -28,7 +37,7 @@ export const handleLogout = async () => {
 
 // Auth APIs
 export const authAPI = {
-  register: async (name, email, password, role = 'patient', timezone = 'UTC', profileImage,) => {
+  register: async (name, email, password, role = 'patient', timezone = 'UTC', profileImage, ) => {
     const res = await axiosInstance.post('/users/signup', { name, email, password, role, timezone, profileImage, });
     return res.data;
   },

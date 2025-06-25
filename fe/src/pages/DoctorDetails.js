@@ -173,8 +173,23 @@ const DoctorDetails = () => {
   };
 
   const handleTimeSelect = (time) => {
-    setSelectedTime(time);
-    // Navigate to booking confirmation or payment page
+    // Check login status (adjust this logic if you use a different auth method)
+    const isLoggedIn = !!localStorage.getItem('token');
+
+    if (!isLoggedIn) {
+      // Save intended booking info
+      sessionStorage.setItem('pendingBooking', JSON.stringify({
+        doctorId: id,
+        doctorName: doctor?.name,
+        selectedDate,
+        selectedTime: time,
+      }));
+      // Redirect to login
+      navigate('/login');
+      return;
+    }
+
+    // If logged in, proceed to payment/confirmation
     navigate("/success", {
       state: {
         doctorId: id,
