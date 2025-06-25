@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require("cors");
+const path = require('path');
 const userRoutes = require("./routes/userRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const patientRoutes = require('./routes/patientRoutes');
@@ -26,6 +27,17 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/admin/sessions", sessionRoutes);
 app.use("/api/assessment", assessment)
 app.use('/api/doctor', doctorRoutes);
+
+// Serve static files from React build directory
+app.use(express.static(path.join(__dirname, '../fe/build')));
+
+// Serve uploaded images from public/images directory
+app.use('/images', express.static(path.join(__dirname, '../fe/public/images')));
+
+// Handle React routing - serve index.html for any non-API routes
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../fe/build/index.html'));
+});
 
 // Error handler
 app.use(errorHandler);
