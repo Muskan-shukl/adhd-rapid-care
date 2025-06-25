@@ -4,7 +4,8 @@ const {
     getSessions, 
     getSessionById, 
     getSessionOverview,
-    getTodaySchedule
+    getTodaySchedule,
+    updateSessionStatus
 } = require('../controllers/sessionController');
 const { protect } = require('../middlewares/authMiddleware');
 
@@ -13,5 +14,6 @@ router.get('/overview', protect, getSessionOverview);
 router.get('/today', protect, getTodaySchedule);
 router.get('/', protect, getSessions);
 router.get('/:id', protect, getSessionById);
+router.patch('/:id/status', protect, updateSessionStatus);
 
 module.exports = router; 

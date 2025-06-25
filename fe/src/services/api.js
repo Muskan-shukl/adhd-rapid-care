@@ -274,8 +274,50 @@ export const paymentAPI = {
 // ============================================================================
 
 export const sessionAPI = {
-  getAdminSessions: async () => {
-    const res = await axiosInstance.get("/admin/sessions");
+  getAdminSessions: async (page = 1, limit = 10) => {
+    const res = await axiosInstance.get(`/admin/sessions?page=${page}&limit=${limit}`);
+    return res.data;
+  },
+
+  filterSessions: async (filters = {}) => {
+    const queryParams = new URLSearchParams();
+
+    // Map frontend filter names to backend expected parameter names
+    if (filters.patient) queryParams.append('patientName', filters.patient);
+    if (filters.status) queryParams.append('status', filters.status);
+    if (filters.type) queryParams.append('type', filters.type);
+    if (filters.doctor) queryParams.append('doctorName', filters.doctor);
+    if (filters.startDate) queryParams.append('dateFrom', filters.startDate);
+    if (filters.endDate) queryParams.append('dateTo', filters.endDate);
+
+    const url = `/admin/sessions?${queryParams.toString()}`;
+ 
+
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
+
+  // Get session statistics for overview
+  getSessionStats: async () => {
+    const res = await axiosInstance.get("/admin/sessions/overview");
+    return res.data;
+  },
+
+  // Get today's schedule
+  getTodaySchedule: async () => {
+    const res = await axiosInstance.get("/admin/sessions/today");
+    return res.data;
+  },
+
+  // Update session status
+  updateSessionStatus: async (sessionId, status) => {
+    const res = await axiosInstance.patch(`/admin/sessions/${sessionId}/status`, { status });
+    return res.data;
+  },
+
+  // Get session by ID
+  getSessionById: async (sessionId) => {
+    const res = await axiosInstance.get(`/admin/sessions/${sessionId}`);
     return res.data;
   },
 };
@@ -363,4 +405,53 @@ export const processPaymentSuccess = async (bookingData, navigate) => {
   } catch (error) {
     throw new Error(handleAPIError(error, 'Failed to complete booking'));
   }
+};
+
+// Doctor APIs
+export const doctorAPI = {
+  // Get patients for a specific doctor
+  getPatientsForDoctor: async (doctorId, filters = {}) => {
+    const queryParams = new URLSearchParams();
+    
+    // Add filter parameters
+    Object.keys(filters).forEach(key => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+        queryParams.append(key, filters[key]);
+      }
+    });
+
+    const url = `/doctor/patient/${doctorId}?${queryParams.toString()}`;
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
+
+  // Get assessments for a specific doctor
+  getAssessmentsByDoctorId: async (doctorId, filters = {}) => {
+    const queryParams = new URLSearchParams();
+    
+    Object.keys(filters).forEach(key => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+        queryParams.append(key, filters[key]);
+      }
+    });
+
+    const url = `/doctor/${doctorId}/assessments?${queryParams.toString()}`;
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
+
+  // Get prescriptions for a specific doctor
+  getPrescriptionsByDoctorId: async (doctorId, filters = {}) => {
+    const queryParams = new URLSearchParams();
+    
+    Object.keys(filters).forEach(key => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+        queryParams.append(key, filters[key]);
+      }
+    });
+
+    const url = `/doctor/${doctorId}/prescriptions?${queryParams.toString()}`;
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
 };

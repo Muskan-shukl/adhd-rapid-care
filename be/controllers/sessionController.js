@@ -18,6 +18,9 @@ exports.getSessions = async (req, res) => {
             sortOrder = 'desc'
         } = req.query;
 
+        console.log('Received query parameters:', req.query); // Debug log
+        console.log('Date parameters:', { dateFrom, dateTo, date }); // Debug log
+
         const skip = (parseInt(page) - 1) * parseInt(limit);
         const sort = { [sortBy]: sortOrder === 'desc' ? -1 : 1 };
 
@@ -32,8 +35,10 @@ exports.getSessions = async (req, res) => {
             matchStage.date = {};
             if (dateFrom) matchStage.date.$gte = dateFrom;
             if (dateTo) matchStage.date.$lte = dateTo;
+            console.log('Date filter applied:', matchStage.date); // Debug log
         } else if (date) {
             matchStage.date = date; // exact match if no range
+            console.log('Single date filter applied:', matchStage.date); // Debug log
         }
         pipeline.push({ $match: matchStage });
 
@@ -257,17 +262,24 @@ exports.getTodaySchedule = async (req, res) => {
         const mm = String(today.getMonth() + 1).padStart(2, '0');
         const dd = String(today.getDate()).padStart(2, '0');
         const todayStr = `${yyyy}-${mm}-${dd}`;
+        
+        console.log('Looking for sessions on date:', todayStr); // Debug log
 
         const sessions = await Session.find({ date: todayStr })
             .populate('doctorId', 'name')
             .populate('patientId', 'name')
             .sort({ startTime: 1 });
+            
+        console.log('Found sessions:', sessions.length); // Debug log
+        console.log('Sessions:', sessions); // Debug log
 
         const result = sessions.map(session => ({
             patientName: session.patientId.name,
             doctorName: session.doctorId.name,
             startTime: session.startTime
         }));
+        
+        console.log('Formatted result:', result); // Debug log
 
         res.json({
             success: true,
@@ -278,6 +290,77 @@ exports.getTodaySchedule = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Failed to retrieve today schedule',
+            error: error.message
+        });
+    }
+};
+
+// Update session status
+exports.updateSessionStatus = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
+
+        // Validate status
+        const validStatuses = ['scheduled', 'in_progress', 'completed', 'cancelled'];
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid status. Must be one of: scheduled, in_progress, completed, cancelled'
+            });
+        }
+
+        const session = await Session.findByIdAndUpdate(
+            id,
+            { status },
+            { new: true }
+        ).populate('doctorId', 'name email role profileImage')
+         .populate('patientId', 'name email role profileImage');
+
+        if (!session) {
+            return res.status(404).json({
+                success: false,
+                message: 'Session not found'
+            });
+        }
+
+        const formattedSession = {
+            id: session._id,
+            doctor: {
+                id: session.doctorId._id,
+                name: session.doctorId.name,
+                email: session.doctorId.email,
+                role: session.doctorId.role,
+                profileImage: session.doctorId.profileImage
+            },
+            patient: {
+                id: session.patientId._id,
+                name: session.patientId.name,
+                email: session.patientId.email,
+                role: session.patientId.role,
+                profileImage: session.patientId.profileImage
+            },
+            date: session.date,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            status: session.status,
+            duration: session.duration,
+            type: session.type || 'consultation',
+            createdAt: session.createdAt,
+            updatedAt: session.updatedAt
+        };
+
+        res.json({
+            success: true,
+            message: 'Session status updated successfully',
+            data: formattedSession
+        });
+
+    } catch (error) {
+        console.error('Update session status error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to update session status',
             error: error.message
         });
     }

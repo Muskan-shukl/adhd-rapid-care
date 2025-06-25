@@ -47,6 +47,45 @@ const Session = () => {
   const [loadingSessions, setLoadingSessions] = useState(true);
   const [dateRange, setDateRange] = useState([null, null]);
   const [startDate, endDate] = dateRange;
+  const [searchText, setSearchText] = useState("");
+  const [status, setStatus] = useState("");
+  const [sessionType, setSessionType] = useState("");
+  const [pagination, setPagination] = useState({
+      currentPage: 1,
+      totalPages: 1,
+      totalSessions: 0,
+      hasNextPage: false,
+      hasPrevPage: false
+    });
+  
+  
+  // New state for statistics and today's schedule
+  const [sessionStats, setSessionStats] = useState({
+    ongoing: 0,
+    pending: 0,
+    cancelled: 0,
+    completed: 0
+  });
+  const [todaySchedule, setTodaySchedule] = useState([]);
+  const [loadingStats, setLoadingStats] = useState(true);
+  const [loadingTodaySchedule, setLoadingTodaySchedule] = useState(true);
+  
+  // State for dropdown menu
+  const [openDropdown, setOpenDropdown] = useState(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (openDropdown && !event.target.closest('.dropdown-container')) {
+        setOpenDropdown(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [openDropdown]);
 
   useEffect(() => {
     const fetchDoctors = async () => {
@@ -68,7 +107,19 @@ const Session = () => {
       try {
         setLoadingSessions(true);
         const response = await sessionAPI.getAdminSessions();
-        if (response.success) setSessions(response.data.sessions);
+        if (response.success) {
+          setSessions(response.data.sessions);
+          // Update pagination state from response
+          if (response.data.pagination) {
+            setPagination({
+              currentPage: response.data.pagination.currentPage || 1,
+              totalPages: response.data.pagination.totalPages || 1,
+              totalSessions: response.data.pagination.totalSessions || 0,
+              hasNextPage: response.data.pagination.hasNextPage || false,
+              hasPrevPage: response.data.pagination.hasPrevPage || false
+            });
+          }
+        }
       } catch (error) {
         console.error("Error fetching sessions:", error);
       } finally {
@@ -78,20 +129,370 @@ const Session = () => {
     fetchSessions();
   }, []);
 
-  const inboxItems = [
-    {
-      time: "3:30 PM",
-      name: "Sarah Johnson",
-      provider: "Dr. Michael Chen",
-      image: "/images/Akriti Mehta.png",
-    },
-    {
-      time: "4:00 PM",
-      name: "Robert Williams",
-      provider: "Dr. Emily Parker",
-      image: "/images/Akriti Mehta.png",
-    },
-  ];
+  // Fetch session statistics
+  useEffect(() => {
+    const fetchSessionStats = async () => {
+      try {
+        setLoadingStats(true);
+        console.log('Fetching session stats...'); // Debug log
+        const response = await sessionAPI.getSessionStats();
+        console.log('Session stats response:', response); // Debug log
+        if (response.success) {
+          // Map backend status names to frontend expected names
+          const mappedStats = {
+            ongoing: response.data.in_progress || 0,
+            pending: response.data.scheduled || 0,
+            cancelled: response.data.cancelled || 0,
+            completed: response.data.completed || 0 // Map completed sessions
+          };
+          console.log('Mapped stats:', mappedStats); // Debug log
+          setSessionStats(mappedStats);
+        } else {
+          console.log('Response not successful:', response);
+        }
+      } catch (error) {
+        console.error("Error fetching session stats:", error);
+        console.error("Error details:", error.response?.data || error.message);
+        console.error("Error status:", error.response?.status);
+      } finally {
+        setLoadingStats(false);
+      }
+    };
+    fetchSessionStats();
+  }, []);
+
+  // Fetch today's schedule
+  useEffect(() => {
+    const fetchTodaySchedule = async () => {
+      try {
+        setLoadingTodaySchedule(true);
+        console.log('Fetching today schedule...'); // Debug log
+        
+        // Test the API call
+        const response = await sessionAPI.getTodaySchedule();
+        console.log('Today schedule response:', response); // Debug log
+        
+        if (response.success && response.data) {
+          console.log('Raw data from API:', response.data); // Debug log
+          
+          // Check if data is an array
+          if (Array.isArray(response.data)) {
+            // Transform the backend data structure to match frontend expectations
+            const transformedSessions = response.data.map(session => ({
+              patient: { 
+                name: session.patientName || "Unknown Patient",
+                profileImage: "/images/default-avatar.png" // Default image since backend doesn't provide it
+              },
+              doctor: { 
+                name: session.doctorName || "Unknown Provider",
+                profileImage: "/images/default-avatar.png" // Default image since backend doesn't provide it
+              },
+              scheduledAt: session.startTime
+            }));
+            console.log('Transformed sessions:', transformedSessions); // Debug log
+            setTodaySchedule(transformedSessions);
+          } else {
+            console.log('Data is not an array:', response.data);
+            setTodaySchedule([]);
+          }
+        } else {
+          console.log('No data in response or response not successful');
+          console.log('Response:', response);
+          setTodaySchedule([]);
+        }
+      } catch (error) {
+        console.error("Error fetching today's schedule:", error);
+        console.error("Error details:", error.response?.data || error.message);
+        setTodaySchedule([]);
+      } finally {
+        setLoadingTodaySchedule(false);
+      }
+    };
+    fetchTodaySchedule();
+  }, []);
+
+  // Manual test function for debugging
+  const testTodaySchedule = async () => {
+    try {
+      console.log('Manual test: Fetching today schedule...');
+      const response = await sessionAPI.getTodaySchedule();
+      console.log('Manual test response:', response);
+      
+      // If no sessions today, show sample data for testing
+      if (response.success && (!response.data || response.data.length === 0)) {
+        console.log('No sessions today, showing sample data for testing');
+        const sampleData = [
+          {
+            patient: { 
+              name: "John Doe",
+              profileImage: "/images/default-avatar.png"
+            },
+            doctor: { 
+              name: "Dr. Smith",
+              profileImage: "/images/default-avatar.png"
+            },
+            scheduledAt: "14:30"
+          },
+          {
+            patient: { 
+              name: "Jane Smith",
+              profileImage: "/images/default-avatar.png"
+            },
+            doctor: { 
+              name: "Dr. Johnson",
+              profileImage: "/images/default-avatar.png"
+            },
+            scheduledAt: "16:00"
+          }
+        ];
+        setTodaySchedule(sampleData);
+      }
+    } catch (error) {
+      console.error('Manual test error:', error);
+    }
+  };
+
+  // Manual test function for overview API
+  const testOverviewAPI = async () => {
+    try {
+      console.log('Manual test: Fetching overview stats...');
+      const response = await sessionAPI.getSessionStats();
+      console.log('Overview API response:', response);
+      
+      if (response.success) {
+        const mappedStats = {
+          ongoing: response.data.in_progress || 0,
+          pending: response.data.scheduled || 0,
+          cancelled: response.data.cancelled || 0,
+          completed: response.data.completed || 0
+        };
+        console.log('Mapped overview stats:', mappedStats);
+        setSessionStats(mappedStats);
+      } else {
+        console.log('Overview API response not successful:', response);
+      }
+    } catch (error) {
+      console.error('Overview API test error:', error);
+      console.error('Error details:', error.response?.data || error.message);
+      console.error('Error status:', error.response?.status);
+      
+      // Show error in UI for debugging
+      alert(`Overview API Error: ${error.response?.status} - ${error.response?.data?.message || error.message}`);
+    }
+  };
+
+  // Manual test function for date range filtering
+  const testDateRangeFilter = async () => {
+    try {
+      console.log('Manual test: Testing date range filter...');
+      const testFilters = {
+        startDate: '2025-06-01',
+        endDate: '2025-06-16'
+      };
+      console.log('Test filters:', testFilters);
+      
+      const response = await sessionAPI.filterSessions(testFilters);
+      console.log('Date range filter response:', response);
+      
+      if (response.success) {
+        console.log('Sessions found:', response.data.sessions.length);
+        setSessions(response.data.sessions);
+      } else {
+        console.log('Date range filter failed:', response);
+      }
+    } catch (error) {
+      console.error('Date range filter test error:', error);
+      console.error('Error details:', error.response?.data || error.message);
+      alert(`Date Range Filter Error: ${error.response?.status} - ${error.response?.data?.message || error.message}`);
+    }
+  };
+
+  useEffect(() => {
+    const applyFilters = async () => {
+      try {
+        setLoadingSessions(true);
+        
+        // Only apply filters if at least one filter is set
+        const hasFilters = searchText.trim() || status || sessionType || selectedProvider || startDate || endDate;
+        
+        console.log('Filter values:', { searchText, status, sessionType, selectedProvider, startDate, endDate }); // Debug log
+        
+        if (!hasFilters) {
+          // If no filters, get all sessions
+          console.log('No filters set, getting all sessions'); // Debug log
+          const response = await sessionAPI.getAdminSessions();
+          if (response.success) {
+            setSessions(response.data.sessions);
+            // Update pagination state from response
+            if (response.data.pagination) {
+              setPagination({
+                currentPage: response.data.pagination.currentPage || 1,
+                totalPages: response.data.pagination.totalPages || 1,
+                totalSessions: response.data.pagination.totalSessions || 0,
+                hasNextPage: response.data.pagination.hasNextPage || false,
+                hasPrevPage: response.data.pagination.hasPrevPage || false
+              });
+            }
+          }
+        } else {
+          // Apply filters
+          const filters = {};
+          
+          if (searchText.trim()) filters.patient = searchText.trim();
+          if (status) filters.status = status;
+          if (sessionType) filters.type = sessionType;
+          
+          // For doctor filter, we need to get the doctor name from the selected doctor ID
+          if (selectedProvider) {
+            const selectedDoctor = doctors.find(doc => doc._id === selectedProvider);
+            if (selectedDoctor) {
+              filters.doctor = selectedDoctor.name;
+            }
+          }
+          
+          // Format dates properly for backend (YYYY-MM-DD format)
+          if (startDate) {
+            const startDateStr = startDate.toISOString().split('T')[0];
+            filters.startDate = startDateStr;
+            console.log('Start date formatted:', startDateStr); // Debug log
+          }
+          if (endDate) {
+            const endDateStr = endDate.toISOString().split('T')[0];
+            filters.endDate = endDateStr;
+            console.log('End date formatted:', endDateStr); // Debug log
+          }
+
+          console.log('Filters being sent:', filters); // Debug log
+          const response = await sessionAPI.filterSessions(filters);
+          console.log('Filter response:', response); // Debug log
+          if (response.success) {
+            setSessions(response.data.sessions);
+            // Update pagination state from response
+            if (response.data.pagination) {
+              setPagination({
+                currentPage: response.data.pagination.currentPage || 1,
+                totalPages: response.data.pagination.totalPages || 1,
+                totalSessions: response.data.pagination.totalSessions || 0,
+                hasNextPage: response.data.pagination.hasNextPage || false,
+                hasPrevPage: response.data.pagination.hasPrevPage || false
+              });
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Error applying filters:", error);
+        console.error("Error details:", error.response?.data || error.message);
+      } finally {
+        setLoadingSessions(false);
+      }
+    };
+
+    applyFilters();
+  }, [searchText, status, sessionType, selectedProvider, startDate, endDate, doctors]);
+
+  // Handle page change
+  const handlePageChange = async (page) => {
+    try {
+      setLoadingSessions(true);
+      
+      // Get sessions for the specific page
+      const response = await sessionAPI.getAdminSessions(page);
+      if (response.success) {
+        setSessions(response.data.sessions);
+        // Update pagination state from response
+        if (response.data.pagination) {
+          setPagination({
+            currentPage: response.data.pagination.currentPage || page,
+            totalPages: response.data.pagination.totalPages || 1,
+            totalSessions: response.data.pagination.totalSessions || 0,
+            hasNextPage: response.data.pagination.hasNextPage || false,
+            hasPrevPage: response.data.pagination.hasPrevPage || false
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Error changing page:", error);
+    } finally {
+      setLoadingSessions(false);
+    }
+  };
+
+  // Handle session status update
+  const handleStatusUpdate = async (sessionId, newStatus) => {
+    try {
+      const response = await sessionAPI.updateSessionStatus(sessionId, newStatus);
+      if (response.success) {
+        // Update the session in the local state
+        setSessions(prevSessions => 
+          prevSessions.map(session => 
+            session._id === sessionId 
+              ? { ...session, status: newStatus }
+              : session
+          )
+        );
+        
+        // Refresh statistics after status update
+        const statsResponse = await sessionAPI.getSessionStats();
+        if (statsResponse.success) {
+          // Map backend status names to frontend expected names
+          setSessionStats({
+            ongoing: statsResponse.data.in_progress || 0,
+            pending: statsResponse.data.scheduled || 0,
+            cancelled: statsResponse.data.cancelled || 0,
+            completed: statsResponse.data.completed || 0 // Map completed sessions
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Error updating session status:", error);
+    }
+  };
+
+  // Handle join session
+  const handleJoinSession = async (sessionId) => {
+    try {
+      const response = await sessionAPI.getSessionById(sessionId);
+      if (response.success) {
+        // Handle joining the session - you can implement your join logic here
+        console.log("Joining session:", response.data);
+        // For example, redirect to video call or open session details
+      }
+    } catch (error) {
+      console.error("Error joining session:", error);
+    }
+  };
+
+  // Format time for today's schedule
+  const formatTime = (timeString) => {
+    // If it's already a time string (HH:MM format), return it as is
+    if (typeof timeString === 'string' && timeString.includes(':')) {
+      // Convert 24-hour format to 12-hour format
+      const [hours, minutes] = timeString.split(':');
+      const hour = parseInt(hours);
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const displayHour = hour % 12 || 12;
+      return `${displayHour}:${minutes} ${ampm}`;
+    }
+    
+    // If it's a date string, format it as time
+    return new Date(timeString).toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
+  };
+
+  // Format session type for display
+  const formatSessionType = (type) => {
+    const typeMap = {
+      'initial_consultation': 'Initial Consultation',
+      'follow_up': 'Follow-Up',
+      'medication_review': 'Medication Review',
+      'assessment': 'Assessment',
+      'consultation': 'Consultation'
+    };
+    return typeMap[type] || type;
+  };
 
   return (
     <div className="min-h-screen">
@@ -109,11 +510,13 @@ const Session = () => {
       <div className="flex flex-wrap gap-4 mb-6">
         {/* Search Input */}
         <div className="relative flex-1 min-w-[200px] max-w-[250px]">
-          <input
-            type="text"
-            placeholder="Search patient"
-            className="pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm w-full placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+         <input
+  type="text"
+  value={searchText}
+  onChange={(e) => setSearchText(e.target.value)}
+  placeholder="Search patient"
+  className="pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm w-full placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+/>
           <svg
             className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none"
             fill="none"
@@ -158,18 +561,29 @@ const Session = () => {
             </svg>
           </div>
         </div>
-
         </div>
+
+        {/* Test Date Range Button */}
+        {/* <button 
+          onClick={testDateRangeFilter}
+          className="px-3 py-2 bg-blue-500 text-white text-xs rounded-md hover:bg-blue-600"
+        >
+          Test Date Range
+        </button> */}
 
         {/* Status */}
         <div className="relative flex-1 min-w-[120px] max-w-[160px]">
-          <select className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option>Status</option>
-            <option>Scheduled</option>
-            <option>Completed</option>
-            <option>Cancelled</option>
-            <option>No-show</option>
-          </select>
+          <select
+  value={status}
+  onChange={(e) => setStatus(e.target.value)}
+  className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+>
+  <option value="">Status</option>
+  <option value="scheduled">Scheduled</option>
+  <option value="in_progress">In Progress</option>
+  <option value="completed">Completed</option>
+  <option value="cancelled">Cancelled</option>
+</select>
           <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
             <svg
               className="w-4 h-4 text-black"
@@ -189,12 +603,18 @@ const Session = () => {
 
         {/* Session Type */}
         <div className="relative flex-1 min-w-[120px] max-w-[160px]">
-          <select className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option>Session</option>
-            <option>Initial</option>
-            <option>Follow-Up</option>
-            <option>Med Review</option>
-          </select>
+          <select
+  value={sessionType}
+  onChange={(e) => setSessionType(e.target.value)}
+  className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+>
+  <option value="">Session</option>
+  <option value="initial_consultation">Initial Consultation</option>
+  <option value="follow_up">Follow-Up</option>
+  <option value="medication_review">Medication Review</option>
+  <option value="assessment">Assessment</option>
+  <option value="consultation">Consultation</option>
+</select>
           <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
             <svg
               className="w-4 h-4 text-black"
@@ -293,7 +713,7 @@ const Session = () => {
 
                   <div>
                     <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
-                      {item.type}
+                      {formatSessionType(item.type)}
                     </span>
                   </div>
 
@@ -313,90 +733,263 @@ const Session = () => {
                   <div>
                     <span
                       className={`text-xs px-2 py-1 rounded-full font-medium ${
-                        item.status.toLowerCase() === "scheduled"
+                        item.status === "scheduled"
                           ? "bg-blue-100 text-blue-600"
-                          : item.status.toLowerCase() === "completed"
+                          : item.status === "in_progress"
+                          ? "bg-yellow-100 text-yellow-600"
+                          : item.status === "completed"
                           ? "bg-green-100 text-green-600"
-                          : item.status.toLowerCase() === "cancelled"
+                          : item.status === "cancelled"
                           ? "bg-red-100 text-red-600"
                           : "bg-gray-200 text-gray-600"
                       }`}
                     >
-                      {item.status}
+                      {item.status === "in_progress" ? "In Progress" : 
+                       item.status.charAt(0).toUpperCase() + item.status.slice(1)}
                     </span>
                   </div>
 
                   <div className="flex items-center pl-4 space-x-3">
-                    <button className="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-md">
+                    <button 
+                      className="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-md"
+                      onClick={() => handleJoinSession(item._id)}
+                    >
                       Join
                     </button>
-                    <button className="text-gray-400 hover:text-gray-600 text-xl">
-                      ⋮
-                    </button>
+                    <div className="relative dropdown-container">
+                      <button 
+                        className="text-gray-400 hover:text-gray-600 text-xl"
+                        onClick={() => setOpenDropdown(openDropdown === item._id ? null : item._id)}
+                      >
+                        ⋮
+                      </button>
+                      {/* Dropdown menu for status updates */}
+                      {openDropdown === item._id && (
+                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 border border-gray-200">
+                          <div className="py-1">
+                            <button
+                              onClick={() => {
+                                handleStatusUpdate(item._id, 'completed');
+                                setOpenDropdown(null);
+                              }}
+                              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                              Mark as Completed
+                            </button>
+                            <button
+                              onClick={() => {
+                                handleStatusUpdate(item._id, 'cancelled');
+                                setOpenDropdown(null);
+                              }}
+                              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                              Mark as Cancelled
+                            </button>
+                            <button
+                              onClick={() => {
+                                handleStatusUpdate(item._id, 'in_progress');
+                                setOpenDropdown(null);
+                              }}
+                              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                              Mark as In Progress
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </div>
+            {sessions.length > 0 && pagination.totalPages > 1 && (
+          <div className="bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
+            <div className="flex-1 flex justify-between sm:hidden">
+              <button
+                onClick={() => handlePageChange(pagination.currentPage - 1)}
+                disabled={!pagination.hasPrevPage}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => handlePageChange(pagination.currentPage + 1)}
+                disabled={!pagination.hasNextPage}
+                className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </div>
+            <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm text-gray-700">
+                  Showing <span className="font-medium">{(pagination.currentPage - 1) * 10 + 1}</span> to <span className="font-medium">{Math.min(pagination.currentPage * 10, pagination.totalSessions)}</span> of{' '}
+                  <span className="font-medium">{pagination.totalSessions}</span> results
+                </p>
+              </div>
+              <div>
+                <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                  <button
+                    onClick={() => handlePageChange(pagination.currentPage - 1)}
+                    disabled={!pagination.hasPrevPage}
+                    className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span className="sr-only">Previous</span>
+                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </button>
 
-        {/* Sidebar */}
-        <div className="w-full lg:w-1/4 flex flex-col gap-8 text-[15px]">
-          {/* Overview */}
-          <div className="bg-white p-8 rounded-xl shadow-md w-full">
-            <h3 className="text-lg font-semibold text-[#2C1E66] mb-6">
-              Overview
-            </h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-green-50 rounded-lg p-6 shadow-md">
-                <p className="text-xl font-bold">3</p>
-                <p className="text-xs text-gray-700">Ongoing</p>
-              </div>
-              <div className="bg-red-50 rounded-lg p-6 shadow-md">
-                <p className="text-xl font-bold">12</p>
-                <p className="text-xs text-gray-700">Pending</p>
-              </div>
-              <div className="bg-purple-50 rounded-lg p-6 shadow-md">
-                <p className="text-xl font-bold">1030</p>
-                <p className="text-xs text-gray-700">Cancelled</p>
-              </div>
-              <div className="bg-blue-50 rounded-lg p-6 shadow-md">
-                <p className="text-xl font-bold">450</p>
-                <p className="text-xs text-gray-700">Missed</p>
+                  {/* Page numbers */}
+                  {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                    const pageNum = i + 1;
+                    const isActive = pageNum === pagination.currentPage;
+
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => handlePageChange(pageNum)}
+                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${isActive
+                            ? 'bg-blue-50 border-blue-500 text-blue-600'
+                            : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                          }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    onClick={() => handlePageChange(pagination.currentPage + 1)}
+                    disabled={!pagination.hasNextPage}
+                    className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span className="sr-only">Next</span>
+                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                </nav>
               </div>
             </div>
           </div>
+        )}
+
+        </div>
+
+        {/* Pagination */}
+      
+        {/* Sidebar */}
+        <div className="w-full lg:w-1/4 flex flex-col gap-8 text-[15px]">
+          {/* Overview */}
+         <div className="bg-white p-8 rounded-xl shadow-md w-full">
+  <div className="flex justify-between items-center mb-6">
+    <h3 className="text-lg font-semibold text-[#2C1E66]">Overview</h3>
+    {/* <button 
+      className="text-xs text-blue-500 hover:underline"
+      onClick={testOverviewAPI}
+    >
+      Test API
+    </button> */}
+  </div>
+
+  {loadingStats ? (
+    <div className="grid grid-cols-2 gap-4">
+      {[...Array(4)].map((_, idx) => (
+        <div key={idx} className="bg-gray-50 rounded-lg p-6 shadow-md">
+          <div className="h-6 bg-gray-200 rounded w-8 animate-pulse mb-2"></div>
+          <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div className="grid grid-cols-2 gap-4">
+      <div className="bg-green-50 rounded-lg p-6 shadow-md">
+        <p className="text-xl font-bold">{sessionStats.ongoing || 0}</p>
+        <p className="text-xs text-gray-700">In Progress</p>
+      </div>
+      <div className="bg-red-50 rounded-lg p-6 shadow-md">
+        <p className="text-xl font-bold">{sessionStats.pending || 0}</p>
+        <p className="text-xs text-gray-700">Scheduled</p>
+      </div>
+      <div className="bg-purple-50 rounded-lg p-6 shadow-md">
+        <p className="text-xl font-bold">{sessionStats.cancelled || 0}</p>
+        <p className="text-xs text-gray-700">Cancelled</p>
+      </div>
+      <div className="bg-blue-50 rounded-lg p-6 shadow-md">
+        <p className="text-xl font-bold">{sessionStats.completed || 0}</p>
+        <p className="text-xs text-gray-700">Completed</p>
+      </div>
+    </div>
+  )}
+  
+  {/* Debug info - remove this after fixing */}
+  {/* <div className="mt-4 p-2 bg-gray-100 rounded text-xs">
+    <p>Debug - Current sessionStats: {JSON.stringify(sessionStats)}</p>
+  </div> */}
+</div>
+
 
           {/* Today Schedule */}
           <div className="bg-white p-5 rounded-xl shadow-md w-full">
             <div className="flex justify-between mb-3 items-center ">
               <h3 className="text-lg font-semibold">Today Schedule</h3>
-              <button className="text-xs text-blue-500 hover:underline">
-                See All
-              </button>
+              <div className="flex gap-2">
+                {/* <button 
+                  className="text-xs text-blue-500 hover:underline"
+                  onClick={testTodaySchedule}
+                >
+                  Test API
+                </button> */}
+                <button className="text-xs text-blue-500 hover:underline">
+                  See All
+                </button>
+              </div>
             </div>
-            <ul className="space-y-4">
-              {inboxItems.map((person, idx) => (
-                <li key={idx} className="flex items-center gap-3 text-sm">
-                  <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
-                    <img
-                      src={person.image}
-                      alt={person.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex justify-between items-center w-full">
-                    <div className="text-gray-700 leading-tight flex-1 min-w-0">
-                      <p className="font-medium text-gray-900">{person.name}</p>
-                      <p className="text-xs text-gray-400">{person.provider}</p>
+            {loadingTodaySchedule ? (
+              <div className="space-y-4">
+                {[...Array(3)].map((_, idx) => (
+                  <div key={idx} className="flex items-center gap-3 text-sm">
+                    <div className="w-9 h-9 bg-gray-200 rounded-full animate-pulse"></div>
+                    <div className="flex-1">
+                      <div className="h-4 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
+                      <div className="h-3 bg-gray-200 rounded w-32 animate-pulse"></div>
                     </div>
-                    <p className="text-xs font-semibold text-gray-500 whitespace-nowrap">
-                      {person.time}
-                    </p>
+                    <div className="h-3 bg-gray-200 rounded w-12 animate-pulse"></div>
                   </div>
-                </li>
-              ))}
-            </ul>
+                ))}
+              </div>
+            ) : (
+              <ul className="space-y-4">
+                {todaySchedule.length > 0 ? (
+                  todaySchedule.map((session, idx) => (
+                    <li key={idx} className="flex items-center gap-3 text-sm">
+                      <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
+                        <img
+                          src={session.patient?.profileImage || "/images/default-avatar.png"}
+                          alt={session.patient?.name || "Patient"}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex justify-between items-center w-full">
+                        <div className="text-gray-700 leading-tight flex-1 min-w-0">
+                          <p className="font-medium text-gray-900">{session.patient?.name || "Unknown Patient"}</p>
+                          <p className="text-xs text-gray-400">{session.doctor?.name || "Unknown Provider"}</p>
+                        </div>
+                        <p className="text-xs font-semibold text-gray-500 whitespace-nowrap">
+                          {formatTime(session.scheduledAt)}
+                        </p>
+                      </div>
+                    </li>
+                  ))
+                ) : (
+                  <li className="text-sm text-gray-500 text-center py-4">
+                    No sessions scheduled for today
+                  </li>
+                )}
+              </ul>
+            )}
           </div>
         </div>
       </div>
