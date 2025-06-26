@@ -44,3 +44,4 @@ const BasicInfo = ({ assessment }) => {
 };
 
 export default BasicInfo;
+

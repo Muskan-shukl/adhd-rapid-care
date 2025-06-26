@@ -1,71 +1,33 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Dialog, DialogContent, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import BasicInfo from './BasicInfo'; // Make sure BasicInfo handles onClose prop
-
-const assessments = [
-    {
-        id: 1,
-        name: 'Sarah Wilson',
-        patientId: '#12345',
-        status: 'Submitted',
-        progress: 5,
-        totalSteps: 5,
-        submittedDate: 'July 15, 2025',
-        riskLevel: 'High',
-    },
-    {
-        id: 2,
-        name: 'Michael Brown',
-        patientId: '#12346',
-        status: 'In Review',
-        progress: 4,
-        totalSteps: 5,
-        submittedDate: 'July 14, 2025',
-        riskLevel: 'Moderate',
-    },
-    {
-        id: 3,
-        name: 'Emma Davis',
-        patientId: '#12347',
-        status: 'Not Started',
-        progress: 0,
-        totalSteps: 5,
-        submittedDate: 'July 13, 2025',
-        riskLevel: 'Low',
-    },
-];
-
-const getStatusStyle = (status) => {
-    switch (status) {
-        case 'Submitted':
-            return 'bg-green-100 text-green-600';
-        case 'In Review':
-            return 'bg-yellow-100 text-yellow-700';
-        case 'Not Started':
-            return 'bg-gray-100 text-gray-600';
-        default:
-            return '';
-    }
-};
-
-const getRiskBadge = (risk) => {
-    const base = 'text-xs px-2 py-0.5 rounded-full font-medium text-right';
-    switch (risk) {
-        case 'High':
-            return <span className={`${base} bg-red-100 text-red-600`}>Risk: High</span>;
-        case 'Moderate':
-            return <span className={`${base} bg-yellow-100 text-yellow-700`}>Risk: Moderate</span>;
-        case 'Low':
-            return <span className={`${base} bg-green-100 text-green-600`}>Risk: Low</span>;
-        default:
-            return null;
-    }
-};
+import { assessmentAPI } from '../../services/api';
+import { useNavigate } from 'react-router-dom';
 
 const Assessments = () => {
     const [openDialog, setOpenDialog] = useState(false);
     const [selectedAssessment, setSelectedAssessment] = useState(null);
+    const [assessments, setAssessments] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const user = JSON.parse(localStorage.getItem('user'));
+        const doctorId = user?._id || user?.id;
+        if (!doctorId) return;
+        assessmentAPI.getAssessmentsForDoctor(doctorId)
+            .then(res => {
+                setAssessments(res.assessments || []);
+                setLoading(false);
+            })
+            .catch(() => setLoading(false));
+    }, []);
+
+    const getProgress = (responses) => {
+        const requiredSections = ['basicInfo', 'symptoms', 'impact', 'History', 'consent'];
+        return requiredSections.filter(section => responses && responses[section]).length;
+    };
 
     const openForm = (assessment) => {
         setSelectedAssessment(assessment);
@@ -76,6 +38,8 @@ const Assessments = () => {
         setOpenDialog(false);
         setSelectedAssessment(null);
     };
+
+    if (loading) return <div>Loading...</div>;
 
     return (
         <div className="min-h-screen ">
@@ -117,38 +81,32 @@ const Assessments = () => {
             {/* Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {assessments.map((a) => (
-                    <div key={a.id} className="bg-white rounded-xl border shadow-sm p-4 flex flex-col gap-2">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h3 className="text-sm font-semibold text-gray-800">{a.name}</h3>
-                                <p className="text-xs text-gray-500">{a.patientId}</p>
+                    <div key={a._id} className="bg-white rounded-xl border shadow-sm p-4 flex flex-col gap-2">
+                        <div>
+                            <h3 className="text-sm font-semibold text-gray-800">{a.patient?.name || 'Unknown'}</h3>
+                            <p className="text-xs text-gray-500">{a.patient?._id || ''}</p>
+                            <p>Status: <span className="font-medium">{a.status}</span></p>
+                            {/* Progress Bar */}
+                            <div className="w-full bg-gray-200 rounded-full h-1.5 my-2">
+                                <div
+                                    className="bg-blue-500 h-1.5 rounded-full"
+                                    style={{ width: `${(getProgress(a.responses) / 5) * 100}%` }}
+                                ></div>
                             </div>
-                            <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusStyle(a.status)}`}>{a.status}</span>
+                            <p className="text-xs text-gray-600 mb-1">
+                                {getProgress(a.responses) === 0
+                                    ? 'Not Started'
+                                    : `Step ${getProgress(a.responses)} of 5 Complete`}
+                            </p>
+                            <p>Risk: <span className="font-medium">{a.riskFlags?.[0]}</span></p>
                         </div>
-
-                        <p className="text-sm text-gray-600">
-                            {a.progress === 0 ? 'Not Started' : `Step ${a.progress} of ${a.totalSteps} Complete`}
-                        </p>
-
-                        <div className="w-full bg-gray-200 rounded-full h-1.5">
-                            <div
-                                className="bg-blue-500 h-1.5 rounded-full"
-                                style={{ width: `${(a.progress / a.totalSteps) * 100}%` }}
-                            ></div>
-                        </div>
-
-                        <div className="flex justify-between items-center text-xs text-gray-500">
-                            <span>Submitted: {a.submittedDate}</span>
-                            {getRiskBadge(a.riskLevel)}
-                        </div>
-
                         <button
-                            onClick={() => openForm(a)}
+                            onClick={() => navigate(`/psy/patient/assessment/${a._id}`)}
                             className="mt-2 w-full bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium py-2 rounded-md"
                         >
                             Review Assessment
                         </button>
-                    </div>
+                 </div>
                 ))}
             </div>
 
