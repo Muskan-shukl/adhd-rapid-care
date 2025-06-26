@@ -377,19 +377,24 @@ export const completeBookingFlow = async (bookingData, paymentType, navigate) =>
     if (!user) {
       throw new Error('User not authenticated');
     }
-    
-    // Create checkout session
+
+    // Always use latest booking data from sessionStorage if available
+    const pendingBooking = getPendingBooking();
+    const finalBookingData = pendingBooking || bookingData;
+
+    // Create checkout session, pass user email for Stripe autofill
     const checkoutResponse = await paymentAPI.createCheckoutSession({
       type: paymentType,
       patientId: user.id || user._id,
-      bookingData,
-      successUrl: `${window.location.origin}/payment/success?session_id={CHECKOUT_SESSION_ID}&booking=${encodeURIComponent(JSON.stringify(bookingData))}`,
+      bookingData: finalBookingData,
+      email: user.email, // Pass email for autofill
+      successUrl: `${window.location.origin}/payment/success?session_id={CHECKOUT_SESSION_ID}&booking=${encodeURIComponent(JSON.stringify(finalBookingData))}`,
       cancelUrl: `${window.location.origin}/payment/cancel`
     });
-    
+
     // Redirect to Stripe checkout
     window.location.href = checkoutResponse.url;
-    
+
   } catch (error) {
     throw new Error(handleAPIError(error, 'Failed to initiate booking'));
   }
@@ -403,18 +408,23 @@ export const processPaymentSuccess = async (bookingData, navigate) => {
     if (!user) {
       throw new Error('User not authenticated');
     }
-    
+
+    // Always use latest booking data from sessionStorage if available
+    const pendingBooking = getPendingBooking();
+    const finalBookingData = pendingBooking || bookingData;
+
     // Book the session
     const bookingResponse = await bookingAPI.bookSlot({
-      doctorId: bookingData.doctorId,
+      doctorId: finalBookingData.doctorId,
       patientId: user.id || user._id,
-      date: bookingData.date,
-      startTime: bookingData.startTime,
-      endTime: bookingData.endTime,
+      date: finalBookingData.date,
+      startTime: finalBookingData.startTime,
+      endTime: finalBookingData.endTime,
     });
-    
+
+    clearPendingBooking(); // Clear after use
     return bookingResponse;
-    
+
   } catch (error) {
     throw new Error(handleAPIError(error, 'Failed to complete booking'));
   }

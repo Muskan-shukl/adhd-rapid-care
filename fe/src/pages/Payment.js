@@ -29,10 +29,25 @@ const Payment = () => {
     if (!canProceedWithBooking()) {
       // Save current booking data and redirect to login
       if (booking) {
-        savePendingBooking({
+        // Map frontend fields to backend-required fields
+        const mappedBooking = {
           ...booking,
-          redirectTo: '/payment'
-        });
+          date: booking.selectedDate || booking.date,
+          startTime: booking.selectedTime || booking.startTime,
+          endTime: booking.selectedEndTime || booking.endTime,
+        };
+        // Check for all required fields
+        const requiredFields = ['doctorId', 'patientId', 'date', 'startTime', 'endTime'];
+        const missing = requiredFields.filter(f => !mappedBooking[f]);
+        if (missing.length === 0) {
+          savePendingBooking({
+            ...mappedBooking,
+            redirectTo: '/payment'
+          });
+          console.log('✅ Saved pending booking:', { ...mappedBooking, redirectTo: '/payment' });
+        } else {
+          console.error('❌ Missing fields in booking, not saving:', missing, mappedBooking);
+        }
       }
       navigate('/login');
       return;
@@ -54,6 +69,14 @@ const Payment = () => {
     userKeys: user ? Object.keys(user) : []
   });
 
+  // Always use mapped fields for payment flow
+  const mappedBooking = {
+    ...booking,
+    date: booking.selectedDate || booking.date,
+    startTime: booking.selectedTime || booking.startTime,
+    endTime: booking.selectedEndTime || booking.endTime,
+  };
+
   const handlePayment = async (planId) => {
     try {
       setLoading(true);
@@ -61,7 +84,7 @@ const Payment = () => {
       setError('');
 
       // Use the reusable complete booking flow function
-      await completeBookingFlow(booking, planId, navigate);
+      await completeBookingFlow(mappedBooking, planId, navigate);
 
     } catch (err) {
       setError(handleAPIError(err, 'Payment initialization failed. Please try again.'));

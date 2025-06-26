@@ -99,6 +99,7 @@ exports.createCheckoutSession = async (req, res) => {
             ],
             success_url: successUrl || `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/success?session_id={CHECKOUT_SESSION_ID}&type=${type}&amount=${displayPrice}`,
             cancel_url: cancelUrl || `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/cancel`,
+            customer_email: req.body.email || undefined,
             metadata: {
                 patientId: patientId || '',
                 type: type,
