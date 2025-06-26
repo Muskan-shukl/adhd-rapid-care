@@ -1,8 +1,8 @@
 import React, { useState ,useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Layout from './Layout';
 
-import { userAPI, doctorAPI, sessionAPI } from '../../services/api';
+import { userAPI, doctorAPI, sessionAPI, assessmentAPI } from '../../services/api';
 
 
 const PsychiatristDashboard = () => {
@@ -19,18 +19,11 @@ const [doctorName, setDoctorName] = useState('');
   const [loadingMetrics, setLoadingMetrics] = useState(true);
   const [todaySchedule, setTodaySchedule] = useState([]);
   const [loadingSchedule, setLoadingSchedule] = useState(true);
-  // Mock data
-  const urgentCases = [
-    { id: 1, patient: 'John Carter', issue: 'Severe Anxiety', priority: 'high', time: '2 hours ago' },
-    { id: 2, patient: 'Emma Davis', issue: 'Medication Side Effects', priority: 'medium', time: '4 hours ago' },
-    { id: 3, patient: 'Lisa Anderson', issue: 'Follow-up Required', priority: 'medium', time: '6 hours ago' },
-  ];
-
-  const pendingAssessments = [
-    { id: 1, patient: 'David Thompson', type: 'ADHD Assessment', status: 'pending', submitted: '2 days ago', priority: 'high' },
-    { id: 2, patient: 'Sarah Martinez', type: 'Depression Screening', status: 'in-review', submitted: '1 day ago', priority: 'medium' },
-    { id: 3, patient: 'James Wilson', type: 'Anxiety Assessment', status: 'pending', submitted: '3 days ago', priority: 'low' },
-  ];
+  const [urgentCases, setUrgentCases] = useState([]);
+  const [pendingAssessments, setPendingAssessments] = useState([]);
+  const [loadingUrgent, setLoadingUrgent] = useState(true);
+  const [loadingPending, setLoadingPending] = useState(true);
+  const navigate = useNavigate();
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -97,11 +90,41 @@ useEffect(() => {
           setLoadingSchedule(false);
         })
         .catch(() => setLoadingSchedule(false));
+      // Fetch urgent cases (high risk)
+      setLoadingUrgent(true);
+      assessmentAPI.getAssessmentsForDoctor(user.id || user._id, { risk: 'High' })
+        .then(data => {
+          setUrgentCases(data.assessments || []);
+          setLoadingUrgent(false);
+        })
+        .catch(() => setLoadingUrgent(false));
+      // Fetch pending assessments (submitted)
+      setLoadingPending(true);
+      assessmentAPI.getAssessmentsForDoctor(user.id || user._id, { status: 'submitted' })
+        .then(data => {
+          setPendingAssessments(data.assessments || []);
+          setLoadingPending(false);
+        })
+        .catch(() => setLoadingPending(false));
     } catch (err) {
       console.error('Failed to parse user from localStorage:', err);
     }
   }
 }, []);
+
+  // Helper to format time ago
+  const timeAgo = (dateString) => {
+    if (!dateString) return '';
+    const now = new Date();
+    const date = new Date(dateString);
+    const diffMs = now - date;
+    const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffMins = Math.floor((diffMs / (1000 * 60)) % 60);
+    if (diffHrs > 0) return `${diffHrs} hour${diffHrs > 1 ? 's' : ''} ago`;
+    if (diffMins > 0) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+    return 'Just now';
+  };
+
   return (
        <div className="min-h-screen ">
       {/* Welcome Header */}
@@ -254,21 +277,25 @@ useEffect(() => {
             </div>
             
             <div className="space-y-3">
-              {pendingAssessments.map((assessment) => (
-                <div key={assessment.id} className="p-4 bg-white rounded-lg border border-gray-200">
+              {loadingPending ? (
+                <div>Loading pending assessments...</div>
+              ) : pendingAssessments.length === 0 ? (
+                <div className="text-gray-500">No pending assessments.</div>
+              ) : pendingAssessments.map((assessment) => (
+                <div key={assessment._id} className="p-4 bg-white rounded-lg border border-gray-200">
                   <div className="flex items-start justify-between mb-1">
                     <div className='flex gap-4 items-center text-center justify-center'>
-                      <h3 className="font-medium text-gray-900">{assessment.patient}</h3>
-                      <span className="text-xs text-gray-500">{assessment.submitted}</span>
+                    <div className="font-medium text-gray-900">{assessment.patient?.name || 'Unknown'}</div>
+                      <div className="text-xs text-gray-500">{timeAgo(assessment.updatedAt)}</div>
                     </div>
-                    <span className={`text-xs px-2 py-1 rounded-full ${
-                      assessment.priority === 'high' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
-                    }`}>
-                      {assessment.priority === 'high' ? 'At Request' : 'Pending'}
-                    </span>
+                    <span className="inline-block bg-yellow-100 text-yellow-800 text-xs font-semibold px-2 py-1 rounded ">Pending</span>
                   </div>
-                  <p className="text-sm text-gray-600 mb-3">{assessment.type}</p>
-                  <button className="w-full text-sm bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+                  <div className="text-sm text-gray-500">{assessment.type || 'Assessment'}</div>
+                 
+                  <button
+                    className="w-full text-sm bg-blue-600 text-white py-2 rounded hover:bg-blue-700 mt-2"
+                    onClick={() => navigate(`/psy/patient/assessment/${assessment._id}`)}
+                  >
                     View Full Assessment
                   </button>
                 </div>
@@ -289,17 +316,21 @@ useEffect(() => {
             </div>
             
             <div className="space-y-3">
-              {urgentCases.map((caseItem) => (
-                <div
-                  key={caseItem.id}
-                  className="p-4 rounded-lg border border-red-100 bg-red-50"
-                >
+              {loadingUrgent ? (
+                <div>Loading urgent cases...</div>
+              ) : urgentCases.length === 0 ? (
+                <div className="text-gray-500">No urgent cases.</div>
+              ) : urgentCases.map((a) => (
+                <div key={a._id} className="p-4 rounded-lg border border-red-100 bg-red-50">
                   <div className="flex justify-between items-center mb-1">
-                    <p className="text-sm font-medium text-gray-900">{caseItem.patient}</p>
-                    <span className="text-xs text-gray-500">{caseItem.time}</span>
+                    <div className="text-sm font-medium text-gray-900">{a.patient?.name || 'Unknown'}</div>
+                    <div className="text-xs text-gray-500">{timeAgo(a.updatedAt)}</div>
                   </div>
-                  <p className="text-xs text-red-600 font-medium mb-3">{caseItem.issue}</p>
-                  <button className="w-full bg-white border border-red-100  text-red-600 text-sm font-semibold py-3 rounded transition-all">
+                  <div className="text-red-600 text-xs mb-3 font-medium">{a.type || 'High Risk'}</div>
+                  <button
+                    className="w-full bg-white border border-red-100  text-red-600 text-sm font-semibold py-3 rounded transition-all"
+                    onClick={() => navigate(`/psy/patient/assessment/${a._id}`)}
+                  >
                     Review Assessment
                   </button>
                 </div>

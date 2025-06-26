@@ -616,3 +616,27 @@ export const prescriptionAPI = {
     return res.data;
   },
 };
+
+export const assessmentAPI = {
+  // Get assessments for a doctor, with optional status and risk filters
+  getAssessmentsForDoctor: async (doctorId, { status, risk } = {}) => {
+    const params = new URLSearchParams();
+    if (status) params.append('status', status);
+    if (risk) params.append('risk', risk);
+    const url = `/assessment/doctor/${doctorId}${params.toString() ? '?' + params.toString() : ''}`;
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
+
+  // Get a single assessment by its ID
+  getAssessmentById: async (assessmentId) => {
+    const res = await axiosInstance.get(`/assessment/${assessmentId}`);
+    return res.data;
+  },
+
+  // Create or update an assessment
+  createOrUpdateAssessment: async (assessmentData) => {
+    const res = await axiosInstance.post('/assessment', assessmentData);
+    return res.data;
+  },
+};

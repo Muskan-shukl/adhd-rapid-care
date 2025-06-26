@@ -1,8 +1,10 @@
-import React, { useState } from "react";
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from 'react-router-dom';
+import { assessmentAPI } from '../../services/api';
 
 const Assessment = () => {
   const navigate = useNavigate();
+  const { assessmentId } = useParams();
   
   const [currentStep, setCurrentStep] = useState(1);
   const [basicInfo, setBasicInfo] = useState({
@@ -34,6 +36,9 @@ const Assessment = () => {
     aiTools: false,
     terms: false,
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [assessmentStatus, setAssessmentStatus] = useState(null);
 
   const handleBasicInfoChange = (e) => {
     const { name, value } = e.target;
@@ -70,6 +75,53 @@ const Assessment = () => {
 
   const steps = [ "Basic Info", "Symptoms", "Impact", "History", "Consent"];
 
+  // Fetch assessment if assessmentId is present
+  useEffect(() => {
+    if (!assessmentId) return;
+    setLoading(true);
+    setError(null);
+    assessmentAPI.getAssessmentById(assessmentId)
+      .then(res => {
+        const a = res.assessment;
+        if (a.responses) {
+          setBasicInfo(a.responses.basicInfo || {
+            age: "",
+            sex: "",
+            language: "",
+            timezone: "",
+          });
+          setSymptoms(a.responses.symptoms || {});
+          setImpact(a.responses.impact || {
+            workPerformance: 50,
+            socialRelationships: 50,
+            sleepActivities: 50,
+            emotionalRegulation: "",
+          });
+          setHistory(a.responses.history || {
+            diagnosedADHD: "",
+            anxietyDepression: "",
+            medications: "",
+            medicationsDetails: "",
+            allergies: "",
+            allergiesDetails: "",
+            selfHarm: "",
+            substanceUse: "",
+          });
+          setConsent(a.responses.consent || {
+            clinicalAssessment: false,
+            dataReview: false,
+            aiTools: false,
+            terms: false,
+          });
+        }
+        setAssessmentStatus(a.status);
+        setLoading(false);
+      })
+      .catch(err => {
+        setError('Failed to load assessment.');
+        setLoading(false);
+      });
+  }, [assessmentId]);
 
   const submitAssessment = () => {
     const allData = { basicInfo, symptoms, impact, history, consent };
@@ -83,7 +135,6 @@ const Assessment = () => {
     navigate("/assessment-results");
   };
 
-  // ... rest of the component
   const allConsented = Object.values(consent).every(Boolean);
 
   const renderStepContent = () => {
@@ -104,6 +155,16 @@ const Assessment = () => {
         return <div>Unknown Step</div>;
     }
   };
+
+  if (loading) {
+    return <div className="p-8 text-center text-gray-500">Loading assessment...</div>;
+  }
+  if (error) {
+    return <div className="p-8 text-center text-red-500">{error}</div>;
+  }
+  if (assessmentStatus === 'reviewed') {
+    return <div className="p-8 text-center text-green-600">This assessment has been reviewed and can no longer be edited.</div>;
+  }
 
   return (
     <div className="bg-white p-8 rounded-lg w-full mx-auto">
@@ -226,13 +287,12 @@ const Assessment = () => {
           </button>
         ) : (
           <button
-    onClick={submitAssessment}  // Fix: Changed from string to function
-    disabled={!allConsented}
-    className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300"
-  >
-    Submit Assessment
-  </button>
-
+            onClick={submitAssessment}
+            disabled={!allConsented}
+            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300"
+          >
+            Submit Assessment
+          </button>
         )}
       </div>
 

@@ -88,4 +88,20 @@ exports.getAssessmentsForDoctor = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// Get a single assessment by its ID
+exports.getAssessmentById = async (req, res) => {
+  try {
+    const { assessmentId } = req.params;
+    const assessment = await Assessment.findById(assessmentId)
+      .populate('patient')
+      .populate('reviewedBy', 'name email');
+    if (!assessment) {
+      return res.status(404).json({ message: 'Assessment not found' });
+    }
+    res.json({ success: true, assessment });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }; 
