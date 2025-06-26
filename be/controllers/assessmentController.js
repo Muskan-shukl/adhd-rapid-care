@@ -62,4 +62,29 @@ exports.createOrUpdateAssessment = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// Get assessments for a doctor, with optional status and risk filters
+exports.getAssessmentsForDoctor = async (req, res) => {
+  try {
+    const { doctorId } = req.params;
+    const { status, risk } = req.query;
+
+    // Find all patients assigned to this doctor
+    const patients = await PatientProfile.find({ assignedPsychiatrist: doctorId }).select('_id');
+    const patientIds = patients.map(p => p._id);
+
+    // Build query
+    const query = { patient: { $in: patientIds } };
+    if (status) query.status = status;
+    if (risk) query.riskFlags = risk;
+
+    const assessments = await Assessment.find(query)
+      .populate('patient')
+      .populate('reviewedBy', 'name email');
+
+    res.json({ success: true, assessments });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }; 
