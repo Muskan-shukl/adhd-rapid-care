@@ -33,6 +33,7 @@ exports.createOrUpdateAssessment = async (req, res) => {
       status = 'reviewed';
       reviewedAt = req.body.reviewedAt;
     }
+    if (reviewedAt === undefined) reviewedAt = null;
 
     // AI fields (hardcoded or random for now)
     const aiConfidenceScore = 0.92; // or Math.random() * 0.2 + 0.8;

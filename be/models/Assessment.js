@@ -9,12 +9,19 @@ const AssessmentSchema = new mongoose.Schema({
   riskFlags: { type: [String], default: ['Low'] },
   requiresManualReview: { type: Boolean, default: false },
   reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  reviewedAt: Date,
+  reviewedAt: { type: Date, default: null },
   status: {
     type: String,
     enum: ['not_started', 'in_progress', 'submitted', 'reviewed'],
     default: 'not_started'
   }
 }, { timestamps: true });
+
+AssessmentSchema.set('toJSON', {
+  transform: function(doc, ret) {
+    if (ret.reviewedAt === undefined) ret.reviewedAt = null;
+    return ret;
+  }
+});
 
 module.exports = mongoose.model('Assessment', AssessmentSchema); 
