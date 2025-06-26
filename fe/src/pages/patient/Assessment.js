@@ -9,7 +9,7 @@ const Assessment = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [basicInfo, setBasicInfo] = useState({
     age: "",
-    sex: "",
+    gender: "",
     language: "",
     timezone: "",
   });
@@ -87,7 +87,7 @@ const Assessment = () => {
         if (a.responses) {
           setBasicInfo(a.responses.basicInfo || {
             age: "",
-            sex: "",
+            gender: "",
             language: "",
             timezone: "",
           });
@@ -98,7 +98,7 @@ const Assessment = () => {
             sleepActivities: 50,
             emotionalRegulation: "",
           });
-          setHistory(a.responses.history || {
+          setHistory(a.responses.History || {
             diagnosedADHD: "",
             anxietyDepression: "",
             medications: "",
@@ -154,7 +154,7 @@ const Assessment = () => {
           basicInfo: {
             name: basicInfo.name,
             age: basicInfo.age,
-            gender: basicInfo.sex,
+            gender: basicInfo.gender,
             language: basicInfo.language,
             timezone: basicInfo.timezone
           },
@@ -413,13 +413,13 @@ const BasicInfoForm = ({ data, onChange }) => {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Sex at Birth *
+            gender at Birth *
           </label>
           <div className="flex items-center space-x-8">
             <label className="flex items-center">
               <input
                 type="radio"
-                name="sex"
+                name="gender"
                 value="Male"
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
@@ -429,7 +429,7 @@ const BasicInfoForm = ({ data, onChange }) => {
             <label className="flex items-center">
               <input
                 type="radio"
-                name="sex"
+                name="gender"
                 value="Female"
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
@@ -439,7 +439,7 @@ const BasicInfoForm = ({ data, onChange }) => {
             <label className="flex items-center">
               <input
                 type="radio"
-                name="sex"
+                name="gender"
                 value="Prefer not to say"
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
