@@ -8,9 +8,9 @@ import Settings from '../pages/psychiatrist/Settings';
 import Patients from '../pages/psychiatrist/Patients';
 import Layout from '../pages/psychiatrist/Layout';
 import Sessions from '../pages/psychiatrist/Sessions';
-import Assessments from '../pages/psychiatrist/Assessments';
+
 import Prescriptions from '../pages/psychiatrist/Prescriptions';
-import BasicInfo from '../pages/psychiatrist/BasicInfo';
+
 import Assessment from '../pages/patient/Assessment';
 
 // Coming Soon Fallback
@@ -26,9 +26,9 @@ const PsychiatristRoutes = () => {
         <Route path="settings" element={<Settings />} />
         <Route path="patients" element={<Patients />} />
         <Route path="session" element={<Sessions />} />
-        <Route path="assessment" element={<Assessments />} />
+        
         <Route path="prescriptions" element={<Prescriptions />} />
-        <Route path="basic-info" element={<BasicInfo />} />
+      
         <Route path="/patient/assessment/:assessmentId" element={<Assessment />} />
 
         {/* Fallback route */}
