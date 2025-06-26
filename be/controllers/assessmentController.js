@@ -9,9 +9,17 @@ exports.createOrUpdateAssessment = async (req, res) => {
   try {
     const { patientId, responses, submitted } = req.body;
 
-    // Find patient profile and assigned psychiatrist
+    // Find patient profile by its _id
     const patientProfile = await PatientProfile.findById(patientId);
-    if (!patientProfile) return res.status(404).json({ message: 'Patient not found' });
+    if (!patientProfile) {
+      return res.status(404).json({ message: 'Patient profile not found' });
+    }
+
+    // Get the user associated with this profile
+    const user = await User.findById(patientProfile.user);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
 
     // Determine status
     let status = 'not_started';

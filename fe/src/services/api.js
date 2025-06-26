@@ -225,6 +225,10 @@ export const adminAPI = {
 
 export const patientAPI = {
   createProfile: (profileData) => axiosInstance.post('/patients/profile', profileData).then(res => res.data),
+  getMyProfile: async () => {
+    const res = await axiosInstance.get('/patients/my-profile');
+    return res.data;
+  },
 };
 
 // ============================================================================

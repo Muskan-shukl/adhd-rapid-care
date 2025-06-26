@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from 'react-router-dom';
-import { assessmentAPI } from '../../services/api';
+import { assessmentAPI, patientAPI } from '../../services/api';
 
 const Assessment = () => {
   const navigate = useNavigate();
@@ -39,6 +39,7 @@ const Assessment = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [assessmentStatus, setAssessmentStatus] = useState(null);
+  const [patientProfileId, setPatientProfileId] = useState(null);
 
   const handleBasicInfoChange = (e) => {
     const { name, value } = e.target;
@@ -123,16 +124,54 @@ const Assessment = () => {
       });
   }, [assessmentId]);
 
-  const submitAssessment = () => {
-    const allData = { basicInfo, symptoms, impact, history, consent };
+  useEffect(() => {
+    async function fetchProfile() {
+      try {
+        const profile = await patientAPI.getMyProfile();
+        setPatientProfileId(profile._id);
+      } catch (err) {
+        setError('Could not load patient profile.');
+      }
+    }
+    fetchProfile();
+  }, []);
 
+  const submitAssessment = async () => {
     if (!allConsented) {
       console.log("Not all consents given");
       return;
     }
-
-    console.log("Submitting assessment:", allData);
-    navigate("/assessment-results");
+    if (!patientProfileId) {
+      setError('Patient profile not loaded.');
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const assessmentData = {
+        patientId: patientProfileId,
+        responses: {
+          basicInfo: {
+            name: basicInfo.name,
+            age: basicInfo.age,
+            gender: basicInfo.sex,
+            language: basicInfo.language,
+            timezone: basicInfo.timezone
+          },
+          symptoms,
+          impact,
+          History: history,
+          consent
+        },
+        submitted: true
+      };
+      const response = await assessmentAPI.createOrUpdateAssessment(assessmentData);
+      navigate("/assessment-results");
+    } catch (error) {
+      setError('Failed to submit assessment. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const allConsented = Object.values(consent).every(Boolean);
@@ -288,13 +327,29 @@ const Assessment = () => {
         ) : (
           <button
             onClick={submitAssessment}
-            disabled={!allConsented}
-            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300"
+            disabled={!allConsented || loading}
+            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 flex items-center"
           >
-            Submit Assessment
+            {loading ? (
+              <>
+                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Submitting...
+              </>
+            ) : (
+              'Submit Assessment'
+            )}
           </button>
         )}
       </div>
+
+      {error && (
+        <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+          <p className="text-red-600 text-sm">{error}</p>
+        </div>
+      )}
 
       <div className="mt-4">
         <p className="text-sm text-blue-600 flex items-center">
