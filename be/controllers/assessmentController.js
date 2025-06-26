@@ -3,96 +3,63 @@ const PatientProfile = require('../models/PatientProfile');
 const User = require('../models/user');
 
 // Create an assessment
-exports.createAssessment = async (req, res) => {
-    try {
-        const assessment = await Assessment.create(req.body);
-        res.status(201).json({ success: true, data: assessment });
-    } catch (error) {
-        res.status(500).json({ success: false, message: 'Failed to create assessment', error: error.message });
+
+
+exports.createOrUpdateAssessment = async (req, res) => {
+  try {
+    const { patientId, responses, submitted } = req.body;
+
+    // Find patient profile and assigned psychiatrist
+    const patientProfile = await PatientProfile.findById(patientId);
+    if (!patientProfile) return res.status(404).json({ message: 'Patient not found' });
+
+    // Determine status
+    let status = 'not_started';
+    let reviewedAt = undefined;
+    const requiredSections = ['basicInfo', 'symptoms', 'impact', 'History', 'consent'];
+    let filledSections = [];
+    if (responses && typeof responses === 'object') {
+      filledSections = requiredSections.filter(section => responses[section]);
     }
-};
-
-// Get all assessments (with optional filters and pagination)
-exports.getAssessments = async (req, res) => {
-    try {
-        const { patient, type, requiresManualReview, page = 1, limit = 10 } = req.query;
-        const filter = {};
-        if (patient) filter.patient = patient;
-        if (type) filter.type = type;
-        if (requiresManualReview !== undefined) filter.requiresManualReview = requiresManualReview === 'true';
-
-        const skip = (parseInt(page) - 1) * parseInt(limit);
-        const total = await Assessment.countDocuments(filter);
-
-        
-
-        const assessments = await Assessment.find(filter)
-            .populate('patient')  // Remove field selection first
-            .populate('reviewedBy')
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(parseInt(limit));
-
-        
-
-        res.json({
-            success: true,
-            data: assessments,
-            pagination: {
-                total,
-                page: parseInt(page),
-                limit: parseInt(limit),
-                totalPages: Math.ceil(total / parseInt(limit))
-            }
-        });
-    } catch (error) {
-        console.error('Error:', error);
-        res.status(500).json({ success: false, message: 'Failed to get assessments', error: error.message });
+    if (filledSections.length === 0) {
+      status = 'not_started';
+    } else if (filledSections.length < requiredSections.length) {
+      status = 'in_progress';
+    } else if (filledSections.length === requiredSections.length ) {
+      status = 'submitted';
     }
-};
-
-// Get assessment by ID
-exports.getAssessmentById = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const assessment = await Assessment.findById(id)
-            .populate('patient', 'name email')
-            .populate('reviewedBy', 'name email');
-        if (!assessment) {
-            return res.status(404).json({ success: false, message: 'Assessment not found' });
-        }
-        res.json({ success: true, data: assessment });
-    } catch (error) {
-        res.status(500).json({ success: false, message: 'Failed to get assessment', error: error.message });
+    // If reviewedAt is set (not null), status = 'reviewed'
+    if (req.body.reviewedAt) {
+      status = 'reviewed';
+      reviewedAt = req.body.reviewedAt;
     }
-};
 
-// Update assessment
-exports.updateAssessment = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const assessment = await Assessment.findByIdAndUpdate(id, req.body, { new: true })
-            .populate('patient', 'name email')
-            .populate('reviewedBy', 'name email');
-        if (!assessment) {
-            return res.status(404).json({ success: false, message: 'Assessment not found' });
-        }
-        res.json({ success: true, data: assessment });
-    } catch (error) {
-        res.status(500).json({ success: false, message: 'Failed to update assessment', error: error.message });
-    }
-};
+    // AI fields (hardcoded or random for now)
+    const aiConfidenceScore = 0.92; // or Math.random() * 0.2 + 0.8;
+    const riskFlags = ['Low', 'Moderate', 'High'];
+    const randomFlag = riskFlags[Math.floor(Math.random() * riskFlags.length)];
 
-// Delete assessment
-exports.deleteAssessment = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const assessment = await Assessment.findByIdAndDelete(id);
-        if (!assessment) {
-            return res.status(404).json({ success: false, message: 'Assessment not found' });
-        }
-        res.json({ success: true, message: 'Assessment deleted' });
-    } catch (error) {
-        res.status(500).json({ success: false, message: 'Failed to delete assessment', error: error.message });
-    }
+    // Prepare assessment data
+    const assessmentData = {
+      patient: patientId,
+      responses,
+      aiAnalysis: { summary: 'AI analysis result' },
+      aiConfidenceScore,
+      riskFlags: [randomFlag],
+      status,
+      reviewedBy: patientProfile.assignedPsychiatrist || undefined,
+      reviewedAt: reviewedAt,
+    };
+
+    // Upsert assessment (create or update)
+    const assessment = await Assessment.findOneAndUpdate(
+      { patient: patientId },
+      assessmentData,
+      { new: true, upsert: true }
+    );
+
+    res.json({ success: true, assessment });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }; 
