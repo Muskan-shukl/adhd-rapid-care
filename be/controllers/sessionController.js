@@ -366,3 +366,110 @@ exports.updateSessionStatus = async (req, res) => {
     }
 };
 
+// Get sessions for doctor calendar (date range)
+exports.getDoctorCalendarSessions = async (req, res) => {
+    try {
+        const { 
+            dateFrom, 
+            dateTo, 
+            doctorId,
+            status 
+        } = req.query;
+
+        // Validate required parameters
+        if (!dateFrom || !dateTo) {
+            return res.status(400).json({
+                success: false,
+                message: 'dateFrom and dateTo are required parameters'
+            });
+        }
+
+        // Build match conditions
+        const matchConditions = {
+            date: {
+                $gte: dateFrom,
+                $lte: dateTo
+            }
+        };
+
+        // Add doctor filter if provided
+        if (doctorId) {
+            matchConditions.doctorId = doctorId;
+        }
+
+        // Add status filter if provided
+        if (status) {
+            matchConditions.status = status;
+        }
+
+        
+
+        // First, let's check if sessions exist with these conditions
+        const sessionCount = await Session.countDocuments(matchConditions);
+        console.log(`Found ${sessionCount} sessions matching conditions`);
+
+        // Get some sample sessions to debug
+        const sampleSessions = await Session.find(matchConditions).limit(3);
+        console.log('Sample sessions:', sampleSessions.map(s => ({
+            id: s._id,
+            doctorId: s.doctorId,
+            patientId: s.patientId,
+            date: s.date,
+            startTime: s.startTime
+        })));
+
+        // Try a simpler approach - get sessions without aggregation first
+        const simpleSessions = await Session.find(matchConditions)
+            .populate('patientId', 'name email profileImage')
+            .sort({ date: 1, startTime: 1 });
+
+        console.log(`Found ${simpleSessions.length} sessions with populate`);
+
+        // Format the sessions
+        const formattedSessions = simpleSessions.map(session => ({
+            id: session._id,
+            date: session.date,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            duration: session.duration,
+            status: session.status,
+            type: session.type,
+            patient: session.patientId ? {
+                id: session.patientId._id,
+                name: session.patientId.name,
+                email: session.patientId.email,
+                profileImage: session.patientId.profileImage
+            } : {
+                id: null,
+                name: 'Unknown Patient',
+                email: '',
+                profileImage: ''
+            }
+        }));
+
+        console.log(`Formatted ${formattedSessions.length} sessions`);
+
+        res.json({
+            success: true,
+            message: 'Calendar sessions retrieved successfully',
+            data: {
+                sessions: formattedSessions,
+                filters: {
+                    dateFrom,
+                    dateTo,
+                    doctorId: doctorId || null,
+                    status: status || null
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error('Get doctor calendar sessions error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve calendar sessions',
+            error: error.message
+        });
+    }
+};
+

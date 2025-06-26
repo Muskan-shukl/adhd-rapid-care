@@ -297,6 +297,19 @@ export const sessionAPI = {
     return res.data;
   },
 
+  // Get calendar sessions for doctor
+  getCalendarSessions: async (dateFrom, dateTo, doctorId = null, status = null) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append('dateFrom', dateFrom);
+    queryParams.append('dateTo', dateTo);
+    
+    if (doctorId) queryParams.append('doctorId', doctorId);
+    if (status) queryParams.append('status', status);
+
+    const res = await axiosInstance.get(`/admin/sessions/calendar?${queryParams.toString()}`);
+    return res.data;
+  },
+
   // Get session statistics for overview
   getSessionStats: async () => {
     const res = await axiosInstance.get("/admin/sessions/overview");
