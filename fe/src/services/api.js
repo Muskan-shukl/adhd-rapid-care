@@ -479,3 +479,130 @@ export const doctorAPI = {
     return res.data;
   },
 };
+
+
+
+export const userProfileAPI = {
+  // Get current user profile
+  getProfile: async () => {
+    const res = await axiosInstance.get('/users/profile');
+    return res.data;
+  },
+
+  // Update user profile
+  updateProfile: async (profileData) => {
+    const res = await axiosInstance.put('/users/profile', profileData);
+    return res.data;
+  },
+
+  // Update profile image
+  updateProfileImage: async (imageFile) => {
+    const formData = new FormData();
+    formData.append('profileImage', imageFile);
+    
+    const res = await axiosInstance.put('/users/profile/image', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return res.data;
+  },
+
+  // Change password
+  changePassword: async (currentPassword, newPassword) => {
+    const res = await axiosInstance.put('/users/change-password', {
+      currentPassword,
+      newPassword,
+    });
+    return res.data;
+  },
+
+  // Get user settings
+  getSettings: async () => {
+    const res = await axiosInstance.get('/users/settings');
+    return res.data;
+  },
+
+  // Update user settings
+  updateSettings: async (settings) => {
+    const res = await axiosInstance.put('/users/settings', settings);
+    return res.data;
+  },
+};
+
+// ============================================================================
+// PRESCRIPTION APIs
+// ============================================================================
+
+export const prescriptionAPI = {
+  // Create a new prescription
+  createPrescription: async (prescriptionData) => {
+    const doctorId = tokenManager.getUser()?._id || tokenManager.getUser()?.id;
+    if (!doctorId) {
+      throw new Error('Doctor ID not found. Please log in again.');
+    }
+    
+    const res = await axiosInstance.post(`/doctor/${doctorId}/prescriptions`, prescriptionData);
+    return res.data;
+  },
+
+  // Get prescriptions for a specific doctor
+  getPrescriptionsByDoctor: async (doctorId, filters = {}) => {
+    const queryParams = new URLSearchParams();
+    
+    Object.keys(filters).forEach(key => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+        queryParams.append(key, filters[key]);
+      }
+    });
+
+    const url = `/doctor/${doctorId}/prescriptions?${queryParams.toString()}`;
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
+
+  // Get prescriptions for a specific patient
+  getPatientPrescriptions: async (patientId, filters = {}) => {
+    const queryParams = new URLSearchParams();
+    
+    Object.keys(filters).forEach(key => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+        queryParams.append(key, filters[key]);
+      }
+    });
+
+    const url = `/patient/${patientId}/prescriptions?${queryParams.toString()}`;
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
+
+  // Get prescription by ID
+  getPrescriptionById: async (prescriptionId) => {
+    const res = await axiosInstance.get(`/prescriptions/${prescriptionId}`);
+    return res.data;
+  },
+
+  // Update prescription
+  updatePrescription: async (prescriptionId, updateData) => {
+    const res = await axiosInstance.put(`/prescriptions/${prescriptionId}`, updateData);
+    return res.data;
+  },
+
+  // Delete prescription
+  deletePrescription: async (prescriptionId) => {
+    const res = await axiosInstance.delete(`/prescriptions/${prescriptionId}`);
+    return res.data;
+  },
+
+  // Request refill for prescription
+  requestRefill: async (prescriptionId) => {
+    const res = await axiosInstance.post(`/prescriptions/${prescriptionId}/refill`);
+    return res.data;
+  },
+
+  // Get prescription statistics for doctor
+  getPrescriptionStats: async (doctorId) => {
+    const res = await axiosInstance.get(`/doctor/${doctorId}/prescriptions/stats`);
+    return res.data;
+  },
+};

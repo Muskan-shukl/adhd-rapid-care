@@ -68,7 +68,7 @@ const Assessment = () => {
     setCurrentStep((prev) => prev - 1);
   };
 
-  const steps = ["Basic Info", "Symptoms", "Impact", "History", "Consent"];
+  const steps = ["Data check", "Basic Info", "Symptoms", "Impact", "History", "Consent"];
 
 
   const submitAssessment = () => {

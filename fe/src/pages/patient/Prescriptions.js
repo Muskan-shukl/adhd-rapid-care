@@ -1,51 +1,83 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "./Layout";
+import { prescriptionAPI } from "../../services/api";
+import { tokenManager } from "../../services/tokenManager";
 
 const Prescriptions = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
+  const [prescriptions, setPrescriptions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [stats, setStats] = useState({
+    active: 0,
+    refillsNeeded: 0,
+    total: 0
+  });
 
-  const prescriptions = [
-    {
-      id: 1,
-      medication: "Adderall XR",
-      dosage: "20mg",
-      frequency: "Once daily",
-      prescribedBy: "Dr. Sarah Wilson",
-      prescribedDate: "2024-11-15",
-      refills: 3,
-      status: "active",
-      instructions: "Take in the morning with food. Do not take after 2 PM.",
-      sideEffects:
-        "May cause decreased appetite, trouble sleeping, or increased heart rate.",
-      nextRefill: "2024-12-15",
-    },
-    {
-      id: 2,
-      medication: "Ritalin LA",
-      dosage: "30mg",
-      frequency: "Once daily",
-      prescribedBy: "Dr. Michael Chen",
-      prescribedDate: "2024-10-20",
-      refills: 1,
-      status: "active",
-      instructions: "Take in the morning. Avoid taking with acidic foods.",
-      sideEffects: "May cause nervousness, dizziness, or stomach upset.",
-      nextRefill: "2024-12-20",
-    },
-    {
-      id: 3,
-      medication: "Strattera",
-      dosage: "40mg",
-      frequency: "Twice daily",
-      prescribedBy: "Dr. Sarah Wilson",
-      prescribedDate: "2024-09-10",
-      refills: 0,
-      status: "discontinued",
-      instructions: "Take with food. May take 2-4 weeks to see full effect.",
-      sideEffects: "May cause nausea, fatigue, or decreased appetite.",
-      nextRefill: null,
-    },
-  ];
+  // Get current user ID
+  const currentUser = tokenManager.getUser();
+  const patientId = currentUser?._id || currentUser?.id;
+
+  useEffect(() => {
+    if (patientId) {
+      fetchPrescriptions();
+    }
+  }, [patientId, selectedFilter]);
+
+  const fetchPrescriptions = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const filters = {};
+      if (selectedFilter !== "all") {
+        filters.status = selectedFilter;
+      }
+
+      console.log('Fetching prescriptions for patient:', patientId);
+      const response = await prescriptionAPI.getPatientPrescriptions(patientId, filters);
+      console.log('Prescriptions response:', response);
+
+      if (response.success) {
+        setPrescriptions(response.data || []);
+        
+        // Calculate stats
+        const activeCount = response.data?.filter(p => p.status === "active").length || 0;
+        const refillsNeededCount = response.data?.filter(p => p.status === "active" && p.refillsAllowed <= 1).length || 0;
+        
+        setStats({
+          active: activeCount,
+          refillsNeeded: refillsNeededCount,
+          total: response.data?.length || 0
+        });
+      } else {
+        setError(response.message || 'Failed to fetch prescriptions');
+      }
+    } catch (err) {
+      console.error('Error fetching prescriptions:', err);
+      setError(err.response?.data?.message || err.message || 'Failed to load prescriptions');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRequestRefill = async (prescriptionId) => {
+    try {
+      console.log('Requesting refill for prescription:', prescriptionId);
+      const response = await prescriptionAPI.requestRefill(prescriptionId);
+      
+      if (response.success) {
+        // Refresh prescriptions to get updated data
+        fetchPrescriptions();
+        alert('Refill request submitted successfully!');
+      } else {
+        alert(response.message || 'Failed to request refill');
+      }
+    } catch (err) {
+      console.error('Error requesting refill:', err);
+      alert(err.response?.data?.message || err.message || 'Failed to request refill');
+    }
+  };
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -55,15 +87,56 @@ const Prescriptions = () => {
         return "bg-red-100 text-red-800";
       case "expired":
         return "bg-gray-100 text-gray-800";
+      case "pending":
+        return "bg-yellow-100 text-yellow-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
   };
 
-  const filteredPrescriptions = prescriptions.filter((prescription) => {
-    if (selectedFilter === "all") return true;
-    return prescription.status === selectedFilter;
-  });
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A';
+    try {
+      return new Date(dateString).toLocaleDateString();
+    } catch (error) {
+      return 'Invalid Date';
+    }
+  };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center min-h-64">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+            <p className="mt-4 text-gray-600">Loading prescriptions...</p>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (error) {
+    return (
+      <Layout>
+        <div className="text-center py-12">
+          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">Error Loading Prescriptions</h3>
+          <p className="text-gray-500 mb-4">{error}</p>
+          <button
+            onClick={fetchPrescriptions}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            Try Again
+          </button>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
@@ -92,9 +165,7 @@ const Prescriptions = () => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {prescriptions.filter((p) => p.status === "active").length}
-              </p>
+              <p className="text-2xl font-bold text-gray-900">{stats.active}</p>
             </div>
           </div>
         </div>
@@ -114,13 +185,7 @@ const Prescriptions = () => {
               <p className="text-sm font-medium text-gray-600">
                 Refills Needed
               </p>
-              <p className="text-2xl font-bold text-gray-900">
-                {
-                  prescriptions.filter(
-                    (p) => p.status === "active" && p.refills <= 1
-                  ).length
-                }
-              </p>
+              <p className="text-2xl font-bold text-gray-900">{stats.refillsNeeded}</p>
             </div>
           </div>
         </div>
@@ -138,9 +203,7 @@ const Prescriptions = () => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Total</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {prescriptions.length}
-              </p>
+              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
             </div>
           </div>
         </div>
@@ -158,7 +221,7 @@ const Prescriptions = () => {
                   : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               }`}
             >
-              All ({prescriptions.length})
+              All ({stats.total})
             </button>
             <button
               onClick={() => setSelectedFilter("active")}
@@ -168,8 +231,7 @@ const Prescriptions = () => {
                   : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               }`}
             >
-              Active (
-              {prescriptions.filter((p) => p.status === "active").length})
+              Active ({stats.active})
             </button>
             <button
               onClick={() => setSelectedFilter("discontinued")}
@@ -188,7 +250,7 @@ const Prescriptions = () => {
 
       {/* Prescriptions List */}
       <div className="space-y-4">
-        {filteredPrescriptions.length === 0 ? (
+        {prescriptions.length === 0 ? (
           <div className="text-center py-12">
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <svg
@@ -207,16 +269,16 @@ const Prescriptions = () => {
             </p>
           </div>
         ) : (
-          filteredPrescriptions.map((prescription) => (
+          prescriptions.map((prescription) => (
             <div
-              key={prescription.id}
+              key={prescription._id || prescription.id}
               className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <div className="flex items-center space-x-3 mb-2">
                     <h3 className="text-xl font-semibold text-gray-900">
-                      {prescription.medication}
+                      {prescription.medicationName}
                     </h3>
                     <span
                       className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(
@@ -237,27 +299,25 @@ const Prescriptions = () => {
                         <strong>Frequency:</strong> {prescription.frequency}
                       </p>
                       <p>
-                        <strong>Prescribed by:</strong>{" "}
-                        {prescription.prescribedBy}
+                        <strong>Route:</strong> {prescription.route || 'N/A'}
                       </p>
                       <p>
-                        <strong>Prescribed date:</strong>{" "}
-                        {new Date(
-                          prescription.prescribedDate
-                        ).toLocaleDateString()}
+                        <strong>Duration:</strong> {prescription.durationDays} days
                       </p>
                     </div>
                     <div>
                       <p>
-                        <strong>Refills remaining:</strong>{" "}
-                        {prescription.refills}
+                        <strong>Refills allowed:</strong> {prescription.refillsAllowed || 0}
                       </p>
-                      {prescription.nextRefill && (
+                      <p>
+                        <strong>Start date:</strong> {formatDate(prescription.startDate)}
+                      </p>
+                      <p>
+                        <strong>Issued:</strong> {formatDate(prescription.issuedAt)}
+                      </p>
+                      {prescription.eScriptId && (
                         <p>
-                          <strong>Next refill:</strong>{" "}
-                          {new Date(
-                            prescription.nextRefill
-                          ).toLocaleDateString()}
+                          <strong>eScript ID:</strong> {prescription.eScriptId}
                         </p>
                       )}
                     </div>
@@ -267,7 +327,10 @@ const Prescriptions = () => {
                 <div className="flex space-x-2 ml-4">
                   {prescription.status === "active" && (
                     <>
-                      <button className="px-3 py-1 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                      <button 
+                        onClick={() => handleRequestRefill(prescription._id || prescription.id)}
+                        className="px-3 py-1 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                      >
                         Request Refill
                       </button>
                       <button className="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50">
@@ -287,15 +350,28 @@ const Prescriptions = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div className="bg-gray-50 rounded-lg p-4">
                   <h4 className="font-medium text-gray-900 mb-2">
-                    Instructions
+                    Special Instructions
                   </h4>
-                  <p className="text-gray-600">{prescription.instructions}</p>
+                  <p className="text-gray-600">{prescription.specialInstructions || 'No special instructions provided.'}</p>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-4">
                   <h4 className="font-medium text-gray-900 mb-2">
-                    Side Effects
+                    Prescription Details
                   </h4>
-                  <p className="text-gray-600">{prescription.sideEffects}</p>
+                  <p className="text-gray-600">
+                    {prescription.prescriptionFileUrl ? (
+                      <a 
+                        href={prescription.prescriptionFileUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        View Prescription PDF
+                      </a>
+                    ) : (
+                      'No prescription file available.'
+                    )}
+                  </p>
                 </div>
               </div>
             </div>

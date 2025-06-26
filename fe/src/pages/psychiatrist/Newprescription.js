@@ -1,159 +1,479 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { prescriptionAPI, doctorAPI } from '../../services/api';
+import { tokenManager } from '../../services/tokenManager';
 
 const NewPrescription = () => {
+  const navigate = useNavigate();
+  
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [patients, setPatients] = useState([]);
+  const [selectedPatientId, setSelectedPatientId] = useState("");
+  const [selectedPatient, setSelectedPatient] = useState(null);
+  const [loadingPatients, setLoadingPatients] = useState(true);
+  
+  const [formData, setFormData] = useState({
+    session: '',
+    patient: '',
+    medicationName: '',
+    dosage: '',
+    frequency: '',
+    durationDays: '',
+    specialInstructions: '',
+    prescriptionFileUrl: '',
+    eScriptId: '',
+    issuedAt: new Date().toISOString(),
+    status: 'active',
+    route: '',
+    startDate: new Date().toISOString().split('T')[0],
+    refillsAllowed: 0
+  });
+
+  // Get current doctor ID
+  const currentUser = tokenManager.getUser();
+  const doctorId = currentUser?._id || currentUser?.id;
+
+  useEffect(() => {
+    if (doctorId) {
+      fetchPatients();
+    }
+  }, [doctorId]);
+
+  const fetchPatients = async () => {
+    try {
+      setLoadingPatients(true);
+      setError(null);
+
+      console.log('Fetching patients for doctor:', doctorId);
+      const response = await doctorAPI.getPatientsForDoctor(doctorId);
+      console.log('Patients response:', response);
+
+      if (response.success) {
+        setPatients(response.data || []);
+      } else {
+        setError(response.message || 'Failed to fetch patients');
+        setPatients([]);
+      }
+    } catch (err) {
+      console.error('Error fetching patients:', err);
+      setError(err.response?.data?.message || err.message || 'Failed to load patients');
+      setPatients([]);
+    } finally {
+      setLoadingPatients(false);
+    }
+  };
+
+  const handlePatientChange = (e) => {
+    const patientId = e.target.value;
+    setSelectedPatientId(patientId);
+    
+    if (patientId) {
+      const patient = patients.find(p => p._id === patientId);
+      setSelectedPatient(patient);
+      setFormData(prev => ({
+        ...prev,
+        patient: patientId
+      }));
+    } else {
+      setSelectedPatient(null);
+      setFormData(prev => ({
+        ...prev,
+        patient: ''
+      }));
+    }
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const validateForm = () => {
+    const requiredFields = [
+      'patient', 'medicationName', 'dosage', 'frequency', 'durationDays', 
+      'route', 'startDate', 'refillsAllowed'
+    ];
+    
+    for (const field of requiredFields) {
+      if (!formData[field]) {
+        setError(`Please fill in the ${field.replace(/([A-Z])/g, ' $1').toLowerCase()} field`);
+        return false;
+      }
+    }
+    
+    if (formData.durationDays < 1) {
+      setError('Duration must be at least 1 day');
+      return false;
+    }
+    
+    if (formData.refillsAllowed < 0) {
+      setError('Refills allowed cannot be negative');
+      return false;
+    }
+    
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Prepare the data for API
+      const prescriptionData = {
+        ...formData,
+        durationDays: parseInt(formData.durationDays),
+        refillsAllowed: parseInt(formData.refillsAllowed),
+        issuedAt: new Date().toISOString(),
+        startDate: new Date(formData.startDate).toISOString()
+      };
+
+      console.log('Submitting prescription data:', prescriptionData);
+      
+      const response = await prescriptionAPI.createPrescription(prescriptionData);
+      console.log('Prescription creation response:', response);
+
+      if (response.success) {
+        alert('Prescription created successfully!');
+        navigate('/psy/prescriptions'); // Navigate back to prescriptions list
+      } else {
+        setError(response.message || 'Failed to create prescription');
+      }
+    } catch (err) {
+      console.error('Error creating prescription:', err);
+      setError(err.response?.data?.message || err.message || 'Failed to create prescription');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Loading state for initial page load
+  if (loadingPatients) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading prescription form...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error && patients.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">{error}</p>
+          <button
+            onClick={() => navigate('/psy/prescriptions')}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className=" min-h-screen">
-  {/* Page Title
-  <h1 className="text-2xl font-semibold text-center text-gray-800 mb-8">
-    New Prescription
-  </h1> */}
-      {/* Patient Info Card */}
-      <div className="bg-white p-6 rounded-lg shadow border border-gray-200 mb-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-        <div>
-          <p className="text-gray-500">Patient Name</p>
-          <p className="font-medium text-gray-800">Sarah Wilson</p>
-          <p className="text-xs text-gray-500">#12345</p>
-        </div>
-        <div>
-          <p className="text-gray-500">Age / Gender</p>
-          <p className="font-medium text-gray-800">28 · Female</p>
-        </div>
-        <div>
-          <p className="text-gray-500">Assessment Status</p>
-          <p className="flex items-center gap-2 text-green-600 font-medium">
-            <span className="w-2 h-2 bg-green-500 rounded-full inline-block" /> Completed
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto bg-white p-8 rounded-xl shadow-md border border-gray-200">
+        <h1 className="text-2xl font-semibold text-gray-800 mb-8">New Prescription</h1>
 
-      {/* Search Medication */}
-      <div className="bg-white p-4 rounded-lg shadow border border-gray-200 mb-6">
-        <input
-          type="text"
-          placeholder="Search medication..."
-          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
-        />
-      </div>
+        {/* Error Message */}
+        {error && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-red-600 text-sm">{error}</p>
+          </div>
+        )}
 
-      {/* Form Fields */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        {/* Dosage & Route */}
-        <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
-          <label className="block text-sm font-medium text-gray-700 mb-2 ">Dosage *</label>
-          <input
-            type="text"
-            placeholder="Enter dosage"
-            className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-md text-sm"
-          />
+        <form onSubmit={handleSubmit}>
+          {/* Patient Selection */}
+          <div className="mb-6 text-sm">
+            <label className="block text-sm font-medium text-gray-700 mb-2">Select Patient *</label>
+            <select
+              className="w-full px-4 py-2 border border-gray-300 rounded-md"
+              value={selectedPatientId}
+              onChange={handlePatientChange}
+              required
+            >
+              <option value="">-- Choose a patient --</option>
+              {patients.length === 0 ? (
+                <option value="" disabled>No patients assigned to you</option>
+              ) : (
+                patients.map(patient => (
+                  <option key={patient._id} value={patient._id}>
+                    {patient.name} ({patient.age || 'N/A'} · {patient.gender || 'N/A'})
+                  </option>
+                ))
+              )}
+            </select>
+            {patients.length === 0 && (
+              <p className="text-sm text-gray-500 mt-1">
+                You don't have any patients assigned. Please contact the administrator.
+              </p>
+            )}
+          </div>
 
-          <label className="block text-sm font-medium text-gray-700 mb-2">Route *</label>
-      <div className="relative w-full mb-4">
-  <select className="w-full appearance-none px-4 py-2 border border-gray-300 rounded-md text-sm bg-white">
-    <option>Select route</option>
-    <option>Oral</option>
-    <option>Intramuscular</option>
-    <option>Subcutaneous</option>
-    <option>Buccal</option>
-  </select>
-  <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-    <svg
-      className="w-4 h-4 text-black"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      viewBox="0 0 24 24"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-    </svg>
-  </div>
-</div>
-        </div>
+          {/* Patient Info Card */}
+          {selectedPatient && (
+            <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div>
+                  <p className="text-gray-500">Patient Name</p>
+                  <p className="font-medium text-gray-800">{selectedPatient.name}</p>
+                  <p className="text-xs text-gray-500">#{selectedPatient._id}</p>
+                </div>
+                <div>
+                  <p className="text-gray-500">Age / Gender</p>
+                  <p className="font-medium text-gray-800">
+                    {selectedPatient.age || 'N/A'} · {selectedPatient.gender || 'N/A'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-gray-500">Assessment Status</p>
+                  <p className="flex items-center gap-2 text-green-600 font-medium">
+                    <span className="w-2 h-2 bg-green-500 rounded-full inline-block" />
+                    {selectedPatient.assessmentStatus || 'Completed'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
-        {/* Frequency & Start Date */}
-        <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Frequency *</label>
-          <div className="relative w-full mb-4">
-  <select className="w-full appearance-none px-4 py-2 border border-gray-300 rounded-md text-sm bg-white">
-    <option>Select frequency</option>
-    <option>Daily</option>
-    <option>Weekly</option>
-    <option>Monthly</option>
-  </select>
-
-  {/* Dropdown Icon */}
-  <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-    <svg
-      className="w-4 h-4 text-black"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      viewBox="0 0 24 24"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-    </svg>
-  </div>
-</div>
-          <label className="block text-sm font-medium text-gray-700 mb-2 bg-white">Start Date *</label>
-          <input
-            type="date"
-            className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
-          />
-        </div>
-
-        {/* Duration */}
-        <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
-          <label className="block text-sm font-medium text-gray-700 mb-2 ">Duration *</label>
-          <div className="flex gap-3">
+          {/* Search Medication */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Medication Name *
+            </label>
             <input
               type="text"
-              placeholder="Enter duration"
-              className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
+              name="medicationName"
+              value={formData.medicationName}
+              onChange={handleInputChange}
+              placeholder="Search medication..."
+              className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
+              required
             />
-            <select className="px-4 py-2 border border-gray-300 rounded-md text-sm bg-white">
-              <option>days</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Refills */}
-        <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Refills Allowed *</label>
-          <input
-            type="number"
-            placeholder="0–5"
-            className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
-          />
-        </div>
-      </div>
-
-      {/* Notes & Actions */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200 mt-6">
-        {/* Notes */}
-        <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Notes & Instructions
-          </label>
-          <textarea
-            className="w-full border border-gray-300 rounded-md p-3 text-sm focus:ring-blue-500 focus:border-blue-500"
-            rows={4}
-            placeholder="Enter any special instructions or notes..."
-          ></textarea>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center text-sm text-gray-700">
-            <input type="checkbox" id="pdf" className="mr-2" />
-            <label htmlFor="pdf">Generate printable PDF after submit</label>
           </div>
 
-          <div className="flex gap-4 justify-end">
-            <button className="text-gray-600 hover:text-gray-800 text-sm">Cancel</button>
-            <button className="bg-blue-500 text-white px-4 py-2 text-sm rounded hover:bg-blue-600">
-              Create Prescription
-            </button>
+          {/* Form Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            {/* Dosage & Route */}
+            <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Dosage *</label>
+              <input
+                type="text"
+                name="dosage"
+                value={formData.dosage}
+                onChange={handleInputChange}
+                placeholder="Enter dosage (e.g., 10mg)"
+                className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-md text-sm"
+                required
+              />
+
+              <label className="block text-sm font-medium text-gray-700 mb-2">Route *</label>
+              <div className="relative w-full mb-4">
+                <select 
+                  name="route"
+                  value={formData.route}
+                  onChange={handleInputChange}
+                  className="w-full appearance-none px-4 py-2 border border-gray-300 rounded-md text-sm bg-white"
+                  required
+                >
+                  <option value="">Select route</option>
+                  <option value="Oral">Oral</option>
+                  <option value="Intramuscular">Intramuscular</option>
+                  <option value="Subcutaneous">Subcutaneous</option>
+                  <option value="Buccal">Buccal</option>
+                  <option value="Topical">Topical</option>
+                  <option value="Inhalation">Inhalation</option>
+                </select>
+                <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+                  <svg
+                    className="w-4 h-4 text-black"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            {/* Frequency & Start Date */}
+            <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Frequency *</label>
+              <div className="relative w-full mb-4">
+                <select 
+                  name="frequency"
+                  value={formData.frequency}
+                  onChange={handleInputChange}
+                  className="w-full appearance-none px-4 py-2 border border-gray-300 rounded-md text-sm bg-white"
+                  required
+                >
+                  <option value="">Select frequency</option>
+                  <option value="Once daily">Once daily</option>
+                  <option value="Twice daily">Twice daily</option>
+                  <option value="Three times daily">Three times daily</option>
+                  <option value="As needed">As needed</option>
+                  <option value="Weekly">Weekly</option>
+                  <option value="Monthly">Monthly</option>
+                </select>
+
+                <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+                  <svg
+                    className="w-4 h-4 text-black"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Start Date *</label>
+              <input
+                type="date"
+                name="startDate"
+                value={formData.startDate}
+                onChange={handleInputChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
+                required
+              />
+            </div>
+
+            {/* Duration */}
+            <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Duration (days) *</label>
+              <div className="flex gap-3">
+                <input
+                  type="number"
+                  name="durationDays"
+                  value={formData.durationDays}
+                  onChange={handleInputChange}
+                  placeholder="Enter duration"
+                  min="1"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
+                  required
+                />
+                <span className="px-4 py-2 text-sm text-gray-600 flex items-center">days</span>
+              </div>
+            </div>
+
+            {/* Refills */}
+            <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Refills Allowed *</label>
+              <input
+                type="number"
+                name="refillsAllowed"
+                value={formData.refillsAllowed}
+                onChange={handleInputChange}
+                placeholder="0–5"
+                min="0"
+                max="10"
+                className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
+                required
+              />
+            </div>
           </div>
-        </div>
+
+          {/* Additional Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            {/* eScript ID */}
+            <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
+              <label className="block text-sm font-medium text-gray-700 mb-2">eScript ID (Optional)</label>
+              <input
+                type="text"
+                name="eScriptId"
+                value={formData.eScriptId}
+                onChange={handleInputChange}
+                placeholder="Enter eScript ID"
+                className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+
+            {/* Prescription File URL */}
+            <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Prescription File URL (Optional)</label>
+              <input
+                type="url"
+                name="prescriptionFileUrl"
+                value={formData.prescriptionFileUrl}
+                onChange={handleInputChange}
+                placeholder="https://example.com/prescription.pdf"
+                className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+          </div>
+
+          {/* Notes & Actions */}
+          <div className="bg-gray-50 rounded-xl p-6 border border-gray-200 mt-6">
+            {/* Notes */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Notes & Instructions
+              </label>
+              <textarea
+                name="specialInstructions"
+                value={formData.specialInstructions}
+                onChange={handleInputChange}
+                className="w-full border border-gray-300 rounded-md p-3 text-sm focus:ring-blue-500 focus:border-blue-500"
+                rows={4}
+                placeholder="Enter any special instructions or notes..."
+              ></textarea>
+            </div>
+
+            {/* Footer Actions */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex items-center text-sm text-gray-700">
+                <input type="checkbox" id="pdf" className="mr-2" />
+                <label htmlFor="pdf">Generate printable PDF after submit</label>
+              </div>
+
+              <div className="flex gap-4 justify-end">
+                <button 
+                  type="button"
+                  onClick={() => navigate('/psy/prescriptions')}
+                  className="text-gray-600 hover:text-gray-800 text-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading || patients.length === 0}
+                  className="bg-blue-500 text-white px-4 py-2 text-sm rounded hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center"
+                >
+                  {loading ? (
+                    <>
+                      <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Creating...
+                    </>
+                  ) : (
+                    'Create Prescription'
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
       </div>
     </div>
   );

@@ -312,6 +312,9 @@ const Session = () => {
       try {
         setLoadingSessions(true);
         
+        // Reset to page 1 when filters change
+        setPagination(prev => ({ ...prev, currentPage: 1 }));
+        
         // Only apply filters if at least one filter is set
         const hasFilters = searchText.trim() || status || sessionType || selectedProvider || startDate || endDate;
         
@@ -320,7 +323,7 @@ const Session = () => {
         if (!hasFilters) {
           // If no filters, get all sessions
           console.log('No filters set, getting all sessions'); // Debug log
-          const response = await sessionAPI.getAdminSessions();
+          const response = await sessionAPI.getAdminSessions(1, 10);
           if (response.success) {
             setSessions(response.data.sessions);
             // Update pagination state from response
@@ -362,6 +365,10 @@ const Session = () => {
             console.log('End date formatted:', endDateStr); // Debug log
           }
 
+          // Add pagination parameters for first page
+          filters.page = 1;
+          filters.limit = 10;
+
           console.log('Filters being sent:', filters); // Debug log
           const response = await sessionAPI.filterSessions(filters);
           console.log('Filter response:', response); // Debug log
@@ -395,19 +402,70 @@ const Session = () => {
     try {
       setLoadingSessions(true);
       
-      // Get sessions for the specific page
-      const response = await sessionAPI.getAdminSessions(page);
-      if (response.success) {
-        setSessions(response.data.sessions);
-        // Update pagination state from response
-        if (response.data.pagination) {
-          setPagination({
-            currentPage: response.data.pagination.currentPage || page,
-            totalPages: response.data.pagination.totalPages || 1,
-            totalSessions: response.data.pagination.totalSessions || 0,
-            hasNextPage: response.data.pagination.hasNextPage || false,
-            hasPrevPage: response.data.pagination.hasPrevPage || false
-          });
+      // Check if we have active filters
+      const hasFilters = searchText.trim() || status || sessionType || selectedProvider || startDate || endDate;
+      
+      if (hasFilters) {
+        // Apply filters with the new page
+        const filters = {};
+        
+        if (searchText.trim()) filters.patient = searchText.trim();
+        if (status) filters.status = status;
+        if (sessionType) filters.type = sessionType;
+        
+        // For doctor filter, we need to get the doctor name from the selected doctor ID
+        if (selectedProvider) {
+          const selectedDoctor = doctors.find(doc => doc._id === selectedProvider);
+          if (selectedDoctor) {
+            filters.doctor = selectedDoctor.name;
+          }
+        }
+        
+        // Format dates properly for backend (YYYY-MM-DD format)
+        if (startDate) {
+          const startDateStr = startDate.toISOString().split('T')[0];
+          filters.startDate = startDateStr;
+        }
+        if (endDate) {
+          const endDateStr = endDate.toISOString().split('T')[0];
+          filters.endDate = endDateStr;
+        }
+
+        // Add pagination parameters
+        filters.page = page;
+        filters.limit = 10;
+
+        console.log('Filters with pagination:', filters);
+        const response = await sessionAPI.filterSessions(filters);
+        
+        if (response.success) {
+          setSessions(response.data.sessions);
+          // Update pagination state from response
+          if (response.data.pagination) {
+            setPagination({
+              currentPage: response.data.pagination.currentPage || page,
+              totalPages: response.data.pagination.totalPages || 1,
+              totalSessions: response.data.pagination.totalSessions || 0,
+              hasNextPage: response.data.pagination.hasNextPage || false,
+              hasPrevPage: response.data.pagination.hasPrevPage || false
+            });
+          }
+        }
+      } else {
+        // No filters, get all sessions for the specific page
+        const response = await sessionAPI.getAdminSessions(page, 10);
+        if (response.success) {
+          setSessions(response.data.sessions);
+          // Update pagination state from response
+          if (response.data.pagination) {
+            setPagination({
+              currentPage: response.data.pagination.currentPage || page,
+              totalPages: response.data.pagination.totalPages || 1,
+              totalSessions: response.data.pagination.totalSessions || 0,
+              hasNextPage: response.data.pagination.hasNextPage || false,
+              hasPrevPage: response.data.pagination.hasPrevPage || false
+            });
+          }
         }
       }
     } catch (error) {
@@ -842,23 +900,49 @@ const Session = () => {
                   </button>
 
                   {/* Page numbers */}
-                  {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
-                    const pageNum = i + 1;
-                    const isActive = pageNum === pagination.currentPage;
-
-                    return (
-                      <button
-                        key={pageNum}
-                        onClick={() => handlePageChange(pageNum)}
-                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${isActive
-                            ? 'bg-blue-50 border-blue-500 text-blue-600'
-                            : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                  {(() => {
+                    const totalPages = pagination.totalPages;
+                    const currentPage = pagination.currentPage;
+                    const pagesToShow = Math.min(5, totalPages);
+                    
+                    let startPage, endPage;
+                    
+                    if (totalPages <= 5) {
+                      startPage = 1;
+                      endPage = totalPages;
+                    } else if (currentPage <= 3) {
+                      startPage = 1;
+                      endPage = 5;
+                    } else if (currentPage >= totalPages - 2) {
+                      startPage = totalPages - 4;
+                      endPage = totalPages;
+                    } else {
+                      startPage = currentPage - 2;
+                      endPage = currentPage + 2;
+                    }
+                    
+                    const pages = [];
+                    for (let i = startPage; i <= endPage; i++) {
+                      pages.push(i);
+                    }
+                    
+                    return pages.map(pageNum => {
+                      const isActive = pageNum === currentPage;
+                      return (
+                        <button
+                          key={pageNum}
+                          onClick={() => handlePageChange(pageNum)}
+                          className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                            isActive
+                              ? 'bg-blue-50 border-blue-500 text-blue-600'
+                              : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                           }`}
-                      >
-                        {pageNum}
-                      </button>
-                    );
-                  })}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    });
+                  })()}
 
                   <button
                     onClick={() => handlePageChange(pagination.currentPage + 1)}

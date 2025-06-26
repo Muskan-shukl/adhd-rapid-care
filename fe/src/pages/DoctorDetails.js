@@ -54,11 +54,34 @@ const DoctorDetails = () => {
     navigate(-1);
   };
 
+  // Debug: Log initial state
+  useEffect(() => {
+    console.log('🚀 Component mounted with initial state:', {
+      loading,
+      error,
+      doctor: !!doctor,
+      id
+    });
+  }, []);
+
   useEffect(() => {
     const fetchDoctorDetails = async () => {
       try {
+        console.log('🔄 Starting to fetch doctor details for ID:', id);
         setLoading(true);
+        setError(null);
+        
+        // Add a minimum loading time to ensure content loader is visible
+        const startTime = Date.now();
+        const minLoadingTime = 2000; // 2 seconds minimum for better visibility
+        
         const response = await userAPI.getDoctorById(id);
+        console.log('✅ Doctor details response:', response);
+        
+        if (!response || !response.doctor) {
+          throw new Error('Invalid response from API - no doctor data found');
+        }
+        
         const doctorData = response.doctor;
 
         // Combine API data with hardcoded data to match component structure
@@ -110,11 +133,20 @@ const DoctorDetails = () => {
           ],
         };
 
+        console.log('✅ Setting doctor data:', fullDoctorDetails);
         setDoctor(fullDoctorDetails);
+        
+        // Ensure minimum loading time
+        const elapsedTime = Date.now() - startTime;
+        if (elapsedTime < minLoadingTime) {
+          await new Promise(resolve => setTimeout(resolve, minLoadingTime - elapsedTime));
+        }
+        
       } catch (err) {
+        console.error('❌ Error fetching doctor details:', err);
         setError("Failed to fetch doctor details.");
-        console.error("Error fetching doctor:", err);
       } finally {
+        console.log('✅ Setting loading to false');
         setLoading(false);
       }
     };
@@ -223,12 +255,174 @@ const DoctorDetails = () => {
 
   const times = ["09:00 AM", "10:30 AM", "02:00 PM", "03:30 PM"];
 
+  // Debug logging
+  console.log('🔍 Current state:', { loading, error, doctor: !!doctor, id });
+
+  // Test loading state - you can remove this after testing
+  const testLoading = () => {
+    setLoading(true);
+    setDoctor(null);
+    setError(null);
+    setTimeout(() => {
+      setLoading(false);
+      // Reload the page to restore data
+      window.location.reload();
+    }, 3000);
+  };
+
   if (loading) {
+    console.log('🎨 Rendering content loader');
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading doctor details...</p>
+      <div className="bg-gray-50 min-h-screen">
+        <Header />
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+          {/* Test Button - Remove this after testing */}
+          {/* <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <h3 className="text-sm font-semibold text-blue-800 mb-2">Content Loader Test</h3>
+            <p className="text-xs text-blue-700 mb-3">Click the button below to see the content loader in action:</p>
+            <button
+              onClick={testLoading}
+              className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
+            >
+              Show Content Loader (3 seconds)
+            </button>
+          </div> */}
+          
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
+            {/* Left Column */}
+            <div className="lg:col-span-2 space-y-8">
+              {/* Doctor Info Skeleton */}
+              <div className="bg-white p-6 rounded-lg shadow-sm">
+                <div className="mb-4">
+                  <div className="w-10 h-10 rounded-full bg-gray-200 animate-pulse"></div>
+                </div>
+                <div className="flex flex-col sm:flex-row items-start">
+                  <div className="h-28 w-28 rounded-full bg-gray-200 animate-pulse mx-auto sm:mx-0"></div>
+                  <div className="ml-0 sm:ml-6 mt-4 sm:mt-0 flex-1 w-full">
+                    <div className="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+                    <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      <div className="h-6 bg-gray-200 rounded-full animate-pulse w-24"></div>
+                      <div className="h-6 bg-gray-200 rounded-full animate-pulse w-20"></div>
+                      <div className="h-6 bg-gray-200 rounded-full animate-pulse w-16"></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-6 p-4 bg-gray-100 rounded-lg flex flex-col sm:flex-row items-center sm:justify-between space-y-4 sm:space-y-0">
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-20"></div>
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-24"></div>
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-20"></div>
+                </div>
+              </div>
+
+              {/* Tabs Skeleton */}
+              <div className="bg-white p-6 rounded-lg shadow-sm">
+                <div className="border-b border-gray-200">
+                  <div className="flex space-x-8">
+                    <div className="h-4 bg-gray-200 rounded animate-pulse w-16"></div>
+                    <div className="h-4 bg-gray-200 rounded animate-pulse w-20"></div>
+                  </div>
+                </div>
+                <div className="py-6 space-y-6">
+                  <div>
+                    <div className="h-6 bg-gray-200 rounded animate-pulse w-48 mb-4"></div>
+                    <div className="space-y-2">
+                      <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
+                      <div className="h-4 bg-gray-200 rounded animate-pulse w-5/6"></div>
+                      <div className="h-4 bg-gray-200 rounded animate-pulse w-4/6"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="h-6 bg-gray-200 rounded animate-pulse w-56 mb-4"></div>
+                    <div className="space-y-4">
+                      <div className="flex items-start">
+                        <div className="w-6 h-6 bg-gray-200 rounded animate-pulse mr-4"></div>
+                        <div className="flex-1">
+                          <div className="h-4 bg-gray-200 rounded animate-pulse w-32 mb-2"></div>
+                          <div className="h-3 bg-gray-200 rounded animate-pulse w-40"></div>
+                        </div>
+                      </div>
+                      <div className="flex items-start">
+                        <div className="w-6 h-6 bg-gray-200 rounded animate-pulse mr-4"></div>
+                        <div className="flex-1">
+                          <div className="h-4 bg-gray-200 rounded animate-pulse w-36 mb-2"></div>
+                          <div className="h-3 bg-gray-200 rounded animate-pulse w-44"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="h-6 bg-gray-200 rounded animate-pulse w-40 mb-4"></div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2">
+                      {[1, 2, 3, 4, 5, 6].map((item) => (
+                        <div key={item} className="flex items-center">
+                          <div className="w-5 h-5 bg-gray-200 rounded animate-pulse mr-3"></div>
+                          <div className="h-4 bg-gray-200 rounded animate-pulse w-32"></div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column */}
+            <div className="space-y-8">
+              {/* Booking Skeleton */}
+              <div className="bg-white p-6 rounded-lg shadow-sm">
+                <div className="h-6 bg-gray-200 rounded animate-pulse w-40 mb-4"></div>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-9 h-9 bg-gray-200 rounded animate-pulse"></div>
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-24"></div>
+                  <div className="w-9 h-9 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+                <div className="bg-gray-100 rounded-lg p-2">
+                  <div className="flex justify-between text-sm text-center">
+                    {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+                      <div key={day} className="py-2 px-1 rounded-lg flex-1">
+                        <div className="h-3 bg-gray-200 rounded animate-pulse w-8 mx-auto mb-1"></div>
+                        <div className="h-6 bg-gray-200 rounded animate-pulse w-6 mx-auto"></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-6">
+                  <div className="h-5 bg-gray-200 rounded animate-pulse w-48 mb-4"></div>
+                  <div className="space-y-2">
+                    <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
+                    <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
+                    <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Specializations Skeleton */}
+              <div className="bg-white p-6 rounded-lg border border-gray-200">
+                <div className="h-6 bg-gray-200 rounded animate-pulse w-32 mb-4"></div>
+                <div className="space-y-3">
+                  {[1, 2, 3, 4].map((item) => (
+                    <div key={item} className="flex items-center">
+                      <div className="w-5 h-5 bg-gray-200 rounded animate-pulse mr-3"></div>
+                      <div className="h-4 bg-gray-200 rounded animate-pulse w-32"></div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Certifications Skeleton */}
+              <div className="bg-white p-6 rounded-lg border border-gray-200">
+                <div className="h-6 bg-gray-200 rounded animate-pulse w-28 mb-4"></div>
+                <div className="space-y-3">
+                  {[1, 2, 3].map((item) => (
+                    <div key={item} className="flex items-center">
+                      <div className="w-5 h-5 bg-gray-200 rounded animate-pulse mr-3"></div>
+                      <div className="h-4 bg-gray-200 rounded animate-pulse w-40"></div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -270,6 +464,8 @@ const DoctorDetails = () => {
     <div className="bg-gray-50 min-h-screen">
       <Header />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+      
+        
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-8">
