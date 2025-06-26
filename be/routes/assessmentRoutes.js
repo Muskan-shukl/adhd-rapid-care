@@ -6,7 +6,7 @@ const {
     getAssessmentsForDoctor
 } = require('../controllers/assessmentController');
 
-router.post('/', createOrUpdateAssessment);
-router.get('/doctor/:doctorId', getAssessmentsForDoctor);
+router.post('/', protect, createOrUpdateAssessment);
+router.get('/doctor/:doctorId', protect, getAssessmentsForDoctor);
 
 module.exports = router; 
