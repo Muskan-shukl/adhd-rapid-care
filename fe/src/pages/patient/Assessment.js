@@ -1,15 +1,19 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { assessmentAPI, patientAPI } from '../../services/api';
 
 const Assessment = () => {
   const navigate = useNavigate();
   const { assessmentId } = useParams();
+  const location = useLocation();
+  
+  // Detect if this is doctor mode (accessed from /psy/patient/assessment/:assessmentId)
+  const isDoctorMode = location.pathname.includes('/psy/patient/assessment/');
   
   const [currentStep, setCurrentStep] = useState(1);
   const [basicInfo, setBasicInfo] = useState({
     age: "",
-    gender: "",
+    sex: "",
     language: "",
     timezone: "",
   });
@@ -40,28 +44,34 @@ const Assessment = () => {
   const [error, setError] = useState(null);
   const [assessmentStatus, setAssessmentStatus] = useState(null);
   const [patientProfileId, setPatientProfileId] = useState(null);
+  const [assessmentData, setAssessmentData] = useState(null);
 
   const handleBasicInfoChange = (e) => {
+    if (isDoctorMode) return; // Read-only for doctors
     const { name, value } = e.target;
     setBasicInfo((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSymptomsChange = (e) => {
+    if (isDoctorMode) return; // Read-only for doctors
     const { name, value } = e.target;
     setSymptoms((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleImpactChange = (e) => {
+    if (isDoctorMode) return; // Read-only for doctors
     const { name, value } = e.target;
     setImpact((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleHistoryChange = (e) => {
+    if (isDoctorMode) return; // Read-only for doctors
     const { name, value } = e.target;
     setHistory((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleConsentChange = (e) => {
+    if (isDoctorMode) return; // Read-only for doctors
     const { name, checked } = e.target;
     setConsent((prev) => ({ ...prev, [name]: checked }));
   };
@@ -84,10 +94,11 @@ const Assessment = () => {
     assessmentAPI.getAssessmentById(assessmentId)
       .then(res => {
         const a = res.assessment;
+        setAssessmentData(a);
         if (a.responses) {
           setBasicInfo(a.responses.basicInfo || {
             age: "",
-            gender: "",
+            sex: "",
             language: "",
             timezone: "",
           });
@@ -124,17 +135,20 @@ const Assessment = () => {
       });
   }, [assessmentId]);
 
+  // Fetch patient profile only if not in doctor mode
   useEffect(() => {
-    async function fetchProfile() {
-      try {
-        const profile = await patientAPI.getMyProfile();
-        setPatientProfileId(profile._id);
-      } catch (err) {
-        setError('Could not load patient profile.');
+    if (!isDoctorMode) {
+      async function fetchProfile() {
+        try {
+          const profile = await patientAPI.getMyProfile();
+          setPatientProfileId(profile._id);
+        } catch (err) {
+          setError('Could not load patient profile.');
+        }
       }
+      fetchProfile();
     }
-    fetchProfile();
-  }, []);
+  }, [isDoctorMode]);
 
   const submitAssessment = async () => {
     if (!allConsented) {
@@ -154,7 +168,7 @@ const Assessment = () => {
           basicInfo: {
             name: basicInfo.name,
             age: basicInfo.age,
-            gender: basicInfo.gender,
+            gender: basicInfo.sex,
             language: basicInfo.language,
             timezone: basicInfo.timezone
           },
@@ -174,22 +188,64 @@ const Assessment = () => {
     }
   };
 
+  const markAsReviewed = async () => {
+    if (!assessmentData) {
+      setError('Assessment data not loaded.');
+      return;
+    }
+    
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const currentDate = new Date().toISOString();
+      const updateData = {
+        patientId: assessmentData.patient,
+        responses: assessmentData.responses,
+        reviewedAt: currentDate,
+        type: 'follow_up',
+        submitted: true
+      };
+      
+      const response = await assessmentAPI.createOrUpdateAssessment(updateData);
+      console.log("Assessment marked as reviewed:", response);
+      
+      // Update local state
+      setAssessmentStatus('reviewed');
+      setAssessmentData(prev => ({ 
+        ...prev, 
+        status: 'reviewed', 
+        reviewedAt: currentDate,
+        type: 'follow_up'
+      }));
+      
+      // Show success message or navigate
+      alert('Assessment marked as reviewed successfully! Type changed to follow-up.');
+      navigate('/psy/dashboard');
+    } catch (error) {
+      console.error("Error marking assessment as reviewed:", error);
+      setError('Failed to mark assessment as reviewed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const allConsented = Object.values(consent).every(Boolean);
 
   const renderStepContent = () => {
     switch (currentStep) {
       case 1:
         return (
-          <BasicInfoForm data={basicInfo} onChange={handleBasicInfoChange} />
+          <BasicInfoForm data={basicInfo} onChange={handleBasicInfoChange} isReadOnly={isDoctorMode} />
         );
       case 2:
-        return <SymptomsStep data={symptoms} onChange={handleSymptomsChange} />;
+        return <SymptomsStep data={symptoms} onChange={handleSymptomsChange} isReadOnly={isDoctorMode} />;
       case 3:
-        return <ImpactStep data={impact} onChange={handleImpactChange} />;
+        return <ImpactStep data={impact} onChange={handleImpactChange} isReadOnly={isDoctorMode} />;
       case 4:
-        return <HistoryStep data={history} onChange={handleHistoryChange} />;
+        return <HistoryStep data={history} onChange={handleHistoryChange} isReadOnly={isDoctorMode} />;
       case 5:
-        return <ConsentStep data={consent} onChange={handleConsentChange} />;
+        return <ConsentStep data={consent} onChange={handleConsentChange} isReadOnly={isDoctorMode} />;
       default:
         return <div>Unknown Step</div>;
     }
@@ -201,7 +257,7 @@ const Assessment = () => {
   if (error) {
     return <div className="p-8 text-center text-red-500">{error}</div>;
   }
-  if (assessmentStatus === 'reviewed') {
+  if (assessmentStatus === 'reviewed' && !isDoctorMode) {
     return <div className="p-8 text-center text-green-600">This assessment has been reviewed and can no longer be edited.</div>;
   }
 
@@ -220,8 +276,10 @@ const Assessment = () => {
               clipRule="evenodd"
             />
           </svg>
-          Please answer honestly and thoroughly. Your answers will be reviewed
-          by a psychiatrist and assist in your ADHD diagnosis.
+          {isDoctorMode 
+            ? "Reviewing patient assessment. This is a read-only view."
+            : "Please answer honestly and thoroughly. Your answers will be reviewed by a psychiatrist and assist in your ADHD diagnosis."
+          }
         </p>
       </div>
 
@@ -326,8 +384,8 @@ const Assessment = () => {
           </button>
         ) : (
           <button
-            onClick={submitAssessment}
-            disabled={!allConsented || loading}
+            onClick={isDoctorMode ? markAsReviewed : submitAssessment}
+            disabled={isDoctorMode ? false : (!allConsented || loading)}
             className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 flex items-center"
           >
             {loading ? (
@@ -336,10 +394,10 @@ const Assessment = () => {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                Submitting...
+                {isDoctorMode ? 'Marking as Reviewed...' : 'Submitting...'}
               </>
             ) : (
-              'Submit Assessment'
+              isDoctorMode ? 'Mark as Reviewed' : 'Submit Assessment'
             )}
           </button>
         )}
@@ -365,14 +423,14 @@ const Assessment = () => {
               clipRule="evenodd"
             />
           </svg>
-          Progress automatically saved
+          {isDoctorMode ? 'Assessment review mode' : 'Progress automatically saved'}
         </p>
       </div>
     </div>
   );
 };
 
-const BasicInfoForm = ({ data, onChange }) => {
+const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
   const ageRanges = ["18-24", "25-34", "35-44", "45-54", "55+"];
   const languages = ["English", "Spanish", "French", "German"];
   const timezones = [
@@ -401,6 +459,7 @@ const BasicInfoForm = ({ data, onChange }) => {
             value={data.age}
             onChange={onChange}
             className="w-full p-3 border border-gray-300 rounded-lg"
+            disabled={isReadOnly}
           >
             <option value="">Select age</option>
             {ageRanges.map((age) => (
@@ -419,30 +478,33 @@ const BasicInfoForm = ({ data, onChange }) => {
             <label className="flex items-center">
               <input
                 type="radio"
-                name="gender"
+                name="sex"
                 value="Male"
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
+                disabled={isReadOnly}
               />
               <span className="ml-2 text-gray-700">Male</span>
             </label>
             <label className="flex items-center">
               <input
                 type="radio"
-                name="gender"
+                name="sex"
                 value="Female"
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
+                disabled={isReadOnly}
               />
               <span className="ml-2 text-gray-700">Female</span>
             </label>
             <label className="flex items-center">
               <input
                 type="radio"
-                name="gender"
+                name="sex"
                 value="Prefer not to say"
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
+                disabled={isReadOnly}
               />
               <span className="ml-2 text-gray-700">Prefer not to say</span>
             </label>
@@ -458,6 +520,7 @@ const BasicInfoForm = ({ data, onChange }) => {
             value={data.language}
             onChange={onChange}
             className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50"
+            disabled={isReadOnly}
           >
             <option value="">Select language</option>
             {languages.map((lang) => (
@@ -478,6 +541,7 @@ const BasicInfoForm = ({ data, onChange }) => {
               value={data.timezone}
               onChange={onChange}
               className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50"
+              disabled={isReadOnly}
             >
               <option value="">Select timezone</option>
               {timezones.map((tz) => (
@@ -486,7 +550,7 @@ const BasicInfoForm = ({ data, onChange }) => {
                 </option>
               ))}
             </select>
-            <button className="px-4 py-3 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 whitespace-nowrap">
+            <button className="px-4 py-3 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 whitespace-nowrap" disabled={isReadOnly}>
               Auto-detect
             </button>
           </div>
@@ -496,7 +560,7 @@ const BasicInfoForm = ({ data, onChange }) => {
   );
 };
 
-const SymptomsStep = ({ data, onChange }) => {
+const SymptomsStep = ({ data, onChange, isReadOnly }) => {
   const inattentionQuestions = [
     "I have trouble sustaining attention in tasks or play activities",
     "I often lose things necessary for tasks or activities",
@@ -542,6 +606,7 @@ const SymptomsStep = ({ data, onChange }) => {
               data={data}
               onChange={onChange}
               options={options}
+              isReadOnly={isReadOnly}
             />
           ))}
         </div>
@@ -560,6 +625,7 @@ const SymptomsStep = ({ data, onChange }) => {
               data={data}
               onChange={onChange}
               options={options}
+              isReadOnly={isReadOnly}
             />
           ))}
         </div>
@@ -568,7 +634,7 @@ const SymptomsStep = ({ data, onChange }) => {
   );
 };
 
-const QuestionRow = ({ question, questionId, data, onChange, options }) => {
+const QuestionRow = ({ question, questionId, data, onChange, options, isReadOnly }) => {
   return (
     <div className="flex justify-between items-center p-3 rounded-lg hover:bg-gray-50 -mx-3">
       <p className="text-sm text-gray-800 w-2/5 pr-4">{question}</p>
@@ -585,6 +651,7 @@ const QuestionRow = ({ question, questionId, data, onChange, options }) => {
               checked={data[questionId] === option}
               onChange={onChange}
               className="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500"
+              disabled={isReadOnly}
             />
             <span>{option}</span>
           </label>
@@ -594,7 +661,7 @@ const QuestionRow = ({ question, questionId, data, onChange, options }) => {
   );
 };
 
-const ImpactStep = ({ data, onChange }) => {
+const ImpactStep = ({ data, onChange, isReadOnly }) => {
   const emotionalRegulationOptions = [
     "Never", "Rarely", "Sometimes", "Often", "Very Often",
   ];
@@ -613,6 +680,7 @@ const ImpactStep = ({ data, onChange }) => {
           name="workPerformance"
           value={data.workPerformance}
           onChange={onChange}
+          isReadOnly={isReadOnly}
         />
         <ImpactSlider
           title="Social & Family Relationships"
@@ -620,6 +688,7 @@ const ImpactStep = ({ data, onChange }) => {
           name="socialRelationships"
           value={data.socialRelationships}
           onChange={onChange}
+          isReadOnly={isReadOnly}
         />
         <ImpactSlider
           title="Sleep & Daily Activities"
@@ -627,6 +696,7 @@ const ImpactStep = ({ data, onChange }) => {
           name="sleepActivities"
           value={data.sleepActivities}
           onChange={onChange}
+          isReadOnly={isReadOnly}
         />
 
         <div className="bg-white p-6 rounded-lg border border-gray-200">
@@ -640,6 +710,7 @@ const ImpactStep = ({ data, onChange }) => {
               value={data.emotionalRegulation}
               onChange={onChange}
               className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50"
+              disabled={isReadOnly}
             >
               <option value="">Select frequency</option>
               {emotionalRegulationOptions.map((opt) => (
@@ -655,7 +726,7 @@ const ImpactStep = ({ data, onChange }) => {
   );
 };
 
-const ImpactSlider = ({ title, question, name, value, onChange }) => {
+const ImpactSlider = ({ title, question, name, value, onChange, isReadOnly }) => {
   const progress = (value / 100) * 100;
   const sliderStyle = {
     background: `linear-gradient(to right, #3b82f6 ${progress}%, #e5e7eb ${progress}%)`,
@@ -695,6 +766,7 @@ const ImpactSlider = ({ title, question, name, value, onChange }) => {
             onChange={onChange}
             className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
             style={sliderStyle}
+            disabled={isReadOnly}
           />
           <div className="flex justify-between text-sm text-gray-500 mt-2">
             <span>Not at all</span>
@@ -706,7 +778,7 @@ const ImpactSlider = ({ title, question, name, value, onChange }) => {
   );
 };
 
-const HistoryStep = ({ data, onChange }) => {
+const HistoryStep = ({ data, onChange, isReadOnly }) => {
   const questions = [
     {
       id: "diagnosedADHD",
@@ -757,6 +829,7 @@ const HistoryStep = ({ data, onChange }) => {
             detailsValue={q.detailsId ? data[q.detailsId] : ""}
             onChange={onChange}
             hasWarning={q.warning}
+            isReadOnly={isReadOnly}
           />
         ))}
       </div>
@@ -772,6 +845,7 @@ const HistoryQuestionRow = ({
   detailsValue,
   onChange,
   hasWarning,
+  isReadOnly,
 }) => {
   const showDetails = !!detailsId;
   
@@ -803,6 +877,7 @@ const HistoryQuestionRow = ({
               checked={value === "Yes"}
               onChange={onChange}
               className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+              disabled={isReadOnly}
             />
             <span className="ml-2 text-sm text-gray-700">Yes</span>
           </label>
@@ -814,6 +889,7 @@ const HistoryQuestionRow = ({
               checked={value === "No"}
               onChange={onChange}
               className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+              disabled={isReadOnly}
             />
             <span className="ml-2 text-sm text-gray-700">No</span>
           </label>
@@ -827,6 +903,7 @@ const HistoryQuestionRow = ({
               onChange={onChange}
               placeholder="Please specify"
               className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-600 transition-all"
+              disabled={isReadOnly}
             />
           )}
         </div>
@@ -835,7 +912,7 @@ const HistoryQuestionRow = ({
   );
 };
 
-const ConsentStep = ({ data, onChange }) => {
+const ConsentStep = ({ data, onChange, isReadOnly }) => {
   const consentItems = [
     {
       id: "clinicalAssessment",
@@ -872,6 +949,7 @@ const ConsentStep = ({ data, onChange }) => {
               checked={data[item.id]}
               onChange={onChange}
               className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              disabled={isReadOnly}
             />
             <span className="ml-4 text-sm text-gray-800">{item.text}</span>
           </label>

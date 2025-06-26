@@ -7,7 +7,7 @@ const User = require('../models/user');
 
 exports.createOrUpdateAssessment = async (req, res) => {
   try {
-    const { patientId, responses, submitted } = req.body;
+    const { patientId, responses, submitted, reviewedAt, type } = req.body;
 
     // Find patient profile by its _id
     const patientProfile = await PatientProfile.findById(patientId);
@@ -23,7 +23,8 @@ exports.createOrUpdateAssessment = async (req, res) => {
 
     // Determine status
     let status = 'not_started';
-    let reviewedAt = undefined;
+    let finalReviewedAt = null;
+    let assessmentType = type || 'initial';
     const requiredSections = ['basicInfo', 'symptoms', 'impact', 'History', 'consent'];
     let filledSections = [];
     if (responses && typeof responses === 'object') {
@@ -36,12 +37,13 @@ exports.createOrUpdateAssessment = async (req, res) => {
     } else if (filledSections.length === requiredSections.length ) {
       status = 'submitted';
     }
-    // If reviewedAt is set (not null), status = 'reviewed'
-    if (req.body.reviewedAt) {
+    
+    // If reviewedAt is provided, set status to 'reviewed' and type to 'follow_up'
+    if (reviewedAt) {
       status = 'reviewed';
-      reviewedAt = req.body.reviewedAt;
+      finalReviewedAt = reviewedAt;
+      assessmentType = 'follow_up'; // Change type to follow_up when reviewed
     }
-    if (reviewedAt === undefined) reviewedAt = null;
 
     // AI fields (hardcoded or random for now)
     const aiConfidenceScore = 0.92; // or Math.random() * 0.2 + 0.8;
@@ -51,13 +53,14 @@ exports.createOrUpdateAssessment = async (req, res) => {
     // Prepare assessment data
     const assessmentData = {
       patient: patientId,
+      type: assessmentType,
       responses,
       aiAnalysis: { summary: 'AI analysis result' },
       aiConfidenceScore,
       riskFlags: [randomFlag],
       status,
       reviewedBy: patientProfile.assignedPsychiatrist || undefined,
-      reviewedAt: reviewedAt,
+      reviewedAt: finalReviewedAt,
     };
 
     // Upsert assessment (create or update)
