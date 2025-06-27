@@ -10,12 +10,24 @@ import {
   BsEnvelope,
 } from "react-icons/bs";
 import { useNavigate } from "react-router-dom";
+import { tokenManager } from '../../services/tokenManager';
 
 const LandingPage = () => {
   // CSS variable for primary color
   const primaryColor = "#2563eb"; // blue-600
   const hoverColor = "#1d4ed8"; // blue-700
   const navigate = useNavigate();
+
+  const handleBookNow = () => {
+    const isAuthenticated = tokenManager.isAuthenticated();
+    if (!isAuthenticated) {
+      // Save intended redirect after login
+      localStorage.setItem('postLoginRedirect', '/payment');
+      navigate('/login');
+    } else {
+      navigate('/payment');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white relative overflow-hidden">
@@ -120,7 +132,7 @@ const LandingPage = () => {
             <div className="flex flex-col sm:flex-row sm:justify-center gap-3 sm:gap-4 mt-2 w-full max-w-md sm:max-w-none px-2">
               <button
                 className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
-                onClick={() => navigate("/doctor_list")}
+                onClick={handleBookNow}
               >
                 Book Your Assessment Today
               </button>
@@ -357,7 +369,7 @@ const LandingPage = () => {
               <div className="mt-6 sm:mt-8">
                 <button
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-6 py-3 sm:py-4 rounded-lg shadow-md transition duration-200 text-sm sm:text-base"
-                  onClick={() => navigate("/doctor_list")}
+                  onClick={handleBookNow}
                 >
                   Book Assessment Now
                 </button>
@@ -628,7 +640,7 @@ const LandingPage = () => {
                 </p>
                 <button
                   className="mt-4 sm:mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
-                  onClick={() => navigate("/doctors")}
+                  onClick={handleBookNow}
                 >
                   Book Now
                 </button>

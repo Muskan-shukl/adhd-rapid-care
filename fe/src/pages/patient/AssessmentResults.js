@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
@@ -11,6 +12,7 @@ import PrintIcon from "@mui/icons-material/Print";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 
 const AssessmentResults = () => {
+  const navigate = useNavigate();
   // Dummy data for now
   const score = 62;
 
@@ -193,6 +195,7 @@ const AssessmentResults = () => {
    <Button
   variant="contained"
   startIcon={<EventAvailableIcon />}
+  onClick={() => navigate('/doctors')}
   sx={{
     borderRadius: 1,
     textTransform: "none",

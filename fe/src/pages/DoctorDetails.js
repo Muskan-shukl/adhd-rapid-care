@@ -23,7 +23,8 @@ import {
   availabilityAPI, 
   savePendingBooking, 
   canProceedWithBooking,
-  createBookingData 
+  createBookingData,
+  bookingAPI
 } from "../services/api";
 import { tokenManager } from "../services/tokenManager";
 
@@ -211,42 +212,33 @@ const DoctorDetails = () => {
     setSelectedTime(null);
   };
 
-  const handleTimeSelect = (time, endTime) => {
-    // Check if user can proceed with booking using reusable function
-    if (!canProceedWithBooking()) {
-      // Save intended booking info using reusable function
-      const bookingData = {
-        doctorId: id,
-        doctorName: doctor?.name,
-        selectedDate,
-        selectedTime: time,
-        selectedEndTime: endTime,
-        redirectTo: '/payment'
-      };
-      savePendingBooking(bookingData);
-      
-      // Redirect to login
+  const handleTimeSelect = async (time, endTime) => {
+    const user = tokenManager.getUser();
+    if (!user) {
       navigate('/login');
       return;
     }
 
-    // If authenticated, proceed directly to payment
-    const user = tokenManager.getUser();
-    const bookingData = createBookingData(
-      id,
-      user.id || user._id,
-      selectedDate,
-      time,
-      endTime
-    );
+    // Optionally, check if assessment is completed here
 
-    navigate("/payment", {
-      state: {
-        ...bookingData,
-        doctorName: doctor?.name,
-        patientId: user.id || user._id
-      },
-    });
+    try {
+      const bookingData = {
+        doctorId: id, // doctor id from route or state
+        patientId: user.id || user._id,
+        date: selectedDate, // from your date picker
+        startTime: time,
+        endTime: endTime,
+      };
+      const response = await bookingAPI.bookSlot(bookingData);
+      if (response && response.session && response.session._id) {
+        navigate(`/success?session_id=${response.session._id}`);
+      } else {
+        alert('Booking failed. Please try again.');
+      }
+    } catch (err) {
+      // handle error, show message
+      alert('Booking failed. Please try again.');
+    }
   };
 
   const isDateBeforeToday = (date) => {

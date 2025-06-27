@@ -50,7 +50,7 @@ exports.createOrUpdateAssessment = async (req, res) => {
     const riskFlags = ['Low', 'Moderate', 'High'];
     const randomFlag = riskFlags[Math.floor(Math.random() * riskFlags.length)];
 
-    // Prepare assessment data
+    // Prepare assessment data - ALWAYS set reviewedBy to current assigned psychiatrist
     const assessmentData = {
       patient: patientId,
       type: assessmentType,
@@ -59,7 +59,7 @@ exports.createOrUpdateAssessment = async (req, res) => {
       aiConfidenceScore,
       riskFlags: [randomFlag],
       status,
-      reviewedBy: patientProfile.assignedPsychiatrist || undefined,
+      reviewedBy: patientProfile.assignedPsychiatrist, // Always set to current assigned psychiatrist
       reviewedAt: finalReviewedAt,
     };
 

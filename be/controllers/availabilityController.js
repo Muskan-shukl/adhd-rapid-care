@@ -240,20 +240,56 @@ exports.bookSlot = async (req, res) => {
         });
 
         // Update patient profile with assigned psychiatrist
-        await PatientProfile.findOneAndUpdate(
+        const updatedProfile = await PatientProfile.findOneAndUpdate(
             { user: patientId },
             { assignedPsychiatrist: doctorId },
             { new: true, upsert: false }
         );
 
+        // Update latest assessment's reviewedBy to the selected doctor
+        if (updatedProfile) {
+            const latestAssessment = await require('../models/Assessment').findOne({ patient: updatedProfile._id })
+                .sort({ createdAt: -1 });
+            if (latestAssessment) {
+                latestAssessment.reviewedBy = doctorId;
+                await latestAssessment.save();
+            }
+        }
+
         // Populate the session with doctor and patient details
         const populatedSession = await Session.findById(session._id)
-            .populate('doctorId', 'name email')
-            .populate('patientId', 'name email');
+            .populate('doctorId', 'name email role profileImage')
+            .populate('patientId', 'name email role profileImage');
+
 
         res.status(201).json({
             message: "Slot booked successfully",
-            session: populatedSession
+            session: {
+                _id: populatedSession._id,
+                id: populatedSession._id, // Include both _id and id for compatibility
+                doctorId: {
+                    _id: populatedSession.doctorId._id,
+                    name: populatedSession.doctorId.name,
+                    email: populatedSession.doctorId.email,
+                    role: populatedSession.doctorId.role,
+                    profileImage: populatedSession.doctorId.profileImage
+                },
+                patientId: {
+                    _id: populatedSession.patientId._id,
+                    name: populatedSession.patientId.name,
+                    email: populatedSession.patientId.email,
+                    role: populatedSession.patientId.role,
+                    profileImage: populatedSession.patientId.profileImage
+                },
+                date: populatedSession.date,
+                startTime: populatedSession.startTime,
+                endTime: populatedSession.endTime,
+                status: populatedSession.status,
+                duration: populatedSession.duration,
+                type: populatedSession.type || 'consultation',
+                createdAt: populatedSession.createdAt,
+                updatedAt: populatedSession.updatedAt
+            }
         });
 
     } catch (error) {

@@ -7,6 +7,7 @@ const patientRoutes = require('./routes/patientRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const sessionRoutes = require('./routes/sessionRoutes');
+const patientSessionRoutes = require('./routes/patientSessionRoutes');
 const errorHandler = require("./middlewares/errorMiddleware");
 const assessment = require('./routes/assessmentRoutes')
 const doctorRoutes = require('./routes/doctorRoutes');
@@ -25,6 +26,7 @@ app.use("/api/patients", patientRoutes);
 app.use("/api/availability", availabilityRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/admin/sessions", sessionRoutes);
+app.use("/api/sessions", patientSessionRoutes);
 app.use("/api/assessment", assessment)
 app.use('/api/doctor', doctorRoutes);
 

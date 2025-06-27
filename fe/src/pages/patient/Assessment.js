@@ -213,7 +213,7 @@ const Assessment = () => {
         submitted: true
       };
       const response = await assessmentAPI.createOrUpdateAssessment(assessmentData);
-      navigate("/assessment-results");
+      navigate('/assessment-results');
     } catch (error) {
       setError('Failed to submit assessment. Please try again.');
     } finally {

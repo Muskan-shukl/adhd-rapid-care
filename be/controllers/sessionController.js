@@ -159,22 +159,67 @@ exports.getSessions = async (req, res) => {
 exports.getSessionById = async (req, res) => {
     try {
         const { id } = req.params;
+        const user = req.user; // From auth middleware
+        
+        console.log('Looking for session with ID:', id);
+        console.log('User requesting session:', { userId: user._id, role: user.role });
+
+        // Validate ObjectId format
+        if (!id || !require('mongoose').Types.ObjectId.isValid(id)) {
+            console.log('Invalid ObjectId format:', id);
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid session ID format'
+            });
+        }
 
         const session = await Session.findById(id)
             .populate('doctorId', 'name email role profileImage')
             .populate('patientId', 'name email role profileImage');
 
         if (!session) {
+            console.log('Session not found for ID:', id);
             return res.status(404).json({
                 success: false,
                 message: 'Session not found'
             });
         }
 
+        // Authorization: Patients can only access their own sessions
+        // Admins and doctors can access any session
+        if (user.role === 'patient' && session.patientId._id.toString() !== user._id.toString()) {
+            console.log('Patient unauthorized access attempt:', {
+                patientId: session.patientId._id,
+                userId: user._id
+            });
+            return res.status(403).json({
+                success: false,
+                message: 'Access denied. You can only view your own sessions.'
+            });
+        }
+
+        console.log('Found session:', {
+            id: session._id,
+            doctorId: session.doctorId?._id,
+            patientId: session.patientId?._id,
+            date: session.date,
+            status: session.status
+        });
+
         const formattedSession = {
             id: session._id,
+            _id: session._id, // Include both id and _id for compatibility
             doctor: {
                 id: session.doctorId._id,
+                _id: session.doctorId._id,
+                name: session.doctorId.name,
+                email: session.doctorId.email,
+                role: session.doctorId.role,
+                profileImage: session.doctorId.profileImage
+            },
+            doctorId: {
+                id: session.doctorId._id,
+                _id: session.doctorId._id,
                 name: session.doctorId.name,
                 email: session.doctorId.email,
                 role: session.doctorId.role,
@@ -182,6 +227,15 @@ exports.getSessionById = async (req, res) => {
             },
             patient: {
                 id: session.patientId._id,
+                _id: session.patientId._id,
+                name: session.patientId.name,
+                email: session.patientId.email,
+                role: session.patientId.role,
+                profileImage: session.patientId.profileImage
+            },
+            patientId: {
+                id: session.patientId._id,
+                _id: session.patientId._id,
                 name: session.patientId.name,
                 email: session.patientId.email,
                 role: session.patientId.role,
@@ -468,6 +522,45 @@ exports.getDoctorCalendarSessions = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Failed to retrieve calendar sessions',
+            error: error.message
+        });
+    }
+};
+
+// Debug endpoint to list all sessions (for testing only)
+exports.getAllSessionsDebug = async (req, res) => {
+    try {
+        const sessions = await Session.find({})
+            .populate('doctorId', 'name email')
+            .populate('patientId', 'name email')
+            .sort({ createdAt: -1 })
+            .limit(10);
+
+        const formattedSessions = sessions.map(session => ({
+            id: session._id,
+            doctorId: session.doctorId?._id,
+            doctorName: session.doctorId?.name,
+            patientId: session.patientId?._id,
+            patientName: session.patientId?.name,
+            date: session.date,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            status: session.status,
+            createdAt: session.createdAt
+        }));
+
+        res.json({
+            success: true,
+            message: 'Debug: All sessions retrieved',
+            count: sessions.length,
+            data: formattedSessions
+        });
+
+    } catch (error) {
+        console.error('Debug get all sessions error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve sessions',
             error: error.message
         });
     }

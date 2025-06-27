@@ -23,6 +23,17 @@ const Login = () => {
     console.error('Google login failed');
   };
 
+  const handleAuthSuccessWithRedirect = (response, navigate) => {
+    const redirect = localStorage.getItem('postLoginRedirect');
+    if (redirect) {
+      localStorage.removeItem('postLoginRedirect');
+      handleAuthSuccess(response, (path) => navigate(redirect));
+      navigate(redirect);
+    } else {
+      handleAuthSuccess(response, navigate);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -34,7 +45,7 @@ const Login = () => {
     setLoading(true);
     try {
       const response = await authAPI.login(email, password);
-      handleAuthSuccess(response, navigate);
+      handleAuthSuccessWithRedirect(response, navigate);
     } catch (error) {
       console.error('Login error:', error);
       if (error.response && error.response.status === 400) {

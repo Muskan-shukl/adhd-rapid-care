@@ -1082,7 +1082,7 @@ exports.googleAuth = async (req, res) => {
             // Auto-create patient profile ONLY if role is patient
             if (user.role === 'patient') {
                 try {
-                    await PatientProfile.create({
+                await PatientProfile.create({
                         user: user._id,
                         name: user.name,
                         email: user.email,

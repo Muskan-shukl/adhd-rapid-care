@@ -5,7 +5,8 @@ import {
   canProceedWithBooking,
   validateBookingData,
   handleAPIError,
-  processPaymentSuccess
+  processPaymentSuccess,
+  sessionAPI
 } from '../services/api';
 import { tokenManager } from '../services/tokenManager';
 
@@ -17,10 +18,46 @@ const SuccessPage = () => {
   const [bookingData, setBookingData] = useState(null);
   const [sessionData, setSessionData] = useState(null);
 
-  const sessionId = searchParams.get('session_id');
+  const stripeSessionId = searchParams.get('stripe_session_id');
+  const sessionId = searchParams.get('session_id'); // MongoDB session ID
   const bookingParam = searchParams.get('booking');
 
   useEffect(() => {
+    const fetchSessionById = async (id) => {
+      try {
+        setLoading(true);
+        setError('');
+        console.log('Fetching session by ID:', id);
+        
+        // Fetch session by ID from API
+        const response = await bookingAPI.getSessionById(id);
+        console.log('Session response:', response);
+        
+        if (response && response.session) {
+          const session = response.session;
+          setSessionData(session);
+          
+          // Extract booking data from session
+          setBookingData({
+            doctorName: session.doctor?.name || session.doctorId?.name,
+            date: session.date,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            doctorId: session.doctor?.id || session.doctorId?._id,
+            patientId: session.patient?.id || session.patientId?._id,
+          });
+          setLoading(false);
+        } else {
+          setError('Session not found.');
+          setLoading(false);
+        }
+      } catch (err) {
+        console.error('Error fetching session:', err);
+        setError('Failed to fetch session details.');
+        setLoading(false);
+      }
+    };
+
     const doProcessPaymentSuccess = async () => {
       try {
         if (!canProceedWithBooking()) {
@@ -28,51 +65,117 @@ const SuccessPage = () => {
           setLoading(false);
           return;
         }
-        if (!bookingParam) {
+
+        // Priority 1: If we have a MongoDB session ID, fetch the session directly
+        if (sessionId) {
+          await fetchSessionById(sessionId);
+          return;
+        }
+
+        // Priority 2: If we have booking data and Stripe session ID, process the booking
+        if (bookingParam && stripeSessionId) {
+          const booking = JSON.parse(decodeURIComponent(bookingParam));
+          setBookingData(booking);
+          
+          console.log('Processing payment success with booking:', booking);
+          const bookingResponse = await processPaymentSuccess(booking, navigate);
+          console.log('Booking response:', bookingResponse);
+          
+          if (!bookingResponse || !bookingResponse.session) {
+            setError(
+              bookingResponse && bookingResponse.message
+                ? bookingResponse.message
+                : 'Booking failed. Please try again or contact support.'
+            );
+            setLoading(false);
+            return;
+          }
+
+          // Set session data from the booking response
+          setSessionData(bookingResponse.session);
+          
+          // Update URL to include the MongoDB session ID for future reference
+          const newUrl = new URL(window.location);
+          newUrl.searchParams.set('session_id', bookingResponse.sessionId);
+          newUrl.searchParams.delete('stripe_session_id');
+          window.history.replaceState({}, '', newUrl);
+          
+          setLoading(false);
+        } else {
           setError('Booking information not found.');
           setLoading(false);
-          return;
         }
-        const booking = JSON.parse(decodeURIComponent(bookingParam));
-        setBookingData(booking);
-        const bookingResponse = await processPaymentSuccess(booking, navigate);
-        console.log('Booking API response:', bookingResponse);
-        if (!bookingResponse || !bookingResponse.session) {
-          setError(
-            bookingResponse && bookingResponse.message
-              ? bookingResponse.message
-              : 'Booking failed. Please try again or contact support.'
-          );
-          setLoading(false);
-          return;
-        }
-        setSessionData(bookingResponse.session);
-        setLoading(false);
       } catch (err) {
-        console.error('Error processing payment success:', err);
+        console.error('Error in payment success processing:', err);
         setError(handleAPIError(err, 'Failed to complete booking. Please contact support.'));
         setLoading(false);
       }
     };
+
     doProcessPaymentSuccess();
-  }, [sessionId, bookingParam, navigate]);
+  }, [stripeSessionId, sessionId, bookingParam, navigate]);
+
+  // Debug information (remove in production)
+  const debugInfo = {
+    sessionId: sessionData?.id || sessionData?._id,
+    doctorId: sessionData?.doctor?.id || sessionData?.doctorId?._id,
+    patientId: sessionData?.patient?.id || sessionData?.patientId?._id,
+    date: sessionData?.date,
+    status: sessionData?.status,
+    urlParams: {
+      stripeSessionId,
+      sessionId,
+      hasBookingParam: !!bookingParam
+    }
+  };
+
+  const appointmentDetails = {
+    doctor: {
+      name: bookingData?.doctorName || sessionData?.doctor?.name || sessionData?.doctorId?.name || 'Unknown Doctor',
+      specialization: 'Psychiatrist, MBBS, MD',
+      image: sessionData?.doctor?.profileImage || sessionData?.doctorId?.profileImage || 'https://i.pravatar.cc/150?img=1',
+    },
+    date: bookingData?.date || sessionData?.date,
+    formattedDate: new Date(bookingData?.date || sessionData?.date).toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    }),
+    time: `${bookingData?.startTime || sessionData?.startTime} – ${bookingData?.endTime || sessionData?.endTime}`,
+    location: 'Online Session (Zoom)',
+    duration: sessionData?.duration
+      ? `${sessionData.duration} minutes`
+      : 'N/A',
+    sessionId: sessionData?._id || sessionData?.id
+  };
 
   const generateGoogleCalendarLink = () => {
-    if (!bookingData || !sessionData) return '#';
+    if (!appointmentDetails) return '#';
 
-    const title = encodeURIComponent(`Session with ${bookingData.doctorName}`);
+    const title = encodeURIComponent(`Session with ${appointmentDetails.doctor.name}`);
     const location = encodeURIComponent("Zoom Meeting");
     const details = encodeURIComponent("Please complete the assessment before your session.");
 
     // Defensive: check for valid date/time values
-    if (!bookingData.date || !bookingData.startTime || !bookingData.endTime) {
+    if (!appointmentDetails.date || !appointmentDetails.time) {
       alert('Invalid session date/time. Cannot generate calendar link.');
       return '#';
     }
 
+    // Extract start and end times from the time string (format: "HH:MM AM – HH:MM PM")
+    const timeMatch = appointmentDetails.time.match(/(\d{1,2}:\d{2}\s*[AP]M)\s*–\s*(\d{1,2}:\d{2}\s*[AP]M)/);
+    if (!timeMatch) {
+      alert('Invalid time format. Cannot generate calendar link.');
+      return '#';
+    }
+
+    const startTime = timeMatch[1].trim();
+    const endTime = timeMatch[2].trim();
+
     // Convert date and time to ISO format
-    const dateTime = new Date(`${bookingData.date}T${bookingData.startTime}`);
-    const endDateTime = new Date(`${bookingData.date}T${bookingData.endTime}`);
+    const dateTime = new Date(`${appointmentDetails.date}T${startTime}`);
+    const endDateTime = new Date(`${appointmentDetails.date}T${endTime}`);
 
     // Defensive: check for valid Date objects
     if (isNaN(dateTime.getTime()) || isNaN(endDateTime.getTime())) {
@@ -176,7 +279,7 @@ const SuccessPage = () => {
     );
   }
 
-  if (!bookingData || !sessionData) {
+  if (!sessionData) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -191,26 +294,6 @@ const SuccessPage = () => {
       </div>
     );
   }
-
-  const appointmentDetails = {
-    doctor: {
-      name: bookingData.doctorName,
-      specialization: 'Psychiatrist, MBBS, MD',
-      image: 'https://i.pravatar.cc/150?img=1',
-    },
-    date: new Date(bookingData.date).toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    }),
-    time: `${bookingData.startTime} – ${bookingData.endTime}`,
-    location: 'Online Session (Zoom)',
-    duration: sessionData.duration
-      ? `${sessionData.duration} minutes`
-      : 'N/A',
-    sessionId: sessionData._id
-  };
 
   const importantInfo = [
     "You'll receive a reminder 15 minutes before your session",
@@ -229,7 +312,9 @@ const SuccessPage = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-2xl font-semibold text-blue-600 mb-1">Payment Successful!</h2>
+            <h2 className="text-2xl font-semibold text-blue-600 mb-1">
+              {stripeSessionId ? 'Payment Successful!' : 'Booking Confirmed!'}
+            </h2>
             <p className="text-gray-500 text-sm">Your session has been booked and confirmed</p>
           </div>
 
@@ -246,7 +331,7 @@ const SuccessPage = () => {
 
             {/* Details */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 text-sm text-gray-700 mb-6">
-              <DetailItem icon="calendar" label="Date" value={appointmentDetails.date} />
+              <DetailItem icon="calendar" label="Date" value={appointmentDetails.formattedDate} />
               <DetailItem icon="time" label="Time" value={appointmentDetails.time} />
               <DetailItem icon="location" label="Location" value={appointmentDetails.location} />
               <DetailItem icon="duration" label="Duration" value={appointmentDetails.duration} />
@@ -300,6 +385,26 @@ const SuccessPage = () => {
               ))}
             </ul>
           </div>
+
+          {/* Debug Information (remove in production) */}
+          {process.env.NODE_ENV === 'development' && (
+            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mb-6">
+              <h3 className="flex items-center gap-2 font-semibold text-yellow-800 mb-4 text-sm">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                </svg>
+                Debug Information
+              </h3>
+              <div className="text-xs text-yellow-700 space-y-2">
+                <div><strong>Session ID:</strong> {debugInfo.sessionId}</div>
+                <div><strong>Doctor ID:</strong> {debugInfo.doctorId}</div>
+                <div><strong>Patient ID:</strong> {debugInfo.patientId}</div>
+                <div><strong>Date:</strong> {debugInfo.date}</div>
+                <div><strong>Status:</strong> {debugInfo.status}</div>
+                <div><strong>URL Params:</strong> {JSON.stringify(debugInfo.urlParams)}</div>
+              </div>
+            </div>
+          )}
         </div>
       </main>
     </div>

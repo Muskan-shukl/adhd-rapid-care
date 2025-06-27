@@ -287,7 +287,23 @@ export const availabilityAPI = {
 export const bookingAPI = {
   // Book a slot (create a session)
   bookSlot: async (bookingData) => {
+    console.log('Booking slot with data:', bookingData);
     const res = await axiosInstance.post('/availability/book', bookingData);
+    console.log('Booking response:', res.data);
+    return res.data;
+  },
+
+  // Fetch session details by session ID
+  getSessionById: async (sessionId) => {
+    console.log('Fetching session by ID:', sessionId);
+    const res = await axiosInstance.get(`/sessions/${sessionId}`);
+    console.log('Session response:', res.data);
+
+    // The backend returns { success: true, data: sessionObject }
+    // We need to map this to { session: sessionObject } for frontend compatibility
+    if (res.data.success && res.data.data) {
+      return { session: res.data.data };
+    }
     return res.data;
   },
 };
@@ -428,7 +444,7 @@ export const completeBookingFlow = async (bookingData, paymentType, navigate) =>
       patientId: user.id || user._id,
       bookingData: finalBookingData,
       email: user.email, // Pass email for autofill
-      successUrl: `${window.location.origin}/payment/success?session_id={CHECKOUT_SESSION_ID}&booking=${encodeURIComponent(JSON.stringify(finalBookingData))}`,
+      successUrl: `${window.location.origin}/payment/success?stripe_session_id={CHECKOUT_SESSION_ID}&booking=${encodeURIComponent(JSON.stringify(finalBookingData))}`,
       cancelUrl: `${window.location.origin}/payment/cancel`
     });
 
@@ -463,7 +479,12 @@ export const processPaymentSuccess = async (bookingData, navigate) => {
     });
 
     clearPendingBooking(); // Clear after use
-    return bookingResponse;
+
+    // Return the booking response with session ID
+    return {
+      ...bookingResponse,
+      sessionId: bookingResponse.session?._id || bookingResponse.session?.id
+    };
 
   } catch (error) {
     throw new Error(handleAPIError(error, 'Failed to complete booking'));
