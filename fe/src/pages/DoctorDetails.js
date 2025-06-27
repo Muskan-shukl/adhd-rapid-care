@@ -230,8 +230,8 @@ const DoctorDetails = () => {
         endTime: endTime,
       };
       const response = await bookingAPI.bookSlot(bookingData);
-      if (response && response.session && response.session._id) {
-        navigate(`/success?session_id=${response.session._id}`);
+      if (response && response.session && response.session.id) {
+        navigate(`/success?session_id=${response.session.id}`);
       } else {
         alert('Booking failed. Please try again.');
       }

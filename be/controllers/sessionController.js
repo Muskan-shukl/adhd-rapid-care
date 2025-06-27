@@ -208,18 +208,8 @@ exports.getSessionById = async (req, res) => {
 
         const formattedSession = {
             id: session._id,
-            _id: session._id, // Include both id and _id for compatibility
             doctor: {
                 id: session.doctorId._id,
-                _id: session.doctorId._id,
-                name: session.doctorId.name,
-                email: session.doctorId.email,
-                role: session.doctorId.role,
-                profileImage: session.doctorId.profileImage
-            },
-            doctorId: {
-                id: session.doctorId._id,
-                _id: session.doctorId._id,
                 name: session.doctorId.name,
                 email: session.doctorId.email,
                 role: session.doctorId.role,
@@ -227,15 +217,6 @@ exports.getSessionById = async (req, res) => {
             },
             patient: {
                 id: session.patientId._id,
-                _id: session.patientId._id,
-                name: session.patientId.name,
-                email: session.patientId.email,
-                role: session.patientId.role,
-                profileImage: session.patientId.profileImage
-            },
-            patientId: {
-                id: session.patientId._id,
-                _id: session.patientId._id,
                 name: session.patientId.name,
                 email: session.patientId.email,
                 role: session.patientId.role,

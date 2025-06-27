@@ -39,12 +39,12 @@ const SuccessPage = () => {
           
           // Extract booking data from session
           setBookingData({
-            doctorName: session.doctor?.name || session.doctorId?.name,
+            doctorName: session.doctor?.name,
             date: session.date,
             startTime: session.startTime,
             endTime: session.endTime,
-            doctorId: session.doctor?.id || session.doctorId?._id,
-            patientId: session.patient?.id || session.patientId?._id,
+            doctorId: session.doctor?.id,
+            patientId: session.patient?.id,
           });
           setLoading(false);
         } else {
@@ -115,25 +115,13 @@ const SuccessPage = () => {
     doProcessPaymentSuccess();
   }, [stripeSessionId, sessionId, bookingParam, navigate]);
 
-  // Debug information (remove in production)
-  const debugInfo = {
-    sessionId: sessionData?.id || sessionData?._id,
-    doctorId: sessionData?.doctor?.id || sessionData?.doctorId?._id,
-    patientId: sessionData?.patient?.id || sessionData?.patientId?._id,
-    date: sessionData?.date,
-    status: sessionData?.status,
-    urlParams: {
-      stripeSessionId,
-      sessionId,
-      hasBookingParam: !!bookingParam
-    }
-  };
+
 
   const appointmentDetails = {
     doctor: {
-      name: bookingData?.doctorName || sessionData?.doctor?.name || sessionData?.doctorId?.name || 'Unknown Doctor',
+      name: bookingData?.doctorName || sessionData?.doctor?.name || 'Unknown Doctor',
       specialization: 'Psychiatrist, MBBS, MD',
-      image: sessionData?.doctor?.profileImage || sessionData?.doctorId?.profileImage || 'https://i.pravatar.cc/150?img=1',
+      image: sessionData?.doctor?.profileImage || 'https://i.pravatar.cc/150?img=1',
     },
     date: bookingData?.date || sessionData?.date,
     formattedDate: new Date(bookingData?.date || sessionData?.date).toLocaleDateString('en-US', {
@@ -147,7 +135,7 @@ const SuccessPage = () => {
     duration: sessionData?.duration
       ? `${sessionData.duration} minutes`
       : 'N/A',
-    sessionId: sessionData?._id || sessionData?.id
+    sessionId: sessionData?.id
   };
 
   const generateGoogleCalendarLink = () => {
@@ -387,24 +375,8 @@ const SuccessPage = () => {
           </div>
 
           {/* Debug Information (remove in production) */}
-          {process.env.NODE_ENV === 'development' && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mb-6">
-              <h3 className="flex items-center gap-2 font-semibold text-yellow-800 mb-4 text-sm">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                </svg>
-                Debug Information
-              </h3>
-              <div className="text-xs text-yellow-700 space-y-2">
-                <div><strong>Session ID:</strong> {debugInfo.sessionId}</div>
-                <div><strong>Doctor ID:</strong> {debugInfo.doctorId}</div>
-                <div><strong>Patient ID:</strong> {debugInfo.patientId}</div>
-                <div><strong>Date:</strong> {debugInfo.date}</div>
-                <div><strong>Status:</strong> {debugInfo.status}</div>
-                <div><strong>URL Params:</strong> {JSON.stringify(debugInfo.urlParams)}</div>
-              </div>
-            </div>
-          )}
+          
+          
         </div>
       </main>
     </div>

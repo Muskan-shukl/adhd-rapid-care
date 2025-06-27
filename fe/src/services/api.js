@@ -296,7 +296,7 @@ export const bookingAPI = {
   // Fetch session details by session ID
   getSessionById: async (sessionId) => {
     console.log('Fetching session by ID:', sessionId);
-    const res = await axiosInstance.get(`/sessions/${sessionId}`);
+    const res = await axiosInstance.get(`/admin/sessions/${sessionId}`);
     console.log('Session response:', res.data);
 
     // The backend returns { success: true, data: sessionObject }
@@ -483,7 +483,7 @@ export const processPaymentSuccess = async (bookingData, navigate) => {
     // Return the booking response with session ID
     return {
       ...bookingResponse,
-      sessionId: bookingResponse.session?._id || bookingResponse.session?.id
+      sessionId: bookingResponse.session?.id
     };
 
   } catch (error) {

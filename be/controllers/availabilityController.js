@@ -265,17 +265,16 @@ exports.bookSlot = async (req, res) => {
         res.status(201).json({
             message: "Slot booked successfully",
             session: {
-                _id: populatedSession._id,
-                id: populatedSession._id, // Include both _id and id for compatibility
-                doctorId: {
-                    _id: populatedSession.doctorId._id,
+                id: populatedSession._id,
+                doctor: {
+                    id: populatedSession.doctorId._id,
                     name: populatedSession.doctorId.name,
                     email: populatedSession.doctorId.email,
                     role: populatedSession.doctorId.role,
                     profileImage: populatedSession.doctorId.profileImage
                 },
-                patientId: {
-                    _id: populatedSession.patientId._id,
+                patient: {
+                    id: populatedSession.patientId._id,
                     name: populatedSession.patientId.name,
                     email: populatedSession.patientId.email,
                     role: populatedSession.patientId.role,
