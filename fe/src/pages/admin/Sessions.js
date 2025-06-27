@@ -106,18 +106,48 @@ const Session = () => {
     const fetchSessions = async () => {
       try {
         setLoadingSessions(true);
-        const response = await sessionAPI.getAdminSessions();
-        if (response.success) {
-          setSessions(response.data.sessions);
-          // Update pagination state from response
-          if (response.data.pagination) {
-            setPagination({
-              currentPage: response.data.pagination.currentPage || 1,
-              totalPages: response.data.pagination.totalPages || 1,
-              totalSessions: response.data.pagination.totalSessions || 0,
-              hasNextPage: response.data.pagination.hasNextPage || false,
-              hasPrevPage: response.data.pagination.hasPrevPage || false
-            });
+
+        // If a date range is selected, use the filter API
+        if (startDate && endDate) {
+          const filters = {};
+          const startDateStr = startDate.getFullYear() + '-' +
+            String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
+            String(startDate.getDate()).padStart(2, '0');
+          const endDateStr = endDate.getFullYear() + '-' +
+            String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
+            String(endDate.getDate()).padStart(2, '0');
+          filters.startDate = startDateStr;
+          filters.endDate = endDateStr;
+          filters.page = 1;
+          filters.limit = 10; // or your preferred page size
+
+          const response = await sessionAPI.filterSessions(filters);
+          if (response.success) {
+            setSessions(response.data.sessions);
+            if (response.data.pagination) {
+              setPagination({
+                currentPage: response.data.pagination.currentPage || 1,
+                totalPages: response.data.pagination.totalPages || 1,
+                totalSessions: response.data.pagination.totalSessions || 0,
+                hasNextPage: response.data.pagination.hasNextPage || false,
+                hasPrevPage: response.data.pagination.hasPrevPage || false
+              });
+            }
+          }
+        } else {
+          // No date range: get all sessions (first page)
+          const response = await sessionAPI.getAdminSessions();
+          if (response.success) {
+            setSessions(response.data.sessions);
+            if (response.data.pagination) {
+              setPagination({
+                currentPage: response.data.pagination.currentPage || 1,
+                totalPages: response.data.pagination.totalPages || 1,
+                totalSessions: response.data.pagination.totalSessions || 0,
+                hasNextPage: response.data.pagination.hasNextPage || false,
+                hasPrevPage: response.data.pagination.hasPrevPage || false
+              });
+            }
           }
         }
       } catch (error) {
@@ -127,7 +157,7 @@ const Session = () => {
       }
     };
     fetchSessions();
-  }, []);
+  }, [startDate, endDate]);
 
   // Fetch session statistics
   useEffect(() => {
@@ -309,6 +339,17 @@ const Session = () => {
     }
   };
 
+  // Custom handler for date range selection
+  const handleDateRangeChange = (update) => {
+    // Only update state if both dates are selected or both are cleared
+    if ((update[0] && update[1]) || (!update[0] && !update[1])) {
+      setDateRange(update);
+    } else {
+      // Update state so the UI shows the selection, but don't trigger filter
+      setDateRange(update);
+    }
+  };
+
   useEffect(() => {
     const applyFilters = async () => {
       try {
@@ -355,16 +396,20 @@ const Session = () => {
             }
           }
           
-          // Format dates properly for backend (YYYY-MM-DD format)
+          // Format dates properly for backend (YYYY-MM-DD format) using local time
           if (startDate) {
-            const startDateStr = startDate.toISOString().split('T')[0];
+            const startDateStr = startDate.getFullYear() + '-' +
+              String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
+              String(startDate.getDate()).padStart(2, '0');
             filters.startDate = startDateStr;
-            console.log('Start date formatted:', startDateStr); // Debug log
+            console.log('Start date formatted (local):', startDateStr); // Debug log
           }
           if (endDate) {
-            const endDateStr = endDate.toISOString().split('T')[0];
+            const endDateStr = endDate.getFullYear() + '-' +
+              String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
+              String(endDate.getDate()).padStart(2, '0');
             filters.endDate = endDateStr;
-            console.log('End date formatted:', endDateStr); // Debug log
+            console.log('End date formatted (local):', endDateStr); // Debug log
           }
 
           // Add pagination parameters for first page
@@ -396,7 +441,10 @@ const Session = () => {
       }
     };
 
-    applyFilters();
+    // Only run filter if both dates are selected or both are cleared
+    if ((startDate && endDate) || (!startDate && !endDate)) {
+      applyFilters();
+    }
   }, [searchText, status, sessionType, selectedProvider, startDate, endDate, doctors]);
 
   // Handle page change
@@ -423,13 +471,17 @@ const Session = () => {
           }
         }
         
-        // Format dates properly for backend (YYYY-MM-DD format)
+        // Format dates properly for backend (YYYY-MM-DD format) using local time
         if (startDate) {
-          const startDateStr = startDate.toISOString().split('T')[0];
+          const startDateStr = startDate.getFullYear() + '-' +
+            String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
+            String(startDate.getDate()).padStart(2, '0');
           filters.startDate = startDateStr;
         }
         if (endDate) {
-          const endDateStr = endDate.toISOString().split('T')[0];
+          const endDateStr = endDate.getFullYear() + '-' +
+            String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
+            String(endDate.getDate()).padStart(2, '0');
           filters.endDate = endDateStr;
         }
 
@@ -608,7 +660,7 @@ const Session = () => {
             selectsRange
             startDate={startDate}
             endDate={endDate}
-            onChange={(update) => setDateRange(update)}
+            onChange={handleDateRangeChange}
             placeholderText="Select date range"
             className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             isClearable

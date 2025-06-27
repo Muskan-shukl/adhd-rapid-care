@@ -64,9 +64,21 @@ const SuccessPage = () => {
     const location = encodeURIComponent("Zoom Meeting");
     const details = encodeURIComponent("Please complete the assessment before your session.");
 
+    // Defensive: check for valid date/time values
+    if (!bookingData.date || !bookingData.startTime || !bookingData.endTime) {
+      alert('Invalid session date/time. Cannot generate calendar link.');
+      return '#';
+    }
+
     // Convert date and time to ISO format
     const dateTime = new Date(`${bookingData.date}T${bookingData.startTime}`);
     const endDateTime = new Date(`${bookingData.date}T${bookingData.endTime}`);
+
+    // Defensive: check for valid Date objects
+    if (isNaN(dateTime.getTime()) || isNaN(endDateTime.getTime())) {
+      alert('Invalid session date/time. Cannot generate calendar link.');
+      return '#';
+    }
     
     const start = dateTime.toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
     const end = endDateTime.toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
