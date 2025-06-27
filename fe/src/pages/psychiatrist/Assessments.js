@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Dialog, DialogContent, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import BasicInfo from './BasicInfo'; // Make sure BasicInfo handles onClose prop
+// import BasicInfo from './BasicInfo'; // Make sure BasicInfo handles onClose prop
 import { assessmentAPI } from '../../services/api';
 import { useNavigate } from 'react-router-dom';
+import AssessmentModal from './AssessmentModal';
 
 const Assessments = () => {
-    const [openDialog, setOpenDialog] = useState(false);
+    const [openModal, setOpenModal] = useState(false);
     const [selectedAssessment, setSelectedAssessment] = useState(null);
     const [assessments, setAssessments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -29,13 +30,19 @@ const Assessments = () => {
         return requiredSections.filter(section => responses && responses[section]).length;
     };
 
-    const openForm = (assessment) => {
-        setSelectedAssessment(assessment);
-        setOpenDialog(true);
+    const openAssessmentModal = async (assessment) => {
+        try {
+            // Fetch the full assessment data
+            const response = await assessmentAPI.getAssessmentById(assessment._id);
+            setSelectedAssessment(response.assessment);
+            setOpenModal(true);
+        } catch (error) {
+            console.error('Error fetching assessment:', error);
+        }
     };
 
-    const closeForm = () => {
-        setOpenDialog(false);
+    const closeAssessmentModal = () => {
+        setOpenModal(false);
         setSelectedAssessment(null);
     };
 
@@ -101,35 +108,22 @@ const Assessments = () => {
                             <p>Risk: <span className="font-medium">{a.riskFlags?.[0]}</span></p>
                         </div>
                         <button
-                            onClick={() => navigate(`/psy/patient/assessment/${a._id}`)}
+                            onClick={() => openAssessmentModal(a)}
                             className="mt-2 w-full bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium py-2 rounded-md"
                         >
                             Review Assessment
                         </button>
-                 </div>
+                    </div>
                 ))}
             </div>
 
-            {/* Dialog Modal */}
-            <Dialog open={openDialog} onClose={closeForm} maxWidth="md" fullWidth>
-                <DialogContent className="relative">
-                    {/* Close button in the top-right corner */}
-                    <IconButton
-                        aria-label="close"
-                        onClick={closeForm}
-                        sx={{ position: 'absolute', top: 8, right: 8 }} // <-- MATERIAL-UI styling
-                    >
-                        <CloseIcon />
-                    </IconButton>
-
-                    {selectedAssessment && (
-                        <div className="mt-6">
-                            <BasicInfo patient={selectedAssessment} onClose={closeForm} />
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
-
+            {/* Assessment Modal */}
+            {openModal && selectedAssessment && (
+                <AssessmentModal
+                    assessment={selectedAssessment}
+                    onClose={closeAssessmentModal}
+                />
+            )}
         </div>
     );
 };

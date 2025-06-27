@@ -5,10 +5,11 @@ const Session = require('../models/Session');
 // Create or update patient profile
 exports.createPatientProfile = async (req, res) => {
     try {
-        const { userId, name, email, phone, countryCode, dateOfBirth, emergencyContact, medicalHistory } = req.body;
+        const { name, email, phone, countryCode, dateOfBirth, emergencyContact, medicalHistory } = req.body;
+        const userId = req.user.id; // Get user ID from authenticated user
 
         if (!userId) {
-            return res.status(400).json({ message: "userId is required" });
+            return res.status(400).json({ message: "User not authenticated" });
         }
 
         // Check if user exists and is a patient

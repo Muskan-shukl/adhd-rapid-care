@@ -200,29 +200,31 @@ exports.registerUser = async (req, res) => {
         user.refreshToken = refresh_token;
         await user.save();
 
-        // Auto-create patient profile if role is patient
+        // Auto-create patient profile ONLY if role is patient
         if (user.role === 'patient') {
             try {
                 await PatientProfile.create({
                     user: user._id,
-                    name: user.name, // From user data
-                    email: user.email, // From user data
-                    dateOfBirth: null, // Default null
-                    countryCode: null, // Default null
-                    phone: null, // Default null
+                    name: user.name,
+                    email: user.email,
+                    dateOfBirth: null,
+                    countryCode: null,
+                    phone: null,
                     emergencyContact: {
                         name: null,
                         phone: null
-                    }, // Default empty object with null values
-                    medicalHistory: {}, // Default empty object
-                    intakeStatus: 'pending', // Default status
-                    assignedPsychiatrist: null // Default null
+                    },
+                    medicalHistory: {},
+                    intakeStatus: 'pending',
+                    assignedPsychiatrist: null
                 });
-                console.log(`✅ Patient profile created for user: ${user.name} (${user.email}) with all fields initialized`);
+                console.log(`✅ Patient profile created for user: ${user.name} (${user.email}) with role: ${user.role}`);
             } catch (profileError) {
                 console.error("❌ Error creating patient profile:", profileError);
                 // Don't fail registration if profile creation fails
             }
+        } else {
+            console.log(`ℹ️ No patient profile created for user: ${user.name} (${user.email}) with role: ${user.role}`);
         }
 
         res.status(201).json({
@@ -1016,6 +1018,33 @@ exports.googleAuth = async (req, res) => {
             user.refreshToken = refresh_token;
             await user.save();
 
+            // Auto-create patient profile ONLY if role is patient
+            if (user.role === 'patient') {
+                try {
+                    await PatientProfile.create({
+                        user: user._id,
+                        name: user.name,
+                        email: user.email,
+                        dateOfBirth: null,
+                        countryCode: null,
+                        phone: null,
+                        emergencyContact: {
+                            name: null,
+                            phone: null
+                        },
+                        medicalHistory: {},
+                        intakeStatus: 'pending',
+                        assignedPsychiatrist: null
+                    });
+                    console.log(`✅ Patient profile created for Google user: ${user.name} (${user.email}) with role: ${user.role}`);
+                } catch (profileError) {
+                    console.error("❌ Error creating patient profile for Google user:", profileError);
+                    // Don't fail registration if profile creation fails
+                }
+            } else {
+                console.log(`ℹ️ No patient profile created for Google user: ${user.name} (${user.email}) with role: ${user.role}`);
+            }
+
             return res.status(200).json({
                 message: "Login successful",
                 access_token,
@@ -1050,18 +1079,31 @@ exports.googleAuth = async (req, res) => {
             user.refreshToken = refresh_token;
             await user.save();
 
-            // Auto-create patient profile if role is patient
+            // Auto-create patient profile ONLY if role is patient
             if (user.role === 'patient') {
-                await PatientProfile.create({
-                    userId: user._id,
-                    personalInfo: {
-                        fullName: name,
-                        email: email,
-                        profileImage: picture
-                    },
-                    assessmentStatus: 'not_started',
-                    consentGiven: false
-                });
+                try {
+                    await PatientProfile.create({
+                        user: user._id,
+                        name: user.name,
+                        email: user.email,
+                        dateOfBirth: null,
+                        countryCode: null,
+                        phone: null,
+                        emergencyContact: {
+                            name: null,
+                            phone: null
+                        },
+                        medicalHistory: {},
+                        intakeStatus: 'pending',
+                        assignedPsychiatrist: null
+                    });
+                    console.log(`✅ Patient profile created for Google user: ${user.name} (${user.email}) with role: ${user.role}`);
+                } catch (profileError) {
+                    console.error("❌ Error creating patient profile for Google user:", profileError);
+                    // Don't fail registration if profile creation fails
+                }
+            } else {
+                console.log(`ℹ️ No patient profile created for Google user: ${user.name} (${user.email}) with role: ${user.role}`);
             }
 
             return res.status(201).json({

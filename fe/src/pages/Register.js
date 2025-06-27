@@ -36,10 +36,10 @@ const handleSubmit = async (e) => {
 
   const errors = {};
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const passwordRegex =
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&])[A-Za-z\d@$!%*?#&]{8,}$/;
- const nameRegex = /^[A-Za-z\s]+$/;
-
+//   const passwordRegex =
+//     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&])[A-Za-z\d@$!%*?#&]{8,}$/;
+//  const nameRegex = /^[A-Za-z\s]+$/;
+  const nameRegex = /^[A-Za-z\s]+$/;
 
   if (!formData.name.trim()) {
   errors.name = 'Name is required';
@@ -56,9 +56,6 @@ const handleSubmit = async (e) => {
 
   if (!formData.password) {
     errors.password = 'Password is required';
-  } else if (!passwordRegex.test(formData.password)) {
-    errors.password =
-      'Password must be at least 8 characters and include uppercase, lowercase, number, and special character';
   }
 
   if (!formData.confirmPassword) {
