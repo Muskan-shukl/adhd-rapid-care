@@ -58,6 +58,21 @@ router.get("/doctors/:id", getDoctorById);
 // Protected user routes (require authentication)
 router.post("/logout", protect, logoutUser);
 
+// Add profile route for current user (MUST come before /:id routes)
+router.get("/profile", protect, (req, res) => {
+    // Set the user ID from the authenticated user
+    req.params.id = req.user._id.toString();
+    // Call the existing getUserById function
+    getUserById(req, res);
+});
+
+router.put("/profile", protect, upload.single('profileImage'), (req, res) => {
+    // Set the user ID from the authenticated user
+    req.params.id = req.user._id.toString();
+    // Call the existing updateUserProfile function
+    updateUserProfile(req, res);
+});
+
 // Protected user management routes (admin/staff only)
 router.get("/", protect, getAllUsers);
 router.get("/filter", protect, filterUsers);

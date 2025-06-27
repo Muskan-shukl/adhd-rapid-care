@@ -1136,28 +1136,64 @@ exports.googleAuth = async (req, res) => {
 exports.updateUserProfile = async (req, res) => {
     try {
         const { id } = req.params;
-        const name = req.body.name;
-        const email = req.body.email;
-        const timezone = req.body.timezone;
+        const { name, email, timezone } = req.body;
         let profileImage = req.body.profileImage;
+
+        // Validate that user is updating their own profile
+        if (req.user._id.toString() !== id) {
+            return res.status(403).json({ message: "Unauthorized: You can only update your own profile" });
+        }
+
+        // Find the user
+        const user = await User.findById(id);
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        // Validate user role
+        if (!['psychiatrist', 'nurse', 'patient'].includes(user.role)) {
+            return res.status(403).json({ message: "Profile updates not allowed for this user role" });
+        }
+
+        // Validate required fields
+        if (!name || name.trim().length === 0) {
+            return res.status(400).json({ message: "Name is required and cannot be empty" });
+        }
+
+        if (!email || email.trim().length === 0) {
+            return res.status(400).json({ message: "Email is required and cannot be empty" });
+        }
+
+        // Basic email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ message: "Invalid email format" });
+        }
+
+        // Check if email is already taken by another user
+        if (email !== user.email) {
+            const existingUser = await User.findOne({ email, _id: { $ne: id } });
+            if (existingUser) {
+                return res.status(409).json({ message: "Email is already taken by another user" });
+            }
+        }
+
+        // Handle profile image upload
         if (req.file) {
             profileImage = `/images/${req.file.filename}`;
         }
 
-        if (req.user._id.toString() !== id) {
-            return res.status(403).json({ message: "Unauthorized" });
+        // Update user fields
+        user.name = name.trim();
+        user.email = email.trim().toLowerCase();
+        user.timezone = timezone || user.timezone || 'UTC';
+        
+        // Only update profile image if a new one was provided
+        if (profileImage) {
+            user.profileImage = profileImage;
         }
 
-        const user = await User.findById(id);
-        if (!user || !['psychiatrist', 'nurse', 'patient'].includes(user.role)) {
-            return res.status(404).json({ message: "User not found or not allowed" });
-        }
-
-        user.name = name || user.name;
-        user.email = email || user.email;
-        user.timezone = timezone || user.timezone;
-        user.profileImage = profileImage || user.profileImage;
-
+        // Save the updated user
         await user.save();
 
         res.json({
@@ -1172,7 +1208,21 @@ exports.updateUserProfile = async (req, res) => {
             }
         });
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        console.error("Error updating user profile:", error);
+        
+        // Handle specific database errors
+        if (error.code === 11000) {
+            return res.status(409).json({ message: "Email is already taken by another user" });
+        }
+        
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ 
+                message: "Validation error", 
+                details: Object.values(error.errors).map(err => err.message)
+            });
+        }
+        
+        res.status(500).json({ message: "Server error while updating profile" });
     }
 };
 
