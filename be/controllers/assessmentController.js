@@ -115,4 +115,77 @@ exports.getAssessmentById = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// Get assessments by patient ID
+exports.getAssessmentsByPatientId = async (req, res) => {
+  try {
+    const { patientId } = req.params;
+    const user = req.user; // From auth middleware
+
+    // Find patient profile by user ID
+    const patientProfile = await PatientProfile.findOne({ user: patientId });
+    if (!patientProfile) {
+      return res.status(404).json({ 
+        success: false, 
+        message: 'Patient profile not found' 
+      });
+    }
+
+    // Authorization: Patients can only access their own assessments
+    // Doctors can access assessments of their assigned patients
+    // Admins can access any assessment
+    if (user.role === 'patient' && patientProfile.user.toString() !== user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. You can only view your own assessments.'
+      });
+    }
+
+    if (user.role === 'psychiatrist' && patientProfile.assignedPsychiatrist?.toString() !== user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. You can only view assessments of your assigned patients.'
+      });
+    }
+
+    // Get all assessments for this patient
+    const assessments = await Assessment.find({ patient: patientProfile._id })
+      .populate('patient')
+      .populate('reviewedBy', 'name email role profileImage')
+      .sort({ createdAt: -1 }); // Most recent first
+
+    res.json({
+      success: true,
+      message: 'Assessments retrieved successfully',
+      data: {
+        patient: {
+          id: patientProfile._id,
+          userId: patientProfile.user,
+          assignedPsychiatrist: patientProfile.assignedPsychiatrist
+        },
+        assessments: assessments.map(assessment => ({
+          id: assessment._id,
+          type: assessment.type,
+          status: assessment.status,
+          responses: assessment.responses,
+          aiAnalysis: assessment.aiAnalysis,
+          aiConfidenceScore: assessment.aiConfidenceScore,
+          riskFlags: assessment.riskFlags,
+          reviewedBy: assessment.reviewedBy,
+          reviewedAt: assessment.reviewedAt,
+          createdAt: assessment.createdAt,
+          updatedAt: assessment.updatedAt
+        }))
+      }
+    });
+
+  } catch (err) {
+    console.error('Get assessments by patient ID error:', err);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Failed to retrieve assessments',
+      error: err.message 
+    });
+  }
 }; 
