@@ -260,6 +260,24 @@ export const availabilityAPI = {
     const res = await axiosInstance.put(`/availability/${userId}`, availabilityData);
     return res.data;
   },
+
+  // Get session preferences for a doctor
+  getSessionPreferences: async (userId) => {
+    const res = await axiosInstance.get(`/availability/session-preferences/${userId}`);
+    return res.data;
+  },
+
+  // Save session preferences for a doctor
+  saveSessionPreferences: async (sessionPreferencesData) => {
+    const res = await axiosInstance.post('/availability/session-preferences', sessionPreferencesData);
+    return res.data;
+  },
+
+  // Update session preferences for a doctor
+  updateSessionPreferences: async (userId, sessionPreferencesData) => {
+    const res = await axiosInstance.put(`/availability/session-preferences/${userId}`, sessionPreferencesData);
+    return res.data;
+  },
 };
 
 // ============================================================================

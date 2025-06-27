@@ -3,6 +3,19 @@ import { useNavigate } from 'react-router-dom';
 import { prescriptionAPI, doctorAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 
+// Add this CSS at the top or in a <style> tag if not using a global stylesheet
+// If you have a global CSS file, move this there instead
+const style = document.createElement('style');
+style.innerHTML = `
+.hide-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* IE and Edge */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}`;
+document.head.appendChild(style);
+
 const NewPrescription = () => {
   const navigate = useNavigate();
   
@@ -168,7 +181,7 @@ const NewPrescription = () => {
   // Loading state for initial page load
   if (loadingPatients) {
     return (
-      <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 hide-scrollbar">
         <div className="max-w-5xl mx-auto bg-white p-8 rounded-xl shadow-md border border-gray-200">
           {/* Header Skeleton */}
           <div className="mb-8">
@@ -266,7 +279,7 @@ const NewPrescription = () => {
 
   return (
     <div>
-      <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 hide-scrollbar">
         <div className="max-w-5xl mx-auto bg-white p-8 rounded-xl shadow-md border border-gray-200">
           <h1 className="text-2xl font-semibold text-gray-800 mb-8">New Prescription</h1>
 

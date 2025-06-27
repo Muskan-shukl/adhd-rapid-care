@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { userAPI, availabilityAPI } from "../../services/api"; // update this path if needed
+import axiosInstance from '../../services/axiosInstance';
 
 // Skeleton Loader Components
 const AvailabilitySkeleton = () => (
@@ -134,6 +135,10 @@ const Settings = () => {
           setSlotDuration(data.slotDuration || 30);
           setBreakDuration(data.breakDuration || 10);
           
+          // Update session duration from API (convert slotDuration to sessionDuration format)
+          const sessionDurationValue = data.slotDuration || 30;
+          setSessionDuration(`${sessionDurationValue} minutes`);
+          
           // Update availability for each day
           const updatedAvailability = days.map(day => {
             const dayData = data.availability && data.availability[day];
@@ -176,7 +181,34 @@ const Settings = () => {
       }
     };
 
+    const fetchSessionPreferences = async () => {
+      if (!userId) return;
+      
+      try {
+        console.log('Fetching toggle preferences for user:', userId);
+        
+        // Load toggle preferences from localStorage only
+        const savedTogglePreferences = localStorage.getItem(`togglePreferences_${userId}`);
+        if (savedTogglePreferences) {
+          const preferences = JSON.parse(savedTogglePreferences);
+          setAutoJoin(preferences.autoJoin || false);
+          setNotesPopup(preferences.notesPopup || false);
+          setManualApproval(preferences.manualApproval || false);
+          setEmailReminders(preferences.emailReminders !== undefined ? preferences.emailReminders : true);
+          setPostSessionEmails(preferences.postSessionEmails !== undefined ? preferences.postSessionEmails : true);
+          console.log('Loaded toggle preferences from localStorage:', preferences);
+        } else {
+          console.log('No toggle preferences found, using defaults');
+          // Keep default values if no data found
+        }
+      } catch (error) {
+        console.error("Error loading toggle preferences:", error);
+        // Keep default values if load fails
+      }
+    };
+
     fetchAvailability();
+    fetchSessionPreferences();
   }, [userId]);
 
   const handleToggle = (index) => {
@@ -223,25 +255,18 @@ const Settings = () => {
     return timeString;
   };
 
-  // Save availability
-  const saveAvailability = async () => {
-    if (!userId) {
-      setSaveMessage({ type: 'error', text: 'User ID not found. Please log in again.' });
-      return;
-    }
-
+  // Save all settings using proper API service
+  const saveAllSettings = async () => {
     try {
       setSavingAvailability(true);
       setSaveMessage({ type: '', text: '' });
-      
-      // Convert availability state to API format matching the curl request
+
+      // Build the availability object
       const availabilityData = {};
       days.forEach((day, index) => {
         if (availability[index].enabled) {
-          // Convert time format to match API expectation (e.g., "07:00 AM")
           const startTime = formatTimeForAPI(availability[index].from);
           const endTime = formatTimeForAPI(availability[index].to);
-          
           availabilityData[day] = {
             start: startTime,
             end: endTime
@@ -249,100 +274,54 @@ const Settings = () => {
         }
       });
 
-      const requestData = {
+      // Prepare the availability payload with session duration and buffer time
+      const availabilityPayload = {
         userId: userId,
         timezone: timezone,
-        slotDuration: slotDuration,
+        slotDuration: parseInt(sessionDuration.split(' ')[0]), // Convert "60 minutes" to 60
         breakDuration: breakDuration,
         availability: availabilityData
       };
 
-      console.log('Saving availability data:', requestData);
-      
-      const response = await availabilityAPI.createDoctorAvailability(requestData);
-      console.log('Save availability response:', response);
-      
-      if (response.message) {
-        setSaveMessage({ type: 'success', text: 'Availability saved successfully!' });
-        // Clear success message after 3 seconds
+      // Prepare the toggle preferences payload for localStorage only
+      const togglePreferencesPayload = {
+        userId: userId,
+        autoJoin: autoJoin,
+        notesPopup: notesPopup,
+        manualApproval: manualApproval,
+        emailReminders: emailReminders,
+        postSessionEmails: postSessionEmails
+      };
+
+      console.log('Saving availability with payload:', availabilityPayload);
+      console.log('Saving toggle preferences to localStorage:', togglePreferencesPayload);
+
+      // Save availability, session duration, and buffer time to API
+      const availabilityResponse = await availabilityAPI.createDoctorAvailability(availabilityPayload);
+
+      // Save toggle preferences to localStorage only
+      localStorage.setItem(`togglePreferences_${userId}`, JSON.stringify(togglePreferencesPayload));
+
+      if (availabilityResponse.message) {
+        setSaveMessage({ type: 'success', text: 'All settings saved successfully!' });
         setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       } else {
-        setSaveMessage({ type: 'error', text: 'Failed to save availability: ' + (response.message || "Unknown error") });
+        setSaveMessage({ type: 'error', text: 'Failed to save settings: ' + (availabilityResponse.message || 'Unknown error') });
       }
     } catch (error) {
-      console.error("Error saving availability:", error);
-      console.error("Error details:", error.response?.data || error.message);
-      setSaveMessage({ type: 'error', text: 'Error saving availability: ' + (error.response?.data?.message || error.message) });
+      console.error('Error saving settings:', error);
+      setSaveMessage({ 
+        type: 'error', 
+        text: 'Error saving settings: ' + (error.response?.data?.message || error.message || 'Unknown error') 
+      });
     } finally {
       setSavingAvailability(false);
     }
   };
 
-  // Manual test function for debugging availability API
-  // const testAvailabilityAPI = async () => {
-  //   try {
-  //     console.log('Testing availability API...');
-  //     console.log('User ID:', userId);
-      
-  //     const response = await availabilityAPI.getAvailabilityByUserId(userId);
-  //     console.log('Test response:', response);
-      
-  //     if (response.message) {
-  //       console.log('✅ API is working correctly');
-  //       alert('API is working! Check console for details.');
-  //     } else {
-  //       console.log('❌ Unexpected response format');
-  //       alert('Unexpected response format. Check console for details.');
-  //     }
-  //   } catch (error) {
-  //     console.error('❌ API test failed:', error);
-  //     console.error('Error status:', error.response?.status);
-  //     console.error('Error data:', error.response?.data);
-  //     alert(`API test failed: ${error.response?.status} - ${error.response?.data?.message || error.message}`);
-  //   }
-  // };
+  // Keep the old function name for backward compatibility
+  const saveAvailability = saveAllSettings;
 
-  // Test function with exact curl format
-  // const testExactAPIFormat = async () => {
-  //   try {
-  //     console.log('Testing exact API format from curl...');
-      
-  //     const testData = {
-  //       userId: userId,
-  //       timezone: "Asia/Kolkata",
-  //       slotDuration: 20,
-  //       breakDuration: 15,
-  //       availability: {
-  //         "Monday": { "start": "07:00 AM", "end": "09:30 AM" },
-  //         "Tuesday": { "start": "11:00 AM", "end": "01:00 PM" },
-  //         "Wednesday": { "start": "02:00 PM", "end": "03:45 PM" },
-  //         "Thursday": { "start": "08:30 AM", "end": "10:30 AM" },
-  //         "Friday": { "start": "12:00 PM", "end": "02:00 PM" },
-  //         "Saturday": { "start": "10:00 AM", "end": "12:30 PM" },
-  //         "Sunday": { "start": "04:30 PM", "end": "06:00 PM" }
-  //       }
-  //     };
-      
-  //     console.log('Sending test data:', testData);
-  //     const response = await availabilityAPI.createDoctorAvailability(testData);
-  //     console.log('Test API response:', response);
-      
-  //     if (response.message) {
-  //       console.log('✅ Exact API format test successful');
-  //       alert('Exact API format test successful! Check console for details.');
-  //     } else {
-  //       console.log('❌ Unexpected response format');
-  //       alert('Unexpected response format. Check console for details.');
-  //     }
-  //   } catch (error) {
-  //     console.error('❌ Exact API format test failed:', error);
-  //     console.error('Error status:', error.response?.status);
-  //     console.error('Error data:', error.response?.data);
-  //     alert(`Exact API format test failed: ${error.response?.status} - ${error.response?.data?.message || error.message}`);
-  //   }
-  // };
-
-  // ----- Other Settings State -----
   const [sessionDuration, setSessionDuration] = useState("30 minutes");
   const [autoJoin, setAutoJoin] = useState(false);
   const [notesPopup, setNotesPopup] = useState(false);
@@ -621,10 +600,10 @@ const Settings = () => {
               onChange={(e) => setSessionDuration(e.target.value)}
               className="appearance-none w-full border border-gray-300  bg-white rounded-md px-4 py-2 text-sm  pr-10 focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
-              <option>15 minutes</option>
-              <option>30 minutes</option>
-              <option>45 minutes</option>
-              <option>60 minutes</option>
+              <option value="15 minutes">15 minutes</option>
+              <option value="30 minutes">30 minutes</option>
+              <option value="45 minutes">45 minutes</option>
+              <option value="60 minutes">60 minutes</option>
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
               <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
