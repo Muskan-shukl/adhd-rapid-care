@@ -125,6 +125,30 @@ useEffect(() => {
     return 'Just now';
   };
 
+  // Skeleton loader for schedule items
+  const ScheduleSkeleton = () => (
+    <div className="space-y-3">
+      {[...Array(3)].map((_, index) => (
+        <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg animate-pulse">
+          <div className="flex items-center space-x-4">
+            <div className="text-center min-w-[60px]">
+              <div className="h-4 bg-gray-200 rounded w-12 mb-1"></div>
+              <div className="h-3 bg-gray-200 rounded w-8"></div>
+            </div>
+            <div>
+              <div className="h-4 bg-gray-200 rounded w-24 mb-1"></div>
+              <div className="h-3 bg-gray-200 rounded w-16"></div>
+            </div>
+          </div>
+          <div className="flex items-center space-x-3">
+            <div className="h-6 bg-gray-200 rounded w-16"></div>
+            <div className="h-6 bg-gray-200 rounded w-20"></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
        <div className="min-h-screen ">
       {/* Welcome Header */}
@@ -231,12 +255,19 @@ useEffect(() => {
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-gray-900">Today's Schedule</h2>
-              <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">View All</button>
+              {todaySchedule.length > 3 && (
+                <button 
+                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                  onClick={() => navigate('/psy/sessions')}
+                >
+                  View All
+                </button>
+              )}
             </div>
             
             <div className="space-y-3">
               {loadingSchedule ? (
-                <div className="text-center text-gray-400 py-8">Loading schedule...</div>
+                <ScheduleSkeleton />
               ) : todaySchedule.length === 0 ? (
                 <div className="text-center text-gray-400 py-8">No sessions scheduled for today.</div>
               ) : todaySchedule.map((appointment) => (

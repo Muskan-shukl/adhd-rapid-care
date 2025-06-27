@@ -242,6 +242,24 @@ export const availabilityAPI = {
     );
     return res.data;
   },
+
+  // Get availability by user ID for doctor settings
+  getAvailabilityByUserId: async (userId) => {
+    const res = await axiosInstance.get(`/availability/user/${userId}`);
+    return res.data;
+  },
+
+  // Create or update doctor availability
+  createDoctorAvailability: async (availabilityData) => {
+    const res = await axiosInstance.post('/availability', availabilityData);
+    return res.data;
+  },
+
+  // Update existing availability
+  updateDoctorAvailability: async (userId, availabilityData) => {
+    const res = await axiosInstance.put(`/availability/${userId}`, availabilityData);
+    return res.data;
+  },
 };
 
 // ============================================================================

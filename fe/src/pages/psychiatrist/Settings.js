@@ -1,5 +1,70 @@
 import React, { useState, useEffect } from "react";
-import { userAPI } from "../../services/api"; // update this path if needed
+import { userAPI, availabilityAPI } from "../../services/api"; // update this path if needed
+
+// Skeleton Loader Components
+const AvailabilitySkeleton = () => (
+  <div className="space-y-3">
+    {[...Array(7)].map((_, idx) => (
+      <div key={idx} className="flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-md px-4 py-3 gap-3 sm:gap-6">
+        {/* Day Label Skeleton */}
+        <div className="w-28">
+          <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
+        </div>
+        
+        {/* Right Side Skeleton */}
+        <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap sm:justify-end w-full sm:w-auto">
+          {/* Toggle Skeleton */}
+          <div className="w-10 h-6 bg-gray-200 rounded-full animate-pulse"></div>
+          
+          {/* Time Selectors Skeleton */}
+          <div className="flex items-center gap-2">
+            <div className="w-20 h-8 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-20 h-8 bg-gray-200 rounded animate-pulse"></div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const SettingsSkeleton = () => (
+  <div className="space-y-4">
+    {/* Session Duration Skeleton */}
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+        <div>
+          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse mb-1"></div>
+          <div className="h-3 bg-gray-200 rounded w-48 animate-pulse"></div>
+        </div>
+      </div>
+      <div className="w-full h-10 bg-gray-200 rounded animate-pulse"></div>
+    </div>
+    
+    {/* Buffer Time Skeleton */}
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+        <div>
+          <div className="h-4 bg-gray-200 rounded w-36 animate-pulse mb-1"></div>
+          <div className="h-3 bg-gray-200 rounded w-40 animate-pulse"></div>
+        </div>
+      </div>
+      <div className="w-full h-10 bg-gray-200 rounded animate-pulse"></div>
+    </div>
+  </div>
+);
+
+const SaveButtonSkeleton = () => (
+  <div className="flex items-center justify-between">
+    <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+    <div className="flex items-center gap-3">
+      <div className="h-10 w-20 bg-gray-200 rounded animate-pulse"></div>
+      <div className="h-10 w-32 bg-gray-200 rounded animate-pulse"></div>
+    </div>
+  </div>
+);
 
 const Settings = () => {
   // ----- User Info State -----
@@ -7,6 +72,8 @@ const Settings = () => {
   const [email, setEmail] = useState("");
   const [profileImage, setProfileImage] = useState("");
   const [timezone, setTimezone] = useState("");
+  const [userId, setUserId] = useState("");
+
   useEffect(() => {
     const fetchUserInfo = () => {
       try {
@@ -17,6 +84,7 @@ const Settings = () => {
           setEmail(user.email || "");
           setProfileImage(user.profileImage || "");
           setTimezone(user.timezone || "Asia/Kolkata");
+          setUserId(user.id || user._id || "");
         } else {
           console.warn("User info not found in localStorage.");
         }
@@ -33,11 +101,83 @@ const Settings = () => {
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const [availability, setAvailability] = useState(
     days.map(() => ({
-      enabled: true,
+      enabled: false,
       from: "9:00 AM",
       to: "5:00 PM",
     }))
   );
+  const [slotDuration, setSlotDuration] = useState(30);
+  const [breakDuration, setBreakDuration] = useState(10);
+  const [loadingAvailability, setLoadingAvailability] = useState(true);
+  const [savingAvailability, setSavingAvailability] = useState(false);
+  const [saveMessage, setSaveMessage] = useState({ type: '', text: '' });
+
+  // Fetch availability data
+  useEffect(() => {
+    const fetchAvailability = async () => {
+      if (!userId) return;
+      
+      try {
+        setLoadingAvailability(true);
+        console.log('Fetching availability for user:', userId);
+        
+        const response = await availabilityAPI.getAvailabilityByUserId(userId);
+        console.log('Availability response:', response);
+        
+        if (response.message && response.availability) {
+          const data = response.availability;
+          
+          // Update timezone
+          setTimezone(data.timezone || "Asia/Kolkata");
+          
+          // Update slot and break duration
+          setSlotDuration(data.slotDuration || 30);
+          setBreakDuration(data.breakDuration || 10);
+          
+          // Update availability for each day
+          const updatedAvailability = days.map(day => {
+            const dayData = data.availability && data.availability[day];
+            if (dayData && dayData.start && dayData.end) {
+              return {
+                enabled: true,
+                from: dayData.start,
+                to: dayData.end,
+              };
+            } else {
+              return {
+                enabled: false,
+                from: "9:00 AM",
+                to: "5:00 PM",
+              };
+            }
+          });
+          
+          setAvailability(updatedAvailability);
+          console.log('Updated availability state:', updatedAvailability);
+        } else {
+          console.log('No availability data found, using defaults');
+          // Keep default values if no data found
+        }
+      } catch (error) {
+        console.error("Error fetching availability:", error);
+        console.error("Error details:", error.response?.data || error.message);
+        
+        // Handle specific error cases
+        if (error.response?.status === 404) {
+          console.log('No availability found for user, using default values');
+          // This is normal for new users who haven't set availability yet
+        } else {
+          console.error("Unexpected error fetching availability");
+        }
+        
+        // Keep default values if fetch fails
+      } finally {
+        setLoadingAvailability(false);
+      }
+    };
+
+    fetchAvailability();
+  }, [userId]);
 
   const handleToggle = (index) => {
     const updated = [...availability];
@@ -56,6 +196,151 @@ const Settings = () => {
     "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM",
     "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM",
   ];
+
+  // Helper function to format time to HH:MM AM/PM format
+  const formatTimeForAPI = (timeString) => {
+    // If already in correct format (e.g., "07:00 AM"), return as is
+    if (timeString.match(/^\d{1,2}:\d{2}\s(AM|PM)$/)) {
+      return timeString;
+    }
+    
+    // Convert from 24-hour format if needed (e.g., "07:00" -> "07:00 AM")
+    if (timeString.match(/^\d{2}:\d{2}$/)) {
+      const [hours, minutes] = timeString.split(':');
+      const hour = parseInt(hours);
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const displayHour = hour % 12 || 12;
+      return `${displayHour.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+    }
+    
+    // Convert from 12-hour format without leading zeros (e.g., "7:00 AM" -> "07:00 AM")
+    if (timeString.match(/^\d{1,2}:\d{2}\s(AM|PM)$/)) {
+      const [time, ampm] = timeString.split(' ');
+      const [hours, minutes] = time.split(':');
+      return `${hours.padStart(2, '0')}:${minutes} ${ampm}`;
+    }
+    
+    return timeString;
+  };
+
+  // Save availability
+  const saveAvailability = async () => {
+    if (!userId) {
+      setSaveMessage({ type: 'error', text: 'User ID not found. Please log in again.' });
+      return;
+    }
+
+    try {
+      setSavingAvailability(true);
+      setSaveMessage({ type: '', text: '' });
+      
+      // Convert availability state to API format matching the curl request
+      const availabilityData = {};
+      days.forEach((day, index) => {
+        if (availability[index].enabled) {
+          // Convert time format to match API expectation (e.g., "07:00 AM")
+          const startTime = formatTimeForAPI(availability[index].from);
+          const endTime = formatTimeForAPI(availability[index].to);
+          
+          availabilityData[day] = {
+            start: startTime,
+            end: endTime
+          };
+        }
+      });
+
+      const requestData = {
+        userId: userId,
+        timezone: timezone,
+        slotDuration: slotDuration,
+        breakDuration: breakDuration,
+        availability: availabilityData
+      };
+
+      console.log('Saving availability data:', requestData);
+      
+      const response = await availabilityAPI.createDoctorAvailability(requestData);
+      console.log('Save availability response:', response);
+      
+      if (response.message) {
+        setSaveMessage({ type: 'success', text: 'Availability saved successfully!' });
+        // Clear success message after 3 seconds
+        setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
+      } else {
+        setSaveMessage({ type: 'error', text: 'Failed to save availability: ' + (response.message || "Unknown error") });
+      }
+    } catch (error) {
+      console.error("Error saving availability:", error);
+      console.error("Error details:", error.response?.data || error.message);
+      setSaveMessage({ type: 'error', text: 'Error saving availability: ' + (error.response?.data?.message || error.message) });
+    } finally {
+      setSavingAvailability(false);
+    }
+  };
+
+  // Manual test function for debugging availability API
+  // const testAvailabilityAPI = async () => {
+  //   try {
+  //     console.log('Testing availability API...');
+  //     console.log('User ID:', userId);
+      
+  //     const response = await availabilityAPI.getAvailabilityByUserId(userId);
+  //     console.log('Test response:', response);
+      
+  //     if (response.message) {
+  //       console.log('✅ API is working correctly');
+  //       alert('API is working! Check console for details.');
+  //     } else {
+  //       console.log('❌ Unexpected response format');
+  //       alert('Unexpected response format. Check console for details.');
+  //     }
+  //   } catch (error) {
+  //     console.error('❌ API test failed:', error);
+  //     console.error('Error status:', error.response?.status);
+  //     console.error('Error data:', error.response?.data);
+  //     alert(`API test failed: ${error.response?.status} - ${error.response?.data?.message || error.message}`);
+  //   }
+  // };
+
+  // Test function with exact curl format
+  // const testExactAPIFormat = async () => {
+  //   try {
+  //     console.log('Testing exact API format from curl...');
+      
+  //     const testData = {
+  //       userId: userId,
+  //       timezone: "Asia/Kolkata",
+  //       slotDuration: 20,
+  //       breakDuration: 15,
+  //       availability: {
+  //         "Monday": { "start": "07:00 AM", "end": "09:30 AM" },
+  //         "Tuesday": { "start": "11:00 AM", "end": "01:00 PM" },
+  //         "Wednesday": { "start": "02:00 PM", "end": "03:45 PM" },
+  //         "Thursday": { "start": "08:30 AM", "end": "10:30 AM" },
+  //         "Friday": { "start": "12:00 PM", "end": "02:00 PM" },
+  //         "Saturday": { "start": "10:00 AM", "end": "12:30 PM" },
+  //         "Sunday": { "start": "04:30 PM", "end": "06:00 PM" }
+  //       }
+  //     };
+      
+  //     console.log('Sending test data:', testData);
+  //     const response = await availabilityAPI.createDoctorAvailability(testData);
+  //     console.log('Test API response:', response);
+      
+  //     if (response.message) {
+  //       console.log('✅ Exact API format test successful');
+  //       alert('Exact API format test successful! Check console for details.');
+  //     } else {
+  //       console.log('❌ Unexpected response format');
+  //       alert('Unexpected response format. Check console for details.');
+  //     }
+  //   } catch (error) {
+  //     console.error('❌ Exact API format test failed:', error);
+  //     console.error('Error status:', error.response?.status);
+  //     console.error('Error data:', error.response?.data);
+  //     alert(`Exact API format test failed: ${error.response?.status} - ${error.response?.data?.message || error.message}`);
+  //   }
+  // };
 
   // ----- Other Settings State -----
   const [sessionDuration, setSessionDuration] = useState("30 minutes");
@@ -166,94 +451,152 @@ const Settings = () => {
       className="w-5 h-5 object-contain"
     /> */}
           Availability Settings
+          {/* <button 
+            onClick={testAvailabilityAPI}
+            className="ml-2 text-xs bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
+          >
+            Test API
+          </button>
+          <button 
+            onClick={testExactAPIFormat}
+            className="ml-2 text-xs bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600"
+          >
+            Test Exact Format
+          </button> */}
         </h2>
 
-        {days.map((day, index) => (
-          <div
-            key={day}
-            className="flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-md px-4 py-3 mb-3 gap-3 sm:gap-6"
-          >
-            {/* Day Label */}
-            <div className="w-28 text-sm font-medium text-gray-700">{day}</div>
-
-            {/* Right Side: Toggle + Time Range */}
-            <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap sm:justify-end w-full sm:w-auto">
-              {/* Toggle */}
-              <button
-                onClick={() => handleToggle(index)}
-                className={`w-10 h-6 rounded-full relative transition-colors duration-200 ${
-                  availability[index].enabled ? "bg-blue-500" : "bg-gray-300"
-                }`}
+        {loadingAvailability ? (
+          <div className="space-y-6">
+            {/* Availability Days Skeleton */}
+            <AvailabilitySkeleton />
+            
+            {/* Divider */}
+            <hr className="my-6" />
+            
+            {/* Settings Skeleton */}
+            <SettingsSkeleton />
+          </div>
+        ) : (
+          <>
+            {days.map((day, index) => (
+              <div
+                key={day}
+                className="flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-md px-4 py-3 mb-3 gap-3 sm:gap-6"
               >
-                <span
-                  className={`absolute left-0 top-0 h-6 w-6 bg-white rounded-full shadow transform transition-transform duration-200 ${
-                    availability[index].enabled ? "translate-x-4" : ""
-                  }`}
-                ></span>
-              </button>
+                {/* Day Label */}
+                <div className="w-28 text-sm font-medium text-gray-700">{day}</div>
 
-              {/* Time Selectors */}
-              <div className="flex items-center gap-2">
-                <select
-                  value={availability[index].from}
-                  onChange={(e) => handleTimeChange(index, "from", e.target.value)}
-                  className="border border-gray-300 rounded-md px-2 py-1 bg-white text-sm focus:ring-1 focus:ring-blue-500"
-                >
-                  {timeOptions.map((time) => (
-                    <option key={time} value={time}>
-                      {time}
-                    </option>
-                  ))}
-                </select>
-                <span className="text-sm text-gray-500">to</span>
-                <select
-                  value={availability[index].to}
-                  onChange={(e) => handleTimeChange(index, "to", e.target.value)}
-                  className="border border-gray-300 rounded-md bg-white px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500"
-                >
-                  {timeOptions.map((time) => (
-                    <option key={time} value={time}>
-                      {time}
-                    </option>
-                  ))}
-                </select>
+                {/* Right Side: Toggle + Time Range */}
+                <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap sm:justify-end w-full sm:w-auto">
+                  {/* Toggle */}
+                  <button
+                    onClick={() => handleToggle(index)}
+                    className={`w-10 h-6 rounded-full relative transition-colors duration-200 ${
+                      availability[index].enabled ? "bg-blue-500" : "bg-gray-300"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-0 top-0 h-6 w-6 bg-white rounded-full shadow transform transition-transform duration-200 ${
+                        availability[index].enabled ? "translate-x-4" : ""
+                      }`}
+                    ></span>
+                  </button>
+
+                  {/* Time Selectors */}
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={availability[index].from}
+                      onChange={(e) => handleTimeChange(index, "from", e.target.value)}
+                      className="border border-gray-300 rounded-md px-2 py-1 bg-white text-sm focus:ring-1 focus:ring-blue-500"
+                    >
+                      {timeOptions.map((time) => (
+                        <option key={time} value={time}>
+                          {time}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="text-sm text-gray-500">to</span>
+                    <select
+                      value={availability[index].to}
+                      onChange={(e) => handleTimeChange(index, "to", e.target.value)}
+                      className="border border-gray-300 rounded-md bg-white px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500"
+                    >
+                      {timeOptions.map((time) => (
+                        <option key={time} value={time}>
+                          {time}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               </div>
+            ))}
+
+            {/* Divider */}
+            <hr className="my-6" />
+
+            {/* Session Duration */}
+            <div className="space-y-2 mb-4">
+              <div className="flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 text-blue-500"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Session Duration</p>
+                  <p className="text-xs text-gray-500">Duration of each session slot</p>
+                </div>
+              </div>
+
+              <select
+                value={slotDuration}
+                onChange={(e) => setSlotDuration(parseInt(e.target.value))}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value={15}>15 minutes</option>
+                <option value={20}>20 minutes</option>
+                <option value={30}>30 minutes</option>
+                <option value={45}>45 minutes</option>
+                <option value={60}>60 minutes</option>
+              </select>
             </div>
-          </div>
-        ))}
 
-        {/* Divider */}
-        <hr className="my-6" />
+            {/* Session Buffer Time */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 text-blue-500"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Session Buffer Time</p>
+                  <p className="text-xs text-gray-500">Time between sessions</p>
+                </div>
+              </div>
 
-        {/* Session Buffer Time */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <svg
-              className="w-4 h-4 text-blue-500"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <div>
-              <p className="text-sm font-medium text-gray-700">Session Buffer Time</p>
-              <p className="text-xs text-gray-500">Time between sessions</p>
+              <select
+                value={breakDuration}
+                onChange={(e) => setBreakDuration(parseInt(e.target.value))}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value={5}>5 minutes</option>
+                <option value={10}>10 minutes</option>
+                <option value={15}>15 minutes</option>
+                <option value={30}>30 minutes</option>
+              </select>
             </div>
-          </div>
-
-          <select
-            value={bufferTime}
-            onChange={(e) => setBufferTime(e.target.value)}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
-          >
-            <option>5 minutes</option>
-            <option>10 minutes</option>
-            <option>15 minutes</option>
-            <option>30 minutes</option>
-          </select>
-        </div>
+          </>
+        )}
       </div>
 
 
@@ -421,14 +764,39 @@ const Settings = () => {
         </div>
       </div>
       {/* Save Button */}
-      <div className="flex items-center justify-between mt-6">
-        <button className="text-sm text-gray-600 hover:underline">
-          Reset to Default
-        </button>
+      <div className="flex flex-col gap-4 mt-6">
+        {/* Message Display */}
+        {saveMessage.text && (
+          <div className={`p-3 rounded-md text-sm ${
+            saveMessage.type === 'success' 
+              ? 'bg-green-50 text-green-700 border border-green-200' 
+              : 'bg-red-50 text-red-700 border border-red-200'
+          }`}>
+            {saveMessage.text}
+          </div>
+        )}
         
-        <button className="bg-blue-600 text-white text-sm font-semibold px-6 py-2 rounded-md hover:bg-blue-700 transition">
-          Save Changes
-        </button>
+        <div className="flex items-center justify-between">
+          <button className="text-sm text-gray-600 hover:underline">
+            Reset to Default
+          </button>
+          
+          {savingAvailability ? (
+            <SaveButtonSkeleton />
+          ) : (
+            <button 
+              onClick={saveAvailability}
+              disabled={loadingAvailability}
+              className={`text-sm font-semibold px-6 py-2 rounded-md transition ${
+                loadingAvailability
+                  ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                  : 'bg-blue-600 text-white hover:bg-blue-700'
+              }`}
+            >
+              Save Changes
+            </button>
+          )}
+        </div>
       </div>
 
       </div>

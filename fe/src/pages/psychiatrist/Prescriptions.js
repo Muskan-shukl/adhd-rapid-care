@@ -49,12 +49,12 @@ const Prescriptions = () => {
   const openForm = () => setShowModal(true);
   const closeForm = () => setShowModal(false);
 
-  useEffect(() => {
-    document.body.style.overflow = showModal ? 'hidden' : 'auto';
-    return () => {
-      document.body.style.overflow = 'auto';
-    };
-  }, [showModal]);
+// useEffect(() => {
+//   document.body.style.overflow = showModal ? 'hidden' : 'auto';
+//   return () => {
+//     document.body.style.overflow = 'auto';
+//   };
+// }, [showModal]);
 
   return (
     <div className="min-h-screen  ">
@@ -177,7 +177,7 @@ const Prescriptions = () => {
     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center">
   <div className="w-full max-w-3xl h-full bg-white shadow-xl overflow-y-auto relative">
     {/* Modal Header */}
-    <div className="flex p-4 sticky top-0 bg-white z-10">
+    <div className="flex  sticky top-0 bg-white z-10">
       <div className="ml-auto">
         <button
           onClick={closeForm}
@@ -190,7 +190,7 @@ const Prescriptions = () => {
     </div>
 
     {/* Form Content */}
-    <div className="p-6">
+    <div className="">
       <NewPrescription />
     </div>
   </div>

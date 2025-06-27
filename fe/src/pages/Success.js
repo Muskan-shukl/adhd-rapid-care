@@ -76,11 +76,68 @@ const SuccessPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Processing your booking...</p>
-        </div>
+      <div className="min-h-screen flex flex-col bg-gray-50 font-sans">
+        <main className="flex-grow flex flex-col items-center justify-center px-4 py-10">
+          <div className="w-full max-w-xl">
+            {/* Header Skeleton */}
+            <div className="text-center py-12">
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-gray-200 rounded-full mb-4 animate-pulse"></div>
+              <div className="h-6 bg-gray-200 rounded animate-pulse w-48 mx-auto mb-2"></div>
+              <div className="h-4 bg-gray-200 rounded animate-pulse w-64 mx-auto"></div>
+            </div>
+
+            {/* Appointment Card Skeleton */}
+            <div className="bg-white rounded-2xl shadow-md p-10 border border-gray-100 mb-6">
+              {/* Doctor Info Skeleton */}
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 bg-gray-200 rounded-full animate-pulse"></div>
+                <div className="flex-1">
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-32 mb-2"></div>
+                  <div className="h-3 bg-gray-200 rounded animate-pulse w-40"></div>
+                </div>
+              </div>
+
+              {/* Details Grid Skeleton */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 mb-6">
+                {[1, 2, 3, 4].map((item) => (
+                  <div key={item} className="flex items-start gap-3">
+                    <div className="w-4 h-4 bg-gray-200 rounded animate-pulse mt-1"></div>
+                    <div className="flex-1">
+                      <div className="h-3 bg-gray-200 rounded animate-pulse w-16 mb-1"></div>
+                      <div className="h-4 bg-gray-200 rounded animate-pulse w-24"></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Join Button Skeleton */}
+              <div className="w-full h-12 bg-gray-200 rounded-lg mb-2 animate-pulse"></div>
+              <div className="h-3 bg-gray-200 rounded animate-pulse w-48 mx-auto mb-5"></div>
+
+              {/* Calendar + Dashboard Buttons Skeleton */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="h-10 bg-gray-200 rounded-md animate-pulse"></div>
+                <div className="h-10 bg-gray-200 rounded-md animate-pulse"></div>
+              </div>
+            </div>
+
+            {/* Important Info Skeleton */}
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-6 mb-6">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-5 h-5 bg-gray-200 rounded animate-pulse"></div>
+                <div className="h-4 bg-gray-200 rounded animate-pulse w-32"></div>
+              </div>
+              <div className="space-y-3">
+                {[1, 2, 3].map((item) => (
+                  <div key={item} className="flex items-center gap-3">
+                    <div className="w-5 h-5 bg-gray-200 rounded-full animate-pulse"></div>
+                    <div className="h-4 bg-gray-200 rounded animate-pulse flex-1"></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }

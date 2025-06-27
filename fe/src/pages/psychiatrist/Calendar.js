@@ -11,6 +11,116 @@ const Calendar = () => {
   const [error, setError] = useState(null);
   const [viewAllModal, setViewAllModal] = useState({ open: false, appointments: [], title: '' });
 
+  // Skeleton loader components
+  const CalendarHeaderSkeleton = () => (
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div className="h-8 bg-gray-200 rounded w-32 mb-2 animate-pulse"></div>
+        <div className="h-4 bg-gray-200 rounded w-48 animate-pulse"></div>
+      </div>
+    </div>
+  );
+
+  const CalendarNavigationSkeleton = () => (
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        {/* Left: Week/Month Toggle */}
+        <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+          <div className="h-8 bg-gray-200 rounded w-16 animate-pulse"></div>
+          <div className="h-8 bg-gray-200 rounded w-16 animate-pulse"></div>
+        </div>
+
+        {/* Center: Navigation */}
+        <div className="flex items-center space-x-4">
+          <div className="h-8 w-8 bg-gray-200 rounded animate-pulse"></div>
+          <div className="h-6 bg-gray-200 rounded w-48 animate-pulse"></div>
+          <div className="h-8 w-8 bg-gray-200 rounded animate-pulse"></div>
+        </div>
+
+        {/* Right: Filter Button */}
+        <div className="h-8 bg-gray-200 rounded w-20 animate-pulse"></div>
+      </div>
+    </div>
+  );
+
+  const WeekViewSkeleton = () => (
+    <div className="grid grid-cols-8 gap-px bg-gray-200 rounded-lg overflow-hidden">
+      {/* Time column header */}
+      <div className="bg-gray-50 p-3 text-center">
+        <div className="h-4 bg-gray-200 rounded w-8 mx-auto animate-pulse"></div>
+      </div>
+      
+      {/* Day headers */}
+      {[...Array(7)].map((_, index) => (
+        <div key={index} className="bg-gray-50 p-3 text-center">
+          <div className="h-3 bg-gray-200 rounded w-8 mx-auto mb-1 animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-6 mx-auto animate-pulse"></div>
+        </div>
+      ))}
+      
+      {/* Time slots */}
+      {[...Array(11)].map((_, timeIndex) => (
+        <React.Fragment key={timeIndex}>
+          {/* Time label */}
+          <div className="bg-white p-3 flex items-start justify-center border-r border-gray-200">
+            <div className="h-3 bg-gray-200 rounded w-8 animate-pulse"></div>
+          </div>
+          
+          {/* Day cells */}
+          {[...Array(7)].map((_, dateIndex) => (
+            <div
+              key={`${timeIndex}-${dateIndex}`}
+              className="bg-white p-2 min-h-[90px] border-r border-gray-200"
+            >
+              {/* Random appointment skeletons */}
+              {Math.random() > 0.7 && (
+                <div className="space-y-1">
+                  <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
+                  {Math.random() > 0.5 && (
+                    <div className="h-8 bg-gray-200 rounded animate-pulse"></div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+
+  const MonthViewSkeleton = () => (
+    <div>
+      {/* Month grid header */}
+      <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-t-lg overflow-hidden">
+        {[...Array(7)].map((_, index) => (
+          <div key={index} className="bg-gray-50 p-3 text-center">
+            <div className="h-3 bg-gray-200 rounded w-8 mx-auto animate-pulse"></div>
+          </div>
+        ))}
+      </div>
+
+      {/* Month grid */}
+      <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-b-lg overflow-hidden">
+        {[...Array(35)].map((_, index) => (
+          <div
+            key={index}
+            className="bg-white p-3 min-h-[140px]"
+          >
+            <div className="h-4 bg-gray-200 rounded w-6 mb-3 animate-pulse"></div>
+            <div className="space-y-1">
+              {Math.random() > 0.6 && (
+                <div className="h-8 bg-gray-200 rounded animate-pulse"></div>
+              )}
+              {Math.random() > 0.7 && (
+                <div className="h-6 bg-gray-200 rounded animate-pulse"></div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   // Calculate current week dates dynamically based on selectedDate
   const weekDates = useMemo(() => {
     const startOfWeek = new Date(selectedDate);
@@ -295,16 +405,11 @@ const Calendar = () => {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Calendar</h1>
-            <p className="text-gray-600">Manage your appointments and schedule</p>
-          </div>
-        </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            <span className="ml-3 text-gray-600">Loading appointments...</span>
+        <CalendarHeaderSkeleton />
+        <CalendarNavigationSkeleton />
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+          <div className="p-6">
+            {calendarView === 'week' ? <WeekViewSkeleton /> : <MonthViewSkeleton />}
           </div>
         </div>
       </div>

@@ -212,6 +212,7 @@ const Session = () => {
   }, []);
 
   // Manual test function for debugging
+  /*
   const testTodaySchedule = async () => {
     try {
       console.log('Manual test: Fetching today schedule...');
@@ -231,7 +232,7 @@ const Session = () => {
               name: "Dr. Smith",
               profileImage: "/images/default-avatar.png"
             },
-            scheduledAt: "14:30"
+            scheduledAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
           },
           {
             patient: { 
@@ -242,7 +243,7 @@ const Session = () => {
               name: "Dr. Johnson",
               profileImage: "/images/default-avatar.png"
             },
-            scheduledAt: "16:00"
+            scheduledAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
           }
         ];
         setTodaySchedule(sampleData);
@@ -251,6 +252,7 @@ const Session = () => {
       console.error('Manual test error:', error);
     }
   };
+  */
 
   // Manual test function for overview API
   const testOverviewAPI = async () => {
@@ -522,9 +524,13 @@ const Session = () => {
 
   // Format time for today's schedule
   const formatTime = (timeString) => {
-    // If it's already a time string (HH:MM format), return it as is
-    if (typeof timeString === 'string' && timeString.includes(':')) {
-      // Convert 24-hour format to 12-hour format
+    // If the time is already in AM/PM format (like "11:00 AM"), return it as is
+    if (typeof timeString === 'string' && (timeString.includes('AM') || timeString.includes('PM'))) {
+      return timeString;
+    }
+    
+    // If it's a time string in HH:MM format (24-hour), convert to 12-hour format
+    if (typeof timeString === 'string' && timeString.includes(':') && !timeString.includes('AM') && !timeString.includes('PM')) {
       const [hours, minutes] = timeString.split(':');
       const hour = parseInt(hours);
       const ampm = hour >= 12 ? 'PM' : 'AM';
@@ -533,11 +539,16 @@ const Session = () => {
     }
     
     // If it's a date string, format it as time
-    return new Date(timeString).toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    });
+    if (timeString instanceof Date || (typeof timeString === 'string' && timeString.includes('T'))) {
+      return new Date(timeString).toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+    
+    // Fallback: return the original string
+    return timeString;
   };
 
   // Format session type for display
@@ -621,15 +632,7 @@ const Session = () => {
         </div>
         </div>
 
-        {/* Test Date Range Button */}
-        {/* <button 
-          onClick={testDateRangeFilter}
-          className="px-3 py-2 bg-blue-500 text-white text-xs rounded-md hover:bg-blue-600"
-        >
-          Test Date Range
-        </button> */}
-
-        {/* Status */}
+     
         <div className="relative flex-1 min-w-[120px] max-w-[160px]">
           <select
   value={status}
@@ -776,16 +779,23 @@ const Session = () => {
                   </div>
 
                   <div className="text-sm text-gray-600">
-                    {new Date(item.createdAt)
-                      .toLocaleString("en-GB", {
-                        day: "2-digit",
-                        month: "long",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        hour12: true,
-                      })
-                      .replace(",", " at")}
+                    {item.date && item.startTime ? (
+                      <div>
+                        <div>
+                          {new Date(item.date)
+                            .toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "long",
+                              year: "numeric",
+                            })}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {item.startTime}
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="text-gray-400">No date set</span>
+                    )}
                   </div>
 
                   <div>
@@ -859,6 +869,47 @@ const Session = () => {
                   </div>
                 </div>
               ))}
+
+              {/* No Data Found Message */}
+              {sessions.length === 0 && !loadingSessions && (
+                <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
+                  <div className="flex flex-col items-center">
+                    <svg
+                      className="w-16 h-16 text-gray-300 mb-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="1"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No sessions found</h3>
+                    <p className="text-gray-500 mb-4">
+                      {searchText || status || sessionType || selectedProvider || startDate || endDate
+                        ? "No sessions match your current filters. Try adjusting your search criteria."
+                        : "There are no sessions available at the moment."}
+                    </p>
+                    {(searchText || status || sessionType || selectedProvider || startDate || endDate) && (
+                      <button
+                        onClick={() => {
+                          setSearchText("");
+                          setStatus("");
+                          setSessionType("");
+                          setSelectedProvider("");
+                          setDateRange([null, null]);
+                        }}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+                      >
+                        Clear All Filters
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
             {sessions.length > 0 && pagination.totalPages > 1 && (
