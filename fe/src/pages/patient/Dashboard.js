@@ -1,4 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { assessmentAPI } from '../../services/api';
+import { tokenManager } from '../../services/tokenManager';
 
 import {
   CalendarIcon,
@@ -7,6 +10,54 @@ import {
   CheckCircleIcon,
   CreditCardIcon,
 } from "@heroicons/react/24/solid";
+
+const ProgressBar = ({ status }) => {
+  const steps = [
+    { label: "Paid Assessment" },
+    { label: "Submitted Assessment" },
+    { label: "Booked Consultation" },
+    { label: "Final Diagnosis" },
+  ];
+  const stepStatus = [
+    status.paidAssessment,
+    status.submittedAssessment,
+    status.bookedConsultation,
+    status.finalDiagnosis,
+  ];
+  return (
+    <div className="flex justify-between items-center bg-white rounded-xl p-6 shadow">
+      {steps.map((step, idx) => {
+        let state = "pending";
+        if (stepStatus[idx]) state = "done";
+        else if (stepStatus.slice(0, idx).every(Boolean)) state = "active";
+        return (
+          <div key={step.label} className="flex flex-col items-center flex-1">
+            <div
+              className={`w-10 h-10 flex items-center justify-center rounded-full mb-2
+                ${state === "done" ? "bg-blue-600 text-white" : ""}
+                ${state === "active" ? "bg-blue-100 text-blue-600" : ""}
+                ${state === "pending" ? "bg-gray-200 text-gray-500" : ""}
+              `}
+            >
+              {state === "done" ? (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              ) : (
+                <span className="font-bold">{idx + 1}</span>
+              )}
+            </div>
+            <span
+              className={`text-sm ${state === "active" ? "text-blue-600 font-semibold" : "text-gray-700"}`}
+            >
+              {step.label}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 const YourJourney = () => (
   <div className="bg-white  rounded-2xl shadow-sm ">
@@ -99,26 +150,46 @@ const NextAppointment = () => (
   </div>
 );
 
-const AssessmentStatus = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm ">
-    <div className="flex justify-between items-center mb-2">
-      <h2 className="text-lg font-semibold text-gray-800">Assessment Status</h2>
-      <span className="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
-        Results Available
-      </span>
+const AssessmentStatus = ({ assessmentData }) => {
+  const navigate = useNavigate();
+  
+  const handleViewReport = () => {
+    if (assessmentData && assessmentData._id) {
+      navigate(`/assessment-results/${assessmentData._id}`);
+    } else {
+      navigate('/assessment-results');
+    }
+  };
+
+  return (
+    <div className="bg-white p-6 rounded-2xl shadow-sm ">
+      <div className="flex justify-between items-center mb-2">
+        <h2 className="text-lg font-semibold text-gray-800">Assessment Status</h2>
+        <span className="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
+          {assessmentData ? "Results Available" : "Not Started"}
+        </span>
+      </div>
+      <p className="text-gray-600">
+        {assessmentData 
+          ? "Your ADHD assessment has been submitted" 
+          : "Complete your ADHD assessment to get started"
+        }
+      </p>
+      <div className="w-full bg-gray-200 rounded-full h-1.5 mt-4 mb-2">
+        <div
+          className="bg-blue-600 h-1.5 rounded-full"
+          style={{ width: assessmentData ? "100%" : "0%" }}
+        ></div>
+      </div>
+      <button 
+        onClick={handleViewReport}
+        className="text-sm font-medium text-blue-600 hover:underline cursor-pointer"
+      >
+        {assessmentData ? "View Assessment Report →" : "Take Assessment →"}
+      </button>
     </div>
-    <p className="text-gray-600">Your ADHD assessment has been submitted</p>
-    <div className="w-full bg-gray-200 rounded-full h-1.5 mt-4 mb-2">
-      <div
-        className="bg-blue-600 h-1.5 rounded-full"
-        style={{ width: "100%" }}
-      ></div>
-    </div>
-    <a href="#" className="text-sm font-medium text-blue-600 hover:underline">
-      View Assessment Report →
-    </a>
-  </div>
-);
+  );
+};
 
 const NextStep = () => (
   <div className="bg-white p-6 rounded-2xl shadow-sm ">
@@ -232,6 +303,59 @@ const RecentNotifications = () => (
 );
 
 const PatientDashboard = () => {
+  const [status, setStatus] = useState({
+    paidAssessment: false,
+    submittedAssessment: false,
+    bookedConsultation: false,
+    finalDiagnosis: false,
+  });
+  const [assessmentData, setAssessmentData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchStatus() {
+      setLoading(true);
+      try {
+        // Get current user
+        const currentUser = tokenManager.getUser();
+        const userId = currentUser?._id || currentUser?.id;
+        // 1. Paid Assessment (dummy: true if any assessment exists)
+        let paidAssessment = false;
+        let submittedAssessment = false;
+        let bookedConsultation = false;
+        let finalDiagnosis = false;
+        // Fetch assessment
+        let assessmentRes = null;
+        try {
+          assessmentRes = await assessmentAPI.getAssessmentByPatientId(userId);
+        } catch (e) {}
+        if (assessmentRes && (assessmentRes.assessment || (assessmentRes.data && assessmentRes.data.assessments && assessmentRes.data.assessments.length > 0))) {
+          paidAssessment = true;
+          // 2. Submitted Assessment
+          let assessment = assessmentRes.assessment || (assessmentRes.data && assessmentRes.data.assessments && assessmentRes.data.assessments[0]);
+          setAssessmentData(assessment);
+          if (assessment && assessment.status === 'submitted') {
+            submittedAssessment = true;
+          }
+        }
+        // 3. Booked Consultation (dummy: true if submittedAssessment is true)
+        if (submittedAssessment) {
+          bookedConsultation = true; // Replace with real API check for session/consultation
+        }
+        // 4. Final Diagnosis (dummy: false, replace with real API check)
+        // TODO: Replace with real API for diagnosis status
+        setStatus({ paidAssessment, submittedAssessment, bookedConsultation, finalDiagnosis });
+      } catch (e) {
+        setStatus({ paidAssessment: false, submittedAssessment: false, bookedConsultation: false, finalDiagnosis: false });
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchStatus();
+  }, []);
+
+  if (loading) return <div className="p-8 text-center">Loading progress...</div>;
+
   return (
     <div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -240,46 +364,8 @@ const PatientDashboard = () => {
             <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Your Journey</h1>
             <p className="text-gray-600 mt-2">A quick look at your ADHD care progress.</p>
           </div>
-          <AssessmentStatus />
-          <div className="bg-white rounded-2xl shadow-sm p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col items-center text-center w-full">
-                <div className="mb-2">
-                  <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-                    <CheckCircleIcon className="w-5 h-5 text-white" />
-                  </div>
-                </div>
-                <p className="text-xs font-medium text-gray-700">Paid Assessment</p>
-              </div>
-              <div className="flex-1 h-0.5 bg-blue-600"></div>
-              <div className="flex flex-col items-center text-center w-full">
-                <div className="mb-2">
-                  <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-                    <CheckCircleIcon className="w-5 h-5 text-white" />
-                  </div>
-                </div>
-                <p className="text-xs font-medium text-gray-700">Submitted Assessment</p>
-              </div>
-              <div className="flex-1 h-0.5 bg-blue-600"></div>
-              <div className="flex flex-col items-center text-center w-full">
-                <div className="mb-2">
-                  <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold">
-                    3
-                  </div>
-                </div>
-                <p className="text-xs font-medium text-blue-600">Booked Consultation</p>
-              </div>
-              <div className="flex-1 h-0.5 bg-gray-300"></div>
-              <div className="flex flex-col items-center text-center w-full">
-                <div className="mb-2">
-                  <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center text-sm font-semibold">
-                    4
-                  </div>
-                </div>
-                <p className="text-xs font-medium text-gray-500">Final Diagnosis</p>
-              </div>
-            </div>
-          </div>
+          <AssessmentStatus assessmentData={assessmentData} />
+          <ProgressBar status={status} />
           <NextAppointment />
           <NextStep />
         </div>
