@@ -131,6 +131,12 @@ export const authAPI = {
     const res = await axiosInstance.post('/users/reset-password', { token, newPassword });
     return res.data;
   },
+
+  // Get user and payment details by session ID (for payment success)
+  getPaymentSuccessData: async (sessionId) => {
+    const res = await axiosInstance.get(`/payments/session-user/${sessionId}`);
+    return res.data;
+  },
 };
 
 // ============================================================================
@@ -313,10 +319,9 @@ export const bookingAPI = {
 // ============================================================================
 
 export const paymentAPI = {
-  createCheckoutSession: async ({ type, patientId, successUrl, cancelUrl, bookingData }) => {
+  createCheckoutSession: async ({ priceId, successUrl, cancelUrl, bookingData }) => {
     const res = await axiosInstance.post('/payments/create-checkout-session', {
-      type,
-      patientId,
+      priceId,
       successUrl,
       cancelUrl,
       bookingData

@@ -9,6 +9,7 @@ import LandingPage from './pages/landing/LandingPage';
 import Payment from "./pages/Payment";
 import Success from "./pages/Success";
 import Cancel from "./pages/Cancel";
+import PaymentSuccess from "./pages/PaymentSuccess";
 // Coming Soon Component
 import ComingSoon from './components/ComingSoon';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -46,6 +47,7 @@ function App() {
           <Route path="/payment" element={<Payment />} />
           <Route path="/payment/success" element={<Success />} />
           <Route path="/payment/cancel" element={<Cancel />} />
+          <Route path="/payment-success" element={<PaymentSuccess />} />
           {/* Protected role-based nested routes */}
           <Route
             path="/*"

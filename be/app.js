@@ -16,6 +16,12 @@ const app = express();
 
 // Middleware
 app.use(cors());
+
+// IMPORTANT: Handle Stripe webhook before body parsing middleware
+// Stripe webhook needs raw body for signature verification
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
+
+// Body parsing middleware for all other routes
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); 
 
@@ -35,8 +41,6 @@ app.use(express.static(path.join(__dirname, '../fe/build')));
 
 // Serve uploaded images from public/images directory
 app.use('/images', express.static(path.join(__dirname, '../fe/public/images')));
-
-
 
 // Error handler
 app.use(errorHandler);

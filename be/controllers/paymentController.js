@@ -2,155 +2,64 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const Payment = require('../models/Payment');
 const PatientProfile = require('../models/PatientProfile');
 const User = require('../models/user');
-
-// Updated price map to match frontend prices (in cents)
-const priceMap = {
-    pre_assessment: 9900,      // $99.00
-    full_consultation: 19900,  // $199.00
-    follow_up: 4900           // $49.00
-};
-
-// Price display map for frontend
-const priceDisplayMap = {
-    pre_assessment: 99,
-    full_consultation: 199,
-    follow_up: 49
-};
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 exports.createCheckoutSession = async (req, res) => {
     try {
-        const { patientId, type, successUrl, cancelUrl, bookingData } = req.body;
+        const { priceId, successUrl, cancelUrl, bookingData } = req.body;
 
-        console.log('🧪 Received payment request:', { type, patientId, hasBookingData: !!bookingData });
-        console.log('✅ Allowed types:', Object.keys(priceMap));
-
-        if (!priceMap[type]) {
-            return res.status(400).json({ 
-                error: 'Invalid consultation type',
-                allowedTypes: Object.keys(priceMap)
-            });
+        if (!priceId) {
+            return res.status(400).json({ error: 'Missing Stripe priceId' });
         }
 
-        const amount = priceMap[type];
-        const displayPrice = priceDisplayMap[type];
-
-        // Validate patient if provided
-        let patient = null;
-        if (patientId) {
+        // Prepare metadata
+        let metadata = {
+            priceId: priceId,
+            sessionId: '',
+        };
+        if (bookingData) {
             try {
-                // First check if user exists
-                const user = await User.findById(patientId);
-                if (!user) {
-                    console.log('❌ User not found for ID:', patientId);
-                    return res.status(404).json({ error: 'User not found' });
-                }
-                console.log('✅ User found:', { id: user._id, name: user.name, role: user.role });
-
-                // Then check if patient profile exists
-                patient = await PatientProfile.findOne({ user: patientId });
-                if (!patient) {
-                    console.log('⚠️ No patient profile found for user:', patientId);
-                    console.log('🔍 Creating patient profile automatically...');
-                    
-                    // Auto-create patient profile
-                    patient = await PatientProfile.create({
-                        user: patientId,
-                        name: user.name,
-                        email: user.email,
-                        dateOfBirth: null,
-                        countryCode: null,
-                        phone: null,
-                        emergencyContact: {
-                            name: null,
-                            phone: null
-                        },
-                        medicalHistory: {},
-                        intakeStatus: 'pending',
-                        assignedPsychiatrist: null
-                    });
-                    console.log('✅ Patient profile created:', patient._id);
-                } else {
-                    console.log('✅ Patient profile found:', patient._id);
-                }
-            } catch (err) {
-                console.error('❌ Patient validation error:', err.message);
-                return res.status(400).json({ error: 'Invalid patient ID format' });
+                const parsed = typeof bookingData === 'string' ? JSON.parse(bookingData) : bookingData;
+                Object.keys(parsed).forEach(key => {
+                    metadata[`booking_${key}`] = typeof parsed[key] === 'object' ? JSON.stringify(parsed[key]) : String(parsed[key]);
+                });
+            } catch (e) {
+                metadata.bookingData = typeof bookingData === 'string' ? bookingData : JSON.stringify(bookingData);
             }
-        } else {
-            console.log('⚠️ No patient ID provided - creating anonymous payment');
         }
+        if (req.body.email) metadata.customer_email = req.body.email;
+        if (req.body.name) metadata.customer_name = req.body.name;
 
-        // Create Stripe checkout session
+        // Create Stripe checkout session with priceId, no customer_email
         const session = await stripe.checkout.sessions.create({
             payment_method_types: ['card'],
             mode: 'payment',
             line_items: [
                 {
-                    price_data: {
-                        currency: 'AUD',
-                        product_data: {
-                            name: type.replace(/_/g, ' ').toUpperCase(),
-                            description: `ADHD Care - ${type.replace(/_/g, ' ')}`
-                        },
-                        unit_amount: amount
-                    },
+                    price: priceId,
                     quantity: 1
                 }
             ],
-            success_url: successUrl || `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/success?session_id={CHECKOUT_SESSION_ID}&type=${type}&amount=${displayPrice}`,
-            cancel_url: cancelUrl || `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/cancel`,
-            customer_email: req.body.email || undefined,
-            metadata: {
-                patientId: patientId || '',
-                type: type,
-                amount: displayPrice.toString(),
-                sessionId: '', // Will be updated after session creation
-                bookingData: bookingData ? JSON.stringify(bookingData) : '' // Store booking data
-            }
+            success_url:  `${process.env.FRONTEND_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url:  `${process.env.FRONTEND_URL }/payment/cancel`,
+            metadata: metadata
         });
-
-        // Update session metadata with the actual session ID
-        await stripe.checkout.sessions.update(session.id, {
-            metadata: {
-                patientId: patientId || '',
-                type: type,
-                amount: displayPrice.toString(),
-                sessionId: session.id,
-                bookingData: bookingData ? JSON.stringify(bookingData) : '' // Store booking data
-            }
-        });
-
-        // Create payment record with session ID instead of payment intent
-        const payment = await Payment.create({
-            patient: patientId || null,
-            amountCents: amount,
+        // Update session metadata with sessionId
+        metadata.sessionId = session.id;
+        await stripe.checkout.sessions.update(session.id, { metadata });
+        // Save payment record
+        await Payment.create({
+            amountCents: null, // Stripe price handles amount
             currency: 'AUD',
-            type,
-            stripePaymentIntentId: session.id, // Use session ID for now
+            type: 'custom_price',
+            stripePaymentIntentId: session.id,
             status: 'pending',
-            metadata: {
-                sessionId: session.id,
-                patientId: patientId || null,
-                type: type,
-                amount: displayPrice,
-                bookingData: bookingData ? JSON.stringify(bookingData) : '' // Store booking data
-            }
+            metadata: metadata
         });
-
-        console.log('✅ Checkout session created:', { 
-            sessionId: session.id, 
-            paymentId: payment._id,
-            patientId: patientId || 'anonymous',
-            amount: displayPrice,
-            paymentIntent: session.payment_intent || 'pending',
-            hasBookingData: !!bookingData
-        });
-
-        res.json({ 
+        return res.json({
             url: session.url,
-            sessionId: session.id,
-            amount: displayPrice,
-            patientId: patientId || null
+            sessionId: session.id
         });
     } catch (err) {
         console.error('[Stripe Checkout Error]', err.message);
@@ -168,6 +77,8 @@ exports.handleWebhook = async (req, res) => {
 
     try {
         event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+        console.log('✅ Webhook signature verified');
+        console.log('Event type:', event.type);
     } catch (err) {
         console.error('Webhook signature verification failed:', err.message);
         return res.status(400).send(`Webhook Error: ${err.message}`);
@@ -175,30 +86,132 @@ exports.handleWebhook = async (req, res) => {
 
     try {
         switch (event.type) {
-            case 'checkout.session.completed':
+            case 'checkout.session.completed': {
                 const session = event.data.object;
-                console.log('✅ Webhook: Payment completed for session:', session.id);
-                
-                // Update payment record with actual payment intent ID and mark as completed
-                await Payment.findOneAndUpdate(
-                    { stripePaymentIntentId: session.id },
-                    { 
-                        stripePaymentIntentId: session.payment_intent, // Update with actual payment intent
-                        status: 'completed',
-                        completedAt: new Date(),
-                        invoiceUrl: session.invoice_url,
-                        metadata: {
-                            ...session.metadata,
-                            paymentIntentId: session.payment_intent,
-                            completedAt: new Date().toISOString()
-                        }
-                    }
-                );
-                console.log('✅ Payment record updated:', session.payment_intent);
+                console.log('✅ Webhook: Checkout session completed:', session.id);
+                console.log('Session data:', JSON.stringify(session, null, 2));
 
-                // Note: Session booking is now handled on the frontend after payment success
-                // This ensures the user is authenticated when booking the session
+                // Fetch payment intent for more details
+                let paymentIntent;
+                try {
+                    paymentIntent = await stripe.paymentIntents.retrieve(session.payment_intent);
+                } catch (e) {
+                    console.error('❌ Failed to fetch payment intent:', e.message);
+                }
+
+                const email = session.customer_details?.email;
+                const name = session.customer_details?.name || email?.split('@')[0];
+                const amountPaid = paymentIntent ? paymentIntent.amount_received : null;
+                const currency = paymentIntent ? paymentIntent.currency : null;
+                const invoiceUrl = session.invoice_url || (paymentIntent && paymentIntent.charges?.data[0]?.receipt_url);
+
+                console.log('📧 Customer email:', email);
+                console.log('👤 Customer name:', name);
+                console.log('💵 Amount paid:', amountPaid);
+                console.log('💱 Currency:', currency);
+                console.log('🧾 Invoice URL:', invoiceUrl);
+
+                if (!email) {
+                    console.log('⚠️ No email found in session.customer_details');
+                    console.log('Customer details:', session.customer_details);
+                    break;
+                }
+
+                // Check if user exists
+                console.log('🔍 Checking if user exists...');
+                let user = await User.findOne({ email, role: 'patient' });
+                console.log('User found:', user ? 'Yes' : 'No');
+
+                    if (!user) {
+                    console.log(`👤 Creating new user for ${email}`);
+
+                    try {
+                        const hashedPassword = await bcrypt.hash('adhd2025', 10);
+                        console.log('🔐 Password hashed');
+                        
+                        user = await User.create({
+                            name,
+                            email,
+                            passwordHash: hashedPassword,
+                            role: 'patient',
+                            timezone: 'UTC',
+                            emailVerified: true
+                        });
+                        console.log('✅ User created successfully:', user._id);
+
+                        try {
+                        await PatientProfile.create({
+                            user: user._id,
+                            name: user.name,
+                            email: user.email,
+                                dateOfBirth: null,
+                                countryCode: null,
+                                phone: null,
+                                emergencyContact: { name: null, phone: null },
+                                medicalHistory: {},
+                                intakeStatus: 'pending',
+                                assignedPsychiatrist: null
+                            });
+                            console.log(`✅ Patient profile created for user ${email}`);
+                        } catch (profileError) {
+                            console.error('❌ Failed to create patient profile:', profileError);
+                            console.error('Profile error details:', {
+                                name: profileError.name,
+                                message: profileError.message,
+                                code: profileError.code
+                            });
+                        }
+                    } catch (userError) {
+                        console.error('❌ Failed to create user:', userError);
+                        console.error('User error details:', {
+                            name: userError.name,
+                            message: userError.message,
+                            code: userError.code,
+                            keyValue: userError.keyValue
+                        });
+                    }
+                } else {
+                    console.log(`ℹ️ User already exists for email: ${email}`);
+                }
+
+                // Generate JWT token for auto-login
+                let token = null;
+                if (user) {
+                    token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET || 'ADHDRapidCare@2025', { expiresIn: '7d' });
+                }
+
+                // Update payment record
+                try {
+                    console.log('💰 Updating payment record...');
+                    await Payment.findOneAndUpdate(
+                        { stripePaymentIntentId: session.id },
+                        {
+                            stripePaymentIntentId: session.payment_intent,
+                            status: 'completed',
+                            completedAt: new Date(),
+                            invoiceUrl: invoiceUrl,
+                            amountCents: amountPaid,
+                            currency: currency,
+                            customerEmail: email,
+                            customerName: name,
+                            metadata: {
+                                ...session.metadata,
+                                paymentIntentId: session.payment_intent,
+                                completedAt: new Date().toISOString(),
+                                amountPaid,
+                                currency,
+                                invoiceUrl
+                                // token is intentionally NOT saved here
+                            }
+                        }
+                    );
+                    console.log('✅ Payment record updated successfully');
+                } catch (paymentError) {
+                    console.error('❌ Error updating payment record:', paymentError);
+                }
+
                 break;
+            }
             
             case 'payment_intent.payment_failed':
                 const paymentIntent = event.data.object;
@@ -216,12 +229,116 @@ exports.handleWebhook = async (req, res) => {
                     }
                 );
                 break;
+                
+            default:
+                console.log('ℹ️ Unhandled event type:', event.type);
         }
 
+        console.log('✅ Webhook processed successfully');
         res.json({ received: true });
     } catch (err) {
-        console.error('Webhook processing error:', err);
+        console.error('❌ Webhook processing error:', err);
+        console.error('Error details:', {
+            name: err.name,
+            message: err.message,
+            stack: err.stack
+        });
         res.status(500).json({ error: 'Webhook processing failed' });
+    }
+};
+
+exports.getUserBySessionId = async (req, res) => {
+    try {
+        const { sessionId } = req.params;
+        if (!sessionId) {
+            return res.status(400).json({ error: 'Missing sessionId' });
+        }
+        
+        console.log('🔍 Looking up user by session ID:', sessionId);
+        
+        // Find payment by sessionId
+        const payment = await Payment.findOne({ 'metadata.sessionId': sessionId });
+        if (!payment) {
+            return res.status(404).json({ error: 'Payment not found' });
+        }
+        
+        console.log('✅ Payment found:', payment._id);
+        
+        // Get email from Stripe session
+        const stripeSession = await stripe.checkout.sessions.retrieve(sessionId);
+        const email = stripeSession.customer_details && stripeSession.customer_details.email;
+        if (!email) {
+            return res.status(404).json({ error: 'Email not found in Stripe session' });
+        }
+        
+        console.log('📧 Customer email from Stripe:', email);
+        
+        // Find or create user
+        let user = await User.findOne({ email, role: 'patient' });
+        if (!user) {
+            console.log('👤 User not found, creating new user...');
+            const hashedPassword = await bcrypt.hash('adhd2025', 10);
+            user = await User.create({
+                name: email.split('@')[0],
+                email,
+                passwordHash: hashedPassword,
+                role: 'patient',
+                timezone: 'UTC',
+                emailVerified: true
+            });
+            console.log('✅ User created:', user._id);
+            
+            // Create patient profile
+            try {
+                await PatientProfile.create({
+                    user: user._id,
+                    name: user.name,
+                    email: user.email,
+                    dateOfBirth: null,
+                    countryCode: null,
+                    phone: null,
+                    emergencyContact: { name: null, phone: null },
+                    medicalHistory: {},
+                    intakeStatus: 'pending',
+                    assignedPsychiatrist: null
+                });
+                console.log('✅ Patient profile created');
+            } catch (profileError) {
+                console.error('❌ Failed to create patient profile:', profileError);
+            }
+        } else {
+            console.log('ℹ️ User already exists:', user._id);
+        }
+        
+        // Generate tokens (like normal login)
+        const access_token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET || 'ADHDRapidCare@2025', { expiresIn: '1h' });
+        const refresh_token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_REFRESH_SECRET || 'ADHDRapidCareRefresh@2025', { expiresIn: '7d' });
+        
+        // Save refresh token to user
+        user.refreshToken = refresh_token;
+        await user.save();
+        
+        console.log('🎫 Tokens generated and saved');
+        
+        res.json({ 
+            access_token,
+            refresh_token,
+            user: { 
+                id: user._id, 
+                email: user.email, 
+                role: user.role, 
+                name: user.name 
+            },
+            payment: {
+                amountCents: payment.amountCents,
+                currency: payment.currency,
+                completedAt: payment.completedAt,
+                invoiceUrl: payment.invoiceUrl
+            }
+        });
+    } catch (err) {
+        console.error('getUserBySessionId error:', err);
+        res.status(500).json({ error: 'Failed to get user by session ID' });
     }
 };
 

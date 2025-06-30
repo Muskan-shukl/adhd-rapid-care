@@ -6,7 +6,7 @@ const PaymentSchema = new mongoose.Schema({
   currency: { type: String, default: 'AUD' },
   type: {
     type: String,
-    enum: ['pre_assessment', 'full_consultation', 'follow_up', 'medication_review']
+    enum: ['pre_assessment', 'full_consultation', 'follow_up', 'medication_review', 'custom_price']
   },
   stripePaymentIntentId: String,
   afterpayOrderId: String,

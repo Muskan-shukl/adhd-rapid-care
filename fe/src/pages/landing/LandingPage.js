@@ -19,14 +19,7 @@ const LandingPage = () => {
   const navigate = useNavigate();
 
   const handleBookNow = () => {
-    const isAuthenticated = tokenManager.isAuthenticated();
-    if (!isAuthenticated) {
-      // Save intended redirect after login
-      localStorage.setItem('postLoginRedirect', '/payment');
-      navigate('/login');
-    } else {
-      navigate('/payment');
-    }
+    navigate('/payment');
   };
 
   return (

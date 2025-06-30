@@ -1,40 +1,23 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { paymentAPI, handleAPIError } from '../services/api';
-import { tokenManager } from '../services/tokenManager';
 
 const Payment = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
-  const isAuthenticated = tokenManager.isAuthenticated();
-  const user = tokenManager.getUser();
-
-  // If not authenticated, show loading (shouldn't happen due to route protection)
-  if (!isAuthenticated || !user) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading payment...</p>
-        </div>
-      </div>
-    );
-  }
+  const [email, setEmail] = useState('');
 
   const handlePayment = async () => {
     try {
       setLoading(true);
       setError('');
-      // Call payment API for $1,399 product
+      // Call payment API with only Stripe priceId
       const paymentResult = await paymentAPI.createCheckoutSession({
-        type: 'pre_assessment',
-        patientId: user.id || user._id,
-        amount: 139900, // $1,399 in cents
-        successUrl: `${window.location.origin}/assessment`,
-        cancelUrl: `${window.location.origin}/payment/cancel`,
-        email: user.email
+        priceId: 'price_1RfaFIFRtxUdrNGCbtID54fa',
+        
+        success_url: `${process.env.FRONTEND_URL || 'https://adhd.algofolks.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+        cancelUrl: `${window.location.origin}/payment/cancel`
       });
       window.location.href = paymentResult.url;
     } catch (err) {
