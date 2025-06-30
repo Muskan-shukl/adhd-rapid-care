@@ -236,9 +236,51 @@ const PatientDashboard = () => {
     <div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <YourJourney />
-          <NextAppointment />
+          <div className="bg-white rounded-2xl shadow-sm p-6">
+            <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Your Journey</h1>
+            <p className="text-gray-600 mt-2">A quick look at your ADHD care progress.</p>
+          </div>
           <AssessmentStatus />
+          <div className="bg-white rounded-2xl shadow-sm p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex flex-col items-center text-center w-full">
+                <div className="mb-2">
+                  <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+                    <CheckCircleIcon className="w-5 h-5 text-white" />
+                  </div>
+                </div>
+                <p className="text-xs font-medium text-gray-700">Paid Assessment</p>
+              </div>
+              <div className="flex-1 h-0.5 bg-blue-600"></div>
+              <div className="flex flex-col items-center text-center w-full">
+                <div className="mb-2">
+                  <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+                    <CheckCircleIcon className="w-5 h-5 text-white" />
+                  </div>
+                </div>
+                <p className="text-xs font-medium text-gray-700">Submitted Assessment</p>
+              </div>
+              <div className="flex-1 h-0.5 bg-blue-600"></div>
+              <div className="flex flex-col items-center text-center w-full">
+                <div className="mb-2">
+                  <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold">
+                    3
+                  </div>
+                </div>
+                <p className="text-xs font-medium text-blue-600">Booked Consultation</p>
+              </div>
+              <div className="flex-1 h-0.5 bg-gray-300"></div>
+              <div className="flex flex-col items-center text-center w-full">
+                <div className="mb-2">
+                  <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center text-sm font-semibold">
+                    4
+                  </div>
+                </div>
+                <p className="text-xs font-medium text-gray-500">Final Diagnosis</p>
+              </div>
+            </div>
+          </div>
+          <NextAppointment />
           <NextStep />
         </div>
         <div className="space-y-8">
