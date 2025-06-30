@@ -347,15 +347,19 @@ const Assessment = () => {
         } 
         // Scenario 2: Use specific patient ID for testing
         else if (!isDoctorMode) {
-          // Use the specific patient ID provided
-          const specificPatientId = '6854f962c77c0fd5b80db11a';
-          console.log('Using specific patient ID:', specificPatientId);
-          setPatientProfileId(specificPatientId);
-          
-          // Fetch assessment for this specific patient
+          // Get patient ID from logged-in user
+          const currentUser = require('../../services/tokenManager').tokenManager.getUser();
+          const patientId = currentUser?._id || currentUser?.id;
+          if (!patientId) {
+            setError('Patient ID not found.');
+            setLoading(false);
+            return;
+          }
+          setPatientProfileId(patientId);
+          // Fetch assessment for this patient
           try {
-            console.log('Fetching assessment for patient ID:', specificPatientId);
-            const assessmentResponse = await assessmentAPI.getAssessmentByPatientId(specificPatientId);
+            console.log('Fetching assessment for patient ID:', patientId);
+            const assessmentResponse = await assessmentAPI.getAssessmentByPatientId(patientId);
             console.log('Assessment response:', assessmentResponse);
             
             // Handle different response structures
