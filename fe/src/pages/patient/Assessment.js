@@ -515,7 +515,7 @@ const Assessment = () => {
   if (error) {
     return <div className="p-8 text-center text-red-500">{error}</div>;
   }
-  if (assessmentStatus === 'reviewed' && !isDoctorMode) {
+  if (assessmentStatus === 'reviewed' && location.pathname.includes('/psy/patient/assessment/')) {
     return <div className="p-8 text-center text-green-600">This assessment has been reviewed and can no longer be edited.</div>;
   }
 
@@ -794,7 +794,7 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
                 type="radio"
                 name="gender"
                 value="Male"
-                checked={data.gender === "Female"}
+                checked={data.gender === "Male"}
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
                 disabled={isReadOnly}
