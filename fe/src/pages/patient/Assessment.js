@@ -46,7 +46,7 @@ const Assessment = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [basicInfo, setBasicInfo] = useState({
     age: "",
-    sex: "",
+    gender: "",
     language: "",
     timezone: "",
   });
@@ -129,11 +129,12 @@ const Assessment = () => {
         const a = res.assessment;
         setAssessmentData(a);
         if (a.responses) {
-          setBasicInfo(a.responses.basicInfo || {
-            age: "",
-            sex: "",
-            language: "",
-            timezone: "",
+          const bio = a.responses.basicInfo || {};
+          setBasicInfo({
+            age: bio.age || "",
+            gender: bio.gender || "", // make sure this exists
+            language: bio.language || "",
+            timezone: bio.timezone || "",
           });
           setSymptoms(a.responses.symptoms || {});
           setImpact(a.responses.impact || {
@@ -201,7 +202,7 @@ const Assessment = () => {
           basicInfo: {
             name: basicInfo.name,
             age: basicInfo.age,
-            gender: basicInfo.sex,
+            gender: basicInfo.gender,
             language: basicInfo.language,
             timezone: basicInfo.timezone
           },
@@ -505,14 +506,15 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            gender at Birth *
+            Gender at Birth *
           </label>
           <div className="flex items-center space-x-8">
             <label className="flex items-center">
               <input
                 type="radio"
-                name="sex"
+                name="gender"
                 value="Male"
+                checked={data.gender === "Male"}
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
                 disabled={isReadOnly}
@@ -522,8 +524,9 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
             <label className="flex items-center">
               <input
                 type="radio"
-                name="sex"
+                name="gender"
                 value="Female"
+                checked={data.gender === "Female"}
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
                 disabled={isReadOnly}
@@ -533,8 +536,9 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
             <label className="flex items-center">
               <input
                 type="radio"
-                name="sex"
+                name="gender"
                 value="Prefer not to say"
+                checked={data.gender === "Prefer not to say"}
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
                 disabled={isReadOnly}
@@ -543,6 +547,7 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
             </label>
           </div>
         </div>
+
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
