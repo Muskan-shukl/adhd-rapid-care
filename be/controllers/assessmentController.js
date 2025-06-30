@@ -123,8 +123,16 @@ exports.getAssessmentsByPatientId = async (req, res) => {
     const { patientId } = req.params;
     const user = req.user; // From auth middleware
 
-    // Find patient profile by user ID
-    const patientProfile = await PatientProfile.findOne({ user: patientId });
+    let patientProfile = null;
+
+    // Try to find patient profile by user ID first (for backward compatibility)
+    patientProfile = await PatientProfile.findOne({ user: patientId });
+    
+    // If not found by user ID, try to find by patient profile ID directly
+    if (!patientProfile) {
+      patientProfile = await PatientProfile.findById(patientId);
+    }
+
     if (!patientProfile) {
       return res.status(404).json({ 
         success: false, 

@@ -714,4 +714,10 @@ export const assessmentAPI = {
     const res = await axiosInstance.post('/assessment', assessmentData);
     return res.data;
   },
+  
+  // Alias for createOrUpdateAssessment for compatibility
+  submitAssessment: async (assessmentData) => {
+    const res = await axiosInstance.post('/assessment', assessmentData);
+    return res.data;
+  },
 };

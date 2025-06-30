@@ -91,7 +91,7 @@ const Assessment = () => {
         console.log('Setting basic info:', responses.basicInfo);
         setBasicInfo({
           age: responses.basicInfo.age || "",
-          sex: responses.basicInfo.sex || responses.basicInfo.gender || "",
+          gender: responses.basicInfo.gender || responses.basicInfo.gender || "",
           language: responses.basicInfo.language || "",
           timezone: responses.basicInfo.timezone || "",
         });
@@ -152,7 +152,7 @@ const Assessment = () => {
   // Validation functions for each step
   const validateBasicInfo = () => {
     return basicInfo.age && basicInfo.age.trim() !== "" && 
-           basicInfo.sex && basicInfo.sex.trim() !== "" && 
+           basicInfo.gender && basicInfo.gender.trim() !== "" && 
            basicInfo.language && basicInfo.language.trim() !== "" && 
            basicInfo.timezone && basicInfo.timezone.trim() !== "";
   };
@@ -274,11 +274,56 @@ const Assessment = () => {
   };
 
   const nextStep = () => {
-    setCurrentStep((prev) => prev + 1);
+    if (isCurrentStepValid()) {
+      setCurrentStep((prev) => prev + 1);
+    }
   };
 
   const prevStep = () => {
     setCurrentStep((prev) => prev - 1);
+  };
+
+  // Mark assessment as reviewed (for doctor mode)
+  const markAsReviewed = async () => {
+    if (!assessmentData) {
+      setError('Assessment data not loaded.');
+      return;
+    }
+    
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const currentDate = new Date().toISOString();
+      const updateData = {
+        patientId: assessmentData.patient,
+        responses: assessmentData.responses,
+        reviewedAt: currentDate,
+        type: 'follow_up',
+        submitted: true
+      };
+      
+      const response = await assessmentAPI.createOrUpdateAssessment(updateData);
+      console.log("Assessment marked as reviewed:", response);
+      
+      // Update local state
+      setAssessmentStatus('reviewed');
+      setAssessmentData(prev => ({ 
+        ...prev, 
+        status: 'reviewed', 
+        reviewedAt: currentDate,
+        type: 'follow_up'
+      }));
+      
+      // Show success message or navigate
+      alert('Assessment marked as reviewed successfully! Type changed to follow-up.');
+      navigate('/psy/dashboard');
+    } catch (error) {
+      console.error("Error marking assessment as reviewed:", error);
+      setError('Failed to mark assessment as reviewed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Submit assessment function
@@ -288,12 +333,17 @@ const Assessment = () => {
       return;
     }
 
+    if (!patientProfileId) {
+      setError('Patient profile not found. Please try refreshing the page.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
       const assessmentData = {
-        patientProfileId: patientProfileId,
+        patientId: patientProfileId,
         type: 'initial',
         responses: {
           basicInfo,
@@ -306,13 +356,12 @@ const Assessment = () => {
 
       console.log('Submitting assessment data:', assessmentData);
 
-      const response = await assessmentAPI.submitAssessment(assessmentData);
+      const response = await assessmentAPI.createOrUpdateAssessment(assessmentData);
       
       if (response.success) {
         console.log('Assessment submitted successfully:', response);
         setAssessmentStatus('submitted');
-        // You can redirect or show success message here
-        alert('Assessment submitted successfully!');
+        navigate('/assessment-results');
       } else {
         setError('Failed to submit assessment. Please try again.');
       }
@@ -341,57 +390,93 @@ const Assessment = () => {
           console.log('Assessment data received:', a);
           setAssessmentData(a);
           
+          // Set patient profile ID from assessment
+          if (a.patient) {
+            setPatientProfileId(a.patient);
+          }
+          
           // Populate form with fetched data
           populateFormFromData(a);
           setLoading(false);
         } 
-        // Scenario 2: Use specific patient ID for testing
+        // Scenario 2: For patient mode, fetch patient profile first, then assessment
         else if (!isDoctorMode) {
-          // Get patient ID from logged-in user
-          const currentUser = require('../../services/tokenManager').tokenManager.getUser();
-          const patientId = currentUser?._id || currentUser?.id;
-          if (!patientId) {
-            setError('Patient ID not found.');
-            setLoading(false);
-            return;
-          }
-          setPatientProfileId(patientId);
-          // Fetch assessment for this patient
           try {
-            console.log('Fetching assessment for patient ID:', patientId);
-            const assessmentResponse = await assessmentAPI.getAssessmentByPatientId(patientId);
-            console.log('Assessment response:', assessmentResponse);
+            // Get the current user ID from tokenManager
+            const currentUser = require('../../services/tokenManager').tokenManager.getUser();
+            const userId = currentUser?._id || currentUser?.id;
             
-            // Handle different response structures
-            let assessmentData = null;
-            
-            if (assessmentResponse.data && assessmentResponse.data.assessments && assessmentResponse.data.assessments.length > 0) {
-              // New response structure: data.assessments[0]
-              assessmentData = assessmentResponse.data.assessments[0];
-              console.log('Found assessment data in assessments array:', assessmentData);
-            } else if (assessmentResponse.assessment) {
-              // Old response structure: data.assessment
-              assessmentData = assessmentResponse.assessment;
-              console.log('Found assessment data in assessment field:', assessmentData);
-            } else if (assessmentResponse.data && assessmentResponse.data.assessment) {
-              // Alternative structure: data.data.assessment
-              assessmentData = assessmentResponse.data.assessment;
-              console.log('Found assessment data in data.assessment:', assessmentData);
+            if (!userId) {
+              setError('User ID not found. Please log in again.');
+              setLoading(false);
+              return;
             }
             
-            if (assessmentData) {
-              console.log('Setting form data from patient assessment:', assessmentData);
-              setAssessmentData(assessmentData);
+            console.log('Using user ID for assessment fetch:', userId);
+            
+            // Fetch assessment using user ID (backend will handle finding the patient profile)
+            try {
+              console.log('Fetching assessment for user ID:', userId);
+              const assessmentResponse = await assessmentAPI.getAssessmentByPatientId(userId);
+              console.log('Assessment response:', assessmentResponse);
               
-              // Populate form with fetched data
-              populateFormFromData(assessmentData);
-            } else {
-              console.log('No assessment data found in response - new patient');
-              console.log('Full assessment response structure:', assessmentResponse);
+              // Handle different response structures
+              let assessmentData = null;
+              
+              if (assessmentResponse.data && assessmentResponse.data.assessments && assessmentResponse.data.assessments.length > 0) {
+                // New response structure: data.assessments[0]
+                assessmentData = assessmentResponse.data.assessments[0];
+                console.log('Found assessment data in assessments array:', assessmentData);
+              } else if (assessmentResponse.assessment) {
+                // Old response structure: data.assessment
+                assessmentData = assessmentResponse.assessment;
+                console.log('Found assessment data in assessment field:', assessmentData);
+              } else if (assessmentResponse.data && assessmentResponse.data.assessment) {
+                // Alternative structure: data.data.assessment
+                assessmentData = assessmentResponse.data.assessment;
+                console.log('Found assessment data in data.assessment:', assessmentData);
+              }
+              
+              if (assessmentData) {
+                console.log('Setting form data from patient assessment:', assessmentData);
+                setAssessmentData(assessmentData);
+                
+                // Set patient profile ID from the response
+                if (assessmentResponse.data && assessmentResponse.data.patient) {
+                  setPatientProfileId(assessmentResponse.data.patient.id);
+                  console.log('Set patient profile ID from response:', assessmentResponse.data.patient.id);
+                }
+                
+                // Populate form with fetched data
+                populateFormFromData(assessmentData);
+              } else {
+                console.log('No assessment data found in response - new patient');
+                console.log('Full assessment response structure:', assessmentResponse);
+                
+                // For new patients, we need to get the patient profile ID
+                if (assessmentResponse.data && assessmentResponse.data.patient) {
+                  setPatientProfileId(assessmentResponse.data.patient.id);
+                  console.log('Set patient profile ID for new patient:', assessmentResponse.data.patient.id);
+                }
+              }
+            } catch (assessmentError) {
+              // This is normal for new patients - no existing assessment found
+              console.log('No existing assessment found for patient:', assessmentError.message);
+              
+              // For new patients, we need to get the patient profile ID from the error response or fetch it separately
+              try {
+                const profileResponse = await patientAPI.getMyProfile();
+                if (profileResponse && profileResponse._id) {
+                  setPatientProfileId(profileResponse._id);
+                  console.log('Set patient profile ID for new patient from profile API:', profileResponse._id);
+                }
+              } catch (profileError) {
+                console.error('Error fetching patient profile for new patient:', profileError);
+              }
             }
-          } catch (assessmentError) {
-            // This is normal for new patients - no existing assessment found
-            console.log('No existing assessment found for patient:', assessmentError.message);
+          } catch (profileError) {
+            console.error('Error in patient mode data fetching:', profileError);
+            setError('Failed to load patient data. Please try again.');
           }
           setLoading(false);
         }
@@ -573,17 +658,23 @@ const Assessment = () => {
             </svg>
           </button>
         ) : (
-          <button
-            onClick={submitAssessment}
-            disabled={!isCurrentStepValid() || loading}
-            className={`px-8 py-3 rounded-lg flex items-center transition-all ${
-              isCurrentStepValid() && !loading
-                ? 'bg-blue-600 text-white hover:bg-blue-700'
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-            }`}
-          >
-            {loading ? 'Submitting...' : 'Submit Assessment'}
-          </button>
+            <button
+              onClick={isDoctorMode ? markAsReviewed : submitAssessment}
+              disabled={isDoctorMode ? false : (!isCurrentStepValid || loading)}
+              className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 flex items-center"
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  {isDoctorMode ? 'Marking as Reviewed...' : 'Submitting...'}
+                </>
+              ) : (
+                isDoctorMode ? 'Mark as Reviewed' : 'Submit Assessment'
+              )}
+            </button>
         )}
       </div>
 
@@ -622,7 +713,7 @@ const Assessment = () => {
             <p>Has Assessment Data: {assessmentData ? 'Yes' : 'No'}</p>
             <p>Loading: {loading ? 'Yes' : 'No'}</p>
             <p>Basic Info Age: {basicInfo.age || 'Not set'}</p>
-            <p>Basic Info Sex: {basicInfo.sex || 'Not set'}</p>
+            <p>Basic Info Sex: {basicInfo.gender || 'Not set'}</p>
             <p>Symptoms Count: {Object.keys(symptoms).length}</p>
             <p>Impact Work Performance: {impact.workPerformance}</p>
             <p>History Diagnosed ADHD: {history.diagnosedADHD || 'Not set'}</p>
@@ -703,7 +794,7 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
                 type="radio"
                 name="gender"
                 value="Male"
-                checked={data.gender === "Male"}
+                checked={data.gender === "Female"}
                 onChange={onChange}
                 className="form-radio h-4 w-4 text-blue-600"
                 disabled={isReadOnly}
@@ -735,7 +826,7 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
               <span className="ml-2 text-gray-700">Prefer not to say</span>
             </label>
           </div>
-          {!isFieldValid('sex') && (
+          {!isFieldValid('gender') && (
             <p className="text-red-500 text-sm mt-1">Please select your gender</p>
           )}
         </div>
