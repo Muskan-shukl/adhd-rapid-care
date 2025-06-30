@@ -117,7 +117,6 @@ const Prescriptions = () => {
 </div>
 
 
-      {/* Prescription Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {prescriptions.map((item) => (
           <div
@@ -174,11 +173,11 @@ const Prescriptions = () => {
 
       {/* Modal */}
       {showModal && (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center">
-  <div className="w-full max-w-3xl h-full bg-white shadow-xl overflow-y-auto relative">
+    <div className="fixed inset-0 z-50 bg-black bg-opacity-10 flex items-center justify-center">
+  <div className=" h-full bg-white  overflow-y-auto relative">
     {/* Modal Header */}
-    <div className="flex  sticky top-0 bg-white z-10">
-      <div className="ml-auto">
+    <div className="flex  sticky top-0 e z-10">
+ <div className="ml-auto">
         <button
           onClick={closeForm}
           className="text-gray-500 hover:text-gray-700 text-2xl font-bold"
@@ -186,7 +185,7 @@ const Prescriptions = () => {
         >
           &times;
         </button>
-      </div>
+      </div> 
     </div>
 
     {/* Form Content */}

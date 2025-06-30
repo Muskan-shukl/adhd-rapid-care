@@ -699,7 +699,16 @@ export const assessmentAPI = {
     const res = await axiosInstance.get(`/assessment/${assessmentId}`);
     return res.data;
   },
-
+// Get assessment by patient ID
+  getAssessmentByPatientId: async (patientId) => {
+    if (!patientId) {
+      throw new Error('Patient ID is required');
+    }
+    
+    const url = `/assessment/patient/${patientId}`;
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
   // Create or update an assessment
   createOrUpdateAssessment: async (assessmentData) => {
     const res = await axiosInstance.post('/assessment', assessmentData);

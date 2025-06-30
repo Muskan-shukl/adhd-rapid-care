@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authAPI, handleAuthSuccess } from '../services/api';
 import GoogleLoginButton from '../components/GoogleLoginButton';
+import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 
 const Register = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    name:'',
+    name: '',
     email: '',
     phone: '',
     password: '',
@@ -17,90 +18,94 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [formErrors, setFormErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   // ✅ Handles form field changes
-const handleChange = (e) => {
-  const { name, value, type, checked } = e.target;
-  setFormData((prev) => ({
-    ...prev,
-    [name]: type === 'checkbox' ? checked : value,
-  }));
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
 
-  if (error) setError('');
-};
-
-// ✅ Handles form submission
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  setError('');
-  setFormErrors({});
-
-  const errors = {};
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-//   const passwordRegex =
-//     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&])[A-Za-z\d@$!%*?#&]{8,}$/;
-//  const nameRegex = /^[A-Za-z\s]+$/;
-  const nameRegex = /^[A-Za-z\s]+$/;
-
-  if (!formData.name.trim()) {
-  errors.name = 'Name is required';
-} else if (!nameRegex.test(formData.name)) {
-  errors.name = 'Name can only contain letters and spaces';
-}
-
-
-  if (!formData.email) {
-    errors.email = 'Email is required';
-  } else if (!emailRegex.test(formData.email)) {
-    errors.email = 'Please enter a valid email address';
-  }
-
-  if (!formData.password) {
-    errors.password = 'Password is required';
-  }
-
-  if (!formData.confirmPassword) {
-    errors.confirmPassword = 'Confirm password is required';
-  } else if (formData.password !== formData.confirmPassword) {
-    errors.confirmPassword = 'Passwords do not match';
-  }
-
-  if (!formData.agreedToTerms) {
-    errors.agreedToTerms = 'You must agree to the terms';
-  }
-
-  if (Object.keys(errors).length > 0) {
-    setFormErrors(errors);
-    return;
-  }
-
-  setLoading(true);
-
-  try {
-    const response = await authAPI.register(
-      formData.name,
-      formData.email,
-      formData.password,
-      'patient',
-      formData.timezone
-    );
-    handleAuthSuccess(response, navigate);
-  } catch (error) {
-    console.error('Registration error:', error);
-    if (error.response && error.response.data) {
-      const message = error.response.data.message?.toLowerCase();
-      if (message?.includes('email')) {
-        setFormErrors({ email: 'Email already exists' });
-      } else {
-        setError(error.response.data.message || 'Registration failed. Please try again.');
-      }
-    } else {
-      setError(error.message || 'Registration failed. Please try again.');
+    if (error) setError('');
+    // Clear field-specific error when user starts typing
+    if (formErrors[name]) {
+      setFormErrors(prev => ({ ...prev, [name]: '' }));
     }
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
+  // ✅ Handles form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setFormErrors({});
+
+    const errors = {};
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const nameRegex = /^[A-Za-z\s]+$/;
+
+    if (!formData.name.trim()) {
+      errors.name = 'Name is required';
+    } else if (!nameRegex.test(formData.name)) {
+      errors.name = 'Name can only contain letters and spaces';
+    }
+
+    if (!formData.email) {
+      errors.email = 'Email is required';
+    } else if (!emailRegex.test(formData.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+
+    if (!formData.password) {
+      errors.password = 'Password is required';
+    } else if (formData.password.length < 6) {
+      errors.password = 'Password must be at least 6 characters long';
+    }
+
+    if (!formData.confirmPassword) {
+      errors.confirmPassword = 'Confirm password is required';
+    } else if (formData.password !== formData.confirmPassword) {
+      errors.confirmPassword = 'Passwords do not match';
+    }
+
+    if (!formData.agreedToTerms) {
+      errors.agreedToTerms = 'You must agree to the terms';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await authAPI.register(
+        formData.name,
+        formData.email,
+        formData.password,
+        'patient',
+        formData.timezone
+      );
+      handleAuthSuccess(response, navigate);
+    } catch (error) {
+      console.error('Registration error:', error);
+      if (error.response && error.response.data) {
+        const message = error.response.data.message?.toLowerCase();
+        if (message?.includes('email')) {
+          setFormErrors({ email: 'Email already exists' });
+        } else {
+          setError(error.response.data.message || 'Registration failed. Please try again.');
+        }
+      } else {
+        setError(error.message || 'Registration failed. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleGoogleSuccess = (result) => {
     console.log('Google registration successful:', result);
@@ -115,11 +120,10 @@ const handleSubmit = async (e) => {
   return (
     <div className="min-h-screen flex flex-wrap justify-center overflow-x-hidden">
       {/* LEFT SECTION */}
-      <div className="w-full lg:w-1/2 bg-blue-600 flex   justify-end py-8">
+      <div className="w-full lg:w-1/2 bg-blue-600 flex justify-end py-8">
         {/* Registration Card */}
         <div className="max-w-7xl sm:max-w-xl w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
           <div className="px-4 sm:px-6 lg:px-8">
-
             <h2 className="text-2xl font-semibold text-gray-900 mb-2 text-center">Create Your Account</h2>
             <p className="text-gray-600 text-sm mb-6 text-center">Start your ADHD assessment journey online</p>
 
@@ -131,22 +135,24 @@ const handleSubmit = async (e) => {
 
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
                   Name
                 </label>
                 <input
                   id="name"
                   name="name"
-                  type="name"
+                  type="text"
                   required
                   value={formData.name}
                   onChange={handleChange}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={`w-full px-3 py-2.5 border rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+                    formErrors.name ? 'border-red-300' : 'border-gray-300'
+                  }`}
                   placeholder="Enter name"
                 />
                 {formErrors.name && (
-  <p className="text-red-500 text-xs mt-1">{formErrors.name}</p>
-)}
+                  <p className="text-red-500 text-xs mt-1">{formErrors.name}</p>
+                )}
               </div>
 
               {/* Email Address */}
@@ -161,67 +167,70 @@ const handleSubmit = async (e) => {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={`w-full px-3 py-2.5 border rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+                    formErrors.email ? 'border-red-300' : 'border-gray-300'
+                  }`}
                   placeholder="john@email.com"
                 />
                 {formErrors.email && (
-  <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>
-)}
+                  <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>
+                )}
               </div>
 
-              {/* Phone Number */}
-              {/* <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
-                  Phone number
-                </label>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  required
-                  value={formData.phone}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  placeholder="+503 XXX XXXX"
-                />
-              </div> */}
-
               {/* Create Password */}
-              <div>
+              <div className="relative">
                 <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
                   Create password
                 </label>
                 <input
                   id="password"
                   name="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={`w-full px-3 py-2.5 border rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+                    formErrors.password ? 'border-red-300' : 'border-gray-300'
+                  }`}
                   placeholder="Your password"
                 />
-             
+                <div
+                  className="absolute top-9 right-3 cursor-pointer text-gray-500"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                </div>
+                {formErrors.password && (
+                  <p className="text-red-500 text-xs mt-1">{formErrors.password}</p>
+                )}
               </div>
 
               {/* Confirm Password */}
-              <div>
+              <div className="relative">
                 <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
                   Confirm password
                 </label>
                 <input
                   id="confirmPassword"
                   name="confirmPassword"
-                  type="password"
+                  type={showConfirmPassword ? "text" : "password"}
                   required
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={`w-full px-3 py-2.5 border rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+                    formErrors.confirmPassword ? 'border-red-300' : 'border-gray-300'
+                  }`}
                   placeholder="Confirm password"
                 />
-                   {formErrors.password && (
-  <p className="text-red-500 text-xs mt-1">{formErrors.password}</p>
-)}
+                <div
+                  className="absolute top-9 right-3 cursor-pointer text-gray-500"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                >
+                  {showConfirmPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                </div>
+                {formErrors.confirmPassword && (
+                  <p className="text-red-500 text-xs mt-1">{formErrors.confirmPassword}</p>
+                )}
               </div>
 
               {/* Timezone */}
@@ -236,12 +245,18 @@ const handleSubmit = async (e) => {
                   onChange={handleChange}
                   className="w-full px-3 py-2.5 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 >
-                  <option value="UTC-8">UTC-8</option>
-                  <option value="UTC-7">UTC-7</option>
-                  <option value="UTC-6">UTC-6</option>
-                  <option value="UTC-5">UTC-5</option>
-                  <option value="UTC-4">UTC-4</option>
-                  <option value="UTC-3">UTC-3</option>
+                  <option value="UTC-8">UTC-8 (Pacific Time)</option>
+                  <option value="UTC-7">UTC-7 (Mountain Time)</option>
+                  <option value="UTC-6">UTC-6 (Central Time)</option>
+                  <option value="UTC-5">UTC-5 (Eastern Time)</option>
+                  <option value="UTC-4">UTC-4 (Atlantic Time)</option>
+                  <option value="UTC-3">UTC-3 (Brazil Time)</option>
+                  <option value="UTC+0">UTC+0 (GMT)</option>
+                  <option value="UTC+1">UTC+1 (Central European Time)</option>
+                  <option value="UTC+2">UTC+2 (Eastern European Time)</option>
+                  <option value="UTC+5:30">UTC+5:30 (India Standard Time)</option>
+                  <option value="UTC+8">UTC+8 (China Standard Time)</option>
+                  <option value="UTC+9">UTC+9 (Japan Standard Time)</option>
                 </select>
               </div>
 
@@ -254,11 +269,10 @@ const handleSubmit = async (e) => {
                   required
                   checked={formData.agreedToTerms}
                   onChange={handleChange}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded mt-1"
+                  className={`h-4 w-4 text-blue-600 focus:ring-blue-500 border rounded mt-1 ${
+                    formErrors.agreedToTerms ? 'border-red-300' : 'border-gray-300'
+                  }`}
                 />
-                {formErrors.agreedToTerms && (
-  <p className="text-red-500 text-xs mt-1">{formErrors.agreedToTerms}</p>
-)}
                 <label htmlFor="agreedToTerms" className="ml-2 block text-sm text-gray-900">
                   I agree to the{' '}
                   <Link to="/terms" className="text-blue-600 hover:text-blue-500">
@@ -270,6 +284,9 @@ const handleSubmit = async (e) => {
                   </Link>
                 </label>
               </div>
+              {formErrors.agreedToTerms && (
+                <p className="text-red-500 text-xs mt-1">{formErrors.agreedToTerms}</p>
+              )}
 
               {/* Create Account Button */}
               <div className="pt-2">
@@ -388,9 +405,7 @@ const handleSubmit = async (e) => {
             </div>
           </div>
         </div>
-
       </div>
-
     </div>
   );
 };

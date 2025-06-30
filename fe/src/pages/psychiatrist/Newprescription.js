@@ -3,21 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { prescriptionAPI, doctorAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 
-// Add this CSS at the top or in a <style> tag if not using a global stylesheet
-// If you have a global CSS file, move this there instead
-const style = document.createElement('style');
-style.innerHTML = `
-.hide-scrollbar {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none;  /* IE and Edge */
-}
-.hide-scrollbar::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
-}`;
-document.head.appendChild(style);
-
 const NewPrescription = () => {
   const navigate = useNavigate();
+  
+  // Get today's date in YYYY-MM-DD format
+  const today = new Date().toISOString().split('T')[0];
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -46,6 +36,63 @@ const NewPrescription = () => {
   // Get current doctor ID
   const currentUser = tokenManager.getUser();
   const doctorId = currentUser?._id || currentUser?.id;
+
+  // Add scrollbar CSS only once when component mounts
+  // useEffect(() => {
+  
+  //   const existingStyle = document.getElementById('custom-scrollbar-style');
+  //   if (!existingStyle) {
+  //     const style = document.createElement('style');
+  //     style.id = 'custom-scrollbar-style';
+  //     style.innerHTML = `
+  //       .custom-scrollbar {
+  //         scrollbar-width: thin; /* Firefox */
+  //         scrollbar-color: transparent transparent; /* Firefox */
+  //       }
+
+  //       .custom-scrollbar::-webkit-scrollbar {
+  //         width: 8px; /* Width of the scrollbar */
+  //       }
+
+  //       .custom-scrollbar::-webkit-scrollbar-track {
+  //         background: transparent; /* Track background */
+  //       }
+
+  //       .custom-scrollbar::-webkit-scrollbar-thumb {
+  //         background: rgba(156, 163, 175, 0.3); /* Blur effect with low opacity */
+  //         border-radius: 4px;
+  //         transition: all 0.3s ease;
+  //       }
+
+  //       .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  //         background: rgba(156, 163, 175, 0.8); /* More visible on hover */
+  //         backdrop-filter: blur(4px);
+  //       }
+
+  //       .custom-scrollbar::-webkit-scrollbar-thumb:active {
+  //         background: rgba(156, 163, 175, 1); /* Fully visible when dragging */
+  //       }
+
+  //       /* For Firefox */
+  //       .custom-scrollbar {
+  //         scrollbar-color: rgba(156, 163, 175, 0.3) transparent;
+  //       }
+
+  //       .custom-scrollbar:hover {
+  //         scrollbar-color: rgba(156, 163, 175, 0.8) transparent;
+  //       }
+  //     `;
+  //     document.head.appendChild(style);
+  //   }
+
+  //   // Cleanup function to remove the style when component unmounts
+  //   return () => {
+  //     const styleToRemove = document.getElementById('custom-scrollbar-style');
+  //     if (styleToRemove) {
+  //       styleToRemove.remove();
+  //     }
+  //   };
+  // }, []); 
 
   useEffect(() => {
     if (doctorId) {
@@ -181,7 +228,7 @@ const NewPrescription = () => {
   // Loading state for initial page load
   if (loadingPatients) {
     return (
-      <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 hide-scrollbar">
+      <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 custom-scrollbar">
         <div className="max-w-5xl mx-auto bg-white p-8 rounded-xl shadow-md border border-gray-200">
           {/* Header Skeleton */}
           <div className="mb-8">
@@ -279,7 +326,7 @@ const NewPrescription = () => {
 
   return (
     <div>
-      <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 hide-scrollbar">
+      <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 custom-scrollbar">
         <div className="max-w-5xl mx-auto bg-white p-8 rounded-xl shadow-md border border-gray-200">
           <h1 className="text-2xl font-semibold text-gray-800 mb-8">New Prescription</h1>
 
@@ -487,7 +534,7 @@ const NewPrescription = () => {
             {/* Additional Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               {/* eScript ID */}
-              <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
+              {/* <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
                 <label className="block text-sm font-medium text-gray-700 mb-2">eScript ID (Optional)</label>
                 <input
                   type="text"
@@ -497,10 +544,10 @@ const NewPrescription = () => {
                   placeholder="Enter eScript ID"
                   className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
                 />
-              </div>
+              </div> */}
 
               {/* Prescription File URL */}
-              <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
+              {/* <div className="p-4 bg-gray-50 rounded-md border border-gray-200">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Prescription File URL (Optional)</label>
                 <input
                   type="url"
@@ -510,7 +557,7 @@ const NewPrescription = () => {
                   placeholder="https://example.com/prescription.pdf"
                   className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
                 />
-              </div>
+              </div> */}
             </div>
 
             {/* Notes & Actions */}
@@ -540,22 +587,28 @@ const NewPrescription = () => {
                 {loading ? (
                   <SubmitButtonSkeleton />
                 ) : (
-                  <div className="flex gap-4 justify-end">
-                    <button 
-                      type="button"
-                      onClick={() => navigate('/psy/prescriptions')}
-                      className="text-gray-600 hover:text-gray-800 text-sm"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={patients.length === 0}
-                      className="bg-blue-500 text-white px-4 py-2 text-sm rounded hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed"
-                    >
-                      Create Prescription
-                    </button>
-                  </div>
+<div className="flex gap-4 justify-end">
+  <button 
+    type="button"
+    onClick={() => navigate('/psy/prescriptions')}
+    className="text-gray-600 hover:text-gray-800 text-sm"
+  >
+    Cancel
+  </button>
+  <button
+    type="submit"
+    disabled={loading || patients.length === 0}
+    className={`px-4 py-2 text-sm rounded text-white ${
+      loading || patients.length === 0
+        ? 'bg-gray-400 cursor-not-allowed'
+        : 'bg-blue-500 hover:bg-blue-600'
+    }`}
+  >
+    {loading ? 'Creating...' : 'Create Prescription'}
+  </button>
+</div>
+
+
                 )}
               </div>
             </div>

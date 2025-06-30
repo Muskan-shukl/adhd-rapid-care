@@ -79,6 +79,170 @@ const Assessment = () => {
   const [patientProfileId, setPatientProfileId] = useState(null);
   const [assessmentData, setAssessmentData] = useState(null);
 
+  // Helper function to populate form data from database
+  const populateFormFromData = (data) => {
+    console.log('Populating form from data:', data);
+    
+    if (data.responses) {
+      const responses = data.responses;
+      
+      // Set basic info
+      if (responses.basicInfo) {
+        console.log('Setting basic info:', responses.basicInfo);
+        setBasicInfo({
+          age: responses.basicInfo.age || "",
+          sex: responses.basicInfo.sex || responses.basicInfo.gender || "",
+          language: responses.basicInfo.language || "",
+          timezone: responses.basicInfo.timezone || "",
+        });
+      }
+      
+      // Set symptoms
+      if (responses.symptoms) {
+        console.log('Setting symptoms:', responses.symptoms);
+        setSymptoms(responses.symptoms);
+      }
+      
+      // Set impact
+      if (responses.impact) {
+        console.log('Setting impact:', responses.impact);
+        setImpact({
+          workPerformance: responses.impact.workPerformance || 50,
+          socialRelationships: responses.impact.socialRelationships || 50,
+          sleepActivities: responses.impact.sleepActivities || 50,
+          emotionalRegulation: responses.impact.emotionalRegulation || "",
+        });
+      }
+      
+      // Set history (note: could be 'History' or 'history')
+      const historyData = responses.History || responses.history;
+      if (historyData) {
+        console.log('Setting history:', historyData);
+        setHistory({
+          diagnosedADHD: historyData.diagnosedADHD || "",
+          anxietyDepression: historyData.anxietyDepression || "",
+          medications: historyData.medications || "",
+          medicationsDetails: historyData.medicationsDetails || "",
+          allergies: historyData.allergies || "",
+          allergiesDetails: historyData.allergiesDetails || "",
+          selfHarm: historyData.selfHarm || "",
+          substanceUse: historyData.substanceUse || "",
+        });
+      }
+      
+      // Set consent
+      if (responses.consent) {
+        console.log('Setting consent:', responses.consent);
+        setConsent({
+          clinicalAssessment: responses.consent.clinicalAssessment || false,
+          dataReview: responses.consent.dataReview || false,
+          aiTools: responses.consent.aiTools || false,
+          terms: responses.consent.terms || false,
+        });
+      }
+    }
+    
+    // Set assessment status
+    if (data.status) {
+      console.log('Setting assessment status:', data.status);
+      setAssessmentStatus(data.status);
+    }
+  };
+
+  // Validation functions for each step
+  const validateBasicInfo = () => {
+    return basicInfo.age && basicInfo.age.trim() !== "" && 
+           basicInfo.sex && basicInfo.sex.trim() !== "" && 
+           basicInfo.language && basicInfo.language.trim() !== "" && 
+           basicInfo.timezone && basicInfo.timezone.trim() !== "";
+  };
+
+  const validateSymptoms = () => {
+    const inattentionQuestions = 8; // Number of inattention questions
+    const hyperactivityQuestions = 8; // Number of hyperactivity questions
+    
+    let inattentionAnswered = 0;
+    let hyperactivityAnswered = 0;
+    
+    // Check inattention questions
+    for (let i = 0; i < inattentionQuestions; i++) {
+      const questionKey = `inattention_${i}`;
+      if (symptoms[questionKey] && symptoms[questionKey].trim() !== "") {
+        inattentionAnswered++;
+      }
+    }
+    
+    // Check hyperactivity questions
+    for (let i = 0; i < hyperactivityQuestions; i++) {
+      const questionKey = `hyperactivity_${i}`;
+      if (symptoms[questionKey] && symptoms[questionKey].trim() !== "") {
+        hyperactivityAnswered++;
+      }
+    }
+    
+    return inattentionAnswered === inattentionQuestions && hyperactivityAnswered === hyperactivityQuestions;
+  };
+
+  const validateImpact = () => {
+    return impact.emotionalRegulation && impact.emotionalRegulation.trim() !== "";
+  };
+
+  const validateHistory = () => {
+    const requiredFields = [
+      'diagnosedADHD', 
+      'anxietyDepression', 
+      'medications', 
+      'allergies', 
+      'selfHarm', 
+      'substanceUse'
+    ];
+    
+    // Check if all required fields are answered
+    const allAnswered = requiredFields.every(field => 
+      history[field] && history[field].trim() !== ""
+    );
+    
+    // If medications is "Yes", medicationsDetails must be filled
+    const medicationsValid = history.medications !== "Yes" || 
+      (history.medicationsDetails && history.medicationsDetails.trim() !== "");
+    
+    // If allergies is "Yes", allergiesDetails must be filled
+    const allergiesValid = history.allergies !== "Yes" || 
+      (history.allergiesDetails && history.allergiesDetails.trim() !== "");
+    
+    return allAnswered && medicationsValid && allergiesValid;
+  };
+
+  const validateConsent = () => {
+    return Object.values(consent).every(Boolean);
+  };
+
+  // Get validation status for current step
+  const isCurrentStepValid = () => {
+    let isValid = false;
+    switch (currentStep) {
+      case 1:
+        isValid = validateBasicInfo();
+        break;
+      case 2:
+        isValid = validateSymptoms();
+        break;
+      case 3:
+        isValid = validateImpact();
+        break;
+      case 4:
+        isValid = validateHistory();
+        break;
+      case 5:
+        isValid = validateConsent();
+        break;
+      default:
+        isValid = false;
+    }
+    
+    return isValid;
+  };
+
   const handleBasicInfoChange = (e) => {
     if (isDoctorMode) return; // Read-only for doctors
     const { name, value } = e.target;
@@ -117,154 +281,125 @@ const Assessment = () => {
     setCurrentStep((prev) => prev - 1);
   };
 
-  const steps = [ "Basic Info", "Symptoms", "Impact", "History", "Consent"];
-
-  // Fetch assessment if assessmentId is present
-  useEffect(() => {
-    if (!assessmentId) return;
-    setLoading(true);
-    setError(null);
-    assessmentAPI.getAssessmentById(assessmentId)
-      .then(res => {
-        const a = res.assessment;
-        setAssessmentData(a);
-        if (a.responses) {
-          const bio = a.responses.basicInfo || {};
-          setBasicInfo({
-            age: bio.age || "",
-            gender: bio.gender || "", // make sure this exists
-            language: bio.language || "",
-            timezone: bio.timezone || "",
-          });
-          setSymptoms(a.responses.symptoms || {});
-          setImpact(a.responses.impact || {
-            workPerformance: 50,
-            socialRelationships: 50,
-            sleepActivities: 50,
-            emotionalRegulation: "",
-          });
-          setHistory(a.responses.History || {
-            diagnosedADHD: "",
-            anxietyDepression: "",
-            medications: "",
-            medicationsDetails: "",
-            allergies: "",
-            allergiesDetails: "",
-            selfHarm: "",
-            substanceUse: "",
-          });
-          setConsent(a.responses.consent || {
-            clinicalAssessment: false,
-            dataReview: false,
-            aiTools: false,
-            terms: false,
-          });
-        }
-        setAssessmentStatus(a.status);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError('Failed to load assessment.');
-        setLoading(false);
-      });
-  }, [assessmentId]);
-
-  // Fetch patient profile only if not in doctor mode
-  useEffect(() => {
-    if (!isDoctorMode) {
-      async function fetchProfile() {
-        try {
-          const profile = await patientAPI.getMyProfile();
-          setPatientProfileId(profile._id);
-        } catch (err) {
-          setError('Could not load patient profile.');
-        }
-      }
-      fetchProfile();
-    }
-  }, [isDoctorMode]);
-
+  // Submit assessment function
   const submitAssessment = async () => {
-    if (!allConsented) {
-      console.log("Not all consents given");
+    if (!isCurrentStepValid()) {
+      setError('Please complete all required fields before submitting.');
       return;
     }
-    if (!patientProfileId) {
-      setError('Patient profile not loaded.');
-      return;
-    }
+
     setLoading(true);
     setError(null);
+
     try {
       const assessmentData = {
-        patientId: patientProfileId,
+        patientProfileId: patientProfileId,
+        type: 'initial',
         responses: {
-          basicInfo: {
-            name: basicInfo.name,
-            age: basicInfo.age,
-            gender: basicInfo.gender,
-            language: basicInfo.language,
-            timezone: basicInfo.timezone
-          },
+          basicInfo,
           symptoms,
           impact,
           History: history,
           consent
-        },
-        submitted: true
+        }
       };
-      const response = await assessmentAPI.createOrUpdateAssessment(assessmentData);
-      navigate('/assessment-results');
-    } catch (error) {
-      setError('Failed to submit assessment. Please try again.');
+
+      console.log('Submitting assessment data:', assessmentData);
+
+      const response = await assessmentAPI.submitAssessment(assessmentData);
+      
+      if (response.success) {
+        console.log('Assessment submitted successfully:', response);
+        setAssessmentStatus('submitted');
+        // You can redirect or show success message here
+        alert('Assessment submitted successfully!');
+      } else {
+        setError('Failed to submit assessment. Please try again.');
+      }
+    } catch (err) {
+      console.error('Error submitting assessment:', err);
+      setError('Failed to submit assessment: ' + (err.response?.data?.message || err.message || 'Unknown error'));
     } finally {
       setLoading(false);
     }
   };
 
-  const markAsReviewed = async () => {
-    if (!assessmentData) {
-      setError('Assessment data not loaded.');
-      return;
-    }
-    
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const currentDate = new Date().toISOString();
-      const updateData = {
-        patientId: assessmentData.patient,
-        responses: assessmentData.responses,
-        reviewedAt: currentDate,
-        type: 'follow_up',
-        submitted: true
-      };
-      
-      const response = await assessmentAPI.createOrUpdateAssessment(updateData);
-      console.log("Assessment marked as reviewed:", response);
-      
-      // Update local state
-      setAssessmentStatus('reviewed');
-      setAssessmentData(prev => ({ 
-        ...prev, 
-        status: 'reviewed', 
-        reviewedAt: currentDate,
-        type: 'follow_up'
-      }));
-      
-      // Show success message or navigate
-      alert('Assessment marked as reviewed successfully! Type changed to follow-up.');
-      navigate('/psy/dashboard');
-    } catch (error) {
-      console.error("Error marking assessment as reviewed:", error);
-      setError('Failed to mark assessment as reviewed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const steps = [ "Basic Info", "Symptoms", "Impact", "History", "Consent"];
 
-  const allConsented = Object.values(consent).every(Boolean);
+  // Fetch assessment data and patient profile - ONLY GET API calls
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      setError(null);
+      
+      try {
+        // Scenario 1: If we have an assessmentId in URL, fetch that specific assessment
+        if (assessmentId) {
+          console.log('Fetching assessment by ID:', assessmentId);
+          const res = await assessmentAPI.getAssessmentById(assessmentId);
+          const a = res.assessment;
+          console.log('Assessment data received:', a);
+          setAssessmentData(a);
+          
+          // Populate form with fetched data
+          populateFormFromData(a);
+          setLoading(false);
+        } 
+        // Scenario 2: Use specific patient ID for testing
+        else if (!isDoctorMode) {
+          // Use the specific patient ID provided
+          const specificPatientId = '6854f962c77c0fd5b80db11a';
+          console.log('Using specific patient ID:', specificPatientId);
+          setPatientProfileId(specificPatientId);
+          
+          // Fetch assessment for this specific patient
+          try {
+            console.log('Fetching assessment for patient ID:', specificPatientId);
+            const assessmentResponse = await assessmentAPI.getAssessmentByPatientId(specificPatientId);
+            console.log('Assessment response:', assessmentResponse);
+            
+            // Handle different response structures
+            let assessmentData = null;
+            
+            if (assessmentResponse.data && assessmentResponse.data.assessments && assessmentResponse.data.assessments.length > 0) {
+              // New response structure: data.assessments[0]
+              assessmentData = assessmentResponse.data.assessments[0];
+              console.log('Found assessment data in assessments array:', assessmentData);
+            } else if (assessmentResponse.assessment) {
+              // Old response structure: data.assessment
+              assessmentData = assessmentResponse.assessment;
+              console.log('Found assessment data in assessment field:', assessmentData);
+            } else if (assessmentResponse.data && assessmentResponse.data.assessment) {
+              // Alternative structure: data.data.assessment
+              assessmentData = assessmentResponse.data.assessment;
+              console.log('Found assessment data in data.assessment:', assessmentData);
+            }
+            
+            if (assessmentData) {
+              console.log('Setting form data from patient assessment:', assessmentData);
+              setAssessmentData(assessmentData);
+              
+              // Populate form with fetched data
+              populateFormFromData(assessmentData);
+            } else {
+              console.log('No assessment data found in response - new patient');
+              console.log('Full assessment response structure:', assessmentResponse);
+            }
+          } catch (assessmentError) {
+            // This is normal for new patients - no existing assessment found
+            console.log('No existing assessment found for patient:', assessmentError.message);
+          }
+          setLoading(false);
+        }
+      } catch (err) {
+        console.error('Error loading data:', err);
+        setError('Failed to load data.');
+        setLoading(false);
+      }
+    }
+    
+    fetchData();
+  }, [assessmentId, isDoctorMode]);
 
   const renderStepContent = () => {
     switch (currentStep) {
@@ -375,6 +510,18 @@ const Assessment = () => {
         {renderStepContent()}
       </div>
 
+      {/* Validation Status Indicator */}
+      {!isCurrentStepValid() && !loading && (
+        <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+          <p className="text-yellow-700 text-sm flex items-center">
+            <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-4a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd" />
+            </svg>
+            Please complete all required fields to continue
+          </p>
+        </div>
+      )}
+
       <div className="mt-8 flex justify-between items-center">
         <button
           onClick={prevStep}
@@ -399,7 +546,12 @@ const Assessment = () => {
         {currentStep < steps.length ? (
           <button
             onClick={nextStep}
-            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 flex items-center"
+            disabled={!isCurrentStepValid() || loading}
+            className={`px-8 py-3 rounded-lg flex items-center transition-all ${
+              isCurrentStepValid() && !loading
+                ? 'bg-blue-600 text-white hover:bg-blue-700'
+                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+            }`}
           >
             Next
             <svg
@@ -418,21 +570,15 @@ const Assessment = () => {
           </button>
         ) : (
           <button
-            onClick={isDoctorMode ? markAsReviewed : submitAssessment}
-            disabled={isDoctorMode ? false : (!allConsented || loading)}
-            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 flex items-center"
+            onClick={submitAssessment}
+            disabled={!isCurrentStepValid() || loading}
+            className={`px-8 py-3 rounded-lg flex items-center transition-all ${
+              isCurrentStepValid() && !loading
+                ? 'bg-blue-600 text-white hover:bg-blue-700'
+                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+            }`}
           >
-            {loading ? (
-              <>
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                {isDoctorMode ? 'Marking as Reviewed...' : 'Submitting...'}
-              </>
-            ) : (
-              isDoctorMode ? 'Mark as Reviewed' : 'Submit Assessment'
-            )}
+            {loading ? 'Submitting...' : 'Submit Assessment'}
           </button>
         )}
       </div>
@@ -457,9 +603,37 @@ const Assessment = () => {
               clipRule="evenodd"
             />
           </svg>
-          {isDoctorMode ? 'Assessment review mode' : 'Progress automatically saved'}
+          {isDoctorMode ? 'Assessment review mode' : 'Data loaded from database'}
         </p>
       </div>
+
+      {/* Debug Panel - Only show in development */}
+      {/* {process.env.NODE_ENV === 'development' && (
+        <div className="mt-6 p-4 bg-gray-100 rounded-lg border">
+          <h3 className="text-sm font-semibold text-gray-800 mb-2">Debug Info:</h3>
+          <div className="text-xs text-gray-600 space-y-1">
+            <p>Patient Profile ID: {patientProfileId || 'Not set'}</p>
+            <p>Assessment Status: {assessmentStatus || 'Not set'}</p>
+            <p>Current Step: {currentStep}</p>
+            <p>Has Assessment Data: {assessmentData ? 'Yes' : 'No'}</p>
+            <p>Loading: {loading ? 'Yes' : 'No'}</p>
+            <p>Basic Info Age: {basicInfo.age || 'Not set'}</p>
+            <p>Basic Info Sex: {basicInfo.sex || 'Not set'}</p>
+            <p>Symptoms Count: {Object.keys(symptoms).length}</p>
+            <p>Impact Work Performance: {impact.workPerformance}</p>
+            <p>History Diagnosed ADHD: {history.diagnosedADHD || 'Not set'}</p>
+            <p>Consent Clinical Assessment: {consent.clinicalAssessment ? 'Yes' : 'No'}</p>
+            {assessmentData && (
+              <div className="mt-2">
+                <p className="font-semibold">Assessment Data Structure:</p>
+                <pre className="text-xs bg-white p-2 rounded border overflow-auto max-h-32">
+                  {JSON.stringify(assessmentData, null, 2)}
+                </pre>
+              </div>
+            )}
+          </div>
+        </div>
+      )} */}
     </div>
   );
 };
@@ -474,6 +648,10 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
     "UTC+03:00", "UTC+04:00", "UTC+05:00", "UTC+06:00", "UTC+07:00",
     "UTC+08:00", "UTC+09:00", "UTC+10:00", "UTC+11:00", "UTC+12:00",
   ];
+
+  const isFieldValid = (fieldName) => {
+    return data[fieldName] && data[fieldName].trim() !== "";
+  };
 
   return (
     <div>
@@ -492,7 +670,11 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
             name="age"
             value={data.age}
             onChange={onChange}
-            className="w-full p-3 border border-gray-300 rounded-lg"
+            className={`w-full p-3 border rounded-lg ${
+              isFieldValid('age') 
+                ? 'border-green-300 bg-green-50' 
+                : 'border-gray-300 focus:border-blue-500'
+            }`}
             disabled={isReadOnly}
           >
             <option value="">Select age</option>
@@ -502,6 +684,9 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
               </option>
             ))}
           </select>
+          {!isFieldValid('age') && (
+            <p className="text-red-500 text-sm mt-1">Please select your age</p>
+          )}
         </div>
 
         <div>
@@ -546,6 +731,9 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
               <span className="ml-2 text-gray-700">Prefer not to say</span>
             </label>
           </div>
+          {!isFieldValid('sex') && (
+            <p className="text-red-500 text-sm mt-1">Please select your gender</p>
+          )}
         </div>
 
 
@@ -557,7 +745,11 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
             name="language"
             value={data.language}
             onChange={onChange}
-            className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50"
+            className={`w-full p-3 border rounded-lg ${
+              isFieldValid('language') 
+                ? 'border-green-300 bg-green-50' 
+                : 'border-gray-300 focus:border-blue-500'
+            }`}
             disabled={isReadOnly}
           >
             <option value="">Select language</option>
@@ -567,6 +759,9 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
               </option>
             ))}
           </select>
+          {!isFieldValid('language') && (
+            <p className="text-red-500 text-sm mt-1">Please select your language</p>
+          )}
         </div>
 
         <div>
@@ -578,7 +773,11 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
               name="timezone"
               value={data.timezone}
               onChange={onChange}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50"
+              className={`w-full p-3 border rounded-lg ${
+                isFieldValid('timezone') 
+                  ? 'border-green-300 bg-green-50' 
+                  : 'border-gray-300 focus:border-blue-500'
+              }`}
               disabled={isReadOnly}
             >
               <option value="">Select timezone</option>
@@ -592,6 +791,9 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
               Auto-detect
             </button>
           </div>
+          {!isFieldValid('timezone') && (
+            <p className="text-red-500 text-sm mt-1">Please select your timezone</p>
+          )}
         </div>
       </div>
     </div>
@@ -747,7 +949,11 @@ const ImpactStep = ({ data, onChange, isReadOnly }) => {
               name="emotionalRegulation"
               value={data.emotionalRegulation}
               onChange={onChange}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50"
+              className={`w-full p-3 border rounded-lg ${
+                data.emotionalRegulation 
+                  ? 'border-green-300 bg-green-50' 
+                  : 'border-gray-300 focus:border-blue-500'
+              }`}
               disabled={isReadOnly}
             >
               <option value="">Select frequency</option>
@@ -757,6 +963,9 @@ const ImpactStep = ({ data, onChange, isReadOnly }) => {
                 </option>
               ))}
             </select>
+            {!data.emotionalRegulation && (
+              <p className="text-red-500 text-sm mt-1">Please select how often you feel overwhelmed</p>
+            )}
           </div>
         </div>
       </div>
@@ -886,9 +1095,16 @@ const HistoryQuestionRow = ({
   isReadOnly,
 }) => {
   const showDetails = !!detailsId;
+  const isFieldValid = () => {
+    if (!value) return false;
+    if (showDetails && value === "Yes" && !detailsValue) return false;
+    return true;
+  };
   
   return (
-    <div className="p-5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+    <div className={`p-5 border rounded-lg hover:bg-gray-50 transition-colors ${
+      isFieldValid() ? 'border-green-200 bg-green-50' : 'border-gray-200'
+    }`}>
       <div className="flex items-center">
         <p className="text-sm text-gray-800 mr-2">{questionText}</p>
         {hasWarning && (
@@ -940,12 +1156,20 @@ const HistoryQuestionRow = ({
               value={detailsValue}
               onChange={onChange}
               placeholder="Please specify"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-600 transition-all"
+              className={`w-full px-3 py-2 border rounded-md text-sm focus:ring-blue-500 focus:border-blue-600 transition-all ${
+                value === "Yes" && !detailsValue ? 'border-red-300' : 'border-gray-300'
+              }`}
               disabled={isReadOnly}
             />
           )}
         </div>
       </div>
+      {!isFieldValid() && (
+        <p className="text-red-500 text-sm mt-2">
+          {!value ? 'Please answer this question' : 
+           (showDetails && value === "Yes" && !detailsValue ? 'Please provide details' : '')}
+        </p>
+      )}
     </div>
   );
 };
@@ -979,7 +1203,9 @@ const ConsentStep = ({ data, onChange, isReadOnly }) => {
         {consentItems.map((item) => (
           <label
             key={item.id}
-            className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer"
+            className={`flex items-center p-4 border rounded-lg hover:bg-gray-50 cursor-pointer ${
+              data[item.id] ? 'border-green-200 bg-green-50' : 'border-gray-200'
+            }`}
           >
             <input
               type="checkbox"
@@ -993,6 +1219,11 @@ const ConsentStep = ({ data, onChange, isReadOnly }) => {
           </label>
         ))}
       </div>
+      {!Object.values(data).every(Boolean) && (
+        <p className="text-red-500 text-sm mt-4">
+          Please accept all terms to continue
+        </p>
+      )}
     </div>
   );
 };

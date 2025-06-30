@@ -196,43 +196,32 @@ const Session = () => {
     const fetchTodaySchedule = async () => {
       try {
         setLoadingTodaySchedule(true);
-        console.log('Fetching today schedule...'); // Debug log
-        
-        // Test the API call
         const response = await sessionAPI.getTodaySchedule();
-        console.log('Today schedule response:', response); // Debug log
         
         if (response.success && response.data) {
-          console.log('Raw data from API:', response.data); // Debug log
-          
           // Check if data is an array
           if (Array.isArray(response.data)) {
             // Transform the backend data structure to match frontend expectations
             const transformedSessions = response.data.map(session => ({
               patient: { 
                 name: session.patientName || "Unknown Patient",
-                profileImage: "/images/default-avatar.png" // Default image since backend doesn't provide it
+                profileImage: "" // Default image since backend doesn't provide it
               },
               doctor: { 
                 name: session.doctorName || "Unknown Provider",
-                profileImage: "/images/default-avatar.png" // Default image since backend doesn't provide it
+                profileImage: "" // Default image since backend doesn't provide it
               },
               scheduledAt: session.startTime
             }));
-            console.log('Transformed sessions:', transformedSessions); // Debug log
             setTodaySchedule(transformedSessions);
           } else {
-            console.log('Data is not an array:', response.data);
             setTodaySchedule([]);
           }
         } else {
-          console.log('No data in response or response not successful');
-          console.log('Response:', response);
           setTodaySchedule([]);
         }
       } catch (error) {
         console.error("Error fetching today's schedule:", error);
-        console.error("Error details:", error.response?.data || error.message);
         setTodaySchedule([]);
       } finally {
         setLoadingTodaySchedule(false);
@@ -241,50 +230,7 @@ const Session = () => {
     fetchTodaySchedule();
   }, []);
 
-  // Manual test function for debugging
-  /*
-  const testTodaySchedule = async () => {
-    try {
-      console.log('Manual test: Fetching today schedule...');
-      const response = await sessionAPI.getTodaySchedule();
-      console.log('Manual test response:', response);
-      
-      // If no sessions today, show sample data for testing
-      if (response.success && (!response.data || response.data.length === 0)) {
-        console.log('No sessions today, showing sample data for testing');
-        const sampleData = [
-          {
-            patient: { 
-              name: "John Doe",
-              profileImage: "/images/default-avatar.png"
-            },
-            doctor: { 
-              name: "Dr. Smith",
-              profileImage: "/images/default-avatar.png"
-            },
-            scheduledAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
-          },
-          {
-            patient: { 
-              name: "Jane Smith",
-              profileImage: "/images/default-avatar.png"
-            },
-            doctor: { 
-              name: "Dr. Johnson",
-              profileImage: "/images/default-avatar.png"
-            },
-            scheduledAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
-          }
-        ];
-        setTodaySchedule(sampleData);
-      }
-    } catch (error) {
-      console.error('Manual test error:', error);
-    }
-  };
-  */
 
-  // Manual test function for overview API
   const testOverviewAPI = async () => {
     try {
       console.log('Manual test: Fetching overview stats...');
@@ -565,9 +511,9 @@ const Session = () => {
     try {
       const response = await sessionAPI.getSessionById(sessionId);
       if (response.success) {
-        // Handle joining the session - you can implement your join logic here
+     
         console.log("Joining session:", response.data);
-        // For example, redirect to video call or open session details
+       
       }
     } catch (error) {
       console.error("Error joining session:", error);
@@ -1154,7 +1100,7 @@ const Session = () => {
                     <li key={idx} className="flex items-center gap-3 text-sm">
                       <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
                         <img
-                          src={session.patient?.profileImage || "/images/default-avatar.png"}
+                          src={session.patient?.profileImage}
                           alt={session.patient?.name || "Patient"}
                           className="w-full h-full object-cover"
                         />

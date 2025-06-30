@@ -74,6 +74,17 @@ const Settings = () => {
   const [profileImage, setProfileImage] = useState("");
   const [timezone, setTimezone] = useState("");
   const [userId, setUserId] = useState("");
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
+  const [imageUpdateCounter, setImageUpdateCounter] = useState(0);
 
   useEffect(() => {
     const fetchUserInfo = () => {
@@ -83,9 +94,17 @@ const Settings = () => {
           const user = JSON.parse(userString);
           setName(user.name || "");
           setEmail(user.email || "");
+          // Set profile image URL as is (don't remove base URL here)
           setProfileImage(user.profileImage || "");
           setTimezone(user.timezone || "Asia/Kolkata");
           setUserId(user.id || user._id || "");
+          console.log('Loaded user info from localStorage:', {
+            name: user.name,
+            email: user.email,
+            profileImage: user.profileImage,
+            timezone: user.timezone,
+            userId: user.id || user._id
+          });
         } else {
           console.warn("User info not found in localStorage.");
         }
@@ -97,6 +116,87 @@ const Settings = () => {
     fetchUserInfo();
   }, []);
 
+  // Handle image selection
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target.result);
+        // Increment counter to force re-render with preview
+        setImageUpdateCounter(prev => prev + 1);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Force refresh image function
+  const forceRefreshImage = () => {
+    // Clear the image temporarily to force a reload
+    setProfileImage("");
+    setTimeout(() => {
+      // Get the latest image URL from localStorage
+      const userString = localStorage.getItem("user");
+      if (userString) {
+        const user = JSON.parse(userString);
+        if (user.profileImage) {
+          setProfileImage(user.profileImage);
+          // Increment the counter to force re-render
+          setImageUpdateCounter(prev => prev + 1);
+        }
+      }
+    }, 100);
+  };
+
+  // Handle password change
+  const handlePasswordChange = async () => {
+    if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
+      setPasswordMessage({ type: 'error', text: 'All fields are required' });
+      return;
+    }
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setPasswordMessage({ type: 'error', text: 'New passwords do not match' });
+      return;
+    }
+
+    if (passwordData.newPassword.length < 6) {
+      setPasswordMessage({ type: 'error', text: 'New password must be at least 6 characters long' });
+      return;
+    }
+
+    setChangingPassword(true);
+    setPasswordMessage({ type: '', text: '' });
+
+    try {
+      const response = await axiosInstance.put(`/users/change-password`, {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
+      });
+
+      if (response.data) {
+        setPasswordMessage({ type: 'success', text: 'Password changed successfully!' });
+        setPasswordData({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: ''
+        });
+        setTimeout(() => {
+          setShowPasswordModal(false);
+          setPasswordMessage({ type: '', text: '' });
+        }, 2000);
+      }
+    } catch (error) {
+      console.error('Error changing password:', error);
+      setPasswordMessage({ 
+        type: 'error', 
+        text: 'Failed to change password: ' + (error.response?.data?.message || error.message || 'Unknown error') 
+      });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
 
   // ----- Availability State -----
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -128,6 +228,10 @@ const Settings = () => {
         if (response.message && response.availability) {
           const data = response.availability;
           
+          console.log('Raw availability data from API:', data);
+          console.log('Slot duration from API:', data.slotDuration);
+          console.log('Break duration from API:', data.breakDuration);
+          
           // Update timezone
           setTimezone(data.timezone || "Asia/Kolkata");
           
@@ -137,18 +241,28 @@ const Settings = () => {
           
           // Update session duration from API (convert slotDuration to sessionDuration format)
           const sessionDurationValue = data.slotDuration || 30;
+          console.log('Setting session duration from API:', sessionDurationValue, 'minutes');
           setSessionDuration(`${sessionDurationValue} minutes`);
           
           // Update availability for each day
           const updatedAvailability = days.map(day => {
             const dayData = data.availability && data.availability[day];
+            console.log(`Processing ${day}:`, dayData);
+            
             if (dayData && dayData.start && dayData.end) {
+              // Convert time format if needed
+              const startTime = formatTimeForAPI(dayData.start);
+              const endTime = formatTimeForAPI(dayData.end);
+              
+              console.log(`${day} - Start: ${dayData.start} -> ${startTime}, End: ${dayData.end} -> ${endTime}`);
+              
               return {
                 enabled: true,
-                from: dayData.start,
-                to: dayData.end,
+                from: startTime,
+                to: endTime,
               };
             } else {
+              console.log(`${day} - No data found, using defaults`);
               return {
                 enabled: false,
                 from: "9:00 AM",
@@ -191,14 +305,14 @@ const Settings = () => {
         const savedTogglePreferences = localStorage.getItem(`togglePreferences_${userId}`);
         if (savedTogglePreferences) {
           const preferences = JSON.parse(savedTogglePreferences);
+          console.log('Loaded toggle preferences from localStorage:', preferences);
           setAutoJoin(preferences.autoJoin || false);
           setNotesPopup(preferences.notesPopup || false);
           setManualApproval(preferences.manualApproval || false);
           setEmailReminders(preferences.emailReminders !== undefined ? preferences.emailReminders : true);
           setPostSessionEmails(preferences.postSessionEmails !== undefined ? preferences.postSessionEmails : true);
-          console.log('Loaded toggle preferences from localStorage:', preferences);
         } else {
-          console.log('No toggle preferences found, using defaults');
+          console.log('No toggle preferences found in localStorage, using defaults');
           // Keep default values if no data found
         }
       } catch (error) {
@@ -260,6 +374,111 @@ const Settings = () => {
     try {
       setSavingAvailability(true);
       setSaveMessage({ type: '', text: '' });
+
+      console.log('Starting to save all settings...');
+      console.log('Selected image:', selectedImage ? selectedImage.name : 'No image selected');
+
+      // First, update profile information (including image)
+      if (userId) {
+        try {
+          const formData = new FormData();
+          formData.append('name', name);
+          formData.append('email', email);
+          formData.append('timezone', timezone);
+          
+          if (selectedImage) {
+            formData.append('profileImage', selectedImage);
+            console.log('Adding image to form data:', selectedImage.name);
+          }
+
+          console.log('Updating profile with data:', {
+            name,
+            email,
+            timezone,
+            hasImage: !!selectedImage,
+            imageFile: selectedImage ? selectedImage.name : 'No image'
+          });
+
+          const profileResponse = await axiosInstance.put(`/users/${userId}`, formData, {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          });
+
+          console.log('Profile update response:', profileResponse);
+
+          if (profileResponse.data) {
+            // Update localStorage with new user data
+            const userString = localStorage.getItem("user");
+            if (userString) {
+              const user = JSON.parse(userString);
+              const updatedUser = {
+                ...user,
+                name: name,
+                email: email,
+                timezone: timezone,
+                profileImage: profileResponse.data.user?.profileImage || profileResponse.data.profileImage || user.profileImage
+              };
+              localStorage.setItem("user", JSON.stringify(updatedUser));
+            }
+
+            // Update profile image if new one was uploaded
+            let newImageUrl = null;
+            if (profileResponse.data.user && profileResponse.data.user.profileImage) {
+              newImageUrl = profileResponse.data.user.profileImage;
+            } else if (profileResponse.data.profileImage) {
+              newImageUrl = profileResponse.data.profileImage;
+            }
+
+            if (newImageUrl) {
+              // Set the profile image directly (don't remove base URL here)
+              setProfileImage(newImageUrl);
+              console.log('Updated profile image URL:', newImageUrl);
+              console.log('Full image URL will be:', `https://adhd.algofolks.com${newImageUrl}`);
+              
+              // Increment the image update counter to force re-render
+              setImageUpdateCounter(prev => prev + 1);
+              
+              // Also update localStorage with the image URL
+              const userString = localStorage.getItem("user");
+              if (userString) {
+                const user = JSON.parse(userString);
+                user.profileImage = newImageUrl;
+                localStorage.setItem("user", JSON.stringify(user));
+                console.log('Updated localStorage with new image URL:', newImageUrl);
+              }
+              
+              // Clear image preview to force refresh
+              setImagePreview("");
+              
+              // Force immediate refresh with new image URL
+              setTimeout(() => {
+                console.log('Forcing image refresh with new URL:', newImageUrl);
+                setProfileImage(""); // Clear temporarily
+                setTimeout(() => {
+                  setProfileImage(newImageUrl); // Set again
+                  setImageUpdateCounter(prev => prev + 1);
+                }, 100);
+              }, 200);
+            } else {
+              console.log('No new image URL found in response:', profileResponse.data);
+            }
+
+            // Clear selected image and preview
+            setSelectedImage(null);
+            setImagePreview("");
+            
+            console.log('Profile update successful');
+          }
+        } catch (error) {
+          console.error('Error updating profile:', error);
+          setSaveMessage({ 
+            type: 'error', 
+            text: 'Failed to update profile: ' + (error.response?.data?.message || error.message || 'Unknown error') 
+          });
+          return;
+        }
+      }
 
       // Build the availability object
       const availabilityData = {};
@@ -330,6 +549,11 @@ const Settings = () => {
   const [postSessionEmails, setPostSessionEmails] = useState(true);
   const [bufferTime, setBufferTime] = useState("10 minutes");
 
+  // Add logging for session duration changes
+  useEffect(() => {
+    console.log('Session duration changed to:', sessionDuration);
+  }, [sessionDuration]);
+
   // ... your existing state for availability, toggles, etc.
 
   return (
@@ -345,18 +569,29 @@ const Settings = () => {
           {/* Profile Image */}
           <div className="flex flex-col items-center sm:w-28 flex-shrink-0">
             <img
-              src={profileImage || "https://cdn-icons-png.flaticon.com/512/149/149071.png"}
+              src={imagePreview || (profileImage ? `https://adhd.algofolks.com${profileImage}?t=${Date.now()}&v=${imageUpdateCounter}` : "https://cdn-icons-png.flaticon.com/512/149/149071.png")}
               alt="Profile"
               className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
+              key={`${profileImage || 'default'}-${imageUpdateCounter}-${Date.now()}`}
+              onError={(e) => {
+                // Fallback to default avatar if image fails to load
+                e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+              }}
             />
             <label className="cursor-pointer mt-1 ml-16">
-              <input type="file" className="hidden" />
+              <input type="file" className="hidden" onChange={handleImageChange} accept="image/*" />
               <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                 </svg>
               </div>
             </label>
+            {selectedImage && (
+              <p className="text-xs text-blue-600 mt-1">Image selected</p>
+            )}
+            
+      
+            
           </div>
 
           {/* Form Fields */}
@@ -377,9 +612,11 @@ const Settings = () => {
               <label className="block text-sm text-gray-600 font-medium mb-1">Email Address</label>
               <input
                 type="email"
-                value={email || "Not Available"} 
-                readOnly
-                className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm"
+                value={email || ""} 
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Enter your email address"
+                required
               />
             </div>
 
@@ -406,9 +643,12 @@ const Settings = () => {
                 </div>
               </div>
 
-              {/* Password Button */}
+              {/* Password Change Button */}
               <div className="flex-shrink-0">
-                <button className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm whitespace-nowrap">
+                <button 
+                  onClick={() => setShowPasswordModal(true)}
+                  className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm whitespace-nowrap"
+                >
                   Change Password
                 </button>
               </div>
@@ -417,17 +657,13 @@ const Settings = () => {
         </div>
       </div>
 
-
-
-
-
       {/* Availability Settings */}
       <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
         <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-   
           Availability Settings
-        
         </h2>
+
+     
 
         {loadingAvailability ? (
           <div className="space-y-6">
@@ -499,7 +735,6 @@ const Settings = () => {
             {/* Divider */}
             <hr className="my-6" />
 
-   
             {/* Session Buffer Time */}
             <div className="space-y-2">
               <div className="flex items-center gap-2">
@@ -532,7 +767,6 @@ const Settings = () => {
           </>
         )}
       </div>
-
 
       {/* Zoom + Session + Notification */}
       <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
@@ -583,11 +817,6 @@ const Settings = () => {
       <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
         {/* Header */}
         <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-        {/* <img
-          src="/images/SVG (14).svg"
-          alt="Session Icon"
-          className="w-5 h-5 object-contain"
-        /> */}
           Session Preferences
         </h2>
 
@@ -727,15 +956,116 @@ const Settings = () => {
                   : 'bg-blue-600 text-white hover:bg-blue-700'
               }`}
             >
-              Save Changes
+              Save All Changes
             </button>
           )}
         </div>
       </div>
 
-      </div>
+      {/* Password Change Modal */}
+      {showPasswordModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Change Password</h3>
+              <button
+                onClick={() => {
+                  setShowPasswordModal(false);
+                  setPasswordData({
+                    currentPassword: '',
+                    newPassword: '',
+                    confirmPassword: ''
+                  });
+                  setPasswordMessage({ type: '', text: '' });
+                }}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
 
-      );
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Current Password
+                </label>
+                <input
+                  type="password"
+                  value={passwordData.currentPassword}
+                  onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter current password"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  New Password
+                </label>
+                <input
+                  type="password"
+                  value={passwordData.newPassword}
+                  onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter new password"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Confirm New Password
+                </label>
+                <input
+                  type="password"
+                  value={passwordData.confirmPassword}
+                  onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Confirm new password"
+                />
+              </div>
+
+              {passwordMessage.text && (
+                <div className={`p-3 rounded-md text-sm ${
+                  passwordMessage.type === 'success' 
+                    ? 'bg-green-50 text-green-700 border border-green-200' 
+                    : 'bg-red-50 text-red-700 border border-red-200'
+                }`}>
+                  {passwordMessage.text}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3 pt-4">
+                <button
+                  onClick={() => {
+                    setShowPasswordModal(false);
+                    setPasswordData({
+                      currentPassword: '',
+                      newPassword: '',
+                      confirmPassword: ''
+                    });
+                    setPasswordMessage({ type: '', text: '' });
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handlePasswordChange}
+                  disabled={changingPassword}
+                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {changingPassword ? 'Changing...' : 'Change Password'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
 };
 
 export default Settings;
