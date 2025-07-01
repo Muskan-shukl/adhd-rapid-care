@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { assessmentAPI, paymentAPI } from '../../services/api';
+import { assessmentAPI, paymentAPI, sessionAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
-
+import {  ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import {
   CalendarIcon,
   ClockIcon,
@@ -157,7 +157,7 @@ const AssessmentStatus = ({ assessmentData }) => {
     if (assessmentData && assessmentData._id) {
       navigate(`/assessment-results/${assessmentData._id}`);
     } else {
-      navigate('/assessment-results');
+      navigate('/assessment');
     }
   };
 
@@ -229,9 +229,20 @@ const SubscriptionStatus = () => (
 );
 
 const LatestPayment = ({ payment }) => {
-  if (!payment) return <div className="bg-white p-6 rounded-2xl shadow-sm ">No payment found.</div>;
+  if (!payment) {
+    return (
+      <div className="bg-gray-50 mt-5 p-6 rounded-2xl shadow-sm border border-dashed border-gray-300 text-center">
+        <ExclamationCircleIcon className="w-10 h-10 text-gray-400 mx-auto mb-2" />
+        <h3 className="text-md font-semibold text-gray-700">No payments yet</h3>
+        <p className="text-sm text-gray-500 mt-1">
+          Your latest payment will appear here once it's completed.
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm ">
+    <div className="bg-white p-6 mt-5 rounded-2xl shadow-sm">
       <h2 className="text-lg font-semibold text-gray-800 mb-4">Latest Payment</h2>
       <div className="flex items-start">
         <div className="bg-gray-100 p-2 rounded-lg mr-4">
@@ -241,10 +252,15 @@ const LatestPayment = ({ payment }) => {
           <div className="flex justify-between items-center">
             <p className="font-medium text-gray-800">Assessment Payment</p>
             <p className="font-bold text-gray-900">
-              {(payment.amountCents / 100).toLocaleString(undefined, { style: 'currency', currency: payment.currency ? payment.currency.toUpperCase() : 'AUD' })}
+              {(payment.amountCents / 100).toLocaleString(undefined, {
+                style: 'currency',
+                currency: payment.currency ? payment.currency.toUpperCase() : 'AUD'
+              })}
             </p>
           </div>
-          <p className="text-sm text-gray-500">{new Date(payment.createdAt).toLocaleDateString()}</p>
+          <p className="text-sm text-gray-500">
+            {new Date(payment.createdAt).toLocaleDateString()}
+          </p>
         </div>
       </div>
       <div className="border-t border-gray-200 mt-4 pt-4 flex justify-between items-center text-sm">
@@ -254,6 +270,7 @@ const LatestPayment = ({ payment }) => {
     </div>
   );
 };
+
 
 const RecentNotifications = () => (
   <div className="bg-white p-6 rounded-2xl shadow-sm ">
@@ -325,39 +342,50 @@ const PatientDashboard = () => {
         // Get current user
         const currentUser = tokenManager.getUser();
         const userId = currentUser?._id || currentUser?.id;
-        // 1. Paid Assessment (dummy: true if any assessment exists)
+        const userName = currentUser?.name;
+
+        // 1. Paid Assessment
         let paidAssessment = false;
-        let submittedAssessment = false;
-        let bookedConsultation = false;
-        let finalDiagnosis = false;
-        // Fetch assessment
-        let assessmentRes = null;
-        try {
-          assessmentRes = await assessmentAPI.getAssessmentByPatientId(userId);
-        } catch (e) {}
-        if (assessmentRes && (assessmentRes.assessment || (assessmentRes.data && assessmentRes.data.assessments && assessmentRes.data.assessments.length > 0))) {
-          paidAssessment = true;
-          // 2. Submitted Assessment
-          let assessment = assessmentRes.assessment || (assessmentRes.data && assessmentRes.data.assessments && assessmentRes.data.assessments[0]);
-          setAssessmentData(assessment);
-          if (assessment && assessment.status === 'submitted') {
-            submittedAssessment = true;
-          }
-        }
-        // 3. Booked Consultation (dummy: true if submittedAssessment is true)
-        if (submittedAssessment) {
-          bookedConsultation = true; // Replace with real API check for session/consultation
-        }
-        // 4. Final Diagnosis (dummy: false, replace with real API check)
-        // TODO: Replace with real API for diagnosis status
-        setStatus({ paidAssessment, submittedAssessment, bookedConsultation, finalDiagnosis });
-        // Fetch latest payment
         try {
           const payment = await paymentAPI.getLatestPaymentForPatient(userId);
+          if (payment && payment.status === 'completed') {
+            paidAssessment = true;
+          }
           setLatestPayment(payment);
         } catch (e) {
           setLatestPayment(null);
         }
+
+        // 2. Submitted Assessment
+        let submittedAssessment = false;
+        let assessment = null;
+        try {
+          const assessmentRes = await assessmentAPI.getAssessmentByPatientId(userId);
+          assessment = assessmentRes.assessment || (assessmentRes.data && assessmentRes.data.assessments && assessmentRes.data.assessments[0]);
+          // Fallback: if assessment exists but _id is missing, try to get it from id or other field
+          if (assessment && !assessment._id && assessment.id) {
+            assessment._id = assessment.id;
+          }
+          console.log('assessmentData:', assessment);
+          setAssessmentData(assessment);
+          if (assessment && assessment.status === 'submitted') {
+            submittedAssessment = true;
+          }
+        } catch (e) {}
+
+        // 3. Booked Consultation
+        let bookedConsultation = false;
+        try {
+          const sessions = await sessionAPI.getSessionsForPatient(userId, userName);
+          if (sessions && sessions.length > 0) {
+            bookedConsultation = true;
+          }
+        } catch (e) {}
+
+        // 4. Final Diagnosis (placeholder)
+        let finalDiagnosis = false; // Update if you have diagnosis logic
+
+        setStatus({ paidAssessment, submittedAssessment, bookedConsultation, finalDiagnosis });
       } catch (e) {
         setStatus({ paidAssessment: false, submittedAssessment: false, bookedConsultation: false, finalDiagnosis: false });
         setLatestPayment(null);
@@ -382,10 +410,10 @@ const PatientDashboard = () => {
           <AssessmentStatus assessmentData={assessmentData} />
          
           <NextAppointment />
-          <NextStep />
+          {/* <NextStep /> */}
         </div>
         <div className="space-y-8">
-          <SubscriptionStatus />
+          {/* <SubscriptionStatus /> */}
           <LatestPayment payment={latestPayment} />
           <RecentNotifications />
         </div>

@@ -658,10 +658,15 @@ const Assessment = () => {
             </svg>
           </button>
         ) : (
+          (isDoctorMode || currentStep === steps.length) && (
             <button
               onClick={isDoctorMode ? markAsReviewed : submitAssessment}
-              disabled={isDoctorMode ? false : (!isCurrentStepValid || loading)}
-              className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 flex items-center"
+              disabled={isDoctorMode ? false : (!isCurrentStepValid() || loading)}
+              className={`px-8 py-3 rounded-lg flex items-center transition-all ${
+                isCurrentStepValid() && !loading
+                  ? 'bg-blue-600 text-white hover:bg-blue-700'
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              }`}
             >
               {loading ? (
                 <>
@@ -675,6 +680,7 @@ const Assessment = () => {
                 isDoctorMode ? 'Mark as Reviewed' : 'Submit Assessment'
               )}
             </button>
+          )
         )}
       </div>
 

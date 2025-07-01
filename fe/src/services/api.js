@@ -398,6 +398,24 @@ export const sessionAPI = {
     const res = await axiosInstance.get(`/admin/sessions/${sessionId}`);
     return res.data;
   },
+
+  // Get sessions for a specific patient by userId
+  getSessionsForPatient: async (userId, patientName) => {
+    // patientName is required for filtering, so fetch user profile if not provided
+    let name = patientName;
+    if (!name) {
+      // Try to get user profile from backend or tokenManager
+      const user = tokenManager.getUser();
+      name = user?.name;
+    }
+    const queryParams = new URLSearchParams();
+    if (name) queryParams.append('patientName', name);
+    // Optionally, you can add more filters if needed
+    const url = `/sessions?${queryParams.toString()}`;
+    const res = await axiosInstance.get(url);
+    // Return the sessions array
+    return res.data?.data?.sessions || [];
+  },
 };
 
 // ============================================================================

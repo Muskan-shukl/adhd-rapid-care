@@ -16,7 +16,8 @@ const PatientRoutes = () => {
         <Route path="/" element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<PatientDashboard />} />
         <Route path="assessment" element={<Assessment />} />
-        <Route path="assessment-results" element={<AssessmentResults />} />
+        {/* <Route path="assessment-results" element={<AssessmentResults />} /> */}
+        <Route path="assessment-results/:assessmentId" element={<AssessmentResults />} />
 
         {/* Catch-all route for unimplemented patient pages */}
         <Route
