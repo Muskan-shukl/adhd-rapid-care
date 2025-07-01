@@ -12,22 +12,35 @@ exports.getPatientNotifications = async (req, res) => {
     if (!patientProfile) {
       return res.status(404).json({ error: 'Patient profile not found' });
     }
-    const patientId = patientProfile._id;
+    const patientProfileId = patientProfile._id;
     const notifications = [];
 
-    // 1. Upcoming appointment
-    const session = await Session.findOne({ patientId, date: { $gte: new Date() } }).sort({ date: 1 });
+    // Today's date in YYYY-MM-DD format
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+
+    // 1. Upcoming appointment (support string and Date types for date)
+    const session = await Session.findOne({
+      patientId: userId,
+      $or: [
+        { date: { $gte: todayStr } }, // for string dates
+        { date: { $gte: today } }     // for Date objects
+      ]
+    }).sort({ date: 1 });
     if (session) {
       notifications.push({
         type: 'appointment',
         title: 'Upcoming Appointment',
-        message: `Your consultation is on ${session.date.toLocaleString()}`,
-        timestamp: session.date,
+        message: `Your consultation is on ${session.date} at ${session.startTime}`,
+        timestamp: session.createdAt,
       });
     }
 
-    // 2. Assessment status
-    const assessment = await Assessment.findOne({ patient: patientId }).sort({ createdAt: -1 });
+    // 2. Assessment status (use patientProfileId)
+    const assessment = await Assessment.findOne({ patient: patientProfileId }).sort({ createdAt: -1 });
     if (assessment && assessment.status === 'submitted') {
       notifications.push({
         type: 'assessment',
@@ -37,8 +50,8 @@ exports.getPatientNotifications = async (req, res) => {
       });
     }
 
-    // 3. Payment status
-    const payment = await Payment.findOne({ patient: patientId, status: 'completed' }).sort({ createdAt: -1 });
+    // 3. Payment status (use patientProfileId)
+    const payment = await Payment.findOne({ patient: patientProfileId, status: 'completed' }).sort({ createdAt: -1 });
     if (payment) {
       notifications.push({
         type: 'payment',
