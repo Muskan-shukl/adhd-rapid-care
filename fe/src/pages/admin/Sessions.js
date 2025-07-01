@@ -670,8 +670,8 @@ const Session = () => {
   <option value="">Session</option>
   <option value="initial_consultation">Initial Consultation</option>
   <option value="follow_up">Follow-Up</option>
-  <option value="medication_review">Medication Review</option>
-  <option value="assessment">Assessment</option>
+  {/* <option value="medication_review">Medication Review</option>
+  <option value="assessment">Assessment</option> */}
   <option value="consultation">Consultation</option>
 </select>
           <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
@@ -700,7 +700,7 @@ const Session = () => {
             disabled={loadingDoctors}
           >
             <option value="">
-              {loadingDoctors ? "Loading providers..." : "Select Provider"}
+              {loadingDoctors ? "Loading providers..." : "Select Doctor"}
             </option>
             {doctors.map((doctor) => (
               <option key={doctor._id} value={doctor._id}>
@@ -736,7 +736,7 @@ const Session = () => {
             <div className="w-full">
               <div className="hidden md:grid grid-cols-6 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
                 <div>Patient Name</div>
-                <div>Provider</div>
+                <div>Doctors</div>
                 <div>Type</div>
                 <div>Date & Time</div>
                 <div>Status</div>

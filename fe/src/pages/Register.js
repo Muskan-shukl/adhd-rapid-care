@@ -310,7 +310,7 @@ const Register = () => {
               </div>
 
               {/* Google Sign Up */}
-              <div>
+              {/* <div>
                 <GoogleLoginButton
                   onSuccess={handleGoogleSuccess}
                   onError={handleGoogleError}
@@ -320,7 +320,7 @@ const Register = () => {
                   size="large"
                   className="w-full"
                 />
-              </div>
+              </div> */}
 
               {/* Login Link */}
               <div className="text-center">

@@ -42,24 +42,24 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
         </svg>
       ),
     },
-    {
-      label: 'Audit Logs',
-      path: '/admin/audit-logs',
-      icon: (
-        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-        </svg>
-      ),
-    },
-    {
-      label: 'Reports',
-      path: '/admin/reports',
-      icon: (
-        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z" />
-        </svg>
-      ),
-    },
+    // {
+    //   label: 'Audit Logs',
+    //   path: '/admin/audit-logs',
+    //   icon: (
+    //     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+    //       <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+    //     </svg>
+    //   ),
+    // },
+    // {
+    //   label: 'Reports',
+    //   path: '/admin/reports',
+    //   icon: (
+    //     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+    //       <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z" />
+    //     </svg>
+    //   ),
+    // },
     {
       label: 'Settings',
       path: '/admin/settings',

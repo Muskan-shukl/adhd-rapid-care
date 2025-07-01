@@ -76,7 +76,7 @@ const Settings = () => {
 
 <div className="space-y-6">
       {/* Pricing Settings */}
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    {/* <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
   <h3 className="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
     <img src="/images/SVG (1).svg" alt="Dollar Icon" className="w-5 h-5" />
     Pricing Settings
@@ -100,7 +100,7 @@ const Settings = () => {
       </div>
     ))}
   </div>
-</div>
+</div> */}
 
 
       {/* Stripe Integration */}
@@ -136,7 +136,7 @@ const Settings = () => {
   </div>
 </div>
 
-<div className="bg-white border border-gray-200 rounded-xl pt-6 px-6 pb-6 shadow-sm">
+{/* <div className="bg-white border border-gray-200 rounded-xl pt-6 px-6 pb-6 shadow-sm">
   <h3 className="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
     <img src="/images/SVG (2).svg" alt="Calendar Icon" className="w-5 h-5" />
     Calendar & Session Defaults
@@ -144,16 +144,16 @@ const Settings = () => {
 
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
     {/* Doctor Hours From */}
-    <div>
+    {/* <div>
       <label className="text-xs text-gray-500 block">Doctor Hours (From)</label>
       <input
         type="time"
         defaultValue="08:00"
         className="w-full mt-1 px-3 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-      />
+      /> */}
 
       {/* Psychiatrist Session Length */}
-      <div className="mt-4">
+      {/* <div className="mt-4">
         <label className="text-xs text-gray-500 block">Psychiatrist Session Length</label>
         <div className="relative">
           <select
@@ -172,20 +172,20 @@ const Settings = () => {
           </div>
         </div>
       </div>
-    </div>
+    </div> */}
 
     {/* Doctor Hours To */}
-    <div>
+    {/* <div>
       <label className="text-xs text-gray-500 block">Doctor Hours (To)</label>
       <input
         type="time"
         defaultValue="14:00"
         className="w-full mt-1 px-3 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
       />
-    </div>
+    </div> */}
 
     {/* Buffer Time + Nurse Session */}
-    <div>
+    {/* <div>
       <label className="text-xs text-gray-500 block">Session Buffer Time (minutes)</label>
       <input
         type="number"
@@ -212,8 +212,8 @@ const Settings = () => {
         </div>
       </div>
     </div>
-  </div>
-</div>
+  </div> */}
+{/* </div> */} 
 
 
       {/* Notification Settings */}
@@ -280,29 +280,29 @@ const Settings = () => {
 
 
       {/* System Controls */}
-   <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+   {/* <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
   <h3 className="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
     <img src="/images/SVG.svg" alt="System Icon" className="w-5 h-5" />
     System Controls
   </h3>
 
   {/* Maintenance Toggle */}
-  <div className="flex items-center justify-between mb-4">
+  {/* <div className="flex items-center justify-between mb-4">
     <div className="max-w-[80%]">
       <p className="font-medium text-gray-800">Enable Maintenance Mode</p>
       <p className="text-sm text-gray-500">Temporarily disable platform access</p>
     </div>
     <ToggleSwitch />
-  </div>
+  </div> */}
 
   {/* System Version */}
-  <p className="text-xs text-gray-400 mb-4">Current Version: v1.0.3 (June 2025)</p>
+  {/* <p className="text-xs text-gray-400 mb-4">Current Version: v1.0.3 (June 2025)</p> */}
 
   {/* Reset Button */}
-  <button className="text-blue-600 border border-blue-500 px-4 py-2 text-sm rounded-md hover:bg-blue-50 transition w-fit">
+  {/* <button className="text-blue-600 border border-blue-500 px-4 py-2 text-sm rounded-md hover:bg-blue-50 transition w-fit">
     Reset to Defaults
-  </button>
-</div>
+  </button> */}
+{/* </div>  */}
     </div>  {/* Add other settings blocks here similarly */}
 
       {/* Footer Buttons */}

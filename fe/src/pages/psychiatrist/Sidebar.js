@@ -51,15 +51,15 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
         </svg>
       ),
     },
-    {
-      label: 'Prescriptions',
-      path: '/psy/prescriptions',
-      icon: (
-        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M6 2v2H3v2h3v2h2V6h3V4H8V2H6zm10 6h2v14H6V8h2v12h8V8zm0-6H8v2h8V2z" />
-        </svg>
-      ),
-    },
+    // {
+    //   label: 'Prescriptions',
+    //   path: '/psy/prescriptions',
+    //   icon: (
+    //     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+    //       <path d="M6 2v2H3v2h3v2h2V6h3V4H8V2H6zm10 6h2v14H6V8h2v12h8V8zm0-6H8v2h8V2z" />
+    //     </svg>
+    //   ),
+    // },
 
     {
       label: 'Settings',

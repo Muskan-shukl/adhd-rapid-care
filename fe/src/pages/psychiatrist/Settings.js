@@ -116,6 +116,33 @@ const Settings = () => {
     fetchUserInfo();
   }, []);
 
+  // Helper function to get correct image URL
+  const getProfileImageUrl = (imagePath) => {
+    console.log('getProfileImageUrl called with:', imagePath);
+    if (!imagePath) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+    
+    // If it's already a full URL, return as is
+    if (imagePath.startsWith('https')) {
+      console.log('Returning full URL as is:', imagePath);
+      return imagePath;
+    }
+    
+    // Use the same domain as the API but without /api
+    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    
+    // If it's a relative path, add the base URL
+    if (imagePath.startsWith('/')) {
+      const fullUrl = `${baseUrl}${imagePath}`;
+      console.log('Constructed full URL from relative path:', fullUrl);
+      return fullUrl;
+    }
+    
+    // If it doesn't start with /, add it
+    const fullUrl = `${baseUrl}/${imagePath}`;
+    console.log('Constructed full URL from path without slash:', fullUrl);
+    return fullUrl;
+  };
+
   // Handle image selection
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -124,29 +151,9 @@ const Settings = () => {
       const reader = new FileReader();
       reader.onload = (e) => {
         setImagePreview(e.target.result);
-        // Increment counter to force re-render with preview
-        setImageUpdateCounter(prev => prev + 1);
       };
       reader.readAsDataURL(file);
     }
-  };
-
-  // Force refresh image function
-  const forceRefreshImage = () => {
-    // Clear the image temporarily to force a reload
-    setProfileImage("");
-    setTimeout(() => {
-      // Get the latest image URL from localStorage
-      const userString = localStorage.getItem("user");
-      if (userString) {
-        const user = JSON.parse(userString);
-        if (user.profileImage) {
-          setProfileImage(user.profileImage);
-          // Increment the counter to force re-render
-          setImageUpdateCounter(prev => prev + 1);
-        }
-      }
-    }, 100);
   };
 
   // Handle password change
@@ -345,12 +352,11 @@ const Settings = () => {
 
   // Helper function to format time to HH:MM AM/PM format
   const formatTimeForAPI = (timeString) => {
-    // If already in correct format (e.g., "07:00 AM"), return as is
+
     if (timeString.match(/^\d{1,2}:\d{2}\s(AM|PM)$/)) {
       return timeString;
     }
     
-    // Convert from 24-hour format if needed (e.g., "07:00" -> "07:00 AM")
     if (timeString.match(/^\d{2}:\d{2}$/)) {
       const [hours, minutes] = timeString.split(':');
       const hour = parseInt(hours);
@@ -359,7 +365,7 @@ const Settings = () => {
       return `${displayHour.toString().padStart(2, '0')}:${minutes} ${ampm}`;
     }
     
-    // Convert from 12-hour format without leading zeros (e.g., "7:00 AM" -> "07:00 AM")
+  
     if (timeString.match(/^\d{1,2}:\d{2}\s(AM|PM)$/)) {
       const [time, ampm] = timeString.split(' ');
       const [hours, minutes] = time.split(':');
@@ -369,7 +375,7 @@ const Settings = () => {
     return timeString;
   };
 
-  // Save all settings using proper API service
+
   const saveAllSettings = async () => {
     try {
       setSavingAvailability(true);
@@ -378,7 +384,7 @@ const Settings = () => {
       console.log('Starting to save all settings...');
       console.log('Selected image:', selectedImage ? selectedImage.name : 'No image selected');
 
-      // First, update profile information (including image)
+
       if (userId) {
         try {
           const formData = new FormData();
@@ -408,7 +414,7 @@ const Settings = () => {
           console.log('Profile update response:', profileResponse);
 
           if (profileResponse.data) {
-            // Update localStorage with new user data
+           
             const userString = localStorage.getItem("user");
             if (userString) {
               const user = JSON.parse(userString);
@@ -422,7 +428,6 @@ const Settings = () => {
               localStorage.setItem("user", JSON.stringify(updatedUser));
             }
 
-            // Update profile image if new one was uploaded
             let newImageUrl = null;
             if (profileResponse.data.user && profileResponse.data.user.profileImage) {
               newImageUrl = profileResponse.data.user.profileImage;
@@ -431,40 +436,24 @@ const Settings = () => {
             }
 
             if (newImageUrl) {
-              // Set the profile image directly (don't remove base URL here)
               setProfileImage(newImageUrl);
-              console.log('Updated profile image URL:', newImageUrl);
-              console.log('Full image URL will be:', `https://adhd.algofolks.com${newImageUrl}`);
               
-              // Increment the image update counter to force re-render
-              setImageUpdateCounter(prev => prev + 1);
-              
-              // Also update localStorage with the image URL
+              // Update localStorage
               const userString = localStorage.getItem("user");
               if (userString) {
                 const user = JSON.parse(userString);
                 user.profileImage = newImageUrl;
                 localStorage.setItem("user", JSON.stringify(user));
-                console.log('Updated localStorage with new image URL:', newImageUrl);
               }
               
-              // Clear image preview to force refresh
+              // Clear image preview and selected image
               setImagePreview("");
+              setSelectedImage(null);
               
-              // Force immediate refresh with new image URL
-              setTimeout(() => {
-                console.log('Forcing image refresh with new URL:', newImageUrl);
-                setProfileImage(""); // Clear temporarily
-                setTimeout(() => {
-                  setProfileImage(newImageUrl); // Set again
-                  setImageUpdateCounter(prev => prev + 1);
-                }, 100);
-              }, 200);
-            } else {
-              console.log('No new image URL found in response:', profileResponse.data);
+              // Force re-render by incrementing counter
+              setImageUpdateCounter(prev => prev + 1);
             }
 
-            // Clear selected image and preview
             setSelectedImage(null);
             setImagePreview("");
             
@@ -493,7 +482,6 @@ const Settings = () => {
         }
       });
 
-      // Prepare the availability payload with session duration and buffer time
       const availabilityPayload = {
         userId: userId,
         timezone: timezone,
@@ -502,7 +490,7 @@ const Settings = () => {
         availability: availabilityData
       };
 
-      // Prepare the toggle preferences payload for localStorage only
+
       const togglePreferencesPayload = {
         userId: userId,
         autoJoin: autoJoin,
@@ -549,12 +537,10 @@ const Settings = () => {
   const [postSessionEmails, setPostSessionEmails] = useState(true);
   const [bufferTime, setBufferTime] = useState("10 minutes");
 
-  // Add logging for session duration changes
+  
   useEffect(() => {
     console.log('Session duration changed to:', sessionDuration);
   }, [sessionDuration]);
-
-  // ... your existing state for availability, toggles, etc.
 
   return (
     <div className="space-y-10">
@@ -569,12 +555,11 @@ const Settings = () => {
           {/* Profile Image */}
           <div className="flex flex-col items-center sm:w-28 flex-shrink-0">
             <img
-              src={imagePreview || (profileImage ? `https://adhd.algofolks.com${profileImage}?t=${Date.now()}&v=${imageUpdateCounter}` : "https://cdn-icons-png.flaticon.com/512/149/149071.png")}
+              src={imagePreview || (profileImage ? `${getProfileImageUrl(profileImage)}?t=${Date.now()}&v=${imageUpdateCounter}` : "https://cdn-icons-png.flaticon.com/512/149/149071.png")}
               alt="Profile"
               className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
               key={`${profileImage || 'default'}-${imageUpdateCounter}-${Date.now()}`}
               onError={(e) => {
-                // Fallback to default avatar if image fails to load
                 e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
               }}
             />
@@ -589,8 +574,6 @@ const Settings = () => {
             {selectedImage && (
               <p className="text-xs text-blue-600 mt-1">Image selected</p>
             )}
-            
-      
             
           </div>
 

@@ -428,23 +428,23 @@ useEffect(() => {
             <h2 className="text-sm font-semibold text-gray-900 mb-4">Quick Actions</h2>
 
             <div className="grid grid-cols-2 gap-3">
-              <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
+              {/* <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
                 <div className="flex justify-center mb-1 text-blue-600">
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
                   </svg>
                 </div>
                 <span className="text-sm text-gray-800 font-medium">Add Clinical Note</span>
-              </button>
+              </button> */}
 
-              <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
+              {/* <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
                 <div className="flex justify-center mb-1 text-blue-600">
                   <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4.5C8.4 4.5 5.5 7.4 5.5 11S8.4 17.5 12 17.5 18.5 14.6 18.5 11 15.6 4.5 12 4.5zm0 11c-1.1 0-2-.9-2-2h4c0 1.1-.9 2-2 2zm0-9c2.2 0 4 1.8 4 4H8c0-2.2 1.8-4 4-4z" />
                   </svg>
                 </div>
                 <span className="text-sm text-gray-800 font-medium">View All Sessions</span>
-              </button>
+              </button> */}
 
               <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
                 <div className="flex justify-center mb-1 text-blue-600">
