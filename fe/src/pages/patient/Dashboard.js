@@ -310,6 +310,7 @@ const PatientDashboard = () => {
   const [latestPayment, setLatestPayment] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
+  const [patientProfileId, setPatientProfileId] = useState(null);
 
   useEffect(() => {
     async function fetchStatus() {
@@ -352,7 +353,7 @@ const PatientDashboard = () => {
         // 3. Booked Consultation
         let bookedConsultation = false;
         try {
-          const sessions = await sessionAPI.getSessionsForPatient(userId, userName);
+          const sessions = await patientAPI.getSessions(userId);
           if (sessions && sessions.length > 0) {
             bookedConsultation = true;
           }
@@ -368,7 +369,6 @@ const PatientDashboard = () => {
         } catch (e) {
           setNotifications([]);
         }
-
         setStatus({ paidAssessment, submittedAssessment, bookedConsultation, finalDiagnosis });
       } catch (e) {
         setStatus({ paidAssessment: false, submittedAssessment: false, bookedConsultation: false, finalDiagnosis: false });

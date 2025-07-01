@@ -548,3 +548,13 @@ exports.getAllSessionsDebug = async (req, res) => {
     }
 };
 
+exports.getSessionsByPatientId = async (req, res) => {
+  try {
+    const { patientId } = req.params;
+    const sessions = await Session.find({ patientId }).sort({ date: -1 });
+    res.json({ success: true, sessions });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Failed to fetch sessions', error: err.message });
+  }
+};
+

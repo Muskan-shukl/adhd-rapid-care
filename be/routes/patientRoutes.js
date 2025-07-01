@@ -9,6 +9,7 @@ const {
     getMyProfile
 } = require("../controllers/patientController");
 const { protect } = require("../middlewares/authMiddleware");
+const { getSessionsByPatientId } = require('../controllers/sessionController');
 
 // Protected patient profile routes (authentication required)
 router.post("/profile", protect, createPatientProfile); // Create/update patient profile
@@ -20,6 +21,6 @@ router.get("/my-profile", protect, getMyProfile);
 router.get("/:patientId/assigned-psychiatrist", protect, getPatientAssignedPsychiatrist); // Get patient's assigned psychiatrist
 router.put("/:patientId/assign-psychiatrist", protect, assignPsychiatrist); // Assign psychiatrist to patient (admin/nurse only)
 
-
+router.get('/:patientId/sessions', protect, getSessionsByPatientId);
 
 module.exports = router;
