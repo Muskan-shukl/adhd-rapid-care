@@ -164,10 +164,10 @@ const Login = () => {
               />
             </div>
 
-            <p className="text-center text-sm mt-4 text-gray-600">
+            {/* <p className="text-center text-sm mt-4 text-gray-600">
               Don't have an account?{' '}
               <Link to="/register" className="text-blue-600 hover:underline font-medium">Sign up</Link>
-            </p>
+            </p> */}
           </div>
         </form>
       </div>
