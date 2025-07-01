@@ -13,7 +13,7 @@ const PaymentSuccess = () => {
 
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
-    
+
     if (!sessionId) {
       setError('No session ID found in URL');
       setLoading(false);
@@ -23,22 +23,18 @@ const PaymentSuccess = () => {
     const processPaymentSuccess = async () => {
       try {
         console.log('🔄 Processing payment success for session:', sessionId);
-        
-        // Get user and payment data from backend
+
         const response = await authAPI.getPaymentSuccessData(sessionId);
-        
+
         console.log('✅ Payment success data received:', response);
-        
-        // Save tokens and user in localStorage (auto-login)
+
         tokenManager.setTokens(response.access_token);
         tokenManager.setUser(response.user);
-        
-        // Save user data
+
         setUserData(response.user);
         setPaymentData(response.payment);
-        
+
         console.log('✅ User auto-logged in successfully');
-        
       } catch (error) {
         console.error('❌ Payment success processing failed:', error);
         setError(error.response?.data?.error || 'Failed to process payment success');
@@ -107,19 +103,19 @@ const PaymentSuccess = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-6 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Success Header */}
-        <div className="text-center mb-8">
-          <div className="text-green-500 text-6xl mb-4">✅</div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Payment Successful!</h1>
+        <div className="text-center mb-6">
+          <div className="text-green-500 text-6xl mb-3">✅</div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-1">Payment Successful!</h1>
           <p className="text-gray-600">Welcome to ADHD Rapid Care, {userData?.name}!</p>
         </div>
 
         {/* Payment Details Card */}
-        <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Payment Details</h2>
-          <div className="space-y-3">
+        <div className="bg-white rounded-lg shadow-lg p-4 mb-5">
+          <h2 className="text-xl font-semibold text-gray-900 mb-3">Payment Details</h2>
+          <div className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-gray-600">Amount:</span>
               <span className="font-semibold">{formatAmount(paymentData?.amountCents, paymentData?.currency)}</span>
@@ -149,25 +145,25 @@ const PaymentSuccess = () => {
         </div>
 
         {/* Action Buttons */}
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Next Steps</h2>
-          <p className="text-gray-600 mb-6">
-            You're now logged in and ready to start your ADHD assessment journey. 
+        <div className="bg-white rounded-lg shadow-lg p-4">
+          <h2 className="text-xl font-semibold text-gray-900 mb-3">Next Steps</h2>
+          <p className="text-gray-600 text-sm mb-4">
+            You're now logged in and ready to start your ADHD assessment journey.
             Complete your assessment to get personalized treatment recommendations.
           </p>
-          
-          <div className="space-y-4">
+
+          <div className="flex flex-col md:flex-row gap-4">
             <button
               onClick={handleStartAssessment}
-              className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
+              className="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
             >
               <span className="mr-2">📋</span>
               Start Your Assessment
             </button>
-            
+
             <button
               onClick={handleGoToDashboard}
-              className="w-full bg-gray-200 text-gray-800 py-3 px-6 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+              className="flex-1 bg-gray-200 text-gray-800 py-3 px-4 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
             >
               Go to Dashboard
             </button>
@@ -175,17 +171,13 @@ const PaymentSuccess = () => {
         </div>
 
         {/* Welcome Message */}
-        <div className="mt-6 text-center text-gray-600">
-          <p className="text-sm">
-            Your account has been created with the email: <strong>{userData?.email}</strong>
-          </p>
-          <p className="text-sm mt-1">
-            Default password: <strong>adhd2025</strong> (you can change this later)
-          </p>
+        <div className="mt-4 text-center text-gray-600 text-sm">
+          <p>Your account has been created with the email: <strong>{userData?.email}</strong></p>
+          <p className="mt-1">Default password: <strong>adhd2025</strong> (you can change this later)</p>
         </div>
       </div>
     </div>
   );
 };
 
-export default PaymentSuccess; 
+export default PaymentSuccess;
