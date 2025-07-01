@@ -185,7 +185,7 @@ const BasicInfoForm = ({ data, isReadOnly }) => (
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">Gender</label>
-        <p className="text-gray-900">{data.sex || 'Not provided'}</p>
+        <p className="text-gray-900">{data.gender || 'Not provided'}</p>
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">Language</label>
