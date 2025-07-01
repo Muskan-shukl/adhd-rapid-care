@@ -449,7 +449,10 @@ useEffect(() => {
                 <span className="text-sm text-gray-800 font-medium">View All Sessions</span>
               </button> */}
 
-              <button className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all">
+              <button 
+                className="p-4 border border-gray-200 hover:border-gray-300 rounded-lg text-center transition-all"
+                onClick={() => navigate('/psy/patients')}
+              >
                 <div className="flex justify-center mb-1 text-blue-600">
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
