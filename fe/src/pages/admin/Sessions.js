@@ -561,6 +561,27 @@ const Session = () => {
     return typeMap[type] || type;
   };
 
+  // Helper function to get correct image URL (same as in Settings)
+  const getProfileImageUrl = (imagePath) => {
+    if (!imagePath) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+    
+    // If it's already a full URL, return as is
+    if (imagePath.startsWith('https')) {
+      return imagePath;
+    }
+    
+    // Use the same domain as the API but without /api
+    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    
+    // If it's a relative path, add the base URL
+    if (imagePath.startsWith('/')) {
+      return `${baseUrl}${imagePath}`;
+    }
+    
+    // If it doesn't start with /, add it
+    return `${baseUrl}/${imagePath}`;
+  };
+
   return (
     <div className="min-h-screen">
       <div className="mb-6 md:mb-8">
@@ -734,23 +755,22 @@ const Session = () => {
             <TableSkeleton />
           ) : (
             <div className="w-full">
-              <div className="hidden md:grid grid-cols-6 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
+              <div className="hidden md:grid grid-cols-5 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
                 <div>Patient Name</div>
                 <div>Doctors</div>
                 <div>Type</div>
                 <div>Date & Time</div>
                 <div>Status</div>
-                <div>Actions</div>
               </div>
 
               {sessions.map((item, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-1 md:grid-cols-6 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm hover:bg-blue-50 transition border-gray-200 hover:border-blue-300"
+                  className="grid grid-cols-1 md:grid-cols-5 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm hover:bg-blue-50 transition border-gray-200 hover:border-blue-300"
                 >
                   <div className="flex items-center space-x-2">
                     <img
-                      src={item.patient.profileImage}
+                      src={getProfileImageUrl(item.patient.profileImage)}
                       alt={item.patient.name}
                       className="w-8 h-8 rounded-full object-cover"
                     />
@@ -761,7 +781,7 @@ const Session = () => {
 
                   <div className="flex items-center space-x-2">
                     <img
-                      src={item.doctor.profileImage}
+                      src={getProfileImageUrl(item.doctor.profileImage)}
                       alt={item.doctor.name}
                       className="w-8 h-8 rounded-full object-cover"
                     />
@@ -813,57 +833,6 @@ const Session = () => {
                       {item.status === "in_progress" ? "In Progress" : 
                        item.status.charAt(0).toUpperCase() + item.status.slice(1)}
                     </span>
-                  </div>
-
-                  <div className="flex items-center pl-4 space-x-3">
-                    <button 
-                      className="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-md"
-                      onClick={() => handleJoinSession(item._id)}
-                    >
-                      Join
-                    </button>
-                    <div className="relative dropdown-container">
-                      <button 
-                        className="text-gray-400 hover:text-gray-600 text-xl"
-                        onClick={() => setOpenDropdown(openDropdown === item._id ? null : item._id)}
-                      >
-                        ⋮
-                      </button>
-                      {/* Dropdown menu for status updates */}
-                      {openDropdown === item._id && (
-                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 border border-gray-200">
-                          <div className="py-1">
-                            <button
-                              onClick={() => {
-                                handleStatusUpdate(item._id, 'completed');
-                                setOpenDropdown(null);
-                              }}
-                              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                            >
-                              Mark as Completed
-                            </button>
-                            <button
-                              onClick={() => {
-                                handleStatusUpdate(item._id, 'cancelled');
-                                setOpenDropdown(null);
-                              }}
-                              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                            >
-                              Mark as Cancelled
-                            </button>
-                            <button
-                              onClick={() => {
-                                handleStatusUpdate(item._id, 'in_progress');
-                                setOpenDropdown(null);
-                              }}
-                              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                            >
-                              Mark as In Progress
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
                   </div>
                 </div>
               ))}
@@ -1100,7 +1069,7 @@ const Session = () => {
                     <li key={idx} className="flex items-center gap-3 text-sm">
                       <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
                         <img
-                          src={session.patient?.profileImage}
+                          src={getProfileImageUrl(session.patient?.profileImage)}
                           alt={session.patient?.name || "Patient"}
                           className="w-full h-full object-cover"
                         />

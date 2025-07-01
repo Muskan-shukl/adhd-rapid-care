@@ -48,67 +48,6 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
 
-  // Handle form input changes
-  const handleInputChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  // Handle form submission
-  const handleSubmit = async (e, role) => {
-    e.preventDefault();
-    
-    // Validation
-    if (formData.password !== formData.confirmPassword) {
-      setMessage('Passwords do not match!');
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      setMessage('Password must be at least 6 characters long!');
-      return;
-    }
-
-    setLoading(true);
-    setMessage('');
-
-    try {
-      await authAPI.register(
-        formData.name,
-        formData.email,
-        formData.password,
-        role,
-        formData.timezone
-      );
-      
-      setMessage(`${role === 'psychiatrist' ? 'Doctor' : 'Nurse'} added successfully!`);
-      
-      // Reset form
-      setFormData({
-        name:'',
-        email: '',
-        password: '',
-        confirmPassword: '',
-        role: '',
-        timezone: 'Australia/Sydney'
-      });
-
-      // Close modal after 2 seconds
-      setTimeout(() => {
-        setShowDoctorModal(false);
-        setShowNurseModal(false);
-        setMessage('');
-      }, 2000);
-
-    } catch (error) {
-      setMessage(error.message || 'Registration failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // Main Chart data
   const chartData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
@@ -170,8 +109,6 @@ const AdminDashboard = () => {
       },
     ],
   };
-
- 
 
   // Chart options
   const chartOptions = {
@@ -334,7 +271,67 @@ const AdminDashboard = () => {
     },
   };
 
- 
+  // Handle form input changes
+  const handleInputChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  // Handle form submission
+  const handleSubmit = async (e, role) => {
+    e.preventDefault();
+    
+    // Validation
+    if (formData.password !== formData.confirmPassword) {
+      setMessage('Passwords do not match!');
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setMessage('Password must be at least 6 characters long!');
+      return;
+    }
+
+    setLoading(true);
+    setMessage('');
+
+    try {
+      await authAPI.register(
+        formData.name,
+        formData.email,
+        formData.password,
+        role,
+        formData.timezone
+      );
+      
+      setMessage(`${role === 'psychiatrist' ? 'Doctor' : 'Nurse'} added successfully!`);
+      
+      // Reset form
+      setFormData({
+        name:'',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        role: '',
+        timezone: 'Australia/Sydney'
+      });
+
+      // Close modal after 2 seconds
+      setTimeout(() => {
+        setShowDoctorModal(false);
+        setShowNurseModal(false);
+        setMessage('');
+      }, 2000);
+
+    } catch (error) {
+      setMessage(error.message || 'Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
       <>
     <div className={`${showDoctorModal || showNurseModal ? 'filter blur-sm' : ''} transition-all duration-300`}>
@@ -358,7 +355,7 @@ const AdminDashboard = () => {
                     cardBg: "bg-green-50",
                     iconPath:
                       "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
-                    value: "2,847",
+                    value: "2000",
                     label: "Total Patients",
                   },
                   {
@@ -367,7 +364,7 @@ const AdminDashboard = () => {
                     cardBg: "bg-blue-50",
                     iconPath:
                       "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z",
-                    value: "124",
+                    value: "24",
                     label: "Sessions Today",
                   },
                   {
@@ -376,7 +373,7 @@ const AdminDashboard = () => {
                     cardBg: "bg-purple-50",
                     iconPath:
                       "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
-                    value: "1,436",
+                    value: "156",
                     label: "Active Subscriptions",
                   },
                   {
@@ -385,7 +382,7 @@ const AdminDashboard = () => {
                     cardBg: "bg-yellow-50",
                     iconPath:
                       "M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z",
-                    value: "$45,892",
+                    value: "$12.4K",
                     label: "Monthly Revenue",
                   },
                 ].map((item, index) => (
@@ -514,13 +511,13 @@ const AdminDashboard = () => {
               <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
                 <div className="space-y-3">
-                  <button className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
+                  {/* <button className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
                     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
                     </svg>
                     <span>New Session</span>
                   </button>
-                  
+                   */}
                   <button 
                     onClick={() => setShowDoctorModal(true)}
                     className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
@@ -544,7 +541,7 @@ const AdminDashboard = () => {
               </div>
 
               {/* System Status */}
-              <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+              {/* <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">System Status</h3>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -571,7 +568,7 @@ const AdminDashboard = () => {
                     <span className="text-sm font-medium text-yellow-600">Scheduled 2AM</span>
                   </div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
           {/* Recent Activities - Responsive */}
