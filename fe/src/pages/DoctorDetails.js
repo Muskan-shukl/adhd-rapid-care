@@ -499,15 +499,15 @@ const DoctorDetails = () => {
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3 text-sm text-gray-800">
                     <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
                       <FaRegClock className="mr-2" />
-                      {doctor.experience}
+                      {(doctor.about && doctor.about.experience) || doctor.experience}
                     </span>
                     <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
                       <FaLanguage className="mr-2" />
-                      {doctor.languages.join(", ")}
+                      {(doctor.about && doctor.about.languages) || (doctor.languages && doctor.languages.join(", "))}
                     </span>
                     <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
                       <FaUser className="mr-2" />
-                      {doctor.gender}
+                      {(doctor.about && doctor.about.gender) || doctor.gender}
                     </span>
                   </div>
                   {/* <div className="mt-4 flex flex-col sm:flex-row gap-3">
@@ -520,7 +520,7 @@ const DoctorDetails = () => {
                   </div> */}
                 </div>
               </div>
-              <div className="mt-6 p-4 bg-gray-100 rounded-lg flex flex-col sm:flex-row items-center sm:justify-between text-gray-800 text-sm space-y-4 sm:space-y-0">
+              {/* <div className="mt-6 p-4 bg-gray-100 rounded-lg flex flex-col sm:flex-row items-center sm:justify-between text-gray-800 text-sm space-y-4 sm:space-y-0">
                 <div className="flex items-center">
                   <div className="flex text-yellow-400">
                     <FaStar />
@@ -543,7 +543,7 @@ const DoctorDetails = () => {
                     {doctor.sessions} Sessions
                   </span>
                 </div>
-              </div>
+              </div> */}
             </div>
 
             {/* Tabs */}
@@ -554,7 +554,7 @@ const DoctorDetails = () => {
                   aria-label="Tabs"
                 >
                   {/* {["About", "Reviews", "Session Types", "FAQs"].map((tab) => ( */}
-                  {["About", "Reviews"].map((tab) => (
+                  {["About"].map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
@@ -573,21 +573,36 @@ const DoctorDetails = () => {
               <div className="py-6">
                 {activeTab === "About" && (
                   <div className="space-y-8">
+                    {/* Professional Summary */}
                     <div>
                       <h3 className="text-xl font-bold text-gray-900">
                         Professional Summary
                       </h3>
                       <p className="mt-2 text-gray-600">
-                        {doctor.professionalSummary}
+                        {(doctor.about && doctor.about.professionalSummary) || doctor.professionalSummary}
                       </p>
                     </div>
+
+                    {/* Education & Certifications */}
                     <div>
                       <h3 className="text-xl font-bold text-gray-900">
                         Education & Certifications
                       </h3>
                       <ul className="mt-4 space-y-4">
-                        {doctor.educationAndCertifications.map(
-                          (item, index) => (
+                        {doctor.about && doctor.about.education ? (
+                          <li className="flex items-start">
+                            <div className="flex-shrink-0 pt-1">
+                              <FaGraduationCap className="text-blue-600 text-2xl" />
+                            </div>
+                            <div className="ml-4">
+                              <p className="font-semibold text-gray-800">
+                                {doctor.about.education}
+                              </p>
+                              <p className="text-gray-600">Medical University</p>
+                            </div>
+                          </li>
+                        ) : (
+                          doctor.educationAndCertifications && doctor.educationAndCertifications.map((item, index) => (
                             <li key={index} className="flex items-start">
                               <div className="flex-shrink-0 pt-1">
                                 {item.title.includes("Board") ? (
@@ -600,24 +615,40 @@ const DoctorDetails = () => {
                                 <p className="font-semibold text-gray-800">
                                   {item.title}
                                 </p>
-                                <p className="text-gray-600">
-                                  {item.institution}
-                                </p>
+                                <p className="text-gray-600">{item.institution}</p>
                               </div>
                             </li>
-                          )
+                          ))
+                        )}
+                        {doctor.about && doctor.about.certifications && (
+                          <li className="flex items-start">
+                            <div className="flex-shrink-0 pt-1">
+                              <FaCertificate className="text-blue-600 text-2xl" />
+                            </div>
+                            <div className="ml-4">
+                              <p className="font-semibold text-gray-800">
+                                {doctor.about.certifications}
+                              </p>
+                              <p className="text-gray-600">General Practice Board</p>
+                            </div>
+                          </li>
                         )}
                       </ul>
                     </div>
+
+                    {/* Areas of Expertise */}
                     <div>
                       <h3 className="text-xl font-bold text-gray-900">
                         Areas of Expertise
                       </h3>
-                      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2">
-                        {doctor.areasOfExpertise.map((item, index) => (
-                          <div key={index} className="flex items-center">
-                            <FaCheckCircle className="text-blue-600 mr-3 text-xl" />
-                            <span className="text-gray-800">{item}</span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 mt-4">
+                        {(doctor.about && doctor.about.areasOfExpertise
+                          ? doctor.about.areasOfExpertise.split(',').map((area) => area.trim())
+                          : doctor.areasOfExpertise
+                        ).map((area, idx) => (
+                          <div key={idx} className="flex items-center">
+                            <FaCheckCircle className="text-blue-600 mr-2" />
+                            <span className="text-gray-800">{area}</span>
                           </div>
                         ))}
                       </div>
@@ -625,7 +656,7 @@ const DoctorDetails = () => {
                   </div>
                 )}
 
-                {activeTab === "Reviews" && (
+                {/* {activeTab === "Reviews" && (
                   <div className="space-y-6">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xl font-bold text-gray-900">
@@ -733,7 +764,7 @@ const DoctorDetails = () => {
                       ))}
                     </div>
                   </div>
-                )}
+                )} */}
 
                 {activeTab === "Session Types" && (
                   <div className="text-center py-8">
@@ -886,34 +917,38 @@ const DoctorDetails = () => {
                   </div>
                 )}
               </div>
-            </div>
 
-            <div className="bg-white p-6 rounded-lg border border-gray-200">
-              <h3 className="text-xl font-bold text-gray-900">
-                Specializations
-              </h3>
-              <ul className="mt-4 space-y-3">
-                {doctor.specializations.map((item, index) => (
-                  <li key={index} className="flex items-center text-gray-800">
-                    <FaAward className="text-blue-600 mr-3 text-xl" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+              {/* Specializations Card */}
+              <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Specializations</h3>
+                <div className="space-y-3">
+                  {(doctor.about && doctor.about.specializations
+                    ? doctor.about.specializations.split(',').map((spec) => spec.trim())
+                    : doctor.specializations
+                  ).map((spec, idx) => (
+                    <div key={idx} className="flex items-center">
+                      <FaAward className="text-blue-600 mr-2" />
+                      <span className="text-gray-800">{spec}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-            <div className="bg-white p-6 rounded-lg border border-gray-200">
-              <h3 className="text-xl font-bold text-gray-900">
-                Certifications
-              </h3>
-              <ul className="mt-4 space-y-3">
-                {doctor.certifications.map((item, index) => (
-                  <li key={index} className="flex items-center text-gray-800">
-                    <FaFileAlt className="text-blue-600 mr-3 text-xl" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              {/* Certifications Card */}
+              <div className="bg-white rounded-lg border border-gray-200 p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Certifications</h3>
+                <div className="space-y-3">
+                  {(doctor.about && doctor.about.certifications
+                    ? doctor.about.certifications.split(',').map((cert) => cert.trim())
+                    : doctor.certifications
+                  ).map((cert, idx) => (
+                    <div key={idx} className="flex items-center">
+                      <FaFileAlt className="text-blue-600 mr-2" />
+                      <span className="text-gray-800">{cert}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>

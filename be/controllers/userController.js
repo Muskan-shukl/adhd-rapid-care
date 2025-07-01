@@ -1193,6 +1193,11 @@ exports.updateUserProfile = async (req, res) => {
             user.profileImage = profileImage;
         }
 
+        // Update about field if provided
+        if (req.body.about !== undefined) {
+            user.about = req.body.about;
+        }
+
         // Save the updated user
         await user.save();
 

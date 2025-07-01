@@ -86,25 +86,38 @@ const Settings = () => {
   const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
   const [imageUpdateCounter, setImageUpdateCounter] = useState(0);
 
+  // ----- About Info State -----
+  const [professionalSummary, setProfessionalSummary] = useState("");
+  const [education, setEducation] = useState("");
+  const [certifications, setCertifications] = useState("");
+  const [areasOfExpertise, setAreasOfExpertise] = useState("");
+  const [specializations, setSpecializations] = useState("");
+  const [experience, setExperience] = useState("");
+  const [languages, setLanguages] = useState("");
+  const [gender, setGender] = useState("");
+
   useEffect(() => {
     const fetchUserInfo = () => {
       try {
-        const userString = localStorage.getItem("user"); // must be stored at login
+        const userString = localStorage.getItem("user");
         if (userString) {
           const user = JSON.parse(userString);
           setName(user.name || "");
           setEmail(user.email || "");
-          // Set profile image URL as is (don't remove base URL here)
           setProfileImage(user.profileImage || "");
           setTimezone(user.timezone || "Asia/Kolkata");
           setUserId(user.id || user._id || "");
-          console.log('Loaded user info from localStorage:', {
-            name: user.name,
-            email: user.email,
-            profileImage: user.profileImage,
-            timezone: user.timezone,
-            userId: user.id || user._id
-          });
+          // Populate about fields
+          if (user.about) {
+            setProfessionalSummary(user.about.professionalSummary || "");
+            setEducation(user.about.education || "");
+            setCertifications(user.about.certifications || "");
+            setAreasOfExpertise(user.about.areasOfExpertise || "");
+            setSpecializations(user.about.specializations || "");
+            setExperience(user.about.experience || "");
+            setLanguages(user.about.languages || "");
+            setGender(user.about.gender || "");
+          }
         } else {
           console.warn("User info not found in localStorage.");
         }
@@ -387,29 +400,43 @@ const Settings = () => {
 
       if (userId) {
         try {
-          const formData = new FormData();
-          formData.append('name', name);
-          formData.append('email', email);
-          formData.append('timezone', timezone);
-          
+          let profileData;
           if (selectedImage) {
-            formData.append('profileImage', selectedImage);
-            console.log('Adding image to form data:', selectedImage.name);
+            profileData = new FormData();
+            profileData.append('name', name);
+            profileData.append('email', email);
+            profileData.append('timezone', timezone);
+            profileData.append('profileImage', selectedImage);
+            profileData.append('about', JSON.stringify({
+              professionalSummary,
+              education,
+              certifications,
+              areasOfExpertise,
+              specializations,
+              experience,
+              languages,
+              gender
+            }));
+          } else {
+            profileData = {
+              name,
+              email,
+              timezone,
+              about: {
+                professionalSummary,
+                education,
+                certifications,
+                areasOfExpertise,
+                specializations,
+                experience,
+                languages,
+                gender
+              }
+            };
           }
-
-          console.log('Updating profile with data:', {
-            name,
-            email,
-            timezone,
-            hasImage: !!selectedImage,
-            imageFile: selectedImage ? selectedImage.name : 'No image'
-          });
-
-          const profileResponse = await axiosInstance.put(`/users/${userId}`, formData, {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-            },
-          });
+          const profileResponse = await axiosInstance.put(`/users/${userId}`, profileData, selectedImage ? {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          } : {});
 
           console.log('Profile update response:', profileResponse);
 
@@ -607,6 +634,97 @@ const Settings = () => {
                 placeholder="Enter your email address"
                 required
               />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Professional Summary</label>
+              <textarea
+                value={professionalSummary}
+                onChange={e => setProfessionalSummary(e.target.value)}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Enter your professional summary"
+                rows={3}
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Education</label>
+              <input
+                type="text"
+                value={education}
+                onChange={e => setEducation(e.target.value)}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g. MBBS, FRACGP, Medical University"
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Certifications</label>
+              <input
+                type="text"
+                value={certifications}
+                onChange={e => setCertifications(e.target.value)}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g. Board Certification, Medical License"
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Areas of Expertise</label>
+              <input
+                type="text"
+                value={areasOfExpertise}
+                onChange={e => setAreasOfExpertise(e.target.value)}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g. Preventive Care, Family Medicine"
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Specializations</label>
+              <input
+                type="text"
+                value={specializations}
+                onChange={e => setSpecializations(e.target.value)}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g. General Practice, Family Medicine"
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Experience</label>
+              <input
+                type="text"
+                value={experience}
+                onChange={e => setExperience(e.target.value)}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g. 10+ Years Experience"
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Languages</label>
+              <input
+                type="text"
+                value={languages}
+                onChange={e => setLanguages(e.target.value)}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g. English, Hindi"
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Gender</label>
+              <select
+                value={gender}
+                onChange={e => setGender(e.target.value)}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
             </div>
 
             {/* Timezone Dropdown */}

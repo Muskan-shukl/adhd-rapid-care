@@ -31,6 +31,10 @@ const UserSchema = new mongoose.Schema({
   refreshToken: { type: String }, // Store refresh token for invalidation
   passwordResetToken: { type: String }, // Store password reset token
   passwordResetExpires: { type: Date }, // Store password reset token expiry
+  about: {
+    type: mongoose.Schema.Types.Mixed,
+    default: {},
+  },
   createdAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 
