@@ -4,16 +4,61 @@ import { BellIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 const Header = ({ toggleSidebar }) => {
   const [user, setUser] = useState({ name: '', profileImage: '' });
 
-  useEffect(() => {
+  // Helper function to get correct image URL (same as in Settings)
+  const getProfileImageUrl = (imagePath) => {
+    if (!imagePath) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+    
+    // If it's already a full URL, return as is
+    if (imagePath.startsWith('https')) {
+      return imagePath;
+    }
+    
+    // Use the same domain as the API but without /api
+    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    
+    // If it's a relative path, add the base URL
+    if (imagePath.startsWith('/')) {
+      return `${baseUrl}${imagePath}`;
+    }
+    
+    // If it doesn't start with /, add it
+    return `${baseUrl}/${imagePath}`;
+  };
+
+  const loadUserFromStorage = () => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       const parsed = JSON.parse(storedUser);
       setUser({
         name: parsed.name || 'User',
-        profileImage:
-          parsed.profileImage || 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
+        profileImage: parsed.profileImage ? getProfileImageUrl(parsed.profileImage) : 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
       });
     }
+  };
+
+  useEffect(() => {
+    // Load user data initially
+    loadUserFromStorage();
+
+    // Listen for storage changes (when localStorage is updated from other components)
+    const handleStorageChange = (e) => {
+      if (e.key === 'user') {
+        loadUserFromStorage();
+      }
+    };
+
+    // Listen for custom events (when Settings component updates user data)
+    const handleUserUpdate = () => {
+      loadUserFromStorage();
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('userUpdated', handleUserUpdate);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('userUpdated', handleUserUpdate);
+    };
   }, []);
 
   return (
@@ -51,6 +96,9 @@ const Header = ({ toggleSidebar }) => {
             src={user.profileImage}
             alt={user.name}
             className="h-9 w-9 rounded-full object-cover border-2 border-white shadow-sm"
+            onError={(e) => {
+              e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+            }}
           />
           <span className="text-sm text-gray-800 font-medium">{user.name}</span>
         </div>

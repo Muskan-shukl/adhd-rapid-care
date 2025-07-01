@@ -426,6 +426,9 @@ const Settings = () => {
                 profileImage: profileResponse.data.user?.profileImage || profileResponse.data.profileImage || user.profileImage
               };
               localStorage.setItem("user", JSON.stringify(updatedUser));
+              
+              // Dispatch custom event to notify other components (like Header)
+              window.dispatchEvent(new CustomEvent('userUpdated'));
             }
 
             let newImageUrl = null;
@@ -445,6 +448,9 @@ const Settings = () => {
                 user.profileImage = newImageUrl;
                 localStorage.setItem("user", JSON.stringify(user));
               }
+              
+              // Dispatch custom event to notify other components (like Header)
+              window.dispatchEvent(new CustomEvent('userUpdated'));
               
               // Clear image preview and selected image
               setImagePreview("");
