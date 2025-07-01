@@ -235,6 +235,10 @@ export const patientAPI = {
     const res = await axiosInstance.get('/patients/my-profile');
     return res.data;
   },
+  getNotifications: async (userId) => {
+    const res = await axiosInstance.get(`/patients/${userId}/notifications`);
+    return res.data;
+  },
 };
 
 // ============================================================================

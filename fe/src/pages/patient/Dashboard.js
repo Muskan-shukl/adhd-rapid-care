@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { assessmentAPI, paymentAPI, sessionAPI } from '../../services/api';
+import { assessmentAPI, paymentAPI, sessionAPI, patientAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import {  ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import {
@@ -271,55 +271,30 @@ const LatestPayment = ({ payment }) => {
   );
 };
 
-
-const RecentNotifications = () => (
+const RecentNotifications = ({ notifications }) => (
   <div className="bg-white p-6 rounded-2xl shadow-sm ">
     <h2 className="text-lg font-semibold text-gray-800 mb-4">
       Recent Notifications
     </h2>
     <div className="space-y-4">
-      <div className="flex items-start">
-        <div className="bg-blue-100 p-2 rounded-full mr-3">
-          <CalendarIcon className="w-5 h-5 text-blue-600" />
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-800">
-            Upcoming Appointment
-          </p>
-          <p className="text-xs text-gray-500">
-            Your consultation is tomorrow at 10:00 AM
-          </p>
-          <p className="text-xs text-gray-400 mt-1">2 hours ago</p>
-        </div>
-      </div>
-      <div className="flex items-start">
-        <div className="bg-blue-100 p-2 rounded-full mr-3">
-          <CheckCircleIcon className="w-5 h-5 text-blue-600" />
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-800">
-            Assessment Complete
-          </p>
-          <p className="text-xs text-gray-500">
-            Your ADHD assessment has been submitted
-          </p>
-          <p className="text-xs text-gray-400 mt-1">1 day ago</p>
-        </div>
-      </div>
-      <div className="flex items-start">
-        <div className="bg-blue-100 p-2 rounded-full mr-3">
-          <CreditCardIcon className="w-5 h-5 text-blue-600" />
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-800">
-            Payment Successful
-          </p>
-          <p className="text-xs text-gray-500">
-            Your payment for the assessment was processed
-          </p>
-          <p className="text-xs text-gray-400 mt-1">2 days ago</p>
-        </div>
-      </div>
+      {(!notifications || notifications.length === 0) ? (
+        <p className="text-gray-500">No notifications yet.</p>
+      ) : (
+        notifications.map((n, idx) => (
+          <div className="flex items-start" key={idx}>
+            <div className="bg-blue-100 p-2 rounded-full mr-3">
+              {n.type === 'appointment' && <CalendarIcon className="w-5 h-5 text-blue-600" />}
+              {n.type === 'assessment' && <CheckCircleIcon className="w-5 h-5 text-blue-600" />}
+              {n.type === 'payment' && <CreditCardIcon className="w-5 h-5 text-blue-600" />}
+            </div>
+            <div>
+              <p className="text-sm font-medium text-gray-800">{n.title}</p>
+              <p className="text-xs text-gray-500">{n.message}</p>
+              <p className="text-xs text-gray-400 mt-1">{new Date(n.timestamp).toLocaleString()}</p>
+            </div>
+          </div>
+        ))
+      )}
     </div>
   </div>
 );
@@ -334,6 +309,7 @@ const PatientDashboard = () => {
   const [assessmentData, setAssessmentData] = useState(null);
   const [latestPayment, setLatestPayment] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
     async function fetchStatus() {
@@ -385,6 +361,14 @@ const PatientDashboard = () => {
         // 4. Final Diagnosis (placeholder)
         let finalDiagnosis = false; // Update if you have diagnosis logic
 
+        // Fetch notifications
+        try {
+          const data = await patientAPI.getNotifications(userId);
+          setNotifications(data);
+        } catch (e) {
+          setNotifications([]);
+        }
+
         setStatus({ paidAssessment, submittedAssessment, bookedConsultation, finalDiagnosis });
       } catch (e) {
         setStatus({ paidAssessment: false, submittedAssessment: false, bookedConsultation: false, finalDiagnosis: false });
@@ -415,7 +399,7 @@ const PatientDashboard = () => {
         <div className="space-y-8">
           {/* <SubscriptionStatus /> */}
           <LatestPayment payment={latestPayment} />
-          <RecentNotifications />
+          <RecentNotifications notifications={notifications} />
         </div>
       </div>
     </div>
