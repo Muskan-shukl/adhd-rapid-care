@@ -271,6 +271,70 @@ const LatestPayment = ({ payment }) => {
   );
 };
 
+const DoctorDetails = ({ doctor }) => {
+  if (!doctor) {
+    return (
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-dashed border-gray-300">
+        <div className="flex items-center mb-4">
+          <div className="bg-gray-100 p-2 rounded-lg mr-3">
+            <svg className="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold text-gray-800">Your Doctor</h2>
+            <p className="text-sm text-gray-500">No doctor assigned yet</p>
+          </div>
+        </div>
+        <p className="text-sm text-gray-600">
+          A psychiatrist will be assigned to you after your assessment is reviewed.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white p-6 rounded-2xl shadow-sm">
+      <div className="flex items-center mb-4">
+        <div className="bg-blue-100 p-2 rounded-lg mr-3">
+          <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+        </div>
+        <div>
+          <h2 className="text-lg font-semibold text-gray-800">Your Doctor</h2>
+          <p className="text-sm text-gray-500">Assigned Psychiatrist</p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center space-x-3">
+          <img
+            src={doctor.profileImage ? `http://localhost:5000${doctor.profileImage}` : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80"}
+            alt={doctor.name}
+            className="w-12 h-12 rounded-full object-cover"
+          />
+          <div>
+            <p className="font-medium text-gray-900">{doctor.name}</p>
+            <p className="text-sm text-gray-600">{doctor.email}</p>
+          </div>
+        </div>
+
+
+
+        <button className="w-full mt-4 bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors text-sm">
+          Contact Doctor
+        </button>
+      </div>
+    </div>
+  );
+};
+
+
+
+
+
+
 const RecentNotifications = ({ notifications }) => (
   <div className="bg-white p-6 rounded-2xl shadow-sm ">
     <h2 className="text-lg font-semibold text-gray-800 mb-4">
@@ -386,6 +450,28 @@ const RecentNotificationsSkeleton = () => (
   </div>
 );
 
+const DoctorDetailsSkeleton = () => (
+  <div className="bg-white p-6 rounded-2xl shadow-sm">
+    <div className="flex items-center mb-4">
+      <div className="w-9 h-9 bg-gray-200 rounded-lg mr-3 animate-pulse"></div>
+      <div>
+        <div className="h-6 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
+        <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+      </div>
+    </div>
+    <div className="space-y-3">
+      <div className="flex items-center space-x-3">
+        <div className="w-12 h-12 bg-gray-200 rounded-full animate-pulse"></div>
+        <div>
+          <div className="h-4 bg-gray-200 rounded w-20 animate-pulse mb-1"></div>
+          <div className="h-3 bg-gray-200 rounded w-32 animate-pulse"></div>
+        </div>
+      </div>
+      <div className="h-10 bg-gray-200 rounded w-full animate-pulse"></div>
+    </div>
+  </div>
+);
+
 const DashboardSkeleton = () => (
   <div>
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -399,6 +485,7 @@ const DashboardSkeleton = () => (
         <NextAppointmentSkeleton />
       </div>
       <div className="space-y-8">
+        <DoctorDetailsSkeleton />
         <LatestPaymentSkeleton />
         <RecentNotificationsSkeleton />
       </div>
@@ -418,6 +505,8 @@ const PatientDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
   const [patientProfileId, setPatientProfileId] = useState(null);
+  const [assignedDoctor, setAssignedDoctor] = useState(null);
+  const [loadingDoctor, setLoadingDoctor] = useState(true);
 
   useEffect(() => {
     async function fetchStatus() {
@@ -476,10 +565,22 @@ const PatientDashboard = () => {
         } catch (e) {
           setNotifications([]);
         }
+
+        // Fetch assigned psychiatrist
+        try {
+          const doctorData = await patientAPI.getAssignedPsychiatrist(userId);
+          setAssignedDoctor(doctorData.assignedPsychiatrist);
+        } catch (e) {
+          console.log('No psychiatrist assigned yet or error fetching:', e);
+          setAssignedDoctor(null);
+        } finally {
+          setLoadingDoctor(false);
+        }
         setStatus({ paidAssessment, submittedAssessment, bookedConsultation, finalDiagnosis });
       } catch (e) {
         setStatus({ paidAssessment: false, submittedAssessment: false, bookedConsultation: false, finalDiagnosis: false });
         setLatestPayment(null);
+        setLoadingDoctor(false);
       } finally {
         setLoading(false);
       }
@@ -506,6 +607,7 @@ const PatientDashboard = () => {
         <div className="space-y-8">
           {/* <SubscriptionStatus /> */}
           <LatestPayment payment={latestPayment} />
+          <DoctorDetails doctor={assignedDoctor} />
           <RecentNotifications notifications={notifications} />
         </div>
       </div>

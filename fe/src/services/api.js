@@ -243,6 +243,10 @@ export const patientAPI = {
     const res = await axiosInstance.get(`/patients/${patientId}/sessions`);
     return res.data.sessions;
   },
+  getAssignedPsychiatrist: async (patientId) => {
+    const res = await axiosInstance.get(`/patients/${patientId}/assigned-psychiatrist`);
+    return res.data;
+  },
 };
 
 // ============================================================================
