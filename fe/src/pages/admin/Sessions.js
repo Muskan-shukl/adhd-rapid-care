@@ -6,36 +6,77 @@ import { userAPI, sessionAPI } from "../../services/api";
 // Skeleton Loader Component
 const TableSkeleton = () => (
   <div className="w-full">
-    <div className="hidden md:grid grid-cols-6 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
+    <div className="hidden md:grid grid-cols-5 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
       <div>Patient Name</div>
-      <div>Provider</div>
+      <div>Doctors</div>
       <div>Type</div>
       <div>Date & Time</div>
       <div>Status</div>
-      <div>Actions</div>
     </div>
-    {[...Array(5)].map((_, idx) => (
+    {[...Array(8)].map((_, idx) => (
       <div
         key={idx}
-        className="grid grid-cols-1 md:grid-cols-6 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm border-gray-200"
+        className="grid grid-cols-1 md:grid-cols-5 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm border-gray-200"
       >
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
-          <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
-        </div>
+        {/* Patient Name */}
         <div className="flex items-center space-x-2">
           <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
           <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
         </div>
-        <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
-        <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
-        <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
-        <div className="flex items-center space-x-3">
-          <div className="h-6 bg-gray-200 rounded w-12 animate-pulse"></div>
-          <div className="h-4 bg-gray-200 rounded w-4 animate-pulse"></div>
+        {/* Doctor Name */}
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-28 animate-pulse"></div>
         </div>
+        {/* Session Type */}
+        <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
+        {/* Date & Time */}
+        <div className="space-y-1">
+          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+          <div className="h-3 bg-gray-200 rounded w-20 animate-pulse"></div>
+        </div>
+        {/* Status */}
+        <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
       </div>
     ))}
+  </div>
+);
+
+// Sidebar Skeleton Components
+const OverviewSkeleton = () => (
+  <div className="bg-white p-8 rounded-xl shadow-md w-full">
+    <div className="flex justify-between items-center mb-6">
+      <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
+    </div>
+    <div className="grid grid-cols-2 gap-4">
+      {[...Array(4)].map((_, idx) => (
+        <div key={idx} className="bg-gray-50 rounded-lg p-6 shadow-md">
+          <div className="h-6 bg-gray-200 rounded w-8 animate-pulse mb-2"></div>
+          <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const TodayScheduleSkeleton = () => (
+  <div className="bg-white p-5 rounded-xl shadow-md w-full">
+    <div className="flex justify-between mb-3 items-center">
+      <div className="h-6 bg-gray-200 rounded w-24 animate-pulse"></div>
+      <div className="h-4 bg-gray-200 rounded w-12 animate-pulse"></div>
+    </div>
+    <div className="space-y-4">
+      {[...Array(3)].map((_, idx) => (
+        <div key={idx} className="flex items-center gap-3 text-sm">
+          <div className="w-9 h-9 bg-gray-200 rounded-full animate-pulse"></div>
+          <div className="flex-1">
+            <div className="h-4 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
+            <div className="h-3 bg-gray-200 rounded w-32 animate-pulse"></div>
+          </div>
+          <div className="h-3 bg-gray-200 rounded w-12 animate-pulse"></div>
+        </div>
+      ))}
+    </div>
   </div>
 );
 

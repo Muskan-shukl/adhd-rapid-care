@@ -254,6 +254,27 @@ const AdminUsers = () => {
     return `https://i.pravatar.cc/150?img=${avatarId}`;
   };
 
+  // Helper function to get correct image URL (same as in other components)
+  const getProfileImageUrl = (imagePath) => {
+    if (!imagePath) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+    
+    // If it's already a full URL, return as is
+    if (imagePath.startsWith('https')) {
+      return imagePath;
+    }
+    
+    // Use the same domain as the API but without /api
+    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    
+    // If it's a relative path, add the base URL
+    if (imagePath.startsWith('/')) {
+      return `${baseUrl}${imagePath}`;
+    }
+    
+    // If it doesn't start with /, add it
+    return `${baseUrl}/${imagePath}`;
+  };
+
   // Skeleton Loader Components
   const MetricCardSkeleton = () => (
     <div className="bg-white border border-gray-200 rounded-lg shadow-md p-4 md:p-5">
@@ -489,7 +510,7 @@ const AdminUsers = () => {
           <div className="flex items-start space-x-3">
             <img
               className="h-12 w-12 rounded-full object-cover border-2 border-gray-200 flex-shrink-0"
-              src={getAvatar(user.email)}
+              src={getProfileImageUrl(user.profileImage) || getAvatar(user.email)}
               alt={getUserDisplayName(user)}
             />
             <div className="flex-1 min-w-0">
@@ -574,7 +595,7 @@ const AdminUsers = () => {
                 <div className="col-span-3 flex items-center">
                   <img
                     className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
-                    src={getAvatar(user.email)}
+                    src={getProfileImageUrl(user.profileImage) || getAvatar(user.email)}
                     alt={getUserDisplayName(user)}
                   />
                   <div className="min-w-0 flex-1">

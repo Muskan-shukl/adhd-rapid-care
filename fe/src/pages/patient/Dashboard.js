@@ -299,6 +299,113 @@ const RecentNotifications = ({ notifications }) => (
   </div>
 );
 
+// Skeleton Loader Components
+const ProgressBarSkeleton = () => (
+  <div className="flex justify-between items-center bg-white rounded-xl p-6 shadow">
+    {[...Array(4)].map((_, idx) => (
+      <div key={idx} className="flex flex-col items-center flex-1">
+        <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse mb-2"></div>
+        <div className="h-3 bg-gray-200 rounded w-20 animate-pulse"></div>
+      </div>
+    ))}
+  </div>
+);
+
+const AssessmentStatusSkeleton = () => (
+  <div className="bg-white p-6 rounded-2xl shadow-sm">
+    <div className="flex justify-between items-center mb-2">
+      <div className="h-6 bg-gray-200 rounded w-32 animate-pulse"></div>
+      <div className="h-6 bg-gray-200 rounded w-24 animate-pulse"></div>
+    </div>
+    <div className="h-4 bg-gray-200 rounded w-64 animate-pulse mb-4"></div>
+    <div className="w-full bg-gray-200 rounded-full h-1.5 mb-2">
+      <div className="bg-gray-300 h-1.5 rounded-full w-1/2 animate-pulse"></div>
+    </div>
+    <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+  </div>
+);
+
+const NextAppointmentSkeleton = () => (
+  <div className="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-blue-500">
+    <div className="flex justify-between items-start">
+      <div className="flex-1">
+        <div className="h-6 bg-gray-200 rounded w-32 animate-pulse mb-2"></div>
+        <div className="flex items-center mb-1">
+          <div className="w-5 h-5 bg-gray-200 rounded mr-2 animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+        </div>
+        <div className="flex items-center">
+          <div className="w-5 h-5 bg-gray-200 rounded mr-2 animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+        </div>
+      </div>
+      <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
+    </div>
+    <div className="mt-4 flex items-center justify-between">
+      <div className="h-12 bg-gray-200 rounded w-3/4 animate-pulse"></div>
+      <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
+    </div>
+  </div>
+);
+
+const LatestPaymentSkeleton = () => (
+  <div className="bg-white p-6 mt-5 rounded-2xl shadow-sm">
+    <div className="h-6 bg-gray-200 rounded w-24 animate-pulse mb-4"></div>
+    <div className="flex items-start">
+      <div className="w-10 h-10 bg-gray-200 rounded-lg mr-4 animate-pulse"></div>
+      <div className="flex-1">
+        <div className="flex justify-between items-center mb-1">
+          <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-16 animate-pulse"></div>
+        </div>
+        <div className="h-3 bg-gray-200 rounded w-20 animate-pulse"></div>
+      </div>
+    </div>
+    <div className="border-t border-gray-200 mt-4 pt-4 flex justify-between items-center">
+      <div className="h-3 bg-gray-200 rounded w-12 animate-pulse"></div>
+      <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+    </div>
+  </div>
+);
+
+const RecentNotificationsSkeleton = () => (
+  <div className="bg-white p-6 rounded-2xl shadow-sm">
+    <div className="h-6 bg-gray-200 rounded w-32 animate-pulse mb-4"></div>
+    <div className="space-y-4">
+      {[...Array(3)].map((_, idx) => (
+        <div className="flex items-start" key={idx}>
+          <div className="w-9 h-9 bg-gray-200 rounded-full mr-3 animate-pulse"></div>
+          <div className="flex-1">
+            <div className="h-4 bg-gray-200 rounded w-32 animate-pulse mb-1"></div>
+            <div className="h-3 bg-gray-200 rounded w-48 animate-pulse mb-1"></div>
+            <div className="h-3 bg-gray-200 rounded w-24 animate-pulse"></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const DashboardSkeleton = () => (
+  <div>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="lg:col-span-2 space-y-8">
+        <div className="bg-white rounded-2xl shadow-sm p-6">
+          <div className="h-8 bg-gray-200 rounded w-32 animate-pulse mb-2"></div>
+          <div className="h-4 bg-gray-200 rounded w-48 animate-pulse"></div>
+        </div>
+        <ProgressBarSkeleton />
+        <AssessmentStatusSkeleton />
+        <NextAppointmentSkeleton />
+      </div>
+      <div className="space-y-8">
+        <LatestPaymentSkeleton />
+        <RecentNotificationsSkeleton />
+      </div>
+    </div>
+  </div>
+);
+
 const PatientDashboard = () => {
   const [status, setStatus] = useState({
     paidAssessment: false,
@@ -380,7 +487,7 @@ const PatientDashboard = () => {
     fetchStatus();
   }, []);
 
-  if (loading) return <div className="p-8 text-center">Loading progress...</div>;
+  if (loading) return <DashboardSkeleton />;
 
   return (
     <div>
