@@ -9,5 +9,7 @@ router.post('/create-checkout-session', paymentController.createCheckoutSession)
 router.post('/webhook', paymentController.handleWebhook);
 router.get('/session-user/:sessionId', paymentController.getUserBySessionId);
 
+// GET /api/payments/patient/:userId/latest
+router.get('/patient/:userId/latest', paymentController.getLatestPaymentForPatient);
 
 module.exports = router;

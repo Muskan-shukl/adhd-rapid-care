@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { assessmentAPI } from '../../services/api';
+import { assessmentAPI, paymentAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 
 import {
@@ -228,27 +228,32 @@ const SubscriptionStatus = () => (
   </div>
 );
 
-const LatestPayment = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm ">
-    <h2 className="text-lg font-semibold text-gray-800 mb-4">Latest Payment</h2>
-    <div className="flex items-start">
-      <div className="bg-gray-100 p-2 rounded-lg mr-4">
-        <CreditCardIcon className="w-6 h-6 text-gray-500" />
-      </div>
-      <div className="flex-1">
-        <div className="flex justify-between items-center">
-          <p className="font-medium text-gray-800">Assessment Payment</p>
-          <p className="font-bold text-gray-900">$199.00</p>
+const LatestPayment = ({ payment }) => {
+  if (!payment) return <div className="bg-white p-6 rounded-2xl shadow-sm ">No payment found.</div>;
+  return (
+    <div className="bg-white p-6 rounded-2xl shadow-sm ">
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">Latest Payment</h2>
+      <div className="flex items-start">
+        <div className="bg-gray-100 p-2 rounded-lg mr-4">
+          <CreditCardIcon className="w-6 h-6 text-gray-500" />
         </div>
-        <p className="text-sm text-gray-500">June 15, 2024</p>
+        <div className="flex-1">
+          <div className="flex justify-between items-center">
+            <p className="font-medium text-gray-800">Assessment Payment</p>
+            <p className="font-bold text-gray-900">
+              {(payment.amountCents / 100).toLocaleString(undefined, { style: 'currency', currency: payment.currency ? payment.currency.toUpperCase() : 'AUD' })}
+            </p>
+          </div>
+          <p className="text-sm text-gray-500">{new Date(payment.createdAt).toLocaleDateString()}</p>
+        </div>
+      </div>
+      <div className="border-t border-gray-200 mt-4 pt-4 flex justify-between items-center text-sm">
+        <span className="text-gray-600">Status</span>
+        <span className="font-medium text-gray-800">{payment.status}</span>
       </div>
     </div>
-    <div className="border-t border-gray-200 mt-4 pt-4 flex justify-between items-center text-sm">
-      <span className="text-gray-600">Payment Method</span>
-      <span className="font-medium text-gray-800">**** 4242</span>
-    </div>
-  </div>
-);
+  );
+};
 
 const RecentNotifications = () => (
   <div className="bg-white p-6 rounded-2xl shadow-sm ">
@@ -310,6 +315,7 @@ const PatientDashboard = () => {
     finalDiagnosis: false,
   });
   const [assessmentData, setAssessmentData] = useState(null);
+  const [latestPayment, setLatestPayment] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -345,8 +351,16 @@ const PatientDashboard = () => {
         // 4. Final Diagnosis (dummy: false, replace with real API check)
         // TODO: Replace with real API for diagnosis status
         setStatus({ paidAssessment, submittedAssessment, bookedConsultation, finalDiagnosis });
+        // Fetch latest payment
+        try {
+          const payment = await paymentAPI.getLatestPaymentForPatient(userId);
+          setLatestPayment(payment);
+        } catch (e) {
+          setLatestPayment(null);
+        }
       } catch (e) {
         setStatus({ paidAssessment: false, submittedAssessment: false, bookedConsultation: false, finalDiagnosis: false });
+        setLatestPayment(null);
       } finally {
         setLoading(false);
       }
@@ -364,14 +378,15 @@ const PatientDashboard = () => {
             <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Your Journey</h1>
             <p className="text-gray-600 mt-2">A quick look at your ADHD care progress.</p>
           </div>
-          <AssessmentStatus assessmentData={assessmentData} />
           <ProgressBar status={status} />
+          <AssessmentStatus assessmentData={assessmentData} />
+         
           <NextAppointment />
           <NextStep />
         </div>
         <div className="space-y-8">
           <SubscriptionStatus />
-          <LatestPayment />
+          <LatestPayment payment={latestPayment} />
           <RecentNotifications />
         </div>
       </div>

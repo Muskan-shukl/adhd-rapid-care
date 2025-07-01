@@ -328,6 +328,10 @@ export const paymentAPI = {
     });
     return res.data;
   },
+  getLatestPaymentForPatient: async (userId) => {
+    const res = await axiosInstance.get(`/payments/patient/${userId}/latest`);
+    return res.data;
+  },
 };
 
 // ============================================================================

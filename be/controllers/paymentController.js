@@ -18,15 +18,23 @@ exports.createCheckoutSession = async (req, res) => {
             priceId: priceId,
             sessionId: '',
         };
+        let patientProfile = null;
         if (bookingData) {
             try {
                 const parsed = typeof bookingData === 'string' ? JSON.parse(bookingData) : bookingData;
                 Object.keys(parsed).forEach(key => {
                     metadata[`booking_${key}`] = typeof parsed[key] === 'object' ? JSON.stringify(parsed[key]) : String(parsed[key]);
                 });
+                // Try to get userId from bookingData
+                if (parsed.patientId) {
+                  patientProfile = await PatientProfile.findOne({ user: parsed.patientId });
+                }
             } catch (e) {
                 metadata.bookingData = typeof bookingData === 'string' ? bookingData : JSON.stringify(bookingData);
             }
+        }
+        if (req.body.userId && !patientProfile) {
+          patientProfile = await PatientProfile.findOne({ user: req.body.userId });
         }
         if (req.body.email) metadata.customer_email = req.body.email;
         if (req.body.name) metadata.customer_name = req.body.name;
@@ -50,6 +58,7 @@ exports.createCheckoutSession = async (req, res) => {
         await stripe.checkout.sessions.update(session.id, { metadata });
         // Save payment record
         await Payment.create({
+            patient: patientProfile ? patientProfile._id : undefined,
             amountCents: null, // Stripe price handles amount
             currency: 'AUD',
             type: 'custom_price',
@@ -183,6 +192,11 @@ exports.handleWebhook = async (req, res) => {
                 // Update payment record
                 try {
                     console.log('💰 Updating payment record...');
+                    // Find patient profile for user
+                    let patientProfile = null;
+                    if (user) {
+                      patientProfile = await PatientProfile.findOne({ user: user._id });
+                    }
                     await Payment.findOneAndUpdate(
                         { stripePaymentIntentId: session.id },
                         {
@@ -201,8 +215,8 @@ exports.handleWebhook = async (req, res) => {
                                 amountPaid,
                                 currency,
                                 invoiceUrl
-                                // token is intentionally NOT saved here
-                            }
+                            },
+                            patient: patientProfile ? patientProfile._id : undefined
                         }
                     );
                     console.log('✅ Payment record updated successfully');
@@ -340,6 +354,30 @@ exports.getUserBySessionId = async (req, res) => {
         console.error('getUserBySessionId error:', err);
         res.status(500).json({ error: 'Failed to get user by session ID' });
     }
+};
+
+exports.getLatestPaymentForPatient = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    // Find the patient profile for this user
+    const patientProfile = await PatientProfile.findOne({ user: userId });
+    let payment = null;
+    if (patientProfile) {
+      // Try to find payment by PatientProfile _id
+      payment = await Payment.findOne({ patient: patientProfile._id }).sort({ createdAt: -1 });
+    }
+    // If not found, try to find payment by user _id (legacy or alternate linkage)
+    if (!payment) {
+      payment = await Payment.findOne({ patient: userId }).sort({ createdAt: -1 });
+    }
+    if (!payment) {
+      return res.status(404).json({ error: 'No payment found' });
+    }
+    res.json(payment);
+  } catch (err) {
+    console.error('Error fetching latest payment:', err);
+    res.status(500).json({ error: 'Failed to fetch latest payment' });
+  }
 };
 
 
