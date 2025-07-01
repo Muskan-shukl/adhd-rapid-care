@@ -136,7 +136,7 @@ exports.getPatientAssignedPsychiatrist = async (req, res) => {
         }
 
         const patientProfile = await PatientProfile.findOne({ user: patientId })
-            .populate('assignedPsychiatrist', 'name email role profileImage');
+            .populate('assignedPsychiatrist');
 
         if (!patientProfile) {
             return res.status(404).json({ message: "Patient profile not found" });

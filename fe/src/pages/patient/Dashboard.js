@@ -293,6 +293,8 @@ const DoctorDetails = ({ doctor }) => {
     );
   }
 
+  // Helper to get about or fallback
+  const about = doctor.about || {};
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm">
       <div className="flex items-center mb-4">
@@ -306,34 +308,42 @@ const DoctorDetails = ({ doctor }) => {
           <p className="text-sm text-gray-500">Assigned Psychiatrist</p>
         </div>
       </div>
-
-      <div className="space-y-3">
-        <div className="flex items-center space-x-3">
-          <img
-            src={doctor.profileImage ? `http://localhost:5000${doctor.profileImage}` : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80"}
-            alt={doctor.name}
-            className="w-12 h-12 rounded-full object-cover"
-          />
-          <div>
-            <p className="font-medium text-gray-900">{doctor.name}</p>
-            <p className="text-sm text-gray-600">{doctor.email}</p>
-          </div>
+      <div className="flex items-center space-x-3 mb-4">
+        <img 
+          src={doctor.profileImage ? `http://localhost:5000${doctor.profileImage}` : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80"} 
+          alt={doctor.name} 
+          className="w-12 h-12 rounded-full object-cover"
+        />
+        <div>
+          <p className="font-medium text-gray-900">{doctor.name}</p>
+          <p className="text-sm text-gray-600">{doctor.email}</p>
         </div>
-
-
-
-        <button className="w-full mt-4 bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors text-sm">
-          Contact Doctor
-        </button>
       </div>
+      {/* Experience */}
+      {about.experience && (
+        <div className="flex items-center mb-2 text-gray-700">
+          <span className="mr-2">🕒</span>
+          <span>{about.experience}</span>
+        </div>
+      )}
+     
+      {/* Areas of Expertise */}
+      {about.areasOfExpertise && (
+        <div className="mb-2">
+          <div className="flex items-center text-gray-700 mb-1">
+            <span className="mr-2">💡</span>
+            <span className="font-semibold">Areas of Expertise</span>
+          </div>
+          <div className="text-sm text-gray-800 ml-6">{about.areasOfExpertise}</div>
+        </div>
+      )}
+    
+      <button className="w-full mt-4 bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors text-sm">
+        Contact Doctor
+      </button>
     </div>
   );
 };
-
-
-
-
-
 
 const RecentNotifications = ({ notifications }) => (
   <div className="bg-white p-6 rounded-2xl shadow-sm ">
