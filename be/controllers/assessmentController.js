@@ -89,7 +89,7 @@ exports.getAssessmentsForDoctor = async (req, res) => {
     // Build query
     const query = { patient: { $in: patientIds } };
     if (status) query.status = status;
-    if (risk) query.riskFlags = risk;
+    if (risk) query.riskFlags = { $in: [risk] };
 
     const assessments = await Assessment.find(query)
       .populate('patient')

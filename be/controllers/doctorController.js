@@ -310,22 +310,32 @@ exports.getTodaySessionsByDoctorId = async (req, res) => {
     .populate('patientId', 'name email profileImage')
     .sort({ startTime: 1 });
 
-    // Format sessions for frontend
-    const formattedSessions = todaySessions.map(session => ({
-      id: session._id,
-      patient: {
+    // Format sessions for frontend with null checks
+    const formattedSessions = todaySessions.map(session => {
+      // Handle case where patientId is null or populated patient is null
+      const patient = session.patientId ? {
         id: session.patientId._id,
-        name: session.patientId.name,
-        email: session.patientId.email,
-        profileImage: session.patientId.profileImage
-      },
-      date: session.date,
-      startTime: session.startTime,
-      endTime: session.endTime,
-      status: session.status,
-      duration: session.duration,
-      type: session.type || 'consultation'
-    }));
+        name: session.patientId.name || 'Unknown Patient',
+        email: session.patientId.email || '',
+        profileImage: session.patientId.profileImage || ''
+      } : {
+        id: null,
+        name: 'Unknown Patient',
+        email: '',
+        profileImage: ''
+      };
+
+      return {
+        id: session._id,
+        patient: patient,
+        date: session.date,
+        startTime: session.startTime,
+        endTime: session.endTime,
+        status: session.status,
+        duration: session.duration,
+        type: session.type || 'consultation'
+      };
+    });
 
     res.json({
       success: true,

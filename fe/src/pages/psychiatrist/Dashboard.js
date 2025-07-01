@@ -411,7 +411,9 @@ useEffect(() => {
                     <div className="text-sm font-medium text-gray-900">{a.patient?.name || 'Unknown'}</div>
                     <div className="text-xs text-gray-500">{timeAgo(a.updatedAt)}</div>
                   </div>
-                  <div className="text-red-600 text-xs mb-3 font-medium">{a.type || 'High Risk'}</div>
+                  <div className="text-red-600 text-xs mb-3 font-medium">
+                    {a.riskFlags && a.riskFlags.length > 0 ? a.riskFlags[0] : 'High Risk'}
+                  </div>
                   <button
                     className="w-full bg-white border border-red-100  text-red-600 text-sm font-semibold py-3 rounded transition-all"
                     onClick={() => navigate(`/psy/patient/assessment/${a._id}`)}
