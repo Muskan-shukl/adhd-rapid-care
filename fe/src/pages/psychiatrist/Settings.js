@@ -97,35 +97,39 @@ const Settings = () => {
   const [gender, setGender] = useState("");
 
   useEffect(() => {
-    const fetchUserInfo = () => {
+    // Set userId from localStorage first
+    const userString = localStorage.getItem("user");
+    let localUserId = "";
+    if (userString) {
+      const user = JSON.parse(userString);
+      localUserId = user.id || user._id || "";
+      setUserId(localUserId);
+    }
+    // Fetch from API if userId is available
+    const fetchUserInfo = async () => {
       try {
-        const userString = localStorage.getItem("user");
-        if (userString) {
-          const user = JSON.parse(userString);
-          setName(user.name || "");
-          setEmail(user.email || "");
-          setProfileImage(user.profileImage || "");
-          setTimezone(user.timezone || "Asia/Kolkata");
-          setUserId(user.id || user._id || "");
-          // Populate about fields
-          if (user.about) {
-            setProfessionalSummary(user.about.professionalSummary || "");
-            setEducation(user.about.education || "");
-            setCertifications(user.about.certifications || "");
-            setAreasOfExpertise(user.about.areasOfExpertise || "");
-            setSpecializations(user.about.specializations || "");
-            setExperience(user.about.experience || "");
-            setLanguages(user.about.languages || "");
-            setGender(user.about.gender || "");
-          }
-        } else {
-          console.warn("User info not found in localStorage.");
+        if (!localUserId) return;
+        const response = await userAPI.getDoctorById(localUserId);
+        const user = response.doctor;
+        setName(user.name || "");
+        setEmail(user.email || "");
+        setProfileImage(user.profileImage || "");
+        setTimezone(user.timezone || "Asia/Kolkata");
+        // Populate about fields
+        if (user.about) {
+          setProfessionalSummary(user.about.professionalSummary || "");
+          setEducation(user.about.education || "");
+          setCertifications(user.about.certifications || "");
+          setAreasOfExpertise(user.about.areasOfExpertise || "");
+          setSpecializations(user.about.specializations || "");
+          setExperience(user.about.experience || "");
+          setLanguages(user.about.languages || "");
+          setGender(user.about.gender || "");
         }
       } catch (error) {
-        console.error("Error fetching user info from localStorage:", error);
+        console.error("Error fetching user info from API:", error);
       }
     };
-
     fetchUserInfo();
   }, []);
 
