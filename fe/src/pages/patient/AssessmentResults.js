@@ -236,7 +236,7 @@ const AssessmentResults = () => {
             Assessment Complete
           </div>
           <div className="text-sm text-gray-700 mt-0.5">
-            Completed on {new Date(assessmentData.createdAt || Date.now()).toLocaleDateString()}
+            Completed on {new Date(assessmentData.updatedAt || Date.now()).toLocaleDateString()}
           </div>
         </div>
       </div>
@@ -473,7 +473,7 @@ const AssessmentResults = () => {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex gap-3 mb-6">
+      {/* <div className="flex gap-3 mb-6">
         <Button
           variant="outlined"
           startIcon={<DownloadIcon />}
@@ -525,7 +525,7 @@ const AssessmentResults = () => {
         >
           Print Results
         </Button>
-      </div>
+      </div> */}
 
       {/* What Happens Next */}
       <div className="bg-white rounded-lg shadow p-5 mb-4 w-full">

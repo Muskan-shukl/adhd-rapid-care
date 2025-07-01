@@ -361,7 +361,13 @@ const Assessment = () => {
       if (response.success) {
         console.log('Assessment submitted successfully:', response);
         setAssessmentStatus('submitted');
-        navigate('/assessment-results');
+        // Navigate to assessment results with the assessment ID
+        const assessmentId = response.assessment?._id || response.assessment?.id;
+        if (assessmentId) {
+          navigate(`/assessment-results/${assessmentId}`);
+        } else {
+          navigate('/assessment-results');
+        }
       } else {
         setError('Failed to submit assessment. Please try again.');
       }
