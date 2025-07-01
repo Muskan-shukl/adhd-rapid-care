@@ -114,12 +114,12 @@ const DoctorList = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-50 bg-white shadow">
+      {/* <div className="sticky top-0 z-50 bg-white shadow">
         <Header />
-      </div>
+      </div> */}
 
       {/* Main Content */}
-      <main className="flex-grow pt-28 pb-12 container mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="flex-grow py-12 container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-left mb-8">
           <div className="flex items-start gap-3 mb-4">
             <button

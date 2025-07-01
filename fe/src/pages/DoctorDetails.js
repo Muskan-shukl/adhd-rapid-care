@@ -266,8 +266,8 @@ const DoctorDetails = () => {
     console.log('🎨 Rendering content loader');
     return (
       <div className="bg-gray-50 min-h-screen">
-        <Header />
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+        {/* <Header /> */}
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
           {/* Test Button - Remove this after testing */}
           {/* <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <h3 className="text-sm font-semibold text-blue-800 mb-2">Content Loader Test</h3>
@@ -454,8 +454,8 @@ const DoctorDetails = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen">
-      <Header />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+      {/* <Header /> */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
       
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
