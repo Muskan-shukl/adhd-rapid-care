@@ -29,7 +29,7 @@ exports.getPatientsForDoctor = async (req, res) => {
 
     // Query
     let patients = await PatientProfile.find(filter)
-      .populate('user', 'name email')
+      .populate('user', 'name email profileImage')
       .skip(skip)
       .limit(parseInt(limit));
 
@@ -131,7 +131,7 @@ exports.getAssessmentsByDoctorId = async (req, res) => {
     const skip = (parseInt(page) - 1) * parseInt(limit);
     const total = await Assessment.countDocuments(filter);
     const assessments = await Assessment.find(filter)
-      .populate('patient', 'name email')
+      .populate('patient', 'name email profileImage')
       .sort({ [sortBy]: order === 'asc' ? 1 : -1 })
       .skip(skip)
       .limit(parseInt(limit));
@@ -183,7 +183,7 @@ exports.getPrescriptionsByDoctorId = async (req, res) => {
     const skip = (parseInt(page) - 1) * parseInt(limit);
     const total = await Prescription.countDocuments(filter);
     const prescriptions = await Prescription.find(filter)
-      .populate('patient', 'name email')
+      .populate('patient', 'name email profileImage')
       .sort({ [sortBy]: order === 'asc' ? 1 : -1 })
       .skip(skip)
       .limit(parseInt(limit));

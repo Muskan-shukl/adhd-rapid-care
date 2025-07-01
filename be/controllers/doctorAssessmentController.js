@@ -42,7 +42,7 @@ exports.getAssessmentsByDoctorId = async (req, res) => {
     const skip = (parseInt(page) - 1) * parseInt(limit);
     const total = await Assessment.countDocuments(filter);
     const assessments = await Assessment.find(filter)
-      .populate('patient', 'name email')
+      .populate('patient', 'name email profileImage')
       .sort({ [sortBy]: order === 'asc' ? 1 : -1 })
       .skip(skip)
       .limit(parseInt(limit));

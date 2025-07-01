@@ -93,7 +93,7 @@ exports.getAssessmentsForDoctor = async (req, res) => {
 
     const assessments = await Assessment.find(query)
       .populate('patient')
-      .populate('reviewedBy', 'name email');
+      .populate('reviewedBy', 'name email profileImage');
 
     res.json({ success: true, assessments });
   } catch (err) {
@@ -107,7 +107,7 @@ exports.getAssessmentById = async (req, res) => {
     const { assessmentId } = req.params;
     const assessment = await Assessment.findById(assessmentId)
       .populate('patient')
-      .populate('reviewedBy', 'name email');
+      .populate('reviewedBy', 'name email profileImage');
     if (!assessment) {
       return res.status(404).json({ message: 'Assessment not found' });
     }

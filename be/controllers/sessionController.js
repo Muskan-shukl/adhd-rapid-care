@@ -513,8 +513,8 @@ exports.getDoctorCalendarSessions = async (req, res) => {
 exports.getAllSessionsDebug = async (req, res) => {
     try {
         const sessions = await Session.find({})
-            .populate('doctorId', 'name email')
-            .populate('patientId', 'name email')
+            .populate('doctorId', 'name email profileImage')
+            .populate('patientId', 'name email profileImage')
             .sort({ createdAt: -1 })
             .limit(10);
 

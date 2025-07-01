@@ -101,7 +101,7 @@ exports.getAllPatientProfiles = async (req, res) => {
         const totalProfiles = await PatientProfile.countDocuments();
         
         const patientProfiles = await PatientProfile.find()
-            .populate('assignedPsychiatrist', 'name email role')
+            .populate('assignedPsychiatrist', 'name email role profileImage')
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit);
@@ -136,7 +136,7 @@ exports.getPatientAssignedPsychiatrist = async (req, res) => {
         }
 
         const patientProfile = await PatientProfile.findOne({ user: patientId })
-            .populate('assignedPsychiatrist', 'name email role');
+            .populate('assignedPsychiatrist', 'name email role profileImage');
 
         if (!patientProfile) {
             return res.status(404).json({ message: "Patient profile not found" });
@@ -187,7 +187,7 @@ exports.assignPsychiatrist = async (req, res) => {
             { user: patientId },
             { assignedPsychiatrist: psychiatristId },
             { new: true, upsert: false }
-        ).populate('assignedPsychiatrist', 'name email role');
+        ).populate('assignedPsychiatrist', 'name email role profileImage');
 
         if (!updatedProfile) {
             return res.status(404).json({ 

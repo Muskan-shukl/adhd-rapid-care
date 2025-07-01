@@ -313,8 +313,8 @@ exports.getPatientBookings = async (req, res) => {
         }
 
         const sessions = await Session.find({ patientId })
-            .populate('doctorId', 'name email')
-            .populate('patientId', 'name email')
+            .populate('doctorId', 'name email profileImage')
+            .populate('patientId', 'name email profileImage')
             .sort({ date: 1, startTime: 1 });
 
         res.status(200).json({
@@ -338,8 +338,8 @@ exports.getDoctorBookings = async (req, res) => {
         }
 
         const sessions = await Session.find({ doctorId })
-            .populate('doctorId', 'name email')
-            .populate('patientId', 'name email')
+            .populate('doctorId', 'name email profileImage')
+            .populate('patientId', 'name email profileImage')
             .sort({ date: 1, startTime: 1 });
 
         res.status(200).json({
@@ -366,7 +366,7 @@ exports.cancelBooking = async (req, res) => {
             sessionId,
             { status: "cancelled" },
             { new: true }
-        ).populate('doctorId', 'name email').populate('patientId', 'name email');
+        ).populate('doctorId', 'name email profileImage').populate('patientId', 'name email profileImage');
 
         if (!session) {
             return res.status(404).json({ message: "Session not found" });
@@ -451,7 +451,7 @@ exports.getAvailabilityByUserId = async (req, res) => {
             return res.status(400).json({ message: "userId parameter is required" });
         }
 
-        const availability = await Availability.findOne({ userId }).populate('userId', 'name email role');
+        const availability = await Availability.findOne({ userId }).populate('userId', 'name email role profileImage');
         
         if (!availability) {
             return res.status(404).json({ message: "Availability not found" });
@@ -475,7 +475,7 @@ exports.getAllAvailabilities = async (req, res) => {
         const skip = (page - 1) * limit;
 
         const availabilities = await Availability.find()
-            .populate('userId', 'name email role')
+            .populate('userId', 'name email role profileImage')
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit);
@@ -515,7 +515,7 @@ exports.getAvailabilitiesByRole = async (req, res) => {
         const userIds = users.map(user => user._id);
 
         const availabilities = await Availability.find({ userId: { $in: userIds } })
-            .populate('userId', 'name email role')
+            .populate('userId', 'name email role profileImage')
             .sort({ createdAt: -1 });
 
         res.status(200).json({
