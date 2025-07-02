@@ -28,6 +28,13 @@ import {
 } from "../services/api";
 import { tokenManager } from "../services/tokenManager";
 
+const getLanguages = (doctor) => {
+  const langs = (doctor.about && doctor.about.languages) || doctor.languages;
+  if (Array.isArray(langs)) return langs.join(", ");
+  if (typeof langs === "string") return langs;
+  return "";
+};
+
 const DoctorDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -85,25 +92,41 @@ const DoctorDetails = () => {
         
         const doctorData = response.doctor;
 
-        // Combine API data with hardcoded data to match component structure
+        // Parse about data if it's a string
+        let aboutData = doctorData.about;
+        if (typeof aboutData === 'string') {
+          try {
+            aboutData = JSON.parse(aboutData);
+          } catch (e) {
+            aboutData = {};
+          }
+        }
+
+        // Combine API data with fallback data to match component structure
         const fullDoctorDetails = {
-          ...doctorData, // API data: _id, name, email, role, profileImage
-          image:
-            doctorData.profileImage ||
-            "https://randomuser.me/api/portraits/men/31.jpg",
-          degrees: `${
-            doctorData.role === "psychiatrist"
+          ...doctorData, // API data: _id, name, email, role, profileImage, about
+          image: doctorData.profileImage
+            ? (doctorData.profileImage.startsWith('https')
+              ? doctorData.profileImage
+              : `https://adhdrapidcare-be.algofolks.com${doctorData.profileImage}`)
+            : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80",
+          degrees: `${doctorData.role === "psychiatrist"
               ? "Psychiatrist"
               : "General Practitioner, MBBS"
-          }`,
-          experience: "10+ Years Experience",
-          languages: ["English", "Hindi"],
-          gender: "Male",
+            }`,
+          experience: aboutData?.experience || "Experience not specified",
+          languages: aboutData?.languages || "English",
+          gender: aboutData?.gender || "Not specified",
           rating: 4.8,
           reviews: 32,
           sessions: "1000+",
-          professionalSummary: `Dr. ${doctorData.name} is an experienced ${doctorData.role} with a focus on preventive care and chronic disease management. Specialized in family medicine and more.`,
-          educationAndCertifications: [
+          professionalSummary: aboutData?.professionalSummary || `Dr. ${doctorData.name} is an experienced ${doctorData.role} with a focus on patient care and treatment.`,
+          educationAndCertifications: aboutData?.education ? [
+            {
+              title: aboutData.education,
+              institution: "Medical University",
+            }
+          ] : [
             {
               title: "MBBS, FRACGP",
               institution: "Medical University",
@@ -113,25 +136,31 @@ const DoctorDetails = () => {
               institution: "General Practice Board",
             },
           ],
-          areasOfExpertise: [
-            "Preventive Care",
-            "Chronic Disease Management",
-            "Family Medicine",
-            "General Health Checkups",
-            "Vaccination",
-            "Health Screening",
-          ],
-          specializations: [
-            "General Practice",
-            "Family Medicine",
-            "Preventive Healthcare",
-            "Chronic Disease Management",
-          ],
-          certifications: [
-            "Board Certification in General Practice",
-            "Medical License",
-            "Professional Membership",
-          ],
+          areasOfExpertise: aboutData?.areasOfExpertise
+            ? aboutData.areasOfExpertise.split(',').map(area => area.trim())
+            : [
+              "Mental Health",
+              "ADHD Assessment",
+              "Psychiatric Evaluation",
+              "Treatment Planning",
+              "Patient Care",
+              "Therapeutic Support",
+            ],
+          specializations: aboutData?.specializations
+            ? aboutData.specializations.split(',').map(spec => spec.trim())
+            : [
+              "Psychiatry",
+              "Mental Health",
+              "ADHD Treatment",
+              "Patient Care",
+            ],
+          certifications: aboutData?.certifications
+            ? aboutData.certifications.split(',').map(cert => cert.trim())
+            : [
+              "Board Certification in Psychiatry",
+              "Medical License",
+              "Professional Membership",
+            ],
         };
 
         console.log('✅ Setting doctor data:', fullDoctorDetails);
@@ -279,7 +308,7 @@ const DoctorDetails = () => {
               Show Content Loader (3 seconds)
             </button>
           </div> */}
-          
+
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
             {/* Left Column */}
             <div className="lg:col-span-2 space-y-8">
@@ -381,8 +410,6 @@ const DoctorDetails = () => {
                 <div className="mt-6">
                   <div className="h-5 bg-gray-200 rounded animate-pulse w-48 mb-4"></div>
                   <div className="space-y-2">
-                    <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
-                    <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
                     <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
                     <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
                     <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
@@ -505,7 +532,7 @@ const DoctorDetails = () => {
                     </span>
                     <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
                       <FaLanguage className="mr-2" />
-                      {(doctor.about && doctor.about.languages) || (doctor.languages && doctor.languages.join(", "))}
+                      {getLanguages(doctor)}
                     </span>
                     <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
                       <FaUser className="mr-2" />

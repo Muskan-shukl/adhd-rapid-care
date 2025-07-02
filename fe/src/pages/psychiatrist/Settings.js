@@ -11,12 +11,12 @@ const AvailabilitySkeleton = () => (
         <div className="w-28">
           <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
         </div>
-        
+
         {/* Right Side Skeleton */}
         <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap sm:justify-end w-full sm:w-auto">
           {/* Toggle Skeleton */}
           <div className="w-10 h-6 bg-gray-200 rounded-full animate-pulse"></div>
-          
+
           {/* Time Selectors Skeleton */}
           <div className="flex items-center gap-2">
             <div className="w-20 h-8 bg-gray-200 rounded animate-pulse"></div>
@@ -42,7 +42,7 @@ const SettingsSkeleton = () => (
       </div>
       <div className="w-full h-10 bg-gray-200 rounded animate-pulse"></div>
     </div>
-    
+
     {/* Buffer Time Skeleton */}
     <div className="space-y-2">
       <div className="flex items-center gap-2">
@@ -137,23 +137,23 @@ const Settings = () => {
   const getProfileImageUrl = (imagePath) => {
     console.log('getProfileImageUrl called with:', imagePath);
     if (!imagePath) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-    
+
     // If it's already a full URL, return as is
     if (imagePath.startsWith('https')) {
       console.log('Returning full URL as is:', imagePath);
       return imagePath;
     }
-    
+
     // Use the same domain as the API but without /api
     const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
-    
+
     // If it's a relative path, add the base URL
     if (imagePath.startsWith('/')) {
       const fullUrl = `${baseUrl}${imagePath}`;
       console.log('Constructed full URL from relative path:', fullUrl);
       return fullUrl;
     }
-    
+
     // If it doesn't start with /, add it
     const fullUrl = `${baseUrl}/${imagePath}`;
     console.log('Constructed full URL from path without slash:', fullUrl);
@@ -213,9 +213,9 @@ const Settings = () => {
       }
     } catch (error) {
       console.error('Error changing password:', error);
-      setPasswordMessage({ 
-        type: 'error', 
-        text: 'Failed to change password: ' + (error.response?.data?.message || error.message || 'Unknown error') 
+      setPasswordMessage({
+        type: 'error',
+        text: 'Failed to change password: ' + (error.response?.data?.message || error.message || 'Unknown error')
       });
     } finally {
       setChangingPassword(false);
@@ -241,45 +241,45 @@ const Settings = () => {
   useEffect(() => {
     const fetchAvailability = async () => {
       if (!userId) return;
-      
+
       try {
         setLoadingAvailability(true);
         console.log('Fetching availability for user:', userId);
-        
+
         const response = await availabilityAPI.getAvailabilityByUserId(userId);
         console.log('Availability response:', response);
-        
+
         if (response.message && response.availability) {
           const data = response.availability;
-          
+
           console.log('Raw availability data from API:', data);
           console.log('Slot duration from API:', data.slotDuration);
           console.log('Break duration from API:', data.breakDuration);
-          
+
           // Update timezone
           setTimezone(data.timezone || "Asia/Kolkata");
-          
+
           // Update slot and break duration
           setSlotDuration(data.slotDuration || 30);
           setBreakDuration(data.breakDuration || 10);
-          
+
           // Update session duration from API (convert slotDuration to sessionDuration format)
           const sessionDurationValue = data.slotDuration || 30;
           console.log('Setting session duration from API:', sessionDurationValue, 'minutes');
           setSessionDuration(`${sessionDurationValue} minutes`);
-          
+
           // Update availability for each day
           const updatedAvailability = days.map(day => {
             const dayData = data.availability && data.availability[day];
             console.log(`Processing ${day}:`, dayData);
-            
+
             if (dayData && dayData.start && dayData.end) {
               // Convert time format if needed
               const startTime = formatTimeForAPI(dayData.start);
               const endTime = formatTimeForAPI(dayData.end);
-              
+
               console.log(`${day} - Start: ${dayData.start} -> ${startTime}, End: ${dayData.end} -> ${endTime}`);
-              
+
               return {
                 enabled: true,
                 from: startTime,
@@ -294,7 +294,7 @@ const Settings = () => {
               };
             }
           });
-          
+
           setAvailability(updatedAvailability);
           console.log('Updated availability state:', updatedAvailability);
         } else {
@@ -304,7 +304,7 @@ const Settings = () => {
       } catch (error) {
         console.error("Error fetching availability:", error);
         console.error("Error details:", error.response?.data || error.message);
-        
+
         // Handle specific error cases
         if (error.response?.status === 404) {
           console.log('No availability found for user, using default values');
@@ -312,7 +312,7 @@ const Settings = () => {
         } else {
           console.error("Unexpected error fetching availability");
         }
-        
+
         // Keep default values if fetch fails
       } finally {
         setLoadingAvailability(false);
@@ -321,10 +321,10 @@ const Settings = () => {
 
     const fetchSessionPreferences = async () => {
       if (!userId) return;
-      
+
       try {
         console.log('Fetching toggle preferences for user:', userId);
-        
+
         // Load toggle preferences from localStorage only
         const savedTogglePreferences = localStorage.getItem(`togglePreferences_${userId}`);
         if (savedTogglePreferences) {
@@ -373,7 +373,7 @@ const Settings = () => {
     if (timeString.match(/^\d{1,2}:\d{2}\s(AM|PM)$/)) {
       return timeString;
     }
-    
+
     if (timeString.match(/^\d{2}:\d{2}$/)) {
       const [hours, minutes] = timeString.split(':');
       const hour = parseInt(hours);
@@ -381,14 +381,14 @@ const Settings = () => {
       const displayHour = hour % 12 || 12;
       return `${displayHour.toString().padStart(2, '0')}:${minutes} ${ampm}`;
     }
-    
-  
+
+
     if (timeString.match(/^\d{1,2}:\d{2}\s(AM|PM)$/)) {
       const [time, ampm] = timeString.split(' ');
       const [hours, minutes] = time.split(':');
       return `${hours.padStart(2, '0')}:${minutes} ${ampm}`;
     }
-    
+
     return timeString;
   };
 
@@ -445,7 +445,7 @@ const Settings = () => {
           console.log('Profile update response:', profileResponse);
 
           if (profileResponse.data) {
-           
+
             const userString = localStorage.getItem("user");
             if (userString) {
               const user = JSON.parse(userString);
@@ -457,7 +457,7 @@ const Settings = () => {
                 profileImage: profileResponse.data.user?.profileImage || profileResponse.data.profileImage || user.profileImage
               };
               localStorage.setItem("user", JSON.stringify(updatedUser));
-              
+
               // Dispatch custom event to notify other components (like Header)
               window.dispatchEvent(new CustomEvent('userUpdated'));
             }
@@ -471,7 +471,7 @@ const Settings = () => {
 
             if (newImageUrl) {
               setProfileImage(newImageUrl);
-              
+
               // Update localStorage
               const userString = localStorage.getItem("user");
               if (userString) {
@@ -479,28 +479,28 @@ const Settings = () => {
                 user.profileImage = newImageUrl;
                 localStorage.setItem("user", JSON.stringify(user));
               }
-              
+
               // Dispatch custom event to notify other components (like Header)
               window.dispatchEvent(new CustomEvent('userUpdated'));
-              
+
               // Clear image preview and selected image
               setImagePreview("");
               setSelectedImage(null);
-              
+
               // Force re-render by incrementing counter
               setImageUpdateCounter(prev => prev + 1);
             }
 
             setSelectedImage(null);
             setImagePreview("");
-            
+
             console.log('Profile update successful');
           }
         } catch (error) {
           console.error('Error updating profile:', error);
-          setSaveMessage({ 
-            type: 'error', 
-            text: 'Failed to update profile: ' + (error.response?.data?.message || error.message || 'Unknown error') 
+          setSaveMessage({
+            type: 'error',
+            text: 'Failed to update profile: ' + (error.response?.data?.message || error.message || 'Unknown error')
           });
           return;
         }
@@ -554,9 +554,9 @@ const Settings = () => {
       }
     } catch (error) {
       console.error('Error saving settings:', error);
-      setSaveMessage({ 
-        type: 'error', 
-        text: 'Error saving settings: ' + (error.response?.data?.message || error.message || 'Unknown error') 
+      setSaveMessage({
+        type: 'error',
+        text: 'Error saving settings: ' + (error.response?.data?.message || error.message || 'Unknown error')
       });
     } finally {
       setSavingAvailability(false);
@@ -574,7 +574,7 @@ const Settings = () => {
   const [postSessionEmails, setPostSessionEmails] = useState(true);
   const [bufferTime, setBufferTime] = useState("10 minutes");
 
-  
+
   useEffect(() => {
     console.log('Session duration changed to:', sessionDuration);
   }, [sessionDuration]);
@@ -587,186 +587,119 @@ const Settings = () => {
           <img src="/images/SVG (8).svg" alt="Account Icon" className="w-5 h-5 object-contain" />
           Account Information
         </h2>
+        <div className="flex  items-center lg:w-44 flex-shrink-0 pb-6">
+          <img
+            src={imagePreview || (profileImage ? `${getProfileImageUrl(profileImage)}?t=${Date.now()}&v=${imageUpdateCounter}` : "https://cdn-icons-png.flaticon.com/512/149/149071.png")}
+            alt="Profile"
+            className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
+            key={`${profileImage || 'default'}-${imageUpdateCounter}-${Date.now()}`}
+            onError={(e) => {
+              e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+            }}
+          />
+          <label className="cursor-pointer mt-16">
+            <input type="file" className="hidden" onChange={handleImageChange} accept="image/*" />
+            <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+          </label>
+          {selectedImage && (
+            <p className="text-xs text-blue-600 mt-1">Image selected</p>
+          )}
+        </div>
+        <div className="flex flex-col-reverse lg:flex-row-reverse gap-6">
+          {/* Profile Image on Right */}
 
-        <div className="flex flex-col sm:flex-row items-stretch gap-6">
-          {/* Profile Image */}
-          <div className="flex flex-col items-center sm:w-28 flex-shrink-0">
-            <img
-              src={imagePreview || (profileImage ? `${getProfileImageUrl(profileImage)}?t=${Date.now()}&v=${imageUpdateCounter}` : "https://cdn-icons-png.flaticon.com/512/149/149071.png")}
-              alt="Profile"
-              className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
-              key={`${profileImage || 'default'}-${imageUpdateCounter}-${Date.now()}`}
-              onError={(e) => {
-                e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-              }}
-            />
-            <label className="cursor-pointer mt-1 ml-16">
-              <input type="file" className="hidden" onChange={handleImageChange} accept="image/*" />
-              <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                </svg>
+
+          {/* Form */}
+          <div className="flex-1 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Full Name</label>
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter your full name" />
               </div>
-            </label>
-            {selectedImage && (
-              <p className="text-xs text-blue-600 mt-1">Image selected</p>
-            )}
-            
-          </div>
 
-          {/* Form Fields */}
-          <div className="flex-1 w-full flex flex-col">
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Full Name</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Enter your full name"
-                required
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Email Address</label>
+                <input
+                  type="email"
+                  value={email || ""}
+                  readOnly
+                  className="w-full border border-gray-200 bg-gray-100 text-gray-500 rounded-md px-3 py-2 text-sm focus:ring-0 focus:border-gray-300 cursor-not-allowed"
+                  placeholder="Enter your email address"
+                />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Email Address</label>
-              <input
-                type="email"
-                value={email || ""} 
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Enter your email address"
-                required
-              />
-            </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Professional Summary</label>
-              <textarea
-                value={professionalSummary}
-                onChange={e => setProfessionalSummary(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Enter your professional summary"
-                rows={3}
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Education</label>
+                <input type="text" value={education} onChange={e => setEducation(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. MBBS, FRACGP, Medical University" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Education</label>
-              <input
-                type="text"
-                value={education}
-                onChange={e => setEducation(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. MBBS, FRACGP, Medical University"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Certifications</label>
+                <input type="text" value={certifications} onChange={e => setCertifications(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. Medical License" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Certifications</label>
-              <input
-                type="text"
-                value={certifications}
-                onChange={e => setCertifications(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. Board Certification, Medical License"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Areas of Expertise</label>
+                <input type="text" value={areasOfExpertise} onChange={e => setAreasOfExpertise(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. Preventive Care" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Areas of Expertise</label>
-              <input
-                type="text"
-                value={areasOfExpertise}
-                onChange={e => setAreasOfExpertise(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. Preventive Care, Family Medicine"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Specializations</label>
+                <input type="text" value={specializations} onChange={e => setSpecializations(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. General Practice" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Specializations</label>
-              <input
-                type="text"
-                value={specializations}
-                onChange={e => setSpecializations(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. General Practice, Family Medicine"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Experience</label>
+                <input type="text" value={experience} onChange={e => setExperience(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. 10+ Years" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Experience</label>
-              <input
-                type="text"
-                value={experience}
-                onChange={e => setExperience(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. 10+ Years Experience"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Languages</label>
+                <input type="text" value={languages} onChange={e => setLanguages(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. English, Hindi" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Languages</label>
-              <input
-                type="text"
-                value={languages}
-                onChange={e => setLanguages(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. English, Hindi"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Gender</label>
+                <select value={gender} onChange={e => setGender(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500">
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Gender</label>
-              <select
-                value={gender}
-                onChange={e => setGender(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            {/* Timezone Dropdown */}
-            <div className="flex items-end gap-4 mt-auto">
-              <div className="flex-1">
+              <div>
                 <label className="block text-sm text-gray-600 font-medium mb-1">Timezone</label>
-                <div className="relative w-full">
-                  <select
-                    value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
-                    className="appearance-none w-full border border-gray-200 rounded-md px-4 py-2 text-sm bg-white pr-10 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  >
-                    <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
-                    <option value="Australia/Sydney">Australia (Sydney)</option>
-                    <option value="America/New_York">New York (EST)</option>
-                    <option value="Europe/London">London (GMT)</option>
-                  </select>
-                  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-                    <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              {/* Password Change Button */}
-              <div className="flex-shrink-0">
-                <button 
-                  onClick={() => setShowPasswordModal(true)}
-                  className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm whitespace-nowrap"
-                >
-                  Change Password
-                </button>
+                <select value={timezone} onChange={(e) => setTimezone(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:ring-1 focus:ring-blue-500">
+                  <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
+                  <option value="Australia/Sydney">Australia (Sydney)</option>
+                  <option value="America/New_York">New York (EST)</option>
+                  <option value="Europe/London">London (GMT)</option>
+                </select>
               </div>
             </div>
+
+            {/* Full-width Row */}
+            <div className="mt-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Professional Summary</label>
+              <textarea value={professionalSummary} onChange={e => setProfessionalSummary(e.target.value)} rows={3} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="Enter your professional summary" />
+            </div>
+
+            {/* Change Password Button */}
+            {/* <div className="mt-4 text-right">
+              <button onClick={() => setShowPasswordModal(true)} className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm">
+                Change Password
+              </button>
+            </div> */}
           </div>
         </div>
       </div>
+
 
       {/* Availability Settings */}
       <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
@@ -774,16 +707,16 @@ const Settings = () => {
           Availability Settings
         </h2>
 
-     
+
 
         {loadingAvailability ? (
           <div className="space-y-6">
             {/* Availability Days Skeleton */}
             <AvailabilitySkeleton />
-            
+
             {/* Divider */}
             <hr className="my-6" />
-            
+
             {/* Settings Skeleton */}
             <SettingsSkeleton />
           </div>
@@ -802,14 +735,12 @@ const Settings = () => {
                   {/* Toggle */}
                   <button
                     onClick={() => handleToggle(index)}
-                    className={`w-10 h-6 rounded-full relative transition-colors duration-200 ${
-                      availability[index].enabled ? "bg-blue-500" : "bg-gray-300"
-                    }`}
+                    className={`w-10 h-6 rounded-full relative transition-colors duration-200 ${availability[index].enabled ? "bg-blue-500" : "bg-gray-300"
+                      }`}
                   >
                     <span
-                      className={`absolute left-0 top-0 h-6 w-6 bg-white rounded-full shadow transform transition-transform duration-200 ${
-                        availability[index].enabled ? "translate-x-4" : ""
-                      }`}
+                      className={`absolute left-0 top-0 h-6 w-6 bg-white rounded-full shadow transform transition-transform duration-200 ${availability[index].enabled ? "translate-x-4" : ""
+                        }`}
                     ></span>
                   </button>
 
@@ -886,7 +817,7 @@ const Settings = () => {
 
         {/* Zoom Integration Card */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 py-4">
-          
+
           {/* Left: Zoom Info + Button */}
           <div>
             <div className="flex items-center gap-3 mb-2">
@@ -1005,14 +936,12 @@ const Settings = () => {
           </div>
           <button
             onClick={() => setEmailReminders(!emailReminders)}
-            className={`relative inline-flex items-center h-6 w-11 rounded-full transition-colors duration-300 ${
-              emailReminders ? 'bg-blue-500' : 'bg-gray-300'
-            }`}
+            className={`relative inline-flex items-center h-6 w-11 rounded-full transition-colors duration-300 ${emailReminders ? 'bg-blue-500' : 'bg-gray-300'
+              }`}
           >
             <span
-              className={`inline-block h-5 w-5 transform bg-white rounded-full transition-transform duration-300 ${
-                emailReminders ? 'translate-x-5' : 'translate-x-1'
-              }`}
+              className={`inline-block h-5 w-5 transform bg-white rounded-full transition-transform duration-300 ${emailReminders ? 'translate-x-5' : 'translate-x-1'
+                }`}
             />
           </button>
         </div>
@@ -1025,14 +954,12 @@ const Settings = () => {
           </div>
           <button
             onClick={() => setPostSessionEmails(!postSessionEmails)}
-            className={`relative inline-flex items-center h-6 w-11 rounded-full transition-colors duration-300 ${
-              postSessionEmails ? 'bg-blue-500' : 'bg-gray-300'
-            }`}
+            className={`relative inline-flex items-center h-6 w-11 rounded-full transition-colors duration-300 ${postSessionEmails ? 'bg-blue-500' : 'bg-gray-300'
+              }`}
           >
             <span
-              className={`inline-block h-5 w-5 transform bg-white rounded-full transition-transform duration-300 ${
-                postSessionEmails ? 'translate-x-5' : 'translate-x-1'
-              }`}
+              className={`inline-block h-5 w-5 transform bg-white rounded-full transition-transform duration-300 ${postSessionEmails ? 'translate-x-5' : 'translate-x-1'
+                }`}
             />
           </button>
         </div>
@@ -1041,31 +968,29 @@ const Settings = () => {
       <div className="flex flex-col gap-4 mt-6">
         {/* Message Display */}
         {saveMessage.text && (
-          <div className={`p-3 rounded-md text-sm ${
-            saveMessage.type === 'success' 
-              ? 'bg-green-50 text-green-700 border border-green-200' 
+          <div className={`p-3 rounded-md text-sm ${saveMessage.type === 'success'
+              ? 'bg-green-50 text-green-700 border border-green-200'
               : 'bg-red-50 text-red-700 border border-red-200'
-          }`}>
+            }`}>
             {saveMessage.text}
           </div>
         )}
-        
+
         <div className="flex items-center justify-between">
           <button className="text-sm text-gray-600 hover:underline">
             Reset to Default
           </button>
-          
+
           {savingAvailability ? (
             <SaveButtonSkeleton />
           ) : (
-            <button 
+            <button
               onClick={saveAvailability}
               disabled={loadingAvailability}
-              className={`text-sm font-semibold px-6 py-2 rounded-md transition ${
-                loadingAvailability
+              className={`text-sm font-semibold px-6 py-2 rounded-md transition ${loadingAvailability
                   ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
                   : 'bg-blue-600 text-white hover:bg-blue-700'
-              }`}
+                }`}
             >
               Save All Changes
             </button>
@@ -1105,7 +1030,7 @@ const Settings = () => {
                 <input
                   type="password"
                   value={passwordData.currentPassword}
-                  onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
+                  onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
                   className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Enter current password"
                 />
@@ -1118,7 +1043,7 @@ const Settings = () => {
                 <input
                   type="password"
                   value={passwordData.newPassword}
-                  onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
+                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
                   className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Enter new password"
                 />
@@ -1131,18 +1056,17 @@ const Settings = () => {
                 <input
                   type="password"
                   value={passwordData.confirmPassword}
-                  onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
+                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
                   className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Confirm new password"
                 />
               </div>
 
               {passwordMessage.text && (
-                <div className={`p-3 rounded-md text-sm ${
-                  passwordMessage.type === 'success' 
-                    ? 'bg-green-50 text-green-700 border border-green-200' 
+                <div className={`p-3 rounded-md text-sm ${passwordMessage.type === 'success'
+                    ? 'bg-green-50 text-green-700 border border-green-200'
                     : 'bg-red-50 text-red-700 border border-red-200'
-                }`}>
+                  }`}>
                   {passwordMessage.text}
                 </div>
               )}
