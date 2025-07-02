@@ -406,6 +406,7 @@ exports.getRecentSessions = async (req, res) => {
             });
         const formatted = sessions.map(session => ({
             name: session.patientId?.name || 'Unknown',
+            image: session.patientId?.profileImage || null,
             type: session.type,
             date: session.date,
             status: session.status
@@ -425,7 +426,7 @@ exports.getRecentPayments = async (req, res) => {
             .limit(5)
             .populate({
                 path: 'patient',
-                select: 'name email'
+                select: 'name email profileImage'
             });
         const formatted = payments.map(payment => ({
             date: payment.createdAt.toISOString().slice(0, 10),
@@ -474,4 +475,57 @@ exports.getWeeklySessions = async (req, res) => {
         console.error('Get weekly sessions error:', error);
         res.status(500).json({ message: 'Server error' });
     }
+};
+
+// Performance Overview for Dashboard
+exports.getPerformanceOverview = async (req, res) => {
+  try {
+    const today = new Date();
+    const todayStr = today.toISOString().slice(0, 10);
+
+    // Live Sessions (status: 'live')
+    const liveSessions = await Session.countDocuments({ status: 'live' });
+
+    // Queue (status: 'scheduled')
+    const queue = await Session.countDocuments({ status: 'scheduled' });
+
+    // Completed (status: 'completed')
+    const completed = await Session.countDocuments({ status: 'completed' });
+
+    // Revenue (today, from completed payments)
+    const payments = await Payment.aggregate([
+      {
+        $match: {
+          status: 'completed',
+          createdAt: {
+            $gte: new Date(todayStr + "T00:00:00.000Z"),
+            $lte: new Date(todayStr + "T23:59:59.999Z")
+          }
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: "$amountCents" }
+        }
+      }
+    ]);
+    const revenue = payments.length > 0 ? payments[0].total / 100 : 0;
+
+    // Dummy values for progress bars (replace with real logic if needed)
+    const dailyTarget = 78;
+    const patientSatisfaction = 94;
+
+    res.json({
+      liveSessions,
+      queue,
+      completed,
+      revenue,
+      dailyTarget,
+      patientSatisfaction
+    });
+  } catch (error) {
+    console.error("Performance overview error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
 }; 
