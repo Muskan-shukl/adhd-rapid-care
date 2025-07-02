@@ -242,6 +242,11 @@ export const adminAPI = {
     const res = await axiosInstance.get('/admin/dashboard/weekly-sessions');
     return res.data;
   },
+
+  getPerformanceOverview: async () => {
+    const res = await axiosInstance.get('/admin/dashboard/performance-overview');
+    return res.data;
+  },
 };
 
 // ============================================================================

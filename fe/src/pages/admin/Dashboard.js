@@ -73,6 +73,18 @@ const AdminDashboard = () => {
   const [weeklyLoading, setWeeklyLoading] = useState(true);
   const [weeklyError, setWeeklyError] = useState(null);
 
+  // Performance overview state
+  const [performanceData, setPerformanceData] = useState({
+    liveSessions: 0,
+    queue: 0,
+    completed: 0,
+    revenue: 0,
+    dailyTarget: 0,
+    patientSatisfaction: 0
+  });
+  const [performanceLoading, setPerformanceLoading] = useState(true);
+  const [performanceError, setPerformanceError] = useState(null);
+
   // Main Chart data
   const chartData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
@@ -550,6 +562,62 @@ const AdminDashboard = () => {
     fetchWeeklySessions();
   }, []);
 
+  // Fetch performance overview
+  useEffect(() => {
+    const fetchPerformanceOverview = async () => {
+      try {
+        console.log('🔄 Starting to fetch performance overview...');
+        setPerformanceLoading(true);
+        setPerformanceError(null);
+        
+        const response = await adminAPI.getPerformanceOverview();
+        console.log('✅ Performance overview response:', response);
+        
+        // Handle different response structures
+        let data = {};
+        if (response && response.performanceOverview) {
+          // If response has a performanceOverview property
+          data = response.performanceOverview;
+        } else if (response && response.data) {
+          // If response has a data property
+          data = response.data;
+        } else if (response && typeof response === 'object') {
+          // If response is directly an object
+          data = response;
+        } else {
+          console.warn('⚠️ Unexpected response structure:', response);
+          data = {};
+        }
+        
+        setPerformanceData({
+          liveSessions: data.liveSessions || data.live_sessions || 0,
+          queue: data.queue || 0,
+          completed: data.completed || 0,
+          revenue: data.revenue || 0,
+          dailyTarget: data.dailyTarget || data.daily_target || 0,
+          patientSatisfaction: data.patientSatisfaction || data.patient_satisfaction || 0
+        });
+        console.log('✅ Performance overview updated:', data);
+      } catch (err) {
+        console.error('❌ Error fetching performance overview:', err);
+        setPerformanceError(err.message);
+        setPerformanceData({
+          liveSessions: 0,
+          queue: 0,
+          completed: 0,
+          revenue: 0,
+          dailyTarget: 0,
+          patientSatisfaction: 0
+        });
+      } finally {
+        setPerformanceLoading(false);
+        console.log('✅ Performance overview loading completed');
+      }
+    };
+
+    fetchPerformanceOverview();
+  }, []);
+
   // Helper functions for session data
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
@@ -580,13 +648,19 @@ const AdminDashboard = () => {
   };
 
   const getProfileImageUrl = (profileImage) => {
+    console.log('getProfileImageUrl called with:', profileImage);
     if (!profileImage) {
-      return `https://i.pravatar.cc/40?img=${Math.floor(Math.random() * 70)}`;
+      const defaultUrl = `https://i.pravatar.cc/40?img=${Math.floor(Math.random() * 70)}`;
+      console.log('No profile image, using default:', defaultUrl);
+      return defaultUrl;
     }
     if (profileImage.startsWith('http')) {
+      console.log('Profile image is already a full URL:', profileImage);
       return profileImage;
     }
-    return `${process.env.REACT_APP_API_URL || 'https://adhdrapidcare-be.algofolks.com'}/uploads/${profileImage}`;
+    const constructedUrl = `${process.env.REACT_APP_API_URL || 'https://adhdrapidcare-be.algofolks.com'}/uploads/${profileImage}`;
+    console.log('Constructed profile image URL:', constructedUrl);
+    return constructedUrl;
   };
 
   // Helper functions for payment data
@@ -678,9 +752,13 @@ const AdminDashboard = () => {
                     <div className="flex items-center justify-between">
                       <div>
                         <div className={`w-6 h-6 ${item.iconBg} rounded-lg flex items-center justify-center mb-2`}>
-                          <svg className={`w-4 h-4 ${item.iconColor}`} fill="currentColor" viewBox="0 0 24 24">
-                            <path d={item.iconPath} />
-                          </svg>
+                          {statsLoading ? (
+                            <div className="w-4 h-4 bg-gray-300 rounded animate-pulse"></div>
+                          ) : (
+                            <svg className={`w-4 h-4 ${item.iconColor}`} fill="currentColor" viewBox="0 0 24 24">
+                              <path d={item.iconPath} />
+                            </svg>
+                          )}
                         </div>
                         <p className="text-xl font-bold text-gray-900">
                           {statsLoading ? (
@@ -689,7 +767,13 @@ const AdminDashboard = () => {
                             item.value
                           )}
                         </p>
-                        <p className="text-sm text-gray-500 mt-0.5">{item.label}</p>
+                        <p className="text-sm text-gray-500 mt-0.5">
+                          {statsLoading ? (
+                            <div className="h-3 bg-gray-200 rounded animate-pulse w-20 mt-1"></div>
+                          ) : (
+                            item.label
+                          )}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -711,11 +795,27 @@ const AdminDashboard = () => {
                 </div>
                 <div className="h-40">
                   {weeklyLoading ? (
-                    // Loading state
-                    <div className="flex items-center justify-center h-full">
-                      <div className="text-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-2"></div>
-                        <p className="text-sm text-gray-500">Loading weekly data...</p>
+                    // Enhanced loading state with skeleton chart
+                    <div className="h-full">
+                      {/* Skeleton chart bars */}
+                      <div className="flex items-end justify-between h-32 px-2">
+                        {Array.from({ length: 7 }).map((_, idx) => (
+                          <div key={idx} className="flex flex-col items-center space-y-2">
+                            <div 
+                              className="bg-gray-200 rounded-t animate-pulse"
+                              style={{ 
+                                width: '20px', 
+                                height: `${Math.random() * 60 + 20}px` 
+                              }}
+                            ></div>
+                            <div className="w-4 h-2 bg-gray-200 rounded animate-pulse"></div>
+                          </div>
+                        ))}
+                      </div>
+                      {/* Loading text */}
+                      <div className="text-center mt-4">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600 mx-auto mb-2"></div>
+                        <p className="text-xs text-gray-500">Loading weekly data...</p>
                       </div>
                     </div>
                   ) : weeklyError ? (
@@ -771,67 +871,128 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {/* Live Stats Grid - Responsive */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                    <span className="text-sm text-gray-600">Live Sessions</span>
+              {performanceError ? (
+                // Error state
+                <div className="text-center py-8">
+                  <div className="text-red-500 mb-4">
+                    <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                   </div>
-                  <p className="text-2xl font-bold text-gray-900">24</p>
-                  <p className="text-xs text-gray-500">+12% vs yesterday</p>
+                  <p className="text-gray-600 mb-2">Failed to load performance data</p>
+                  <p className="text-gray-400 text-sm">{performanceError}</p>
                 </div>
-                
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                    <span className="text-sm text-gray-600">Queue</span>
+              ) : (
+                <>
+                  {/* Live Stats Grid - Responsive */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="bg-gray-50 rounded-xl p-4">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <span className="text-sm text-gray-600">Live Sessions</span>
+                      </div>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {performanceLoading ? (
+                          <div className="h-8 bg-gray-200 rounded animate-pulse w-12"></div>
+                        ) : (
+                          performanceData.liveSessions
+                        )}
+                      </p>
+                      <p className="text-xs text-gray-500">+12% vs yesterday</p>
+                    </div>
+                    
+                    <div className="bg-gray-50 rounded-xl p-4">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                        <span className="text-sm text-gray-600">Queue</span>
+                      </div>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {performanceLoading ? (
+                          <div className="h-8 bg-gray-200 rounded animate-pulse w-8"></div>
+                        ) : (
+                          performanceData.queue
+                        )}
+                      </p>
+                      <p className="text-xs text-gray-500">Waiting patients</p>
+                    </div>
+                    
+                    <div className="bg-gray-50 rounded-xl p-4">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                        <span className="text-sm text-gray-600">Completed</span>
+                      </div>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {performanceLoading ? (
+                          <div className="h-8 bg-gray-200 rounded animate-pulse w-16"></div>
+                        ) : (
+                          performanceData.completed
+                        )}
+                      </p>
+                      <p className="text-xs text-gray-500">Today</p>
+                    </div>
+                    
+                    <div className="bg-gray-50 rounded-xl p-4">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                        <span className="text-sm text-gray-600">Revenue</span>
+                      </div>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {performanceLoading ? (
+                          <div className="h-8 bg-gray-200 rounded animate-pulse w-16"></div>
+                        ) : (
+                          formatCurrency(performanceData.revenue)
+                        )}
+                      </p>
+                      <p className="text-xs text-gray-500">Today's total</p>
+                    </div>
                   </div>
-                  <p className="text-2xl font-bold text-gray-900">8</p>
-                  <p className="text-xs text-gray-500">Waiting patients</p>
-                </div>
-                
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span className="text-sm text-gray-600">Completed</span>
-                  </div>
-                  <p className="text-2xl font-bold text-gray-900">156</p>
-                  <p className="text-xs text-gray-500">Today</p>
-                </div>
-                
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                    <span className="text-sm text-gray-600">Revenue</span>
-                  </div>
-                  <p className="text-2xl font-bold text-gray-900">$12.4K</p>
-                  <p className="text-xs text-gray-500">Today's total</p>
-                </div>
-              </div>
 
-              {/* Progress Indicators */}
-              <div className="mt-6 space-y-3">
-                <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-sm text-gray-600">Daily Target</span>
-                    <span className="text-sm font-medium text-gray-900">78%</span>
+                  {/* Progress Indicators */}
+                  <div className="mt-6 space-y-3">
+                    <div>
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="text-sm text-gray-600">Daily Target</span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {performanceLoading ? (
+                            <div className="h-4 bg-gray-200 rounded animate-pulse w-8"></div>
+                          ) : (
+                            `${performanceData.dailyTarget}%`
+                          )}
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-gradient-to-r from-green-400 to-emerald-500 h-2 rounded-full transition-all duration-1000" 
+                          style={{
+                            width: performanceLoading ? '0%' : `${performanceData.dailyTarget}%`
+                          }}
+                        ></div>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="text-sm text-gray-600">Patient Satisfaction</span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {performanceLoading ? (
+                            <div className="h-4 bg-gray-200 rounded animate-pulse w-8"></div>
+                          ) : (
+                            `${performanceData.patientSatisfaction}%`
+                          )}
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full transition-all duration-1000" 
+                          style={{
+                            width: performanceLoading ? '0%' : `${performanceData.patientSatisfaction}%`
+                          }}
+                        ></div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-gradient-to-r from-green-400 to-emerald-500 h-2 rounded-full transition-all duration-1000" style={{width: '78%'}}></div>
-                  </div>
-                </div>
-                
-                <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-sm text-gray-600">Patient Satisfaction</span>
-                    <span className="text-sm font-medium text-gray-900">94%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full transition-all duration-1000" style={{width: '94%'}}></div>
-                  </div>
-                </div>
-              </div>
+                </>
+              )}
             </div>
 
             {/* Side Widgets */}
@@ -947,10 +1108,10 @@ const AdminDashboard = () => {
                     <p className="text-gray-600 text-sm">No recent sessions found</p>
                   </div>
                 ) : (
-                  recentSessions.map((session, idx) => (
+                  (() => { console.log('Rendering recentSessions:', recentSessions); return recentSessions; })().map((session, idx) => (
                     <div key={idx} className="flex items-center justify-between px-6 py-4 hover:bg-blue-50">
                       <div className="flex items-center gap-4">
-                        <img src={getProfileImageUrl(session.profileImage)} alt={session.name} className="w-10 h-10 rounded-full object-cover" />
+                        <img src={getProfileImageUrl(session.profileImage || session.image)} alt={session.name} className="w-10 h-10 rounded-full object-cover" />
                         <div>
                           <p className="font-medium text-gray-800">{session.name}</p>
                           <p className="text-sm text-gray-500">{session.type}</p>
