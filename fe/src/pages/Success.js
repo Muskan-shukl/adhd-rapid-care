@@ -336,14 +336,14 @@ const SuccessPage = () => {
             </p>
 
             {/* Calendar + Dashboard Buttons */}
-            <div className="grid grid-cols-2 gap-3">
-              <button
+            <div className="grid grid-cols-1 gap-3">
+              {/* <button
                 onClick={() => window.open(generateGoogleCalendarLink(), '_blank')}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-blue-400 text-blue-600 text-sm font-medium rounded-md hover:bg-blue-50 transition-all"
               >
                 <GoogleIcon />
                 Add to Google Calendar
-              </button>
+              </button> */}
 
               <button
                 onClick={() => navigate('/dashboard')}

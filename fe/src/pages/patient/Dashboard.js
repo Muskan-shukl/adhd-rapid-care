@@ -654,7 +654,7 @@ const PatientDashboard = () => {
         <div className="space-y-8">
           {/* <SubscriptionStatus /> */}
           <LatestPayment payment={latestPayment} />
-          <DoctorDetails doctor={assignedDoctor} navigate={navigate} canBookSession={status.submittedAssessment} />
+          <DoctorDetails doctor={assignedDoctor} navigate={navigate} canBookSession={status.submittedAssessment && !nextSession} />
           <RecentNotifications notifications={notifications} />
         </div>
       </div>
