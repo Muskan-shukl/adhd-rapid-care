@@ -492,7 +492,7 @@ const DashboardSkeleton = () => (
         </div>
         <ProgressBarSkeleton />
         <AssessmentStatusSkeleton />
-        <NextAppointmentSkeleton />
+        {/* <NextAppointmentSkeleton /> */}
       </div>
       <div className="space-y-8">
         <DoctorDetailsSkeleton />
@@ -611,7 +611,7 @@ const PatientDashboard = () => {
           <ProgressBar status={status} />
           <AssessmentStatus assessmentData={assessmentData} />
          
-          <NextAppointment />
+          {/* <NextAppointment /> */}
           {/* <NextStep /> */}
         </div>
         <div className="space-y-8">

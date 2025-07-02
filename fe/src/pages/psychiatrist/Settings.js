@@ -587,10 +587,7 @@ const Settings = () => {
           <img src="/images/SVG (8).svg" alt="Account Icon" className="w-5 h-5 object-contain" />
           Account Information
         </h2>
-
-        <div className="flex flex-col sm:flex-row items-stretch gap-6">
-          {/* Profile Image */}
-          <div className="flex flex-col items-center sm:w-28 flex-shrink-0">
+ <div className="flex  items-center lg:w-44 flex-shrink-0 pb-6">
             <img
               src={imagePreview || (profileImage ? `${getProfileImageUrl(profileImage)}?t=${Date.now()}&v=${imageUpdateCounter}` : "https://cdn-icons-png.flaticon.com/512/149/149071.png")}
               alt="Profile"
@@ -600,7 +597,7 @@ const Settings = () => {
                 e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
               }}
             />
-            <label className="cursor-pointer mt-1 ml-16">
+            <label className="cursor-pointer mt-16">
               <input type="file" className="hidden" onChange={handleImageChange} accept="image/*" />
               <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -611,162 +608,91 @@ const Settings = () => {
             {selectedImage && (
               <p className="text-xs text-blue-600 mt-1">Image selected</p>
             )}
-            
           </div>
+        <div className="flex flex-col-reverse lg:flex-row-reverse gap-6">
+          {/* Profile Image on Right */}
+         
 
-          {/* Form Fields */}
-          <div className="flex-1 w-full flex flex-col">
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Full Name</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Enter your full name"
-                required
-              />
-            </div>
+          {/* Form */}
+          <div className="flex-1 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Full Name</label>
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter your full name" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Email Address</label>
-              <input
-                type="email"
-                value={email || ""} 
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Enter your email address"
-                required
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Email Address</label>
+                <input type="email" value={email || ""} onChange={(e) => setEmail(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter your email address" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Professional Summary</label>
-              <textarea
-                value={professionalSummary}
-                onChange={e => setProfessionalSummary(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Enter your professional summary"
-                rows={3}
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Education</label>
+                <input type="text" value={education} onChange={e => setEducation(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. MBBS, FRACGP, Medical University" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Education</label>
-              <input
-                type="text"
-                value={education}
-                onChange={e => setEducation(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. MBBS, FRACGP, Medical University"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Certifications</label>
+                <input type="text" value={certifications} onChange={e => setCertifications(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. Medical License" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Certifications</label>
-              <input
-                type="text"
-                value={certifications}
-                onChange={e => setCertifications(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. Board Certification, Medical License"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Areas of Expertise</label>
+                <input type="text" value={areasOfExpertise} onChange={e => setAreasOfExpertise(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. Preventive Care" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Areas of Expertise</label>
-              <input
-                type="text"
-                value={areasOfExpertise}
-                onChange={e => setAreasOfExpertise(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. Preventive Care, Family Medicine"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Specializations</label>
+                <input type="text" value={specializations} onChange={e => setSpecializations(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. General Practice" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Specializations</label>
-              <input
-                type="text"
-                value={specializations}
-                onChange={e => setSpecializations(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. General Practice, Family Medicine"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Experience</label>
+                <input type="text" value={experience} onChange={e => setExperience(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. 10+ Years" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Experience</label>
-              <input
-                type="text"
-                value={experience}
-                onChange={e => setExperience(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. 10+ Years Experience"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Languages</label>
+                <input type="text" value={languages} onChange={e => setLanguages(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="e.g. English, Hindi" />
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Languages</label>
-              <input
-                type="text"
-                value={languages}
-                onChange={e => setLanguages(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g. English, Hindi"
-              />
-            </div>
+              <div>
+                <label className="block text-sm text-gray-600 font-medium mb-1">Gender</label>
+                <select value={gender} onChange={e => setGender(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500">
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
 
-            <div className="mb-4">
-              <label className="block text-sm text-gray-600 font-medium mb-1">Gender</label>
-              <select
-                value={gender}
-                onChange={e => setGender(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            {/* Timezone Dropdown */}
-            <div className="flex items-end gap-4 mt-auto">
-              <div className="flex-1">
+              <div>
                 <label className="block text-sm text-gray-600 font-medium mb-1">Timezone</label>
-                <div className="relative w-full">
-                  <select
-                    value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
-                    className="appearance-none w-full border border-gray-200 rounded-md px-4 py-2 text-sm bg-white pr-10 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  >
-                    <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
-                    <option value="Australia/Sydney">Australia (Sydney)</option>
-                    <option value="America/New_York">New York (EST)</option>
-                    <option value="Europe/London">London (GMT)</option>
-                  </select>
-                  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-                    <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              {/* Password Change Button */}
-              <div className="flex-shrink-0">
-                <button 
-                  onClick={() => setShowPasswordModal(true)}
-                  className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm whitespace-nowrap"
-                >
-                  Change Password
-                </button>
+                <select value={timezone} onChange={(e) => setTimezone(e.target.value)} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:ring-1 focus:ring-blue-500">
+                  <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
+                  <option value="Australia/Sydney">Australia (Sydney)</option>
+                  <option value="America/New_York">New York (EST)</option>
+                  <option value="Europe/London">London (GMT)</option>
+                </select>
               </div>
             </div>
+
+            {/* Full-width Row */}
+            <div className="mt-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">Professional Summary</label>
+              <textarea value={professionalSummary} onChange={e => setProfessionalSummary(e.target.value)} rows={3} className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500" placeholder="Enter your professional summary" />
+            </div>
+
+            {/* Change Password Button */}
+            {/* <div className="mt-4 text-right">
+              <button onClick={() => setShowPasswordModal(true)} className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm">
+                Change Password
+              </button>
+            </div> */}
           </div>
         </div>
       </div>
+
 
       {/* Availability Settings */}
       <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
