@@ -28,6 +28,13 @@ import {
 } from "../services/api";
 import { tokenManager } from "../services/tokenManager";
 
+const getLanguages = (doctor) => {
+  const langs = (doctor.about && doctor.about.languages) || doctor.languages;
+  if (Array.isArray(langs)) return langs.join(", ");
+  if (typeof langs === "string") return langs;
+  return "";
+};
+
 const DoctorDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -526,7 +533,7 @@ const DoctorDetails = () => {
                     </span>
                     <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
                       <FaLanguage className="mr-2" />
-                      {(doctor.about && doctor.about.languages) || (doctor.languages && doctor.languages.join(", "))}
+                      {getLanguages(doctor)}
                     </span>
                     <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
                       <FaUser className="mr-2" />
