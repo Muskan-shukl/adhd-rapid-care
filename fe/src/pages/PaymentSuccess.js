@@ -168,7 +168,7 @@ const PaymentSuccess = () => {
               Continue Later
             </button>
           </div>
-          <div className="mt-4 text-blue-700 text-sm text-center">
+          <div className="mt-4 text-gray-700 text-sm text-center">
             You can always return to your dashboard and resume your assessment from where you left off. Just click "Take Assessment" on your dashboard.
           </div>
         </div>

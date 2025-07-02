@@ -477,7 +477,7 @@ const DoctorDetails = () => {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Left: Doctor Details */}
-          <div className="w-full max-w-lg space-y-8">
+          <div className="w-full max-w-lg space-y-8 max-h-screen overflow-y-auto scrollbar-hide">
             {/* Doctor Info */}
             <div className="bg-white p-6 rounded-lg shadow-sm">
               <div className="mb-4">
@@ -601,7 +601,7 @@ const DoctorDetails = () => {
             </div>
           </div>
           {/* Right: Week Calendar Grid */}
-          <div className="flex-1">
+          <div className="flex-1 lg:sticky lg:top-8 lg:self-start">
             <div className="bg-white p-6 rounded-lg shadow-sm">
               <h3 className="text-xl font-bold text-gray-900 mb-4">Book Appointment</h3>
               <div className="flex items-center justify-between mb-4">
