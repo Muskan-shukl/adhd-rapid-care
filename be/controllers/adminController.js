@@ -355,7 +355,7 @@ exports.getDashboardStats = async (req, res) => {
         const todayStr = today.toISOString().slice(0, 10); // 'YYYY-MM-DD'
 
         // 1. Total Patients
-        const totalPatients = await User.countDocuments({ role: 'patient' });
+        const totalPatients = await PatientProfile.countDocuments();
 
         // 2. Sessions Today
         const sessionsToday = await Session.countDocuments({ date: todayStr });
