@@ -120,9 +120,39 @@ const YourJourney = () => (
 );
 
 const NextAppointment = ({ session }) => {
-  // Format the date
-  const formattedDate = session?.date
-    ? moment(session.date).format("dddd, MMMM D, YYYY")
+  if (!session) return null;
+
+  const now = moment();
+  const sessionDate = session?.date ? moment(session.date) : null;
+  const sessionStart = sessionDate && session?.startTime
+    ? moment(`${session.date} ${session.startTime}`, "YYYY-MM-DD HH:mm")
+    : null;
+  const sessionEnd = sessionDate && session?.endTime
+    ? moment(`${session.date} ${session.endTime}`, "YYYY-MM-DD HH:mm")
+    : null;
+
+  // Only show if session is today and end time is in the future, or session is in the future
+  const isFutureSession =
+    sessionDate && (
+      sessionDate.isAfter(now, 'day') ||
+      (sessionDate.isSame(now, 'day') && sessionEnd && sessionEnd.isAfter(now))
+    );
+
+  if (!isFutureSession) return null;
+
+  // Enable button if now is within 10 minutes before start and before end
+  let joinEnabled = false;
+  if (sessionStart && sessionEnd) {
+    const diffToStart = sessionStart.diff(now, 'minutes');
+    joinEnabled = diffToStart <= 10 && diffToStart >= -1 * sessionEnd.diff(sessionStart, 'minutes');
+    // joinEnabled: true if now is between (start-10min) and end
+    if (now.isAfter(sessionStart) && now.isBefore(sessionEnd)) joinEnabled = true;
+    if (diffToStart > 10) joinEnabled = false;
+    if (now.isAfter(sessionEnd)) joinEnabled = false;
+  }
+
+  const formattedDate = sessionDate
+    ? sessionDate.format("dddd, MMMM D, YYYY")
     : "No date";
 
   const timeRange = session?.startTime && session?.endTime
@@ -149,14 +179,19 @@ const NextAppointment = ({ session }) => {
           {/* You can calculate "In X days" here if needed */}
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-between">
+      <div className="mt-4 flex flex-col items-center justify-between">
         <button
-          disabled
-          className="flex items-center justify-center bg-gray-400 text-white font-semibold py-3 px-6 rounded-lg w-full mr-4 cursor-not-allowed"
+          disabled={!joinEnabled}
+          className={`flex items-center justify-center w-full font-semibold py-3 px-6 rounded-lg mb-2 ${
+            joinEnabled ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-400 text-white cursor-not-allowed'
+          }`}
         >
           <VideoCameraIcon className="w-5 h-5 mr-2" />
           Join Zoom Meeting
         </button>
+        <p className="text-center text-xs text-gray-400 mb-2">
+          Five to ten minutes before your appointment, click this button to connect by video to your doctor.
+        </p>
         <button className="text-sm font-medium text-blue-600 hover:text-blue-700">
           Reschedule
         </button>
@@ -636,6 +671,68 @@ const PatientDashboard = () => {
   }, []);
 
   if (loading) return <DashboardSkeleton />;
+
+  if (!status.submittedAssessment) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-10">
+        <div className="w-full max-w-xl bg-white rounded-2xl shadow p-8 mb-8">
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 text-center">Welcome to Your ADHD Assessment</h1>
+          <div className="flex items-center justify-center mb-6">
+            <div className="flex items-center space-x-8">
+              <div className="flex flex-col items-center">
+                <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">1</div>
+                <span className="text-xs font-semibold text-blue-700">Start</span>
+              </div>
+              <div className="w-8 h-0.5 bg-gray-300" />
+              <div className="flex flex-col items-center">
+                <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">2</div>
+                <span className="text-xs font-semibold text-gray-400">In Progress</span>
+              </div>
+              <div className="w-8 h-0.5 bg-gray-300" />
+              <div className="flex flex-col items-center">
+                <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">3</div>
+                <span className="text-xs font-semibold text-gray-400">Submit</span>
+              </div>
+            </div>
+          </div>
+          <h2 className="text-lg font-semibold text-gray-800 text-center mb-2">Complete Your Assessment</h2>
+          <p className="text-gray-600 text-center mb-6">Your journey starts with a comprehensive ADHD assessment. This will help us understand your needs and provide personalised care.</p>
+          <div className="flex flex-col items-center">
+            <button
+              onClick={() => navigate('/assessment')}
+              className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition mb-2"
+            >
+              Start Your ADHD Assessment
+            </button>
+            <div className="flex items-center justify-center mt-1">
+              <svg className="w-4 h-4 text-gray-400 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" /></svg>
+              <span className="text-xs text-gray-500">Your progress automatically saves</span>
+            </div>
+          </div>
+        </div>
+        <div className="w-full max-w-2xl bg-white rounded-2xl shadow p-6 flex flex-col md:flex-row items-center justify-between gap-4 opacity-70">
+          <div className="flex-1 flex flex-col items-center text-center">
+            <div className="text-3xl mb-2">👨‍⚕️</div>
+            <div className="font-semibold">Your Doctor</div>
+            <div className="text-xs text-gray-500">Available after assessment completion</div>
+          </div>
+          <div className="flex-1 flex flex-col items-center text-center">
+            <div className="text-3xl mb-2">🔔</div>
+            <div className="font-semibold">Recent Notifications</div>
+            <div className="text-xs text-gray-500">Available after assessment completion</div>
+          </div>
+          <div className="flex-1 flex flex-col items-center text-center">
+            <div className="text-3xl mb-2">🩺</div>
+            <div className="font-semibold">Treatment Journey</div>
+            <div className="text-xs text-gray-500">Available after assessment completion</div>
+          </div>
+        </div>
+        <div className="mt-8 text-center text-xs text-gray-400">
+          <span>Need help? Contact our support team</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

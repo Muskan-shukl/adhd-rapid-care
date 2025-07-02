@@ -148,8 +148,7 @@ const PaymentSuccess = () => {
         <div className="bg-white rounded-lg shadow-lg p-4">
           <h2 className="text-xl font-semibold text-gray-900 mb-3">Next Steps</h2>
           <p className="text-gray-600 text-sm mb-4">
-            You're now logged in and ready to start your ADHD assessment journey.
-            Complete your assessment to get personalized treatment recommendations.
+            You can save and resume your assessment anytime. Choose an option below to continue:
           </p>
 
           <div className="flex flex-col md:flex-row gap-4">
@@ -158,15 +157,19 @@ const PaymentSuccess = () => {
               className="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
             >
               <span className="mr-2">📋</span>
-              Start Your Assessment
+              Start Assessment Now
             </button>
 
             <button
               onClick={handleGoToDashboard}
-              className="flex-1 bg-gray-200 text-gray-800 py-3 px-4 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+              className="flex-1 bg-gray-200 text-gray-800 py-3 px-4 rounded-lg font-semibold hover:bg-gray-300 transition-colors flex items-center justify-center"
             >
-              Go to Dashboard
+              <span className="mr-2">⏳</span>
+              Continue Later
             </button>
+          </div>
+          <div className="mt-4 text-blue-700 text-sm text-center">
+            You can always return to your dashboard and resume your assessment from where you left off. Just click "Take Assessment" on your dashboard.
           </div>
         </div>
 

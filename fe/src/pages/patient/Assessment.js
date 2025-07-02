@@ -35,6 +35,8 @@ const AssessmentSkeleton = () => (
   </div>
 );
 
+const LOCAL_STORAGE_KEY = 'adhd_assessment_draft';
+
 const Assessment = () => {
   const navigate = useNavigate();
   const { assessmentId } = useParams();
@@ -43,6 +45,7 @@ const Assessment = () => {
   // Detect if this is doctor mode (accessed from /psy/patient/assessment/:assessmentId)
   const isDoctorMode = location.pathname.includes('/psy/patient/assessment/');
   
+  const steps = ["Basic Info", "Symptoms", "Impact", "History", "Consent"];
   const [currentStep, setCurrentStep] = useState(1);
   const [basicInfo, setBasicInfo] = useState({
     age: "",
@@ -78,6 +81,7 @@ const Assessment = () => {
   const [assessmentStatus, setAssessmentStatus] = useState(null);
   const [patientProfileId, setPatientProfileId] = useState(null);
   const [assessmentData, setAssessmentData] = useState(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   // Helper function to populate form data from database
   const populateFormFromData = (data) => {
@@ -379,8 +383,6 @@ const Assessment = () => {
     }
   };
 
-  const steps = [ "Basic Info", "Symptoms", "Impact", "History", "Consent"];
-
   // Fetch assessment data and patient profile - ONLY GET API calls
   useEffect(() => {
     async function fetchData() {
@@ -496,6 +498,44 @@ const Assessment = () => {
     fetchData();
   }, [assessmentId, isDoctorMode]);
 
+  // On mount, auto-restore from draft if it exists (no prompt)
+  useEffect(() => {
+    if (!isDoctorMode) {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          setBasicInfo(data.basicInfo || {});
+          setSymptoms(data.symptoms || {});
+          setImpact(data.impact || {});
+          setHistory(data.history || {});
+          setConsent(data.consent || {});
+          setCurrentStep(data.currentStep || 1);
+        } catch (e) {
+          // Ignore parse errors
+        }
+      }
+    }
+  }, [isDoctorMode]);
+
+  // Remove Save Progress button and related UI. Implement auto-save on state change.
+  useEffect(() => {
+    if (!isDoctorMode) {
+      const draft = {
+        basicInfo,
+        symptoms,
+        impact,
+        history,
+        consent,
+        currentStep
+      };
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(draft));
+      setSaveSuccess(true);
+      const timeout = setTimeout(() => setSaveSuccess(false), 2000);
+      return () => clearTimeout(timeout);
+    }
+  }, [basicInfo, symptoms, impact, history, consent, currentStep, isDoctorMode]);
+
   const renderStepContent = () => {
     switch (currentStep) {
       case 1:
@@ -604,6 +644,14 @@ const Assessment = () => {
       <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
         {renderStepContent()}
       </div>
+
+      {/* Save Progress Button BELOW the form */}
+      {/* (Removed Save Progress button, only show green message if saveSuccess) */}
+      {!isDoctorMode && saveSuccess && (
+        <div className="mt-6 flex flex-col items-end">
+          <span className="text-green-600 text-sm">Progress saved! You can return and continue anytime.</span>
+        </div>
+      )}
 
       {/* Validation Status Indicator */}
       {!isCurrentStepValid() && !loading && (
@@ -894,9 +942,9 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
                 </option>
               ))}
             </select>
-            <button className="px-4 py-3 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 whitespace-nowrap" disabled={isReadOnly}>
+            {/* <button className="px-4 py-3 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 whitespace-nowrap" disabled={isReadOnly}>
               Auto-detect
-            </button>
+            </button> */}
           </div>
           {!isFieldValid('timezone') && (
             <p className="text-red-500 text-sm mt-1">Please select your timezone</p>
