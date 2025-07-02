@@ -223,6 +223,25 @@ export const adminAPI = {
     const user = tokenManager.getUser();
     return { user };
   },
+    getDashboardStats: async () => {
+    const res = await axiosInstance.get('/admin/dashboard/stats');
+    return res.data;
+  },
+
+  getRecentSessions: async () => {
+    const res = await axiosInstance.get('/admin/dashboard/recent-sessions');
+    return res.data;
+  },
+
+  getRecentPayments: async () => {
+    const res = await axiosInstance.get('/admin/dashboard/recent-payments');
+    return res.data;
+  },
+
+  getWeeklySessions: async () => {
+    const res = await axiosInstance.get('/admin/dashboard/weekly-sessions');
+    return res.data;
+  },
 };
 
 // ============================================================================
@@ -787,18 +806,5 @@ export const assessmentAPI = {
     return res.data;
   },
 
-        getDashboardStats: async () => {
-    const res = await axiosInstance.get('/admin/dashboard/stats');
-    return res.data;
-  },
-
-  getRecentSessions: async () => {
-    const res = await axiosInstance.get('/admin/dashboard/recent-sessions');
-    return res.data;
-  },
-
-  getRecentPayments: async () => {
-    const res = await axiosInstance.get('/admin/dashboard/recent-payments');
-    return res.data;
-  },
+      
 };
