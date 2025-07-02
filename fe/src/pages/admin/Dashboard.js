@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
 
-import { authAPI } from '../../services/api';
+import { authAPI, adminAPI } from '../../services/api';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -47,6 +47,26 @@ const AdminDashboard = () => {
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+
+  // Dashboard stats state
+  const [dashboardStats, setDashboardStats] = useState({
+    totalPatients: 0,
+    sessionsToday: 0,
+    activeSubscriptions: 0,
+    monthlyRevenue: 0
+  });
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState(null);
+
+  // Recent sessions state
+  const [recentSessions, setRecentSessions] = useState([]);
+  const [sessionsLoading, setSessionsLoading] = useState(true);
+  const [sessionsError, setSessionsError] = useState(null);
+
+  // Recent payments state
+  const [recentPayments, setRecentPayments] = useState([]);
+  const [paymentsLoading, setPaymentsLoading] = useState(true);
+  const [paymentsError, setPaymentsError] = useState(null);
 
   // Main Chart data
   const chartData = {
@@ -332,6 +352,218 @@ const AdminDashboard = () => {
     }
   };
 
+  // Fetch dashboard stats
+  useEffect(() => {
+    const fetchDashboardStats = async () => {
+      try {
+        console.log('🔄 Starting to fetch dashboard stats...');
+        setStatsLoading(true);
+        setStatsError(null);
+        
+        const response = await adminAPI.getDashboardStats();
+        console.log('✅ Dashboard stats response:', response);
+        
+        if (response) {
+          setDashboardStats({
+            totalPatients: response.totalPatients || 0,
+            sessionsToday: response.sessionsToday || 0,
+            activeSubscriptions: response.activeSubscriptions || 0,
+            monthlyRevenue: response.monthlyRevenue || 0
+          });
+          console.log('✅ Dashboard stats updated:', {
+            totalPatients: response.totalPatients || 0,
+            sessionsToday: response.sessionsToday || 0,
+            activeSubscriptions: response.activeSubscriptions || 0,
+            monthlyRevenue: response.monthlyRevenue || 0
+          });
+        } else {
+          throw new Error('Invalid response from API');
+        }
+      } catch (err) {
+        console.error('❌ Error fetching dashboard stats:', err);
+        setStatsError(err.message);
+        
+        // Keep default values on error
+        setDashboardStats({
+          totalPatients: 0,
+          sessionsToday: 0,
+          activeSubscriptions: 0,
+          monthlyRevenue: 0
+        });
+      } finally {
+        setStatsLoading(false);
+        console.log('✅ Dashboard stats loading completed');
+      }
+    };
+
+    fetchDashboardStats();
+  }, []);
+
+  // Fetch recent sessions
+  useEffect(() => {
+    const fetchRecentSessions = async () => {
+      try {
+        console.log('🔄 Starting to fetch recent sessions...');
+        setSessionsLoading(true);
+        setSessionsError(null);
+        
+        const response = await adminAPI.getRecentSessions();
+        console.log('✅ Recent sessions response:', response);
+        
+        // Handle different response structures
+        let sessions = [];
+        if (response && response.recentSessions) {
+          // If response has a recentSessions property (your API structure)
+          sessions = response.recentSessions;
+        } else if (response && response.sessions) {
+          // If response has a sessions property
+          sessions = response.sessions;
+        } else if (response && Array.isArray(response)) {
+          // If response is directly an array
+          sessions = response;
+        } else if (response && response.data && Array.isArray(response.data)) {
+          // If response has a data property that's an array
+          sessions = response.data;
+        } else if (response && response.data && response.data.sessions) {
+          // If response has data.sessions
+          sessions = response.data.sessions;
+        } else {
+          console.warn('⚠️ Unexpected response structure:', response);
+          sessions = [];
+        }
+        
+        setRecentSessions(sessions);
+        console.log('✅ Recent sessions updated:', sessions);
+      } catch (err) {
+        console.error('❌ Error fetching recent sessions:', err);
+        setSessionsError(err.message);
+        setRecentSessions([]);
+      } finally {
+        setSessionsLoading(false);
+        console.log('✅ Recent sessions loading completed');
+      }
+    };
+
+    fetchRecentSessions();
+  }, []);
+
+  // Fetch recent payments
+  useEffect(() => {
+    const fetchRecentPayments = async () => {
+      try {
+        console.log('🔄 Starting to fetch recent payments...');
+        setPaymentsLoading(true);
+        setPaymentsError(null);
+        
+        const response = await adminAPI.getRecentPayments();
+        console.log('✅ Recent payments response:', response);
+        
+        // Handle different response structures
+        let payments = [];
+        if (response && response.recentPayments) {
+          // If response has a recentPayments property (your API structure)
+          payments = response.recentPayments;
+        } else if (response && response.payments) {
+          // If response has a payments property
+          payments = response.payments;
+        } else if (response && Array.isArray(response)) {
+          // If response is directly an array
+          payments = response;
+        } else if (response && response.data && Array.isArray(response.data)) {
+          // If response has a data property that's an array
+          payments = response.data;
+        } else if (response && response.data && response.data.payments) {
+          // If response has data.payments
+          payments = response.data.payments;
+        } else {
+          console.warn('⚠️ Unexpected response structure:', response);
+          payments = [];
+        }
+        
+        setRecentPayments(payments);
+        console.log('✅ Recent payments updated:', payments);
+      } catch (err) {
+        console.error('❌ Error fetching recent payments:', err);
+        setPaymentsError(err.message);
+        setRecentPayments([]);
+      } finally {
+        setPaymentsLoading(false);
+        console.log('✅ Recent payments loading completed');
+      }
+    };
+
+    fetchRecentPayments();
+  }, []);
+
+  // Helper functions for session data
+  const getStatusColor = (status) => {
+    switch (status?.toLowerCase()) {
+      case 'completed':
+        return 'green';
+      case 'in progress':
+      case 'active':
+        return 'blue';
+      case 'scheduled':
+      case 'pending':
+        return 'yellow';
+      case 'cancelled':
+      case 'failed':
+        return 'red';
+      default:
+        return 'gray';
+    }
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      day: 'numeric', 
+      month: 'long', 
+      year: 'numeric' 
+    });
+  };
+
+  const getProfileImageUrl = (profileImage) => {
+    if (!profileImage) {
+      return `https://i.pravatar.cc/40?img=${Math.floor(Math.random() * 70)}`;
+    }
+    if (profileImage.startsWith('http')) {
+      return profileImage;
+    }
+    return `${process.env.REACT_APP_API_URL || 'https://adhdrapidcare-be.algofolks.com'}/uploads/${profileImage}`;
+  };
+
+  // Helper functions for payment data
+  const getPaymentStatusColor = (status) => {
+    switch (status?.toLowerCase()) {
+      case 'paid':
+      case 'completed':
+      case 'success':
+        return 'green';
+      case 'pending':
+      case 'processing':
+        return 'yellow';
+      case 'failed':
+      case 'cancelled':
+      case 'declined':
+        return 'red';
+      default:
+        return 'gray';
+    }
+  };
+
+  const formatCurrency = (amount) => {
+    if (!amount) return '$0';
+    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    }).format(numAmount);
+  };
+
   return (
       <>
     <div className={`${showDoctorModal || showNurseModal ? 'filter blur-sm' : ''} transition-all duration-300`}>
@@ -355,7 +587,7 @@ const AdminDashboard = () => {
                     cardBg: "bg-green-50",
                     iconPath:
                       "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
-                    value: "2000",
+                    value: statsLoading ? "..." : dashboardStats.totalPatients.toString(),
                     label: "Total Patients",
                   },
                   {
@@ -364,7 +596,7 @@ const AdminDashboard = () => {
                     cardBg: "bg-blue-50",
                     iconPath:
                       "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z",
-                    value: "24",
+                    value: statsLoading ? "..." : dashboardStats.sessionsToday.toString(),
                     label: "Sessions Today",
                   },
                   {
@@ -373,7 +605,7 @@ const AdminDashboard = () => {
                     cardBg: "bg-purple-50",
                     iconPath:
                       "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
-                    value: "156",
+                    value: statsLoading ? "..." : dashboardStats.activeSubscriptions.toString(),
                     label: "Active Subscriptions",
                   },
                   {
@@ -382,7 +614,7 @@ const AdminDashboard = () => {
                     cardBg: "bg-yellow-50",
                     iconPath:
                       "M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z",
-                    value: "$12.4K",
+                    value: statsLoading ? "..." : `$${(dashboardStats.monthlyRevenue / 1000).toFixed(1)}K`,
                     label: "Monthly Revenue",
                   },
                 ].map((item, index) => (
@@ -395,7 +627,13 @@ const AdminDashboard = () => {
                             <path d={item.iconPath} />
                           </svg>
                         </div>
-                        <p className="text-xl font-bold text-gray-900">{item.value}</p>
+                        <p className="text-xl font-bold text-gray-900">
+                          {statsLoading ? (
+                            <div className="h-6 bg-gray-200 rounded animate-pulse w-16"></div>
+                          ) : (
+                            item.value
+                          )}
+                        </p>
                         <p className="text-sm text-gray-500 mt-0.5">{item.label}</p>
                       </div>
                     </div>
@@ -579,30 +817,63 @@ const AdminDashboard = () => {
                 <h3 className="text-lg font-semibold">Recent Sessions</h3>
               </div>
               <div className="divide-y divide-gray-100">
-                {[
-                  { date: '15 January 2024 ', name: 'Sarah Johnson', type: 'Consultation', status: 'Completed', avatar: 'https://i.pravatar.cc/40?img=11', color: 'green' },
-                  { date: '15 January 2024 ', name: 'Mike Smith', type: 'Telehealth', status: 'In Progress', avatar: 'https://i.pravatar.cc/40?img=12', color: 'blue' },
-                  { date: '15 January 2024 ', name: 'Emma Davis', type: 'Physical Exam', status: 'Scheduled', avatar: 'https://i.pravatar.cc/40?img=13', color: 'yellow' },
-                  { date: '15 January 2024 ', name: 'John Wilson', type: 'Follow-up', status: 'Completed', avatar: 'https://i.pravatar.cc/40?img=14', color: 'green' },
-                  { date: '15 January 2024 ', name: 'Lisa Brown', type: 'Routine Check', status: 'Cancelled', avatar: 'https://i.pravatar.cc/40?img=15', color: 'red' },
-                ]
-.map((item, idx) => (
-                  <div key={idx} className="flex items-center justify-between px-6 py-4 hover:bg-blue-50">
-                    <div className="flex items-center gap-4">
-                      <img src={item.avatar} alt={item.name} className="w-10 h-10 rounded-full object-cover" />
-                      <div>
-                        <p className="font-medium text-gray-800">{item.name}</p>
-                        <p className="text-sm text-gray-500">{item.type}</p>
+                {sessionsLoading ? (
+                  // Loading skeleton
+                  Array.from({ length: 5 }).map((_, idx) => (
+                    <div key={idx} className="flex items-center justify-between px-6 py-4">
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+                        <div>
+                          <div className="h-4 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
+                          <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="h-3 bg-gray-200 rounded w-20 animate-pulse mb-1"></div>
+                        <div className="h-5 bg-gray-200 rounded w-16 animate-pulse"></div>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm text-gray-500 mb-1">{item.date}</p>
-                      <span className={`text-xs px-2 py-1 rounded-full font-medium bg-${item.color}-100 text-${item.color}-700`}>
-                        {item.status}
-                      </span>
+                  ))
+                ) : sessionsError ? (
+                  // Error state
+                  <div className="px-6 py-8 text-center">
+                    <div className="text-red-500 mb-2">
+                      <svg className="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
                     </div>
+                    <p className="text-gray-600 text-sm">Failed to load recent sessions</p>
+                    <p className="text-gray-400 text-xs mt-1">{sessionsError}</p>
                   </div>
-                ))}
+                ) : recentSessions.length === 0 ? (
+                  // Empty state
+                  <div className="px-6 py-8 text-center">
+                    <div className="text-gray-400 mb-2">
+                      <svg className="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                      </svg>
+                    </div>
+                    <p className="text-gray-600 text-sm">No recent sessions found</p>
+                  </div>
+                ) : (
+                  recentSessions.map((session, idx) => (
+                    <div key={idx} className="flex items-center justify-between px-6 py-4 hover:bg-blue-50">
+                      <div className="flex items-center gap-4">
+                        <img src={getProfileImageUrl(session.profileImage)} alt={session.name} className="w-10 h-10 rounded-full object-cover" />
+                        <div>
+                          <p className="font-medium text-gray-800">{session.name}</p>
+                          <p className="text-sm text-gray-500">{session.type}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-gray-500 mb-1">{formatDate(session.date)}</p>
+                        <span className={`text-xs px-2 py-1 rounded-full font-medium bg-${getStatusColor(session.status)}-100 text-${getStatusColor(session.status)}-700`}>
+                          {session.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 
@@ -612,48 +883,71 @@ const AdminDashboard = () => {
                 <h3 className="text-lg font-semibold">Recent Payments</h3>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left min-w-full">
-                <thead className="bg-gray-100 text-gray-600 text-xs uppercase">
-                  <tr>
-                    <th className="px-6 py-3">Date</th>
-                    <th className="px-6 py-3">Patient</th>
-                    <th className="px-6 py-3">Amount</th>
-                    <th className="px-6 py-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
-                    <td className="px-6 py-4">Sarah Johnson</td>
-                    <td className="px-6 py-4">$150</td>
-                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
-                  </tr>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
-                    <td className="px-6 py-4">Mike Smith</td>
-                    <td className="px-6 py-4">$120</td>
-                    <td className="px-6 py-4"><span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Pending</span></td>
-                  </tr>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
-                    <td className="px-6 py-4">Emma Davis</td>
-                    <td className="px-6 py-4">$180</td>
-                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
-                  </tr>
-                  <tr className="border-b hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
-                    <td className="px-6 py-4">John Wilson</td>
-                    <td className="px-6 py-4">$150</td>
-                    <td className="px-6 py-4"><span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">Failed</span></td>
-                  </tr>
-                  <tr className="hover:bg-blue-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">15 January 2024 </td>
-                    <td className="px-6 py-4">Lisa Brown</td>
-                    <td className="px-6 py-4">$120</td>
-                    <td className="px-6 py-4"><span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Paid</span></td>
-                  </tr>
-                </tbody>
-              </table>
+                {paymentsLoading ? (
+                  // Loading skeleton
+                  <div className="p-6">
+                    {Array.from({ length: 5 }).map((_, idx) => (
+                      <div key={idx} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+                        <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+                        <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
+                        <div className="h-4 bg-gray-200 rounded w-16 animate-pulse"></div>
+                        <div className="h-5 bg-gray-200 rounded w-12 animate-pulse"></div>
+                      </div>
+                    ))}
+                  </div>
+                ) : paymentsError ? (
+                  // Error state
+                  <div className="px-6 py-8 text-center">
+                    <div className="text-red-500 mb-2">
+                      <svg className="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <p className="text-gray-600 text-sm">Failed to load recent payments</p>
+                    <p className="text-gray-400 text-xs mt-1">{paymentsError}</p>
+                  </div>
+                ) : recentPayments.length === 0 ? (
+                  // Empty state
+                  <div className="px-6 py-8 text-center">
+                    <div className="text-gray-400 mb-2">
+                      <svg className="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                      </svg>
+                    </div>
+                    <p className="text-gray-600 text-sm">No recent payments found</p>
+                  </div>
+                ) : (
+                  <table className="w-full text-sm text-left min-w-full">
+                    <thead className="bg-gray-100 text-gray-600 text-xs uppercase">
+                      <tr>
+                        <th className="px-6 py-3">Date</th>
+                        <th className="px-6 py-3">Patient</th>
+                        <th className="px-6 py-3">Amount</th>
+                        <th className="px-6 py-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentPayments.map((payment, idx) => (
+                        <tr key={idx} className="border-b hover:bg-blue-50">
+                          <td className="px-6 py-4 font-medium text-gray-900">
+                            {formatDate(payment.date)}
+                          </td>
+                          <td className="px-6 py-4">
+                            {payment.patient || payment.patientName || 'Unknown Patient'}
+                          </td>
+                          <td className="px-6 py-4">
+                            {formatCurrency(payment.amount)}
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className={`bg-${getPaymentStatusColor(payment.status)}-100 text-${getPaymentStatusColor(payment.status)}-700 px-2 py-1 rounded-full text-xs`}>
+                              {payment.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
             </div>
           </div>

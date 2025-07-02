@@ -30,14 +30,14 @@ const Header = ({ toggleSidebar }) => {
       {/* Search bar (hidden on small screens) */}
       <div className="hidden md:flex items-center">
         <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          {/* <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <MagnifyingGlassIcon className="h-4 w-4 text-gray-400" />
-          </div>
-          <input
+          </div> */}
+          {/* <input
             type="text"
             placeholder="Search"
             className="pl-10 pr-4 py-2.5 w-80 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          /> */}
         </div>
       </div>
 

@@ -786,4 +786,19 @@ export const assessmentAPI = {
     const res = await axiosInstance.post('/assessment', assessmentData);
     return res.data;
   },
+
+        getDashboardStats: async () => {
+    const res = await axiosInstance.get('/admin/dashboard/stats');
+    return res.data;
+  },
+
+  getRecentSessions: async () => {
+    const res = await axiosInstance.get('/admin/dashboard/recent-sessions');
+    return res.data;
+  },
+
+  getRecentPayments: async () => {
+    const res = await axiosInstance.get('/admin/dashboard/recent-payments');
+    return res.data;
+  },
 };
