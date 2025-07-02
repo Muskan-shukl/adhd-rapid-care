@@ -10,6 +10,7 @@ import {
   CheckCircleIcon,
   CreditCardIcon,
 } from "@heroicons/react/24/solid";
+import moment from "moment";
 
 const ProgressBar = ({ status }) => {
   const steps = [
@@ -118,37 +119,51 @@ const YourJourney = () => (
   </div>
 );
 
-const NextAppointment = () => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-blue-500">
-    <div className="flex justify-between items-start">
-      <div>
-        <h2 className="text-lg font-semibold text-gray-800">
-          Next Appointment
-        </h2>
-        <div className="flex items-center text-gray-600 mt-2">
-          <CalendarIcon className="w-5 h-5 mr-2 text-gray-400" />
-          <span>Thursday, July 12, 2024</span>
+const NextAppointment = ({ session }) => {
+  // Format the date
+  const formattedDate = session?.date
+    ? moment(session.date).format("dddd, MMMM D, YYYY")
+    : "No date";
+
+  const timeRange = session?.startTime && session?.endTime
+    ? `${session.startTime} - ${session.endTime}`
+    : "No time";
+
+  return (
+    <div className="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-blue-500">
+      <div className="flex justify-between items-start">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-800">
+            Next Appointment
+          </h2>
+          <div className="flex items-center text-gray-600 mt-2">
+            <CalendarIcon className="w-5 h-5 mr-2 text-gray-400" />
+            <span>{formattedDate}</span>
+          </div>
+          <div className="flex items-center text-gray-600 mt-1">
+            <ClockIcon className="w-5 h-5 mr-2 text-gray-400" />
+            <span>{timeRange}</span>
+          </div>
         </div>
-        <div className="flex items-center text-gray-600 mt-1">
-          <ClockIcon className="w-5 h-5 mr-2 text-gray-400" />
-          <span>10:00 AM - 11:00 AM</span>
+        <div className="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
+          {/* You can calculate "In X days" here if needed */}
         </div>
       </div>
-      <div className="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
-        In 2 days
+      <div className="mt-4 flex items-center justify-between">
+        <button
+          disabled
+          className="flex items-center justify-center bg-gray-400 text-white font-semibold py-3 px-6 rounded-lg w-full mr-4 cursor-not-allowed"
+        >
+          <VideoCameraIcon className="w-5 h-5 mr-2" />
+          Join Zoom Meeting
+        </button>
+        <button className="text-sm font-medium text-blue-600 hover:text-blue-700">
+          Reschedule
+        </button>
       </div>
     </div>
-    <div className="mt-4 flex items-center justify-between">
-      <button className="flex items-center justify-center bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors w-full mr-4">
-        <VideoCameraIcon className="w-5 h-5 mr-2" />
-        Join Zoom Meeting
-      </button>
-      <button className="text-sm font-medium text-blue-600 hover:text-blue-700">
-        Reschedule
-      </button>
-    </div>
-  </div>
-);
+  );
+};
 
 const AssessmentStatus = ({ assessmentData }) => {
   const navigate = useNavigate();
@@ -271,7 +286,7 @@ const LatestPayment = ({ payment }) => {
   );
 };
 
-const DoctorDetails = ({ doctor }) => {
+const DoctorDetails = ({ doctor, navigate, canBookSession }) => {
   if (!doctor) {
     return (
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-dashed border-gray-300">
@@ -287,13 +302,20 @@ const DoctorDetails = ({ doctor }) => {
           </div>
         </div>
         <p className="text-sm text-gray-600">
-          A psychiatrist will be assigned to you after your assessment is reviewed.
+          A psychiatrist will be assigned to you after your Session is booked.
         </p>
+        {canBookSession && (
+          <button
+            onClick={() => navigate('/doctors')}
+            className="w-full mt-4 bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors text-sm"
+          >
+            Book Session
+          </button>
+        )}
       </div>
     );
   }
 
-  // Helper to get about or fallback
   const about = doctor.about || {};
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm">
@@ -337,10 +359,15 @@ const DoctorDetails = ({ doctor }) => {
           <div className="text-sm text-gray-800 ml-6">{about.areasOfExpertise}</div>
         </div>
       )}
-    
-      <button className="w-full mt-4 bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors text-sm">
-        Contact Doctor
-      </button>
+      {/* Book Session button only when assessment is submitted */}
+      {canBookSession && (
+        <button
+          onClick={() => navigate('/doctors')}
+          className="w-full mt-4 bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors text-sm"
+        >
+          Book Session
+        </button>
+      )}
     </div>
   );
 };
@@ -504,6 +531,7 @@ const DashboardSkeleton = () => (
 );
 
 const PatientDashboard = () => {
+  const navigate = useNavigate();
   const [status, setStatus] = useState({
     paidAssessment: false,
     submittedAssessment: false,
@@ -517,6 +545,7 @@ const PatientDashboard = () => {
   const [patientProfileId, setPatientProfileId] = useState(null);
   const [assignedDoctor, setAssignedDoctor] = useState(null);
   const [loadingDoctor, setLoadingDoctor] = useState(true);
+  const [nextSession, setNextSession] = useState(null);
 
   useEffect(() => {
     async function fetchStatus() {
@@ -545,25 +574,33 @@ const PatientDashboard = () => {
         try {
           const assessmentRes = await assessmentAPI.getAssessmentByPatientId(userId);
           assessment = assessmentRes.assessment || (assessmentRes.data && assessmentRes.data.assessments && assessmentRes.data.assessments[0]);
-          // Fallback: if assessment exists but _id is missing, try to get it from id or other field
           if (assessment && !assessment._id && assessment.id) {
             assessment._id = assessment.id;
           }
-          console.log('assessmentData:', assessment);
           setAssessmentData(assessment);
           if (assessment && assessment.status === 'submitted') {
             submittedAssessment = true;
           }
         } catch (e) {}
 
-        // 3. Booked Consultation
+        // 3. Booked Consultation & Next Session
         let bookedConsultation = false;
+        let nextSessionObj = null;
         try {
           const sessions = await patientAPI.getSessions(userId);
           if (sessions && sessions.length > 0) {
             bookedConsultation = true;
+            // Get the most recently booked session (latest createdAt)
+            nextSessionObj = sessions.reduce((latest, session) => {
+              return !latest || new Date(session.createdAt) > new Date(latest.createdAt)
+                ? session
+                : latest;
+            }, null);
           }
-        } catch (e) {}
+          setNextSession(nextSessionObj);
+        } catch (e) {
+          setNextSession(null);
+        }
 
         // 4. Final Diagnosis (placeholder)
         let finalDiagnosis = false; // Update if you have diagnosis logic
@@ -610,14 +647,14 @@ const PatientDashboard = () => {
           </div>
           <ProgressBar status={status} />
           <AssessmentStatus assessmentData={assessmentData} />
+          {nextSession && <NextAppointment session={nextSession} />}
          
-          {/* <NextAppointment /> */}
           {/* <NextStep /> */}
         </div>
         <div className="space-y-8">
           {/* <SubscriptionStatus /> */}
           <LatestPayment payment={latestPayment} />
-          <DoctorDetails doctor={assignedDoctor} />
+          <DoctorDetails doctor={assignedDoctor} navigate={navigate} canBookSession={status.submittedAssessment} />
           <RecentNotifications notifications={notifications} />
         </div>
       </div>

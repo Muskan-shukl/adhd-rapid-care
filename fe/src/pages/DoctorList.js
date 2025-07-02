@@ -69,22 +69,36 @@ const DoctorList = () => {
         const response = await userAPI.getDoctorsList(currentPage, 10);
         const doctorsData = response.doctors || [];
 
-        // Transform API data to match the expected format
-        const transformedDoctors = doctorsData.map((doctor, index) => ({
-          id: doctor._id,
-          name: doctor.name,
-          specialization: `${
-            doctor.role === "psychiatrist" ? "Psychiatrist" : "Doctor"
-          }`,
-          languages: "English", // Hardcoded as not in API
-          gender: "Not specified", // Hardcoded as not in API
-          experience: "5+ years", // Hardcoded as not in API
-          availability: "Tomorrow, 8:40 AM", // Hardcoded as not in API
-          description: `Dr. ${doctor.name} is an experienced ${doctor.role} with a focus on patient care and treatment. Specialized in mental health and well-being.`,
-          image:
-            doctor.profileImage ||
-            "https://randomuser.me/api/portraits/men/31.jpg",
-        }));
+        // Parse about data and transform API data to match the expected format
+        const transformedDoctors = doctorsData.map((doctor, index) => {
+          // Parse about data if it's a string
+          let aboutData = doctor.about;
+          if (typeof aboutData === 'string') {
+            try {
+              aboutData = JSON.parse(aboutData);
+            } catch (e) {
+              aboutData = {};
+            }
+          }
+
+          return {
+            id: doctor._id,
+            name: doctor.name,
+            specialization: `${
+              doctor.role === "psychiatrist" ? "Psychiatrist" : "Doctor"
+            }`,
+            languages: aboutData?.languages || "English",
+            gender: aboutData?.gender || "Not specified",
+            experience: aboutData?.experience || "Experience not specified",
+            availability: "Available for booking", // Will be updated when availability API is integrated
+            description: aboutData?.professionalSummary || `Dr. ${doctor.name} is an experienced ${doctor.role} with a focus on patient care and treatment. Specialized in mental health and well-being.`,
+            image: doctor.profileImage 
+              ? (doctor.profileImage.startsWith('https') 
+                  ? doctor.profileImage 
+                : `https://adhdrapidcare-be.algofolks.com${doctor.profileImage}`)
+              : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80",
+          };
+        });
 
         setDoctors(transformedDoctors);
         setTotalPages(response.pagination?.totalPages || 1);
