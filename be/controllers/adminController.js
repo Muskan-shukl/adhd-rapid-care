@@ -528,4 +528,99 @@ exports.getPerformanceOverview = async (req, res) => {
     console.error("Performance overview error:", error);
     res.status(500).json({ message: "Server error" });
   }
+};
+
+// Payment Summary Cards API
+exports.getPaymentSummary = async (req, res) => {
+  try {
+    // Current period: this month
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+
+    // Previous period: last month
+    const prevFirstDay = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const prevLastDay = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+
+    // Helper for aggregation
+    const getStats = async (start, end) => {
+      const completedPayments = await Payment.find({
+        status: 'completed',
+        createdAt: { $gte: start, $lte: end }
+      });
+      const failedPayments = await Payment.countDocuments({
+        status: 'failed',
+        createdAt: { $gte: start, $lte: end }
+      });
+      const refunds = await Payment.countDocuments({
+        status: 'refunded',
+        createdAt: { $gte: start, $lte: end }
+      });
+      const totalRevenue = completedPayments.reduce((sum, p) => sum + (p.amountCents || 0), 0) / 100;
+      return {
+        totalRevenue,
+        totalTransactions: completedPayments.length,
+        failedPayments,
+        refunds
+      };
+    };
+
+    const current = await getStats(firstDay, lastDay);
+    const previous = await getStats(prevFirstDay, prevLastDay);
+
+    // Calculate % change
+    function percentChange(current, previous) {
+      if (previous === 0) return current === 0 ? 0 : 100;
+      return ((current - previous) / previous * 100).toFixed(2);
+    }
+
+    res.json({
+      totalRevenue: current.totalRevenue,
+      totalRevenueChange: percentChange(current.totalRevenue, previous.totalRevenue),
+      totalTransactions: current.totalTransactions,
+      totalTransactionsChange: percentChange(current.totalTransactions, previous.totalTransactions),
+      failedPayments: current.failedPayments,
+      failedPaymentsChange: percentChange(current.failedPayments, previous.failedPayments),
+      refunds: current.refunds,
+      refundsChange: percentChange(current.refunds, previous.refunds)
+    });
+  } catch (error) {
+    console.error("Payment summary error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Recent Payments Detailed List for Dashboard
+exports.getRecentPaymentsDetailed = async (req, res) => {
+  try {
+    // Get the 10 most recent payments
+    const payments = await Payment.find({})
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .populate({
+        path: 'patient',
+        select: 'name email profileImage'
+      });
+
+    // Format the response
+    const formatted = payments.map(payment => ({
+      patient: {
+        name: payment.patient?.name || 'Unknown',
+        email: payment.patient?.email || '',
+        image: payment.patient?.profileImage || null
+      },
+      type: payment.type || 'Consultation',
+      amount: payment.amountCents ? (payment.amountCents / 100).toFixed(2) : '0.00',
+      currency: payment.currency || 'AUD',
+      method: payment.method || 'Stripe',
+      status: payment.status,
+      date: payment.createdAt,
+      _id: payment._id
+    }));
+
+    res.json({ payments: formatted });
+  } catch (error) {
+    console.error('Get recent payments detailed error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
 }; 

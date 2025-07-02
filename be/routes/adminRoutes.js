@@ -13,7 +13,9 @@ const {
     getRecentSessions,
     getRecentPayments,
     getWeeklySessions,
-    getPerformanceOverview
+    getPerformanceOverview,
+    getPaymentSummary,
+    getRecentPaymentsDetailed
 } = require("../controllers/adminController");
 const { protectAdmin, authorize } = require("../middlewares/authMiddleware");
 
@@ -40,5 +42,9 @@ router.get('/dashboard/weekly-sessions', protectAdmin, getWeeklySessions);
 
 // Performance Overview
 router.get('/dashboard/performance-overview', protectAdmin, getPerformanceOverview);
+
+// Payment Dashboard APIs
+router.get('/dashboard/payment-summary', protectAdmin, getPaymentSummary);
+router.get('/dashboard/recent-payments-detailed', protectAdmin, getRecentPaymentsDetailed);
 
 module.exports = router; 
