@@ -8,7 +8,11 @@ const {
     getAllUsers,
     filterUsers,
     getUsersByRole,
-    getUserById
+    getUserById,
+    getDashboardStats,
+    getRecentSessions,
+    getRecentPayments,
+    getWeeklySessions
 } = require("../controllers/adminController");
 const { protectAdmin, authorize } = require("../middlewares/authMiddleware");
 
@@ -25,5 +29,12 @@ router.get("/users", protectAdmin, getAllUsers);
 router.get("/users/filter", protectAdmin, filterUsers);
 router.get("/users/role/:role", protectAdmin, getUsersByRole);
 router.get("/users/:id", protectAdmin, getUserById);
+
+// Admin Dashboard Statistics
+router.get('/dashboard/stats', protectAdmin, getDashboardStats);
+// Recent Sessions and Payments
+router.get('/dashboard/recent-sessions', protectAdmin, getRecentSessions);
+router.get('/dashboard/recent-payments', protectAdmin, getRecentPayments);
+router.get('/dashboard/weekly-sessions', protectAdmin, getWeeklySessions);
 
 module.exports = router; 

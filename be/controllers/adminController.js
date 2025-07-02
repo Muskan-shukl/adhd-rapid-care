@@ -1,6 +1,9 @@
 const jwt = require("jsonwebtoken");
 const Admin = require("../models/Admin");
 const User = require("../models/user");
+const Session = require('../models/Session');
+const PatientProfile = require('../models/PatientProfile');
+const Payment = require('../models/Payment');
 
 // Generate Access Token
 const generateAccessToken = (adminId) => {
@@ -342,5 +345,133 @@ exports.getUserById = async (req, res) => {
     } catch (error) {
         console.error("Get user by ID error:", error);
         res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Admin Dashboard Statistics
+exports.getDashboardStats = async (req, res) => {
+    try {
+        const today = new Date();
+        const todayStr = today.toISOString().slice(0, 10); // 'YYYY-MM-DD'
+
+        // 1. Total Patients
+        const totalPatients = await User.countDocuments({ role: 'patient' });
+
+        // 2. Sessions Today
+        const sessionsToday = await Session.countDocuments({ date: todayStr });
+
+        // 3. Active Subscriptions (active patients)
+        const activeSubscriptions = await PatientProfile.countDocuments({ status: 'active' });
+
+        // 4. Monthly Revenue (sum of completed payments in current month)
+        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59, 999);
+        const payments = await Payment.aggregate([
+            {
+                $match: {
+                    status: 'completed',
+                    createdAt: { $gte: firstDayOfMonth, $lte: lastDayOfMonth }
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    total: { $sum: "$amountCents" }
+                }
+            }
+        ]);
+        const monthlyRevenue = payments.length > 0 ? payments[0].total / 100 : 0;
+
+        res.json({
+            totalPatients,
+            sessionsToday,
+            activeSubscriptions,
+            monthlyRevenue
+        });
+    } catch (error) {
+        console.error("Dashboard stats error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get 5 most recent sessions
+exports.getRecentSessions = async (req, res) => {
+    try {
+        const sessions = await Session.find({})
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .populate({
+                path: 'patientId',
+                select: 'name profileImage'
+            });
+        const formatted = sessions.map(session => ({
+            name: session.patientId?.name || 'Unknown',
+            type: session.type,
+            date: session.date,
+            status: session.status
+        }));
+        res.json({ recentSessions: formatted });
+    } catch (error) {
+        console.error('Get recent sessions error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// Get 5 most recent payments
+exports.getRecentPayments = async (req, res) => {
+    try {
+        const payments = await Payment.find({})
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .populate({
+                path: 'patient',
+                select: 'name email'
+            });
+        const formatted = payments.map(payment => ({
+            date: payment.createdAt.toISOString().slice(0, 10),
+            patient: payment.patient?.name || 'Unknown',
+            amount: (payment.amountCents / 100).toFixed(2),
+            status: payment.status
+        }));
+        res.json({ recentPayments: formatted });
+    } catch (error) {
+        console.error('Get recent payments error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// Get weekly sessions (Mon-Sun of current week)
+exports.getWeeklySessions = async (req, res) => {
+    try {
+        const today = new Date();
+        // Get Monday of current week
+        const dayOfWeek = today.getDay(); // 0 (Sun) - 6 (Sat)
+        const monday = new Date(today);
+        monday.setDate(today.getDate() - ((dayOfWeek + 6) % 7));
+        monday.setHours(0, 0, 0, 0);
+        // Get Sunday of current week
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        sunday.setHours(23, 59, 59, 999);
+
+        // Prepare date strings for each day
+        const days = [];
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(monday);
+            d.setDate(monday.getDate() + i);
+            days.push(d.toISOString().slice(0, 10));
+        }
+        // Query sessions for each day
+        const sessionCounts = await Promise.all(days.map(async (dateStr) => {
+            const count = await Session.countDocuments({ date: dateStr });
+            return count;
+        }));
+        // Format response
+        const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const weeklySessions = weekDays.map((day, idx) => ({ day, count: sessionCounts[idx] }));
+        res.json({ weeklySessions });
+    } catch (error) {
+        console.error('Get weekly sessions error:', error);
+        res.status(500).json({ message: 'Server error' });
     }
 }; 
