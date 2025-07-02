@@ -332,7 +332,7 @@ const DoctorDetails = ({ doctor, navigate, canBookSession }) => {
       </div>
       <div className="flex items-center space-x-3 mb-4">
         <img 
-          src={doctor.profileImage ? `http://localhost:5000${doctor.profileImage}` : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80"} 
+          src={doctor.profileImage ? `https://adhdrapidcare-be.algofolks.com${doctor.profileImage}` : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80"} 
           alt={doctor.name} 
           className="w-12 h-12 rounded-full object-cover"
         />
