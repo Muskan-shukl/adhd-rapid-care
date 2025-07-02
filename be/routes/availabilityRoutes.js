@@ -7,6 +7,7 @@ const {
     getAllAvailabilities,
     getAvailabilitiesByRole,
     getAvailableSlots,
+    getAvailableSlotsForRange,
     bookSlot,
     getPatientBookings,
     getDoctorBookings,
@@ -24,6 +25,7 @@ router.get("/role/:role", protect,  getAvailabilitiesByRole); // Get availabilit
 
 // Protected booking routes
 router.get("/slots", getAvailableSlots); // Get available slots for a doctor on a specific date
+router.get("/slots/range", getAvailableSlotsForRange); // Get available slots for a doctor on a specific range
 router.post('/book', protect, bookSlot); // Book a slot
 router.get('/bookings/patient/:patientId', protect, getPatientBookings); // Get patient's bookings
 router.get('/bookings/doctor/:doctorId', protect, getDoctorBookings); // Get doctor's bookings

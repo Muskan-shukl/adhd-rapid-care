@@ -45,16 +45,7 @@ const DoctorDetails = () => {
   const [activeTab, setActiveTab] = useState("About");
   const [currentWeek, setCurrentWeek] = useState(moment().startOf("week"));
   const [days, setDays] = useState([]);
-  const [selectedDate, setSelectedDate] = useState(() => {
-    const params = new URLSearchParams(location.search);
-    const dateFromUrl = params.get("date");
-    if (dateFromUrl && moment(dateFromUrl, "YYYY-MM-DD", true).isValid()) {
-      return dateFromUrl;
-    }
-    return moment().format("YYYY-MM-DD");
-  });
-  const [selectedTime, setSelectedTime] = useState(null);
-  const [availableSlots, setAvailableSlots] = useState([]);
+  const [availableSlots, setAvailableSlots] = useState({});
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState(null);
 
@@ -195,38 +186,27 @@ const DoctorDetails = () => {
     setDays(weekDays);
   }, [currentWeek]);
 
+  // Fetch all week slots at once
   useEffect(() => {
-    if (selectedDate) {
-      const fetchSlots = async () => {
-        setSlotsLoading(true);
-        setSlotsError(null);
-        setAvailableSlots([]);
-        try {
-          const response = await availabilityAPI.getAvailableSlots(
-            id,
-            selectedDate
-          );
-          setAvailableSlots(response.availableSlots || []);
-        } catch (err) {
-          setSlotsError("Failed to fetch available slots. Please try again.");
-          console.error("Error fetching slots:", err);
-        } finally {
-          setSlotsLoading(false);
+    const fetchWeekSlots = async () => {
+      setSlotsLoading(true);
+      setSlotsError(null);
+      setAvailableSlots({});
+      try {
+        if (days.length && id) {
+          const dateFrom = days[0].format("YYYY-MM-DD");
+          const dateTo = days[6].format("YYYY-MM-DD");
+          const response = await availabilityAPI.getAvailableSlotsForRange(id, dateFrom, dateTo);
+          setAvailableSlots(response.slotsByDate || {});
         }
-      };
-      fetchSlots();
-    }
-  }, [selectedDate, id]);
-
-  useEffect(() => {
-    // Sync URL with selectedDate state
-    if (selectedDate) {
-      const params = new URLSearchParams(location.search);
-      if (params.get("date") !== selectedDate) {
-        navigate(`/doctor/${id}?date=${selectedDate}`, { replace: true });
+      } catch (err) {
+        setSlotsError("Failed to fetch available slots. Please try again.");
+      } finally {
+        setSlotsLoading(false);
       }
-    }
-  }, [selectedDate, id, navigate, location.search]);
+    };
+    fetchWeekSlots();
+  }, [days, id]);
 
   const handlePrevWeek = () => {
     setCurrentWeek(currentWeek.clone().subtract(1, "week"));
@@ -236,27 +216,38 @@ const DoctorDetails = () => {
     setCurrentWeek(currentWeek.clone().add(1, "week"));
   };
 
-  const handleDateSelect = (date) => {
-    setSelectedDate(date);
-    setSelectedTime(null);
+  // Build a week grid of all slots
+  const buildWeekSlotsGrid = (days, slotsByDate) => {
+    const allTimes = new Set();
+    days.forEach(day => {
+      const dateStr = day.format('YYYY-MM-DD');
+      (slotsByDate[dateStr] || []).forEach(slot => {
+        allTimes.add(slot.start);
+      });
+    });
+    const sortedTimes = Array.from(allTimes).sort((a, b) => {
+      const aStart = moment(a, 'HH:mm');
+      const bStart = moment(b, 'HH:mm');
+      return aStart.diff(bStart);
+    });
+    return { sortedTimes, slotsByDate };
   };
+  const { sortedTimes, slotsByDate: weekSlots } = buildWeekSlotsGrid(days, availableSlots);
 
-  const handleTimeSelect = async (time, endTime) => {
+  // Booking handler
+  const handleTimeSelect = async (date, start, end) => {
     const user = tokenManager.getUser();
     if (!user) {
       navigate('/login');
       return;
     }
-
-    // Optionally, check if assessment is completed here
-
     try {
       const bookingData = {
-        doctorId: id, // doctor id from route or state
+        doctorId: id,
         patientId: user.id || user._id,
-        date: selectedDate, // from your date picker
-        startTime: time,
-        endTime: endTime,
+        date,
+        startTime: start,
+        endTime: end,
       };
       const response = await bookingAPI.bookSlot(bookingData);
       if (response && response.session && response.session.id) {
@@ -265,7 +256,6 @@ const DoctorDetails = () => {
         alert('Booking failed. Please try again.');
       }
     } catch (err) {
-      // handle error, show message
       alert('Booking failed. Please try again.');
     }
   };
@@ -485,11 +475,9 @@ const DoctorDetails = () => {
     <div className="bg-gray-50 min-h-screen">
       {/* <Header /> */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      
-        
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
-          {/* Left Column */}
-          <div className="lg:col-span-2 space-y-8">
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Left: Doctor Details */}
+          <div className="w-full max-w-lg space-y-8">
             {/* Doctor Info */}
             <div className="bg-white p-6 rounded-lg shadow-sm">
               <div className="mb-4">
@@ -512,314 +500,110 @@ const DoctorDetails = () => {
                   </svg>
                 </button>
               </div>
-              <div className="flex flex-col sm:flex-row items-start">
+              <div className="flex flex-col items-center">
                 <img
-                  className="h-28 w-28 rounded-full flex-shrink-0 mx-auto sm:mx-0"
+                  className="h-28 w-28 rounded-full mb-4"
                   src={doctor.image}
                   alt={doctor.name}
                 />
-                <div className="ml-0 sm:ml-6 mt-4 sm:mt-0 flex-1 w-full">
-                  <h1 className="text-2xl md:text-3xl font-bold text-gray-900 text-center sm:text-left">
-                    {doctor.name}
-                  </h1>
-                  <p className="text-gray-700 mt-1 text-center sm:text-left">
-                    {doctor.degrees}
-                  </p>
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3 text-sm text-gray-800">
-                    <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
-                      <FaRegClock className="mr-2" />
-                      {(doctor.about && doctor.about.experience) || doctor.experience}
-                    </span>
-                    <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
-                      <FaLanguage className="mr-2" />
-                      {getLanguages(doctor)}
-                    </span>
-                    <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
-                      <FaUser className="mr-2" />
-                      {(doctor.about && doctor.about.gender) || doctor.gender}
-                    </span>
-                  </div>
-                  {/* <div className="mt-4 flex flex-col sm:flex-row gap-3">
-                    <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition w-full sm:w-auto">
-                      Book Appointment
-                    </button>
-                    <button className="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg font-semibold hover:bg-gray-100 transition w-full sm:w-auto">
-                      Send Message
-                    </button>
-                  </div> */}
+                <h1 className="text-2xl md:text-3xl font-bold text-gray-900 text-center">
+                  {doctor.name}
+                </h1>
+                <p className="text-gray-700 mt-1 text-center">
+                  {doctor.degrees}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2 mt-3 text-sm text-gray-800">
+                  <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                    <FaRegClock className="mr-2" />
+                    {(doctor.about && doctor.about.experience) || doctor.experience}
+                  </span>
+                  <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                    <FaLanguage className="mr-2" />
+                    {getLanguages(doctor)}
+                  </span>
+                  <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                    <FaUser className="mr-2" />
+                    {(doctor.about && doctor.about.gender) || doctor.gender}
+                  </span>
                 </div>
               </div>
-              {/* <div className="mt-6 p-4 bg-gray-100 rounded-lg flex flex-col sm:flex-row items-center sm:justify-between text-gray-800 text-sm space-y-4 sm:space-y-0">
-                <div className="flex items-center">
-                  <div className="flex text-yellow-400">
-                    <FaStar />
-                    <FaStar />
-                    <FaStar />
-                    <FaStar />
-                    <FaStarHalfAlt />
-                  </div>
-                  <span className="ml-2 font-bold">{doctor.rating}/5</span>
-                </div>
-                <div className="flex items-center">
-                  <FaRegComments className="mr-2" />
-                  <span className="font-semibold">
-                    {doctor.reviews} Patient Reviews
-                  </span>
-                </div>
-                <div className="flex items-center">
-                  <FaUserMd className="mr-2" />
-                  <span className="font-semibold">
-                    {doctor.sessions} Sessions
-                  </span>
-                </div>
-              </div> */}
             </div>
-
-            {/* Tabs */}
-            <div className="bg-white p-6 rounded-lg shadow-sm">
-              <div className="border-b border-gray-200">
-                <nav
-                  className="-mb-px flex space-x-8 overflow-x-auto"
-                  aria-label="Tabs"
-                >
-                  {/* {["About", "Reviews", "Session Types", "FAQs"].map((tab) => ( */}
-                  {["About"].map((tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => setActiveTab(tab)}
-                      className={`${
-                        activeTab === tab
-                          ? "border-blue-600 text-blue-600"
-                          : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                      } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
-                    >
-                      {tab}
-                    </button>
-                  ))}
-                </nav>
+            {/* Professional Summary, Education, Expertise, Specializations, Certifications */}
+            <div className="bg-white p-6 rounded-lg shadow-sm space-y-6">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">Professional Summary</h3>
+                <p className="mt-2 text-gray-600">
+                  {(doctor.about && doctor.about.professionalSummary) || doctor.professionalSummary}
+                </p>
               </div>
-
-              <div className="py-6">
-                {activeTab === "About" && (
-                  <div className="space-y-8">
-                    {/* Professional Summary */}
-                    <div>
-                      <h3 className="text-xl font-bold text-gray-900">
-                        Professional Summary
-                      </h3>
-                      <p className="mt-2 text-gray-600">
-                        {(doctor.about && doctor.about.professionalSummary) || doctor.professionalSummary}
-                      </p>
-                    </div>
-
-                    {/* Education & Certifications */}
-                    <div>
-                      <h3 className="text-xl font-bold text-gray-900">
-                        Education & Certifications
-                      </h3>
-                      <ul className="mt-4 space-y-4">
-                        {doctor.about && doctor.about.education ? (
-                          <li className="flex items-start">
-                            <div className="flex-shrink-0 pt-1">
-                              <FaGraduationCap className="text-blue-600 text-2xl" />
-                            </div>
-                            <div className="ml-4">
-                              <p className="font-semibold text-gray-800">
-                                {doctor.about.education}
-                              </p>
-                              <p className="text-gray-600">Medical University</p>
-                            </div>
-                          </li>
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">Education & Certifications</h3>
+                <ul className="mt-4 space-y-4">
+                  {doctor.educationAndCertifications && doctor.educationAndCertifications.map((item, index) => (
+                    <li key={index} className="flex items-start">
+                      <div className="flex-shrink-0 pt-1">
+                        {item.title.includes("Board") ? (
+                          <FaCertificate className="text-blue-600 text-2xl" />
                         ) : (
-                          doctor.educationAndCertifications && doctor.educationAndCertifications.map((item, index) => (
-                            <li key={index} className="flex items-start">
-                              <div className="flex-shrink-0 pt-1">
-                                {item.title.includes("Board") ? (
-                                  <FaCertificate className="text-blue-600 text-2xl" />
-                                ) : (
-                                  <FaGraduationCap className="text-blue-600 text-2xl" />
-                                )}
-                              </div>
-                              <div className="ml-4">
-                                <p className="font-semibold text-gray-800">
-                                  {item.title}
-                                </p>
-                                <p className="text-gray-600">{item.institution}</p>
-                              </div>
-                            </li>
-                          ))
+                          <FaGraduationCap className="text-blue-600 text-2xl" />
                         )}
-                        {doctor.about && doctor.about.certifications && (
-                          <li className="flex items-start">
-                            <div className="flex-shrink-0 pt-1">
-                              <FaCertificate className="text-blue-600 text-2xl" />
-                            </div>
-                            <div className="ml-4">
-                              <p className="font-semibold text-gray-800">
-                                {doctor.about.certifications}
-                              </p>
-                              <p className="text-gray-600">General Practice Board</p>
-                            </div>
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-
-                    {/* Areas of Expertise */}
-                    <div>
-                      <h3 className="text-xl font-bold text-gray-900">
-                        Areas of Expertise
-                      </h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 mt-4">
-                        {(doctor.about && doctor.about.areasOfExpertise
-                          ? doctor.about.areasOfExpertise.split(',').map((area) => area.trim())
-                          : doctor.areasOfExpertise
-                        ).map((area, idx) => (
-                          <div key={idx} className="flex items-center">
-                            <FaCheckCircle className="text-blue-600 mr-2" />
-                            <span className="text-gray-800">{area}</span>
-                          </div>
-                        ))}
                       </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* {activeTab === "Reviews" && (
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xl font-bold text-gray-900">
-                        Patient Reviews
-                      </h3>
-                      <div className="flex items-center">
-                        <div className="flex text-yellow-400 mr-2">
-                          <FaStar />
-                          <FaStar />
-                          <FaStar />
-                          <FaStar />
-                          <FaStarHalfAlt />
-                        </div>
-                        <span className="font-bold text-gray-800">
-                          {doctor.rating}/5 ({doctor.reviews} reviews)
-                        </span>
+                      <div className="ml-4">
+                        <p className="font-semibold text-gray-800">{item.title}</p>
+                        <p className="text-gray-600">{item.institution}</p>
                       </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">Areas of Expertise</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 mt-4">
+                  {(doctor.about && doctor.about.areasOfExpertise
+                    ? doctor.about.areasOfExpertise.split(',').map((area) => area.trim())
+                    : doctor.areasOfExpertise
+                  ).map((area, idx) => (
+                    <div key={idx} className="flex items-center">
+                      <FaCheckCircle className="text-blue-600 mr-2" />
+                      <span className="text-gray-800">{area}</span>
                     </div>
-
-                    <div className="space-y-4">
-                      {[
-                        {
-                          name: "Sarah Johnson",
-                          rating: 5,
-                          date: "2 weeks ago",
-                          comment:
-                            "Dr. Ankur was very professional and took the time to listen to all my concerns. The consultation was thorough and I felt well-cared for.",
-                          avatar:
-                            "https://randomuser.me/api/portraits/women/32.jpg",
-                        },
-                        {
-                          name: "Michael Chen",
-                          rating: 4,
-                          date: "1 month ago",
-                          comment:
-                            "Great experience with Dr. Ankur. He explained everything clearly and made me feel comfortable throughout the session.",
-                          avatar:
-                            "https://randomuser.me/api/portraits/men/45.jpg",
-                        },
-                        {
-                          name: "Emily Rodriguez",
-                          rating: 5,
-                          date: "3 weeks ago",
-                          comment:
-                            "Excellent doctor! Very knowledgeable and caring. I would highly recommend Dr. Ankur to anyone looking for quality healthcare.",
-                          avatar:
-                            "https://randomuser.me/api/portraits/women/28.jpg",
-                        },
-                        {
-                          name: "David Thompson",
-                          rating: 4,
-                          date: "2 months ago",
-                          comment:
-                            "Professional and efficient. Dr. Ankur addressed my health concerns effectively and provided clear treatment recommendations.",
-                          avatar:
-                            "https://randomuser.me/api/portraits/men/67.jpg",
-                        },
-                        {
-                          name: "Lisa Wang",
-                          rating: 5,
-                          date: "1 month ago",
-                          comment:
-                            "Dr. Ankur is amazing! He's very patient and explains medical terms in a way that's easy to understand. Highly recommend!",
-                          avatar:
-                            "https://randomuser.me/api/portraits/women/55.jpg",
-                        },
-                      ].map((review, index) => (
-                        <div
-                          key={index}
-                          className="border border-gray-200 rounded-lg p-4"
-                        >
-                          <div className="flex items-start space-x-3">
-                            <img
-                              src={review.avatar}
-                              alt={review.name}
-                              className="w-10 h-10 rounded-full"
-                            />
-                            <div className="flex-1">
-                              <div className="flex items-center justify-between">
-                                <h4 className="font-semibold text-gray-900">
-                                  {review.name}
-                                </h4>
-                                <span className="text-sm text-gray-500">
-                                  {review.date}
-                                </span>
-                              </div>
-                              <div className="flex items-center mt-1">
-                                {[...Array(5)].map((_, i) => (
-                                  <FaStar
-                                    key={i}
-                                    className={`${
-                                      i < review.rating
-                                        ? "text-yellow-400"
-                                        : "text-gray-300"
-                                    } text-sm`}
-                                  />
-                                ))}
-                              </div>
-                              <p className="mt-2 text-gray-600 text-sm">
-                                {review.comment}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Specializations</h3>
+                <div className="space-y-3">
+                  {(doctor.about && doctor.about.specializations
+                    ? doctor.about.specializations.split(',').map((spec) => spec.trim())
+                    : doctor.specializations
+                  ).map((spec, idx) => (
+                    <div key={idx} className="flex items-center">
+                      <FaAward className="text-blue-600 mr-2" />
+                      <span className="text-gray-800">{spec}</span>
                     </div>
-                  </div>
-                )} */}
-
-                {activeTab === "Session Types" && (
-                  <div className="text-center py-8">
-                    <p className="text-gray-500">
-                      No session types available at the moment.
-                    </p>
-                  </div>
-                )}
-
-                {activeTab === "FAQs" && (
-                  <div className="text-center py-8">
-                    <p className="text-gray-500">
-                      No FAQs available at the moment.
-                    </p>
-                  </div>
-                )}
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Certifications</h3>
+                <div className="space-y-3">
+                  {(doctor.about && doctor.about.certifications
+                    ? doctor.about.certifications.split(',').map((cert) => cert.trim())
+                    : doctor.certifications
+                  ).map((cert, idx) => (
+                    <div key={idx} className="flex items-center">
+                      <FaFileAlt className="text-blue-600 mr-2" />
+                      <span className="text-gray-800">{cert}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-
-          {/* Right Column */}
-          <div className="space-y-8">
+          {/* Right: Week Calendar Grid */}
+          <div className="flex-1">
             <div className="bg-white p-6 rounded-lg shadow-sm">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Book Appointment
-              </h3>
+              <h3 className="text-xl font-bold text-gray-900 mb-4">Book Appointment</h3>
               <div className="flex items-center justify-between mb-4">
                 {!currentWeek.isSame(moment().startOf("week"), "week") ? (
                   <button
@@ -841,144 +625,58 @@ const DoctorDetails = () => {
                   <FaChevronRight />
                 </button>
               </div>
-              <div className="bg-gray-100 rounded-lg p-2">
-                <div className="flex justify-between text-sm text-center text-gray-500">
-                  {days.map((day) => {
-                    const isBeforeToday = isDateBeforeToday(day);
-                    const isSelected =
-                      day.format("YYYY-MM-DD") === selectedDate;
-                    return (
-                      <div
-                        key={day.format("YYYY-MM-DD")}
-                        onClick={() =>
-                          !isBeforeToday &&
-                          handleDateSelect(day.format("YYYY-MM-DD"))
-                        }
-                        className={`py-2 px-1 rounded-lg flex-1 ${
-                          isSelected
-                            ? "bg-blue-600 text-white cursor-pointer"
-                            : isBeforeToday
-                            ? "text-gray-400 cursor-not-allowed"
-                            : "cursor-pointer"
-                        }`}
-                      >
-                        <div>{day.format("ddd")}</div>
-                        <div
-                          className={`font-bold text-lg mt-1 ${
-                            !isSelected && !isBeforeToday ? "text-gray-600" : ""
-                          }`}
-                        >
-                          {day.format("D")}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Available Slots Section */}
-              <div className="mt-6">
-                {selectedDate && (
-                  <div className="mb-4">
-                    <h4 className="text-lg font-semibold text-gray-900 mb-2">
-                      Available Slots for{" "}
-                      {moment(selectedDate).format("MMMM D, YYYY")}
-                    </h4>
-
-                    {slotsLoading && (
-                      <div className="space-y-2" data-testid="slots-skeleton-loader">
-                        {[...Array(5)].map((_, idx) => (
-                          <div
-                            key={idx}
-                            className="h-12 bg-gray-200 rounded animate-pulse mb-2"
-                          ></div>
+              {/* Week Calendar Grid */}
+              <div className="overflow-x-auto">
+                {slotsLoading ? (
+                  <div className="text-center text-gray-500 py-8">Loading slots...</div>
+                ) : slotsError ? (
+                  <div className="text-center text-red-600 py-8">{slotsError}</div>
+                ) : (
+                  <div className="max-h-96 overflow-y-auto">
+                    <table className="min-w-full border-collapse">
+                    <thead>
+                      <tr>
+                        {days.map((day) => (
+                          <th key={day.format('YYYY-MM-DD')} className="px-2 py-2 text-center text-xs font-semibold text-gray-700 border-b">
+                            <div>{day.format('ddd')}</div>
+                            <div className="font-bold text-base">{day.format('D')}</div>
+                          </th>
                         ))}
-                      </div>
-                    )}
-
-                    {slotsError && (
-                      <div className="text-center py-4">
-                        <p className="text-red-600 text-sm">{slotsError}</p>
-                        <button
-                          onClick={() => handleDateSelect(selectedDate)}
-                          className="mt-2 text-blue-600 hover:text-blue-700 text-sm font-medium"
-                        >
-                          Try Again
-                        </button>
-                      </div>
-                    )}
-
-                    {!slotsLoading &&
-                      !slotsError &&
-                      availableSlots.length === 0 && (
-                        <div className="text-center py-4">
-                          <p className="text-gray-500 text-sm">
-                            No available slots for this date.
-                          </p>
-                        </div>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedTimes.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="text-center text-gray-400 py-8">No available slots for this week.</td>
+                        </tr>
+                      ) : (
+                        sortedTimes.map((time) => (
+                          <tr key={time}>
+                            {days.map((day) => {
+                              const dateStr = day.format('YYYY-MM-DD');
+                              const slot = (weekSlots[dateStr] || []).find(s => s.start === time);
+                              return (
+                                <td key={dateStr + time} className="px-2 py-2 text-center">
+                                  {slot ? (
+                                    <button
+                                      onClick={() => handleTimeSelect(dateStr, slot.start, slot.end)}
+                                      className="bg-blue-100 hover:bg-blue-200 text-blue-700 font-semibold rounded px-2 py-1 text-xs w-full"
+                                    >
+                                      {slot.start}
+                                    </button>
+                                  ) : (
+                                    <span className="text-gray-300 text-xs">-</span>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))
                       )}
-
-                    {!slotsLoading &&
-                      !slotsError &&
-                      availableSlots.length > 0 && (
-                        <div className={`space-y-2 ${availableSlots.length > 5 ? 'max-h-64 overflow-y-auto pr-2' : ''}`}>
-                          {availableSlots.map((slot, index) => (
-                            <button
-                              key={index}
-                              onClick={() => handleTimeSelect(slot.start, slot.end)}
-                              className={`w-full text-center p-3 rounded-lg border transition-colors ${
-                                selectedTime === slot.start
-                                  ? "bg-blue-600 text-white border-blue-600"
-                                  : "border-gray-300 hover:bg-gray-100 text-gray-800"
-                              }`}
-                            >
-                              {slot.start} - {slot.end}
-                            </button>
-                          ))}
-                        </div>
-                      )}
+                    </tbody>
+                  </table>
                   </div>
                 )}
-
-                {!selectedDate && (
-                  <div className="text-center py-8">
-                    <p className="text-gray-500 text-sm">
-                      Please select a date to view available slots.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Specializations Card */}
-              <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Specializations</h3>
-                <div className="space-y-3">
-                  {(doctor.about && doctor.about.specializations
-                    ? doctor.about.specializations.split(',').map((spec) => spec.trim())
-                    : doctor.specializations
-                  ).map((spec, idx) => (
-                    <div key={idx} className="flex items-center">
-                      <FaAward className="text-blue-600 mr-2" />
-                      <span className="text-gray-800">{spec}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Certifications Card */}
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Certifications</h3>
-                <div className="space-y-3">
-                  {(doctor.about && doctor.about.certifications
-                    ? doctor.about.certifications.split(',').map((cert) => cert.trim())
-                    : doctor.certifications
-                  ).map((cert, idx) => (
-                    <div key={idx} className="flex items-center">
-                      <FaFileAlt className="text-blue-600 mr-2" />
-                      <span className="text-gray-800">{cert}</span>
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           </div>

@@ -528,3 +528,36 @@ exports.getAvailabilitiesByRole = async (req, res) => {
     }
 };
 
+// Add this controller for week-based slot availability
+exports.getAvailableSlotsForRange = async (req, res) => {
+  try {
+    const { doctorId, dateFrom, dateTo } = req.query;
+    if (!doctorId || !dateFrom || !dateTo) {
+      return res.status(400).json({ message: "doctorId, dateFrom, and dateTo are required" });
+    }
+    const start = new Date(dateFrom);
+    const end = new Date(dateTo);
+    const days = [];
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      days.push(new Date(d));
+    }
+    const results = {};
+    for (const day of days) {
+      const dateStr = day.toISOString().slice(0, 10);
+      // Reuse your existing logic for a single date
+      req.query.date = dateStr;
+      // Use a fake response object to capture the output
+      let slotData = null;
+      const fakeRes = {
+        status: () => fakeRes,
+        json: (data) => { slotData = data; return data; }
+      };
+      await exports.getAvailableSlots({ query: { doctorId, date: dateStr } }, fakeRes);
+      results[dateStr] = slotData && slotData.availableSlots ? slotData.availableSlots : [];
+    }
+    res.status(200).json({ slotsByDate: results });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+

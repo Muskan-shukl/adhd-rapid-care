@@ -256,7 +256,7 @@ export const patientAPI = {
 export const availabilityAPI = {
   getAvailableSlots: async (doctorId, date) => {
     const res = await axiosInstance.get(
-      `/availability/slots?doctorId=${doctorId}&date=${date}`
+      `/availability/slots?doctorId=${doctorId}`
     );
     return res.data;
   },
@@ -294,6 +294,13 @@ export const availabilityAPI = {
   // Update session preferences for a doctor
   updateSessionPreferences: async (userId, sessionPreferencesData) => {
     const res = await axiosInstance.put(`/availability/session-preferences/${userId}`, sessionPreferencesData);
+    return res.data;
+  },
+
+  getAvailableSlotsForRange: async (doctorId, dateFrom, dateTo) => {
+    const res = await axiosInstance.get(
+      `/availability/slots/range?doctorId=${doctorId}&dateFrom=${dateFrom}&dateTo=${dateTo}`
+    );
     return res.data;
   },
 };
