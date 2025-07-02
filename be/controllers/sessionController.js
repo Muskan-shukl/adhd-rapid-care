@@ -558,25 +558,3 @@ exports.getSessionsByPatientId = async (req, res) => {
   }
 };
 
-// Get sessions by doctor ID
-exports.getSessionsByDoctorId = async (req, res) => {
-    try {
-        const { doctorId } = req.params;
-        if (!doctorId) {
-            return res.status(400).json({ success: false, message: 'doctorId is required' });
-        }
-        const sessions = await Session.find({ doctorId })
-            .populate('doctorId', 'name email role profileImage')
-            .populate('patientId', 'name email role profileImage')
-            .sort({ date: -1 });
-        res.json({
-            success: true,
-            message: 'Sessions retrieved successfully',
-            sessions
-        });
-    } catch (error) {
-        console.error('Get sessions by doctorId error:', error);
-        res.status(500).json({ success: false, message: 'Failed to retrieve sessions', error: error.message });
-    }
-};
-

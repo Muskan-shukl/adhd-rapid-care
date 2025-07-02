@@ -6,8 +6,7 @@ const {
     getSessionOverview,
     getTodaySchedule,
     updateSessionStatus,
-    getDoctorCalendarSessions,
-    getSessionsByDoctorId
+    getDoctorCalendarSessions
 } = require('../controllers/sessionController');
 const { protect } = require('../middlewares/authMiddleware');
 
@@ -16,9 +15,6 @@ const { protect } = require('../middlewares/authMiddleware');
 router.get('/overview', protect, getSessionOverview);
 router.get('/today', protect, getTodaySchedule);
 router.get('/calendar', protect, getDoctorCalendarSessions);
-
-// Add this route before parameterized routes
-router.get('/doctor/:doctorId', protect, getSessionsByDoctorId);
 
 // Parameterized routes must come after specific routes
 router.get('/', protect, getSessions);

@@ -428,6 +428,31 @@ export const sessionAPI = {
     // Return the sessions array
     return res.data?.data?.sessions || [];
   },
+
+  // Get sessions for a specific doctor by doctor ID
+  getSessionsByDoctorId: async (doctorId, filters = {}) => {
+    const queryParams = new URLSearchParams();
+    
+    // Add doctor filter
+    queryParams.append('doctorId', doctorId);
+    
+    // Add filter parameters
+    Object.keys(filters).forEach(key => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+        queryParams.append(key, filters[key]);
+      }
+    });
+
+    const url = `/admin/sessions?${queryParams.toString()}`;
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
+
+  // Fallback function using the existing today sessions endpoint
+  getTodaySessionsByDoctorId: async (doctorId) => {
+    const res = await axiosInstance.get(`/doctor/${doctorId}/today-sessions`);
+    return res.data;
+  },
 };
 
 // ============================================================================

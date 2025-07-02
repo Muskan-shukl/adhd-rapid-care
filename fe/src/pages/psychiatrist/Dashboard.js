@@ -61,6 +61,7 @@ const [doctorName, setDoctorName] = useState('');
   const [pendingAssessments, setPendingAssessments] = useState([]);
   const [loadingUrgent, setLoadingUrgent] = useState(true);
   const [loadingPending, setLoadingPending] = useState(true);
+  const [showAllPending, setShowAllPending] = useState(false);
   const navigate = useNavigate();
 
   const getStatusColor = (status) => {
@@ -346,11 +347,14 @@ useEffect(() => {
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mt-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-gray-900">Pending Assessments</h2>
-              <div className="flex space-x-2">
-                <button className="text-sm text-gray-600 hover:text-gray-700 px-3 py-1 rounded">Today</button>
-                <button className="text-sm text-gray-600 hover:text-gray-700 px-3 py-1 rounded">Unassigned</button>
-                <button className="text-sm text-gray-600 hover:text-gray-700 px-3 py-1 roundedbg-blue-600  rounded ">In Progress</button>
-              </div>
+              {!loadingPending && pendingAssessments.length > 3 && (
+                <button 
+                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                  onClick={() => setShowAllPending(!showAllPending)}
+                >
+                  {showAllPending ? 'Show Less' : 'View All'}
+                </button>
+              )}
             </div>
             
             <div className="space-y-3">
@@ -362,25 +366,56 @@ useEffect(() => {
                 </>
               ) : pendingAssessments.length === 0 ? (
                 <div className="text-gray-500">No pending assessments.</div>
-              ) : pendingAssessments.map((assessment) => (
-                <div key={assessment._id} className="p-4 bg-white rounded-lg border border-gray-200">
-                  <div className="flex items-start justify-between mb-1">
-                    <div className='flex gap-4 items-center text-center justify-center'>
-                    <div className="font-medium text-gray-900">{assessment.patient?.name || 'Unknown'}</div>
-                      <div className="text-xs text-gray-500">{timeAgo(assessment.updatedAt)}</div>
-                    </div>
-                    <span className="inline-block bg-yellow-100 text-yellow-800 text-xs font-semibold px-2 py-1 rounded ">Pending</span>
-                  </div>
-                  <div className="text-sm text-gray-500">{assessment.type || 'Assessment'}</div>
-                 
-                  <button
-                    className="w-full text-sm bg-blue-600 text-white py-2 rounded hover:bg-blue-700 mt-2"
-                    onClick={() => navigate(`/psy/patient/assessment/${assessment._id}`)}
-                  >
-                    View Full Assessment
-                  </button>
-                </div>
-              ))}
+              ) : (
+                <>
+                  {showAllPending ? (
+                    <>
+                      {pendingAssessments.map((assessment) => (
+                        <div key={assessment._id} className="p-4 bg-white rounded-lg border border-gray-200">
+                          <div className="flex items-start justify-between mb-1">
+                            <div className='flex gap-4 items-center text-center justify-center'>
+                            <div className="font-medium text-gray-900">{assessment.patient?.name || 'Unknown'}</div>
+                              <div className="text-xs text-gray-500">{timeAgo(assessment.updatedAt)}</div>
+                            </div>
+                            <span className="inline-block bg-yellow-100 text-yellow-800 text-xs font-semibold px-2 py-1 rounded ">Pending</span>
+                          </div>
+                          <div className="text-sm text-gray-500">{assessment.type || 'Assessment'}</div>
+                         
+                          <button
+                            className="w-full text-sm bg-blue-600 text-white py-2 rounded hover:bg-blue-700 mt-2"
+                            onClick={() => navigate(`/psy/patient/assessment/${assessment._id}`)}
+                          >
+                            View Full Assessment
+                          </button>
+                        </div>
+                      ))}
+                    </>
+                  ) : (
+                    <>
+                      {/* Show only first 3 assessments */}
+                      {pendingAssessments.slice(0, 3).map((assessment) => (
+                        <div key={assessment._id} className="p-4 bg-white rounded-lg border border-gray-200">
+                          <div className="flex items-start justify-between mb-1">
+                            <div className='flex gap-4 items-center text-center justify-center'>
+                            <div className="font-medium text-gray-900">{assessment.patient?.name || 'Unknown'}</div>
+                              <div className="text-xs text-gray-500">{timeAgo(assessment.updatedAt)}</div>
+                            </div>
+                            <span className="inline-block bg-yellow-100 text-yellow-800 text-xs font-semibold px-2 py-1 rounded ">Pending</span>
+                          </div>
+                          <div className="text-sm text-gray-500">{assessment.type || 'Assessment'}</div>
+                         
+                          <button
+                            className="w-full text-sm bg-blue-600 text-white py-2 rounded hover:bg-blue-700 mt-2"
+                            onClick={() => navigate(`/psy/patient/assessment/${assessment._id}`)}
+                          >
+                            View Full Assessment
+                          </button>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </>
+              )}
             </div>
           </div>
         </div>
