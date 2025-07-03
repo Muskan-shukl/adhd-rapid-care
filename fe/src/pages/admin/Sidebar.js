@@ -87,7 +87,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
   return (
     <>
       {/* Desktop Sidebar */}
-     <div className="hidden md:flex flex-col w-28 bg-gray-200 items-center fixed left-0 top-0 h-screen">
+     <div className="hidden lg:flex flex-col w-28 bg-gray-200 items-center fixed left-0 top-0 h-screen">
              {/* Menu Items - Scrollable */}
              <div className="flex flex-col items-center pt-20 pb-4 flex-1 overflow-y-auto scrollbar-hide">
                {menuItems.map((item, index) => {
@@ -121,7 +121,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
              </div>
            </div>
       {/* Mobile Sidebar */}
-      <div className={`fixed top-0 left-0 h-full w-64 bg-gray-200 pt-20 px-4 z-50 transform transition-transform duration-300 ease-in-out md:hidden ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <div className={`fixed top-0 left-0 h-full w-64 bg-gray-200 pt-20 px-4 z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <button className="absolute top-4 right-4 text-xl" onClick={toggle}>✕</button>
 
         <div className="flex flex-col h-full justify-between">
