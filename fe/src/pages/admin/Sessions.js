@@ -6,6 +6,7 @@ import { userAPI, sessionAPI } from "../../services/api";
 // Skeleton Loader Component
 const TableSkeleton = () => (
   <div className="w-full">
+    {/* Desktop Table Header Skeleton */}
     <div className="hidden md:grid grid-cols-5 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
       <div>Patient Name</div>
       <div>Doctors</div>
@@ -13,44 +14,82 @@ const TableSkeleton = () => (
       <div>Date & Time</div>
       <div>Status</div>
     </div>
-    {[...Array(8)].map((_, idx) => (
-      <div
-        key={idx}
-        className="grid grid-cols-1 md:grid-cols-5 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm border-gray-200"
-      >
-        {/* Patient Name */}
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
-          <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+    
+    {/* Desktop Table Rows Skeleton */}
+    <div className="hidden md:block">
+      {[...Array(8)].map((_, idx) => (
+        <div
+          key={idx}
+          className="grid grid-cols-5 gap-4 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm border-gray-200"
+        >
+          {/* Patient Name */}
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+            <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+          </div>
+          {/* Doctor Name */}
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+            <div className="h-4 bg-gray-200 rounded w-28 animate-pulse"></div>
+          </div>
+          {/* Session Type */}
+          <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
+          {/* Date & Time */}
+          <div className="space-y-1">
+            <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+            <div className="h-3 bg-gray-200 rounded w-20 animate-pulse"></div>
+          </div>
+          {/* Status */}
+          <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
         </div>
-        {/* Doctor Name */}
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
-          <div className="h-4 bg-gray-200 rounded w-28 animate-pulse"></div>
+      ))}
+    </div>
+
+    {/* Mobile Card Skeleton */}
+    <div className="md:hidden space-y-3">
+      {[...Array(6)].map((_, idx) => (
+        <div
+          key={idx}
+          className="bg-white border rounded-xl p-4 shadow-sm border-gray-200"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center space-x-2">
+              <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+              <div>
+                <div className="h-4 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
+                <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+              </div>
+            </div>
+            <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center space-x-2">
+              <div className="w-6 h-6 bg-gray-200 rounded-full animate-pulse"></div>
+              <div className="h-4 bg-gray-200 rounded w-28 animate-pulse"></div>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
+              <div className="text-right">
+                <div className="h-4 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
+                <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        {/* Session Type */}
-        <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
-        {/* Date & Time */}
-        <div className="space-y-1">
-          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
-          <div className="h-3 bg-gray-200 rounded w-20 animate-pulse"></div>
-        </div>
-        {/* Status */}
-        <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
-      </div>
-    ))}
+      ))}
+    </div>
   </div>
 );
 
 // Sidebar Skeleton Components
 const OverviewSkeleton = () => (
-  <div className="bg-white p-8 rounded-xl shadow-md w-full">
-    <div className="flex justify-between items-center mb-6">
+  <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-xl shadow-md w-full">
+    <div className="flex justify-between items-center mb-4 sm:mb-6">
       <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
     </div>
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4">
       {[...Array(4)].map((_, idx) => (
-        <div key={idx} className="bg-gray-50 rounded-lg p-6 shadow-md">
+        <div key={idx} className="bg-gray-50 rounded-lg p-4 sm:p-6 shadow-md">
           <div className="h-6 bg-gray-200 rounded w-8 animate-pulse mb-2"></div>
           <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
         </div>
@@ -60,7 +99,7 @@ const OverviewSkeleton = () => (
 );
 
 const TodayScheduleSkeleton = () => (
-  <div className="bg-white p-5 rounded-xl shadow-md w-full">
+  <div className="bg-white p-4 sm:p-5 rounded-xl shadow-md w-full">
     <div className="flex justify-between mb-3 items-center">
       <div className="h-6 bg-gray-200 rounded w-24 animate-pulse"></div>
       <div className="h-4 bg-gray-200 rounded w-12 animate-pulse"></div>
@@ -68,12 +107,12 @@ const TodayScheduleSkeleton = () => (
     <div className="space-y-4">
       {[...Array(3)].map((_, idx) => (
         <div key={idx} className="flex items-center gap-3 text-sm">
-          <div className="w-9 h-9 bg-gray-200 rounded-full animate-pulse"></div>
-          <div className="flex-1">
+          <div className="w-9 h-9 bg-gray-200 rounded-full animate-pulse flex-shrink-0"></div>
+          <div className="flex-1 min-w-0">
             <div className="h-4 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
             <div className="h-3 bg-gray-200 rounded w-32 animate-pulse"></div>
           </div>
-          <div className="h-3 bg-gray-200 rounded w-12 animate-pulse"></div>
+          <div className="h-3 bg-gray-200 rounded w-12 animate-pulse flex-shrink-0"></div>
         </div>
       ))}
     </div>
@@ -624,21 +663,21 @@ const Session = () => {
   };
 
   return (
-    <div className="min-h-screen">
-      <div className="mb-6 md:mb-8">
-        <h1 className="text-xl md:text-2xl font-semibold text-gray-800">
+    <div className="min-h-screen px-4 sm:px-6 lg:px-8">
+      <div className="mb-4 sm:mb-6 lg:mb-8">
+        <h1 className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800">
           Sessions
         </h1>
-        <p className="text-gray-600 mt-2">
+        <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">
           Track your session history, progress, and upcoming appointments in one
           place.
         </p>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-4 mb-6">
+      {/* Filters - Responsive Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-4 sm:mb-6">
         {/* Search Input */}
-        <div className="relative flex-1 min-w-[200px] max-w-[250px]">
+        <div className="relative sm:col-span-2 lg:col-span-1">
          <input
   type="text"
   value={searchText}
@@ -662,8 +701,8 @@ const Session = () => {
         </div>
 
         {/* Date Range */}
-        <div className="flex-1 min-w-[200px] max-w-[250px]">
-            <div className="relative max-w-[250px] w-full">
+        <div className="sm:col-span-2 lg:col-span-1">
+            <div className="relative w-full">
           <DatePicker
             selectsRange
             startDate={startDate}
@@ -693,7 +732,7 @@ const Session = () => {
         </div>
 
      
-        <div className="relative flex-1 min-w-[120px] max-w-[160px]">
+        <div className="relative">
           <select
   value={status}
   onChange={(e) => setStatus(e.target.value)}
@@ -723,7 +762,7 @@ const Session = () => {
         </div>
 
         {/* Session Type */}
-        <div className="relative flex-1 min-w-[120px] max-w-[160px]">
+        <div className="relative">
           <select
   value={sessionType}
   onChange={(e) => setSessionType(e.target.value)}
@@ -754,7 +793,7 @@ const Session = () => {
         </div>
 
         {/* Provider */}
-        <div className="relative flex-1 min-w-[160px] max-w-[200px]">
+        <div className="relative sm:col-span-2 lg:col-span-1">
           <select
             className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={selectedProvider}
@@ -788,14 +827,15 @@ const Session = () => {
         </div>
       </div>
 
-      {/* Main Grid */}
-      <div className="flex flex-col lg:flex-row gap-6">
+      {/* Main Grid - Responsive Layout */}
+      <div className="flex flex-col xl:flex-row gap-4 sm:gap-6 lg:gap-8">
         {/* Session Table */}
         <div className="flex-1 overflow-x-auto">
           {loadingSessions ? (
             <TableSkeleton />
           ) : (
             <div className="w-full">
+              {/* Desktop Table Header */}
               <div className="hidden md:grid grid-cols-5 gap-4 items-center text-xs bg-gray-100 font-medium text-gray-600 uppercase tracking-wider mb-4 px-4 py-4 rounded-lg">
                 <div>Patient Name</div>
                 <div>Doctors</div>
@@ -804,10 +844,92 @@ const Session = () => {
                 <div>Status</div>
               </div>
 
-              {sessions.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="grid grid-cols-1 md:grid-cols-5 gap-y-2 md:gap-y-0 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm hover:bg-blue-50 transition border-gray-200 hover:border-blue-300"
+              {/* Mobile Card Layout */}
+              <div className="md:hidden space-y-3">
+                {sessions.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white border rounded-xl p-4 shadow-sm hover:bg-blue-50 transition border-gray-200 hover:border-blue-300"
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center space-x-2">
+                        <img
+                          src={getProfileImageUrl(item.patient.profileImage)}
+                          alt={item.patient.name}
+                          className="w-10 h-10 rounded-full object-cover"
+                        />
+                        <div>
+                          <span className="text-sm font-medium text-gray-900 block">
+                            {item.patient.name}
+                          </span>
+                          <span className="text-xs text-gray-500">Patient</span>
+                        </div>
+                      </div>
+                      <span
+                        className={`text-xs px-2 py-1 rounded-full font-medium ${
+                          item.status === "scheduled"
+                            ? "bg-blue-100 text-blue-600"
+                            : item.status === "in_progress"
+                            ? "bg-yellow-100 text-yellow-600"
+                            : item.status === "completed"
+                            ? "bg-green-100 text-green-600"
+                            : item.status === "cancelled"
+                            ? "bg-red-100 text-red-600"
+                            : "bg-gray-200 text-gray-600"
+                        }`}
+                      >
+                        {item.status === "in_progress" ? "In Progress" : 
+                         item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-2">
+                        <img
+                          src={getProfileImageUrl(item.doctor.profileImage)}
+                          alt={item.doctor.name}
+                          className="w-6 h-6 rounded-full object-cover"
+                        />
+                        <span className="text-sm text-gray-700">
+                          Dr. {item.doctor.name}
+                        </span>
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
+                        <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
+                          {formatSessionType(item.type)}
+                        </span>
+                        <div className="text-right">
+                          {item.date && item.startTime ? (
+                            <div className="text-sm text-gray-600">
+                              <div className="font-medium">
+                                {new Date(item.date)
+                                  .toLocaleDateString("en-GB", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                  })}
+                              </div>
+                              <div className="text-xs text-gray-500">
+                                {item.startTime}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-gray-400 text-sm">No date set</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table Layout */}
+              <div className="hidden md:block">
+                {sessions.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-5 gap-4 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm hover:bg-blue-50 transition border-gray-200 hover:border-blue-300"
                 >
                   <div className="flex items-center space-x-2">
                     <img
@@ -877,13 +999,14 @@ const Session = () => {
                   </div>
                 </div>
               ))}
+            </div>
 
               {/* No Data Found Message */}
               {sessions.length === 0 && !loadingSessions && (
-                <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
+                <div className="text-center py-8 sm:py-12 bg-white rounded-xl border border-gray-200">
                   <div className="flex flex-col items-center">
                     <svg
-                      className="w-16 h-16 text-gray-300 mb-4"
+                      className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mb-4"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -895,8 +1018,8 @@ const Session = () => {
                         d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                       />
                     </svg>
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No sessions found</h3>
-                    <p className="text-gray-500 mb-4">
+                    <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No sessions found</h3>
+                    <p className="text-sm sm:text-base text-gray-500 mb-4 px-4">
                       {searchText || status || sessionType || selectedProvider || startDate || endDate
                         ? "No sessions match your current filters. Try adjusting your search criteria."
                         : "There are no sessions available at the moment."}
@@ -920,20 +1043,22 @@ const Session = () => {
               )}
             </div>
           )}
-            {sessions.length > 0 && pagination.totalPages > 1 && (
-          <div className="bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
+          
+          {/* Pagination */}
+          {sessions.length > 0 && pagination.totalPages > 1 && (
+          <div className="bg-white border-t border-gray-200 px-3 sm:px-4 py-3 flex items-center justify-between mt-4">
             <div className="flex-1 flex justify-between sm:hidden">
               <button
                 onClick={() => handlePageChange(pagination.currentPage - 1)}
                 disabled={!pagination.hasPrevPage}
-                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="relative inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed min-w-[80px] justify-center"
               >
                 Previous
               </button>
               <button
                 onClick={() => handlePageChange(pagination.currentPage + 1)}
                 disabled={!pagination.hasNextPage}
-                className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="ml-3 relative inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed min-w-[80px] justify-center"
               >
                 Next
               </button>
@@ -946,7 +1071,7 @@ const Session = () => {
                 </p>
               </div>
               <div>
-                <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+              <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
                   <button
                     onClick={() => handlePageChange(pagination.currentPage - 1)}
                     disabled={!pagination.hasPrevPage}
@@ -1021,70 +1146,50 @@ const Session = () => {
 
         </div>
 
-        {/* Pagination */}
-      
-        {/* Sidebar */}
-        <div className="w-full lg:w-1/4 flex flex-col gap-8 text-[15px]">
+        {/* Sidebar - Responsive */}
+        <div className="w-full xl:w-1/4 flex flex-col gap-4 sm:gap-6 lg:gap-8 text-sm sm:text-[15px]">
           {/* Overview */}
-         <div className="bg-white p-8 rounded-xl shadow-md w-full">
-  <div className="flex justify-between items-center mb-6">
-    <h3 className="text-lg font-semibold text-[#2C1E66]">Overview</h3>
-    {/* <button 
-      className="text-xs text-blue-500 hover:underline"
-      onClick={testOverviewAPI}
-    >
-      Test API
-    </button> */}
+         <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-xl shadow-md w-full">
+  <div className="flex justify-between items-center mb-4 sm:mb-6">
+    <h3 className="text-base sm:text-lg font-semibold text-[#2C1E66]">Overview</h3>
   </div>
 
   {loadingStats ? (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4">
       {[...Array(4)].map((_, idx) => (
-        <div key={idx} className="bg-gray-50 rounded-lg p-6 shadow-md">
+        <div key={idx} className="bg-gray-50 rounded-lg p-4 sm:p-6 shadow-md">
           <div className="h-6 bg-gray-200 rounded w-8 animate-pulse mb-2"></div>
           <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
         </div>
       ))}
     </div>
   ) : (
-    <div className="grid grid-cols-2 gap-4">
-      <div className="bg-green-50 rounded-lg p-6 shadow-md">
-        <p className="text-xl font-bold">{sessionStats.ongoing || 0}</p>
+    <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="bg-green-50 rounded-lg p-4 sm:p-6 shadow-md">
+        <p className="text-lg sm:text-xl font-bold">{sessionStats.ongoing || 0}</p>
         <p className="text-xs text-gray-700">In Progress</p>
       </div>
-      <div className="bg-red-50 rounded-lg p-6 shadow-md">
-        <p className="text-xl font-bold">{sessionStats.pending || 0}</p>
+      <div className="bg-red-50 rounded-lg p-4 sm:p-6 shadow-md">
+        <p className="text-lg sm:text-xl font-bold">{sessionStats.pending || 0}</p>
         <p className="text-xs text-gray-700">Scheduled</p>
       </div>
-      <div className="bg-purple-50 rounded-lg p-6 shadow-md">
-        <p className="text-xl font-bold">{sessionStats.cancelled || 0}</p>
+      <div className="bg-purple-50 rounded-lg p-4 sm:p-6 shadow-md">
+        <p className="text-lg sm:text-xl font-bold">{sessionStats.cancelled || 0}</p>
         <p className="text-xs text-gray-700">Cancelled</p>
       </div>
-      <div className="bg-blue-50 rounded-lg p-6 shadow-md">
-        <p className="text-xl font-bold">{sessionStats.completed || 0}</p>
+      <div className="bg-blue-50 rounded-lg p-4 sm:p-6 shadow-md">
+        <p className="text-lg sm:text-xl font-bold">{sessionStats.completed || 0}</p>
         <p className="text-xs text-gray-700">Completed</p>
       </div>
     </div>
   )}
-  
-  {/* Debug info - remove this after fixing */}
-  {/* <div className="mt-4 p-2 bg-gray-100 rounded text-xs">
-    <p>Debug - Current sessionStats: {JSON.stringify(sessionStats)}</p>
-  </div> */}
 </div>
 
-
           {/* Today Schedule */}
-          <div className="bg-white p-5 rounded-xl shadow-md w-full">
-            <div className="flex justify-between mb-3 items-center ">
-              <h3 className="text-lg font-semibold">Today Schedule</h3>
+          <div className="bg-white p-4 sm:p-5 rounded-xl shadow-md w-full">
+            <div className="flex justify-between mb-3 items-center">
+              <h3 className="text-base sm:text-lg font-semibold">Today Schedule</h3>
               <div className="flex gap-2">
-                {/* <button 
-                  className="text-xs text-blue-500 hover:underline"
-                  onClick={testTodaySchedule}
-                >
-                  Test API
-                </button> */}
                 <button 
                 className="text-xs text-blue-500 hover:underline">
                   See All
@@ -1118,10 +1223,10 @@ const Session = () => {
                       </div>
                       <div className="flex justify-between items-center w-full">
                         <div className="text-gray-700 leading-tight flex-1 min-w-0">
-                          <p className="font-medium text-gray-900">{session.patient?.name || "Unknown Patient"}</p>
-                          <p className="text-xs text-gray-400">{session.doctor?.name || "Unknown Provider"}</p>
+                          <p className="font-medium text-gray-900 truncate">{session.patient?.name || "Unknown Patient"}</p>
+                          <p className="text-xs text-gray-400 truncate">{session.doctor?.name || "Unknown Provider"}</p>
                         </div>
-                        <p className="text-xs font-semibold text-gray-500 whitespace-nowrap">
+                        <p className="text-xs font-semibold text-gray-500 whitespace-nowrap ml-2">
                           {formatTime(session.scheduledAt)}
                         </p>
                       </div>
