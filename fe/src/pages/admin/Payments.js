@@ -606,7 +606,7 @@ const AdminPayments = () => {
 
             {/* Styled Table */}
          <div className="space-y-1">
-  {/* Table Header */}
+  {/* Table Header - Desktop Only */}
   <div className="py-4 hidden md:block">
     <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
       <div className="col-span-2 text-left">Patient</div>
@@ -624,40 +624,76 @@ const AdminPayments = () => {
   <div className="space-y-2">
     {paymentsLoading ? (
       // Loading skeleton
-      Array.from({ length: 5 }).map((_, idx) => (
-        <div key={idx} className="rounded-xl border shadow-sm bg-white border-gray-200">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-4 px-4 py-4">
-            <div className="md:col-span-2 flex items-center">
-              <div className="h-10 w-10 rounded-full bg-gray-200 animate-pulse mr-3"></div>
-              <div className="flex-1">
-                <div className="h-4 bg-gray-200 rounded animate-pulse w-24 mb-1"></div>
-                <div className="h-3 bg-gray-200 rounded animate-pulse w-32"></div>
+      <>
+        {/* Mobile Card Loading */}
+        <div className="block md:hidden space-y-3">
+          {Array.from({ length: 5 }).map((_, idx) => (
+            <div key={idx} className="bg-white border rounded-xl p-4 shadow-sm border-gray-200">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center space-x-2">
+                  <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+                  <div>
+                    <div className="h-4 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
+                    <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+                  </div>
+                </div>
+                <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
+                  <div className="h-4 bg-gray-200 rounded w-16 animate-pulse"></div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+                  <div className="text-right">
+                    <div className="h-4 bg-gray-200 rounded w-20 animate-pulse mb-1"></div>
+                    <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="md:col-span-2">
-              <div className="h-6 bg-gray-200 rounded animate-pulse w-20"></div>
-            </div>
-            <div className="md:col-span-1">
-              <div className="h-4 bg-gray-200 rounded animate-pulse w-16"></div>
-            </div>
-            <div className="md:col-span-1">
-              <div className="h-4 bg-gray-200 rounded animate-pulse w-12"></div>
-            </div>
-            <div className="md:col-span-2">
-              <div className="h-6 bg-gray-200 rounded animate-pulse w-16"></div>
-            </div>
-            <div className="md:col-span-2">
-              <div className="h-4 bg-gray-200 rounded animate-pulse w-24"></div>
-            </div>
-            <div className="md:col-span-1">
-              <div className="h-4 bg-gray-200 rounded animate-pulse w-12"></div>
-            </div>
-            <div className="md:col-span-1">
-              <div className="h-6 bg-gray-200 rounded animate-pulse w-16"></div>
-            </div>
-          </div>
+          ))}
         </div>
-      ))
+
+        {/* Desktop Table Loading */}
+        <div className="hidden md:block">
+          {Array.from({ length: 5 }).map((_, idx) => (
+            <div key={idx} className="rounded-xl border shadow-sm bg-white border-gray-200">
+              <div className="grid grid-cols-12 gap-4 px-4 py-4">
+                <div className="col-span-2 flex items-center">
+                  <div className="h-10 w-10 rounded-full bg-gray-200 animate-pulse mr-3"></div>
+                  <div className="flex-1">
+                    <div className="h-4 bg-gray-200 rounded animate-pulse w-24 mb-1"></div>
+                    <div className="h-3 bg-gray-200 rounded animate-pulse w-32"></div>
+                  </div>
+                </div>
+                <div className="col-span-2">
+                  <div className="h-6 bg-gray-200 rounded animate-pulse w-20"></div>
+                </div>
+                <div className="col-span-1">
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-16"></div>
+                </div>
+                <div className="col-span-1">
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-12"></div>
+                </div>
+                <div className="col-span-2">
+                  <div className="h-6 bg-gray-200 rounded animate-pulse w-16"></div>
+                </div>
+                <div className="col-span-2">
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-24"></div>
+                </div>
+                <div className="col-span-1">
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-12"></div>
+                </div>
+                <div className="col-span-1">
+                  <div className="h-6 bg-gray-200 rounded animate-pulse w-16"></div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </>
     ) : paymentsError ? (
       // Error state
       <div className="rounded-xl border shadow-sm bg-white border-gray-200 p-8 text-center">
@@ -680,111 +716,194 @@ const AdminPayments = () => {
         <p className="text-gray-600 text-sm">No payments found</p>
       </div>
     ) : (
-      // Payment rows
-      payments.map((payment, index) => (
-        <div
-          key={index}
-          className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-4 px-4 py-4">
-            {/* Patient Info */}
-            <div className="md:col-span-2 flex items-center">
-              <img
-                className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
-                src={payment.patient?.image || payment.image || `https://i.pravatar.cc/150?img=${index + 1}`}
-                alt={payment.patient?.name || payment.patientName || payment.name || 'Patient'}
-              />
-              <div className="min-w-0 flex-1">
-                <div className="font-medium text-sm text-gray-900">
-                  {payment.patient?.name || payment.patientName || payment.name || 'Unknown Patient'}
+      <>
+        {/* Mobile Card Layout */}
+        <div className="md:hidden space-y-3">
+          {payments.map((payment, index) => (
+            <div
+              key={index}
+              className="bg-white border rounded-xl p-4 shadow-sm hover:bg-blue-50 transition border-gray-200 hover:border-blue-300"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center space-x-2">
+                  <img
+                    className="h-10 w-10 rounded-full object-cover border-2 border-gray-200 flex-shrink-0"
+                    src={payment.patient?.image || payment.image || `https://i.pravatar.cc/150?img=${index + 1}`}
+                    alt={payment.patient?.name || payment.patientName || payment.name || 'Patient'}
+                  />
+                  <div>
+                    <div className="text-sm font-medium text-gray-900">
+                      {payment.patient?.name || payment.patientName || payment.name || 'Unknown Patient'}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      {payment.patient?.email || payment.patientEmail || payment.email || 'No email'}
+                    </div>
+                  </div>
                 </div>
-                <div className="text-xs text-gray-500 break-words">
-                  {payment.patient?.email || payment.patientEmail || payment.email || 'No email'}
+                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                  (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-100 text-green-800' :
+                  (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                  (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-100 text-red-800' :
+                  (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-100 text-purple-800' :
+                  'bg-gray-100 text-gray-800'
+                }`}>
+                  <div className={`w-1.5 h-1.5 rounded-full mr-1 ${
+                    (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-500' :
+                    (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-500' :
+                    (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-500' :
+                    (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-500' :
+                    'bg-gray-500'
+                  }`} />
+                  {(payment.status || 'Unknown').charAt(0).toUpperCase() + (payment.status || 'Unknown').slice(1)}
+                </span>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getPaymentTypeColor(payment.paymentType || payment.type)}`}>
+                    {payment.paymentType || payment.type || 'Unknown'}
+                  </span>
+                  <div className="text-sm font-semibold text-gray-900">
+                    {payment.amount ? 
+                      (typeof payment.amount === 'string' ? 
+                       `${payment.currency?.toUpperCase() || 'AUD'} $${payment.amount}` : 
+                       new Intl.NumberFormat('en-US', {
+                         style: 'currency',
+                         currency: payment.currency?.toUpperCase() || 'AUD',
+                         minimumFractionDigits: 0,
+                         maximumFractionDigits: 2
+                       }).format(payment.amount)) : 
+                      'AUD $0'
+                    }
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="text-sm text-gray-600">
+                    {payment.method || payment.paymentMethod || 'Unknown'}
+                  </div>
+                  <div className="text-right">
+                    <div className="text-sm text-gray-600">
+                      {payment.date ? formatDateTime(payment.date) : 'No date'}
+                    </div>
+                    <button className="text-blue-600 hover:text-blue-800 text-xs font-medium mt-1">
+                      View Invoice
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-
-            {/* Payment Type */}
-            <div className="md:col-span-2">
-              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getPaymentTypeColor(payment.paymentType || payment.type)}`}>
-                {payment.paymentType || payment.type || 'Unknown'}
-              </span>
-            </div>
-
-            {/* Amount */}
-            <div className="md:col-span-1 text-sm font-semibold text-gray-900">
-              {payment.amount ? 
-                (typeof payment.amount === 'string' ? 
-                 `${payment.currency?.toUpperCase() || 'AUD'} $${payment.amount}` : 
-                 new Intl.NumberFormat('en-US', {
-                   style: 'currency',
-                   currency: payment.currency?.toUpperCase() || 'AUD',
-                   minimumFractionDigits: 0,
-                   maximumFractionDigits: 2
-                 }).format(payment.amount)) : 
-                'AUD $0'
-              }
-            </div>
-
-            {/* Method */}
-            <div className="md:col-span-1 text-sm text-gray-600">
-              {payment.method || payment.paymentMethod || 'Unknown'}
-            </div>
-
-            {/* Status */}
-            <div className="md:col-span-2">
-              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-100 text-green-800' :
-                (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-100 text-red-800' :
-                (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-100 text-purple-800' :
-                'bg-gray-100 text-gray-800'
-              }`}>
-                <div className={`w-1.5 h-1.5 rounded-full mr-2 ${
-                  (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-500' :
-                  (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-500' :
-                  (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-500' :
-                  (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-500' :
-                  'bg-gray-500'
-                }`} />
-                {(payment.status || 'Unknown').charAt(0).toUpperCase() + (payment.status || 'Unknown').slice(1)}
-              </span>
-            </div>
-
-            {/* Date */}
-            <div className="md:col-span-2 text-sm text-gray-600">
-              {payment.date ? formatDateTime(payment.date) : 'No date'}
-            </div>
-
-            {/* Invoice */}
-            <div className="md:col-span-1">
-              <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                View
-              </button>
-            </div>
-
-            {/* Actions */}
-            <div className="md:col-span-1 flex items-center justify-start space-x-1">
-              <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                  <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd"/>
-                </svg>
-              </button>
-              <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
-                </svg>
-              </button>
-              <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/>
-                </svg>
-              </button>
-            </div>
-          </div>
+          ))}
         </div>
-      ))
+
+        {/* Desktop Table Layout */}
+        <div className="hidden md:block">
+          {payments.map((payment, index) => (
+            <div
+              key={index}
+              className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+            >
+              <div className="grid grid-cols-12 gap-4 px-4 py-4">
+                {/* Patient Info */}
+                <div className="col-span-2 flex items-center">
+                  <img
+                    className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
+                    src={payment.patient?.image || payment.image || `https://i.pravatar.cc/150?img=${index + 1}`}
+                    alt={payment.patient?.name || payment.patientName || payment.name || 'Patient'}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium text-sm text-gray-900">
+                      {payment.patient?.name || payment.patientName || payment.name || 'Unknown Patient'}
+                    </div>
+                    <div className="text-xs text-gray-500 break-words">
+                      {payment.patient?.email || payment.patientEmail || payment.email || 'No email'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Payment Type */}
+                <div className="col-span-2">
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getPaymentTypeColor(payment.paymentType || payment.type)}`}>
+                    {payment.paymentType || payment.type || 'Unknown'}
+                  </span>
+                </div>
+
+                {/* Amount */}
+                <div className="col-span-1 text-sm font-semibold text-gray-900">
+                  {payment.amount ? 
+                    (typeof payment.amount === 'string' ? 
+                     `${payment.currency?.toUpperCase() || 'AUD'} $${payment.amount}` : 
+                     new Intl.NumberFormat('en-US', {
+                       style: 'currency',
+                       currency: payment.currency?.toUpperCase() || 'AUD',
+                       minimumFractionDigits: 0,
+                       maximumFractionDigits: 2
+                     }).format(payment.amount)) : 
+                    'AUD $0'
+                  }
+                </div>
+
+                {/* Method */}
+                <div className="col-span-1 text-sm text-gray-600">
+                  {payment.method || payment.paymentMethod || 'Unknown'}
+                </div>
+
+                {/* Status */}
+                <div className="col-span-2">
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+                    (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-100 text-green-800' :
+                    (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                    (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-100 text-red-800' :
+                    (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-100 text-purple-800' :
+                    'bg-gray-100 text-gray-800'
+                  }`}>
+                    <div className={`w-1.5 h-1.5 rounded-full mr-2 ${
+                      (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-500' :
+                      (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-500' :
+                      (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-500' :
+                      (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-500' :
+                      'bg-gray-500'
+                    }`} />
+                    {(payment.status || 'Unknown').charAt(0).toUpperCase() + (payment.status || 'Unknown').slice(1)}
+                  </span>
+                </div>
+
+                {/* Date */}
+                <div className="col-span-2 text-sm text-gray-600">
+                  {payment.date ? formatDateTime(payment.date) : 'No date'}
+                </div>
+
+                {/* Invoice */}
+                <div className="col-span-1">
+                  <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                    View
+                  </button>
+                </div>
+
+                {/* Actions */}
+                <div className="col-span-1 flex items-center justify-start space-x-1">
+                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd"/>
+                    </svg>
+                  </button>
+                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                    </svg>
+                  </button>
+                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </>
     )}
   </div>
 </div>

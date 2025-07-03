@@ -795,18 +795,35 @@ const AdminDashboard = () => {
                 </div>
                 <div className="h-40">
                   {weeklyLoading ? (
-                    // Content skeleton loader (rows) always contained in card
-                    <div className="h-full flex flex-col justify-center space-y-2 px-2 overflow-y-auto">
-                      {Array.from({ length: 7 }).map((_, idx) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <div className="w-7 h-7 bg-gray-200 rounded-full animate-pulse"></div>
-                          <div className="flex-1">
-                            <div className="h-3 bg-gray-200 rounded w-16 animate-pulse mb-1"></div>
-                            <div className="h-2 bg-gray-200 rounded w-10 animate-pulse"></div>
-                          </div>
-                          <div className="h-3 bg-gray-200 rounded w-8 animate-pulse ml-auto"></div>
+                    // Card content loader
+                    <div className="h-full flex flex-col justify-center space-y-3">
+                      {/* Chart area skeleton */}
+                      <div className="flex-1 bg-gray-100 rounded-lg p-4">
+                        <div className="h-full flex items-end justify-between space-x-2">
+                          {Array.from({ length: 7 }).map((_, idx) => (
+                            <div key={idx} className="flex-1 flex flex-col items-center space-y-2">
+                              {/* Bar skeleton */}
+                              <div 
+                                className="w-full bg-gray-200 rounded-t animate-pulse"
+                                style={{ 
+                                  height: `${Math.random() * 60 + 20}%`,
+                                  minHeight: '20px'
+                                }}
+                              ></div>
+                              {/* Day label skeleton */}
+                              <div className="h-3 bg-gray-200 rounded w-6 animate-pulse"></div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      </div>
+                      
+                      {/* Legend skeleton */}
+                      <div className="flex items-center justify-center space-x-4">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-3 h-3 bg-gray-200 rounded animate-pulse"></div>
+                          <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+                        </div>
+                      </div>
                     </div>
                   ) : weeklyError ? (
                     // Error state
