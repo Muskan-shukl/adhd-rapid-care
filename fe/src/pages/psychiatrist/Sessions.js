@@ -299,7 +299,7 @@ const Sessions = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen">
+      <div className="">
         <div className="mb-6 md:mb-8">
           <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Sessions</h1>
           <p className="text-gray-600 mt-2">
@@ -320,7 +320,7 @@ const Sessions = () => {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="">
       {/* Header */}
       <div className="mb-6 md:mb-8">
         <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Sessions</h1>

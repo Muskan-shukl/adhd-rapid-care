@@ -8,7 +8,7 @@ const Layout = ({ children }) => {
     const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
     return (
-        <div className="h-screen w-full flex overflow-hidden bg-gray-100">
+        <div className=" w-full flex overflow-hidden bg-gray-100">
 
             {/* Desktop Sidebar */}
             <div className="hidden lg:block lg:w-28 fixed lg:relative top-0 left-0 h-full z-20">
