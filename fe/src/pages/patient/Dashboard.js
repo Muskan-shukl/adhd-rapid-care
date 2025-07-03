@@ -160,7 +160,7 @@ const NextAppointment = ({ session }) => {
     : "No time";
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-blue-500">
+    <div className="bg-white p-6 rounded-2xl shadow-md border-l-4 border-blue-500">
       <div className="flex justify-between items-start">
         <div>
           <h2 className="text-lg font-semibold text-gray-800">
@@ -175,9 +175,9 @@ const NextAppointment = ({ session }) => {
             <span>{timeRange}</span>
           </div>
         </div>
-        <div className="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
-          {/* You can calculate "In X days" here if needed */}
-        </div>
+        {/* <div className="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
+          
+        </div> */}
       </div>
       <div className="mt-4 flex flex-col items-center justify-between">
         <button
@@ -212,7 +212,7 @@ const AssessmentStatus = ({ assessmentData }) => {
   };
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm ">
+    <div className="bg-white p-6 rounded-2xl shadow-md ">
       <div className="flex justify-between items-center mb-2">
         <h2 className="text-lg font-semibold text-gray-800">Assessment Status</h2>
         <span className="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
@@ -324,7 +324,7 @@ const LatestPayment = ({ payment }) => {
 const DoctorDetails = ({ doctor, navigate, canBookSession }) => {
   if (!doctor) {
     return (
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-dashed border-gray-300">
+      <div className="bg-white p-6 rounded-2xl shadow-xl ">
         <div className="flex items-center mb-4">
           <div className="bg-gray-100 p-2 rounded-lg mr-3">
             <svg className="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -408,7 +408,7 @@ const DoctorDetails = ({ doctor, navigate, canBookSession }) => {
 };
 
 const RecentNotifications = ({ notifications }) => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm ">
+  <div className="bg-white p-6 rounded-2xl shadow-md ">
     <h2 className="text-lg font-semibold text-gray-800 mb-4">
       Recent Notifications
     </h2>
