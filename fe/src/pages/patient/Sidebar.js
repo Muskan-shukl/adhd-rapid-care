@@ -1,9 +1,102 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { handleLogout } from '../../services/api';
+import { handleLogout, userAPI } from '../../services/api';
 
 const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
   const location = useLocation();
+  const [user, setUser] = useState({ name: '', profileImage: '' });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Helper function to get correct image URL (same as in Header)
+  const getProfileImageUrl = (imagePath) => {
+    if (!imagePath) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+    
+    // If it's already a full URL, return as is
+    if (imagePath.startsWith('https')) {
+      return imagePath;
+    }
+    
+    // Use the same domain as the API but without /api
+    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    
+    // If it's a relative path, add the base URL
+    if (imagePath.startsWith('/')) {
+      return `${baseUrl}${imagePath}`;
+    }
+    
+    // If it doesn't start with /, add it
+    return `${baseUrl}/${imagePath}`;
+  };
+
+  const fetchUserData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Get user ID from localStorage
+      const storedUser = localStorage.getItem('user');
+      if (!storedUser) {
+        throw new Error('No user found in localStorage');
+      }
+      
+      const parsedUser = JSON.parse(storedUser);
+      const userId = parsedUser.id || parsedUser._id;
+      
+      if (!userId) {
+        throw new Error('No user ID found');
+      }
+      
+      // Fetch user data from API
+      const response = await userAPI.getUserById(userId);
+      
+      if (response && response.user) {
+        const userData = response.user;
+        setUser({
+          name: userData.name || 'Patient',
+          profileImage: userData.profileImage ? getProfileImageUrl(userData.profileImage) : 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
+        });
+        
+        // Update localStorage with fresh data
+        const updatedUser = { ...parsedUser, ...userData };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+      } else {
+        throw new Error('Invalid response from API');
+      }
+    } catch (err) {
+      console.error('Error fetching user data:', err);
+      setError(err.message);
+      
+      // Fallback to localStorage data
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        const parsed = JSON.parse(storedUser);
+        setUser({
+          name: parsed.name || 'Patient',
+          profileImage: parsed.profileImage ? getProfileImageUrl(parsed.profileImage) : 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserData();
+  }, []);
+
+  // Listen for custom events (when Settings component updates user data)
+  useEffect(() => {
+    const handleUserUpdate = () => {
+      fetchUserData();
+    };
+
+    window.addEventListener('userUpdated', handleUserUpdate);
+
+    return () => {
+      window.removeEventListener('userUpdated', handleUserUpdate);
+    };
+  }, []);
 
   const menuItems = [
     {
@@ -136,17 +229,32 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
 
           {/* Profile at Bottom */}
           <div className="mb-6 flex items-center space-x-3 px-3">
-            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow">
-              <img
-                src="https://i.pravatar.cc/150?img=5"
-                alt="Patient"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-gray-800">Patient</p>
-              <p className="text-xs text-gray-500">User</p>
-            </div>
+            {loading ? (
+              <>
+                <div className="w-10 h-10 rounded-full bg-gray-200 animate-pulse border-2 border-white shadow"></div>
+                <div>
+                  <div className="h-4 bg-gray-200 rounded w-16 animate-pulse mb-1"></div>
+                  <div className="h-3 bg-gray-200 rounded w-12 animate-pulse"></div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow">
+                  <img
+                    src={user.profileImage}
+                    alt={user.name}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+                    }}
+                  />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-800">{user.name}</p>
+                  <p className="text-xs text-gray-500">Patient</p>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

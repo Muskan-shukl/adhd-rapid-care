@@ -374,23 +374,23 @@ const Calendar = () => {
   const ViewAllModal = ({ open, appointments, title, onClose }) => {
     if (!open) return null;
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
-        <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md relative">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30 p-4">
+        <div className="bg-white rounded-lg shadow-lg p-4 sm:p-6 w-full max-w-sm sm:max-w-md relative">
           <button
-            className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-xl font-bold"
+            className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-xl font-bold p-1"
             onClick={onClose}
             aria-label="Close"
           >
             &times;
           </button>
-          <h2 className="text-lg font-semibold mb-4 text-center">{title}</h2>
-          <div className="space-y-3 max-h-96 overflow-y-auto">
+          <h2 className="text-base sm:text-lg font-semibold mb-4 text-center pr-6">{title}</h2>
+          <div className="space-y-3 max-h-64 sm:max-h-96 overflow-y-auto">
             {appointments.map((appointment) => (
               <div
                 key={appointment.id}
                 className="rounded-lg shadow bg-blue-100 text-blue-900 p-3 border-l-4 border-blue-400 flex flex-col"
               >
-                <div className="font-semibold text-xs truncate">{appointment.patient}</div>
+                <div className="font-semibold text-xs sm:text-sm truncate">{appointment.patient}</div>
                 <div className="text-xs opacity-80 truncate">{appointment.type}</div>
                 <div className="text-xs mt-1">{appointment.time}</div>
                 <div className="text-xs mt-1">{appointment.duration}min</div>
@@ -421,8 +421,8 @@ const Calendar = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Calendar</h1>
-          <p className="text-gray-600">Manage your appointments and schedule</p>
+          <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">Calendar</h1>
+          <p className="text-sm sm:text-base text-gray-600">Manage your appointments and schedule</p>
         </div>
       </div>
 
@@ -445,12 +445,12 @@ const Calendar = () => {
 
       {/* Calendar Navigation */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row items-center justify-between p-3 sm:p-4 border-b border-gray-200 gap-3 sm:gap-0">
           {/* Left: Week/Month Toggle */}
-          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg w-full sm:w-auto">
             <button
               onClick={() => setCalendarView('week')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`px-3 sm:px-4 py-2 text-sm font-medium rounded-md transition-colors flex-1 sm:flex-none ${
                 calendarView === 'week'
                   ? 'bg-white text-gray-900 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
@@ -460,7 +460,7 @@ const Calendar = () => {
             </button>
             <button
               onClick={() => setCalendarView('month')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`px-3 sm:px-4 py-2 text-sm font-medium rounded-md transition-colors flex-1 sm:flex-none ${
                 calendarView === 'month'
                   ? 'bg-white text-gray-900 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
@@ -471,7 +471,7 @@ const Calendar = () => {
           </div>
 
           {/* Center: Navigation */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <button
               onClick={() => navigateDate(-1)}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -481,7 +481,7 @@ const Calendar = () => {
               </svg>
             </button>
             
-            <div className="text-lg font-semibold text-gray-900 min-w-[200px] text-center">
+            <div className="text-base sm:text-lg font-semibold text-gray-900 min-w-[160px] sm:min-w-[200px] text-center">
               {calendarView === 'week' 
                 ? `${formatDate(weekDates[0])} - ${formatDate(weekDates[6])}`
                 : formatMonthYear(selectedDate)
@@ -499,8 +499,8 @@ const Calendar = () => {
           </div>
 
           {/* Right: Filter Button */}
-          <div className="flex items-center gap-3">
-            <button className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <button className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors w-full sm:w-auto justify-center">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
               </svg>
@@ -510,107 +510,105 @@ const Calendar = () => {
         </div>
 
         {/* Calendar Content */}
-        <div className="p-6">
+        <div className="overflow-x-auto overflow-y-auto max-h-[70vh] sm:overflow-visible sm:max-h-none p-0">
           {calendarView === 'week' ? (
-            /* Week View: Time grid with appointments in correct slots */
-            <div className="grid grid-cols-8 gap-px bg-gray-200 rounded-lg overflow-hidden">
-              {/* Time column header */}
-              <div className="bg-gray-50 p-3 text-center">
-                <span className="text-xs font-medium text-gray-500">Time</span>
-              </div>
-              {/* Day headers */}
-              {weekDates.map((date, index) => (
-                <div
-                  key={index}
-                  className={`bg-gray-50 p-3 text-center ${
-                    isToday(date) ? 'bg-blue-50 border-b-2 border-blue-500' : ''
-                  }`}
-                >
-                  <div className="text-xs font-medium text-gray-500">
-                    {date.toLocaleDateString('en-US', { weekday: 'short' })}
-                  </div>
-                  <div className={`text-sm font-semibold mt-1 ${
-                    isToday(date) ? 'text-blue-600' : 'text-gray-900'
-                  }`}>
-                    {date.getDate()}
-                  </div>
+            <>
+              <div className="grid grid-cols-8 gap-px bg-gray-200 rounded-lg min-w-[800px] sm:min-w-0 w-full">
+                {/* Time column header */}
+                <div className="bg-gray-50 p-2 sm:p-3 text-center min-w-[80px] sm:min-w-[110px]">
+                  <span className="text-xs font-medium text-gray-500">Time</span>
                 </div>
-              ))}
-              {/* Time slots */}
-              {timeSlots.map((time) => (
-                <React.Fragment key={time}>
-                  {/* Time label */}
-                  <div className="bg-white p-3 flex items-start justify-center border-r border-gray-200">
-                    <span className="text-xs text-gray-500">{time}</span>
+                {/* Day headers */}
+                {weekDates.map((date, index) => (
+                  <div
+                    key={index}
+                    className={`bg-gray-50 p-2 sm:p-3 text-center min-w-[80px] sm:min-w-[110px] ${
+                      isToday(date) ? 'bg-blue-50 border-b-2 border-blue-500' : ''
+                    }`}
+                  >
+                    <div className="text-xs font-medium text-gray-500">
+                      {date.toLocaleDateString('en-US', { weekday: 'short' })}
+                    </div>
+                    <div className={`text-sm font-semibold mt-1 ${
+                      isToday(date) ? 'text-blue-600' : 'text-gray-900'
+                    }`}>
+                      {date.getDate()}
+                    </div>
                   </div>
-                  {/* Day cells */}
-                  {weekDates.map((date, dateIndex) => {
-                    const appointmentsForSlot = normalizedAppointments.filter(
-                      apt =>
-                        isTimeInSlot(apt.time24, time) &&
-                        apt.dateObj.toDateString() === date.toDateString()
-                    );
-                    appointmentsForSlot.forEach(apt => matchedAppointmentIds.add(apt.id));
-                    const showViewAll = appointmentsForSlot.length > 2;
-                    const visibleAppointments = showViewAll ? appointmentsForSlot.slice(0, 2) : appointmentsForSlot;
-                    return (
-                      <div
-                        key={`${date.toDateString()}-${time}`}
-                        className="bg-white p-2 min-h-[90px] border-r border-gray-200"
-                      >
-                        {visibleAppointments.map(appointment => (
-                          <div
-                            key={appointment.id}
-                            className={`rounded-lg shadow bg-blue-100 text-blue-900 p-2 mb-1 border-l-4 border-blue-400 flex flex-col`}
-                            style={{ minWidth: '100px' }}
-                          >
-                            <div className="font-semibold text-xs truncate">{appointment.patient}</div>
-                            <div className="text-xs opacity-80 truncate">{appointment.type}</div>
-                            <div className="text-xs mt-1">{appointment.time}</div>
-                            <div className="text-xs mt-1">{appointment.duration}min</div>
-                          </div>
-                        ))}
-                        {showViewAll && (
-                          <button
-                            className="text-xs text-blue-600 underline mt-1"
-                            onClick={() => setViewAllModal({
-                              open: true,
-                              appointments: appointmentsForSlot,
-                              title: `${date.toLocaleDateString()} ${time}`
-                            })}
-                          >
-                            View All
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </React.Fragment>
-              ))}
-              {/* Debug: Show unmatched appointments in console */}
-              {(() => {
-                const unmatched = normalizedAppointments.filter(apt => !matchedAppointmentIds.has(apt.id));
-                if (unmatched.length > 0) {
-                  // eslint-disable-next-line no-console
-                  console.warn('Unmatched appointments (not shown in week view):', unmatched);
-                }
-                return null;
-              })()}
-            </div>
+                ))}
+                {/* Time slots */}
+                {timeSlots.map((time) => (
+                  <React.Fragment key={time}>
+                    {/* Time label */}
+                    <div className="bg-white p-2 sm:p-3 flex items-start justify-center border-r border-gray-200 min-w-[80px] sm:min-w-[110px]">
+                      <span className="text-xs text-gray-500">{time}</span>
+                    </div>
+                    {/* Day cells */}
+                    {weekDates.map((date, dateIndex) => {
+                      const appointmentsForSlot = normalizedAppointments.filter(
+                        apt =>
+                          isTimeInSlot(apt.time24, time) &&
+                          apt.dateObj.toDateString() === date.toDateString()
+                      );
+                      appointmentsForSlot.forEach(apt => matchedAppointmentIds.add(apt.id));
+                      const showViewAll = appointmentsForSlot.length > 2;
+                      const visibleAppointments = showViewAll ? appointmentsForSlot.slice(0, 2) : appointmentsForSlot;
+                      return (
+                        <div
+                          key={`${date.toDateString()}-${time}`}
+                          className="bg-white p-1 sm:p-2 min-h-[80px] sm:min-h-[90px] border-r border-gray-200 min-w-[80px] sm:min-w-[110px]"
+                        >
+                          {visibleAppointments.map(appointment => (
+                            <div
+                              key={appointment.id}
+                              className={`rounded-lg shadow bg-blue-100 text-blue-900 p-1 sm:p-2 mb-1 border-l-4 border-blue-400 flex flex-col`}
+                              style={{ minWidth: '60px', maxWidth: '100%' }}
+                            >
+                              <div className="font-semibold text-xs truncate">{appointment.patient}</div>
+                              <div className="text-xs opacity-80 truncate">{appointment.type}</div>
+                              <div className="text-xs mt-1">{appointment.time}</div>
+                              <div className="text-xs mt-1">{appointment.duration}min</div>
+                            </div>
+                          ))}
+                          {showViewAll && (
+                            <button
+                              className="text-xs text-blue-600 underline mt-1 w-full text-left"
+                              onClick={() => setViewAllModal({
+                                open: true,
+                                appointments: appointmentsForSlot,
+                                title: `${date.toLocaleDateString()} ${time}`
+                              })}
+                            >
+                              View All
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </React.Fragment>
+                ))}
+                {/* Debug: Show unmatched appointments in console */}
+                {(() => {
+                  const unmatched = normalizedAppointments.filter(apt => !matchedAppointmentIds.has(apt.id));
+                  if (unmatched.length > 0) {
+                    // eslint-disable-next-line no-console
+                    console.warn('Unmatched appointments (not shown in week view):', unmatched);
+                  }
+                  return null;
+                })()}
+              </div>
+            </>
           ) : (
-            /* Month View */
-            <div>
-              {/* Month grid header */}
-              <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-t-lg overflow-hidden">
+            <>
+              <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-t-lg overflow-hidden min-w-[700px] sm:min-w-0 w-full">
                 {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
-                  <div key={day} className="bg-gray-50 p-3 text-center">
+                  <div key={day} className="bg-gray-50 p-2 sm:p-3 text-center min-w-[70px] sm:min-w-[90px]">
                     <span className="text-xs font-medium text-gray-500">{day}</span>
                   </div>
                 ))}
               </div>
 
-              {/* Month grid */}
-              <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-b-lg overflow-hidden">
+              <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-b-lg overflow-hidden min-w-[700px] sm:min-w-0 w-full">
                 {Array.from({ length: Math.ceil(monthDates.length / 7) }, (_, weekIndex) =>
                   monthDates.slice(weekIndex * 7, (weekIndex + 1) * 7).map((date, dayIndex) => {
                     const dayAppointments = getAppointmentsForDate(date);
@@ -619,25 +617,24 @@ const Calendar = () => {
                     return (
                       <div
                         key={`${weekIndex}-${dayIndex}`}
-                        className={`bg-white p-3 min-h-[140px] hover:bg-gray-50 transition-colors cursor-pointer ${
+                        className={`bg-white p-2 sm:p-3 min-h-[120px] sm:min-h-[140px] hover:bg-gray-50 transition-colors cursor-pointer min-w-[70px] sm:min-w-[90px] ${
                           !isCurrentMonth(date) ? 'bg-gray-50 text-gray-400' : ''
                         } ${
                           isToday(date) ? 'bg-blue-50 border-2 border-blue-500' : ''
                         }`}
                       >
-                        <div className={`text-sm font-semibold mb-3 ${
+                        <div className={`text-sm font-semibold mb-2 sm:mb-3 ${
                           isToday(date) ? 'text-blue-600' : 
                           isCurrentMonth(date) ? 'text-gray-900' : 'text-gray-400'
                         }`}>
                           {date.getDate()}
                         </div>
-                        
                         {/* Appointments for this date */}
                         <div className="space-y-1">
                           {visibleAppointments.map((appointment) => (
                             <div
                               key={appointment.id}
-                              className={`text-xs p-2 rounded-lg font-medium border-l-4 bg-blue-50 text-blue-800 border-blue-400`}
+                              className={`text-xs p-1 sm:p-2 rounded-lg font-medium border-l-4 bg-blue-50 text-blue-800 border-blue-400`}
                             >
                               <div className="font-semibold text-xs">{appointment.time}</div>
                               <div className="font-medium truncate">{appointment.patient}</div>
@@ -647,7 +644,7 @@ const Calendar = () => {
                           ))}
                           {showViewAll && (
                             <button
-                              className="text-xs text-blue-600 underline mt-1"
+                              className="text-xs text-blue-600 underline mt-1 w-full text-left"
                               onClick={() => setViewAllModal({
                                 open: true,
                                 appointments: dayAppointments,
@@ -663,7 +660,7 @@ const Calendar = () => {
                   })
                 )}
               </div>
-            </div>
+            </>
           )}
         </div>
       </div>

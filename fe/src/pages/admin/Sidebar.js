@@ -1,9 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { handleLogout } from '../../services/api';
 
 const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
   const location = useLocation();
+  const [user, setUser] = useState({ name: '', profileImage: '' });
+
+  useEffect(() => {
+    // Try to get user data from localStorage
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      const parsedUser = JSON.parse(storedUser);
+      setUser({
+        name: parsedUser.name || 'User',
+        profileImage: parsedUser.profileImage || 'https://i.pravatar.cc/150?img=3',
+      });
+    }
+  }, []);
 
   const menuItems = [
     {
@@ -147,13 +160,13 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
           <div className="mb-6 flex items-center space-x-3 px-3">
             <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow">
               <img
-                src="https://i.pravatar.cc/150?img=3"
-                alt="User"
+                src={user.profileImage}
+                alt={user.name}
                 className="w-full h-full object-cover"
               />
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-800">Tony</p>
+              <p className="text-sm font-medium text-gray-800">{user.name}</p>
               <p className="text-xs text-gray-500">Admin</p>
             </div>
           </div>
