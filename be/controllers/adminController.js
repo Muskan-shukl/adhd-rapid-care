@@ -597,10 +597,51 @@ exports.getPaymentSummary = async (req, res) => {
 // Recent Payments Detailed List for Dashboard
 exports.getRecentPaymentsDetailed = async (req, res) => {
   try {
-    // Get the 10 most recent payments
-    const payments = await Payment.find({})
+    // Parse query params
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const search = req.query.search || '';
+    const startDate = req.query.startDate ? new Date(req.query.startDate) : null;
+    const endDate = req.query.endDate ? new Date(req.query.endDate) : null;
+    const status = req.query.status;
+    const type = req.query.type;
+
+    // Build query
+    const query = {};
+    if (status) query.status = status;
+    if (type) query.type = type;
+    if (startDate || endDate) {
+      query.createdAt = {};
+      if (startDate) query.createdAt.$gte = startDate;
+      if (endDate) {
+        // Set endDate to end of day
+        endDate.setHours(23, 59, 59, 999);
+        query.createdAt.$lte = endDate;
+      }
+    }
+
+    // For search by name/email, we need to look up PatientProfile
+    let patientIds = null;
+    if (search) {
+      const patientProfiles = await require('../models/PatientProfile').find({
+        $or: [
+          { name: { $regex: search, $options: 'i' } },
+          { email: { $regex: search, $options: 'i' } }
+        ]
+      }).select('_id');
+      patientIds = patientProfiles.map(p => p._id);
+      query.patient = { $in: patientIds };
+    }
+
+    // Get total count for pagination
+    const total = await require('../models/Payment').countDocuments(query);
+
+    // Get paginated payments
+    const payments = await require('../models/Payment').find(query)
       .sort({ createdAt: -1 })
-      .limit(10)
+      .skip(skip)
+      .limit(limit)
       .populate({
         path: 'patient',
         select: 'name email user',
@@ -626,7 +667,12 @@ exports.getRecentPaymentsDetailed = async (req, res) => {
       _id: payment._id
     }));
 
-    res.json({ payments: formatted });
+    res.json({
+      payments: formatted,
+      total,
+      page,
+      totalPages: Math.ceil(total / limit)
+    });
   } catch (error) {
     console.error('Get recent payments detailed error:', error);
     res.status(500).json({ message: 'Server error' });
