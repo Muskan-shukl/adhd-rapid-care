@@ -238,6 +238,21 @@ export const adminAPI = {
     return res.data;
   },
 
+  getRecentPaymentsDetailed: async (filters = {}) => {
+    const queryParams = new URLSearchParams();
+    
+    // Add filter parameters
+    Object.keys(filters).forEach(key => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+        queryParams.append(key, filters[key]);
+      }
+    });
+
+    const url = `/admin/dashboard/recent-payments-detailed${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    const res = await axiosInstance.get(url);
+    return res.data;
+  },
+
   getWeeklySessions: async () => {
     const res = await axiosInstance.get('/admin/dashboard/weekly-sessions');
     return res.data;
@@ -245,6 +260,11 @@ export const adminAPI = {
 
   getPerformanceOverview: async () => {
     const res = await axiosInstance.get('/admin/dashboard/performance-overview');
+    return res.data;
+  },
+
+  getPaymentSummary: async () => {
+    const res = await axiosInstance.get('/admin/dashboard/payment-summary');
     return res.data;
   },
 };

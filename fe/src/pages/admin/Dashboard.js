@@ -795,28 +795,18 @@ const AdminDashboard = () => {
                 </div>
                 <div className="h-40">
                   {weeklyLoading ? (
-                    // Enhanced loading state with skeleton chart
-                    <div className="h-full">
-                      {/* Skeleton chart bars */}
-                      <div className="flex items-end justify-between h-32 px-2">
-                        {Array.from({ length: 7 }).map((_, idx) => (
-                          <div key={idx} className="flex flex-col items-center space-y-2">
-                            <div 
-                              className="bg-gray-200 rounded-t animate-pulse"
-                              style={{ 
-                                width: '20px', 
-                                height: `${Math.random() * 60 + 20}px` 
-                              }}
-                            ></div>
-                            <div className="w-4 h-2 bg-gray-200 rounded animate-pulse"></div>
+                    // Content skeleton loader (rows) always contained in card
+                    <div className="h-full flex flex-col justify-center space-y-2 px-2 overflow-y-auto">
+                      {Array.from({ length: 7 }).map((_, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <div className="w-7 h-7 bg-gray-200 rounded-full animate-pulse"></div>
+                          <div className="flex-1">
+                            <div className="h-3 bg-gray-200 rounded w-16 animate-pulse mb-1"></div>
+                            <div className="h-2 bg-gray-200 rounded w-10 animate-pulse"></div>
                           </div>
-                        ))}
-                      </div>
-                      {/* Loading text */}
-                      <div className="text-center mt-4">
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600 mx-auto mb-2"></div>
-                        <p className="text-xs text-gray-500">Loading weekly data...</p>
-                      </div>
+                          <div className="h-3 bg-gray-200 rounded w-8 animate-pulse ml-auto"></div>
+                        </div>
+                      ))}
                     </div>
                   ) : weeklyError ? (
                     // Error state
