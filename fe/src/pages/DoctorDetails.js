@@ -502,7 +502,7 @@ const DoctorDetails = () => {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-gray-50 overflow-hidden">
       {/* <Header /> */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col lg:flex-row gap-8">
@@ -631,7 +631,7 @@ const DoctorDetails = () => {
             </div>
           </div>
           {/* Right: Week Calendar Grid */}
-          <div className="flex-1 lg:sticky lg:top-8 lg:self-start">
+          <div className="flex-1 lg:sticky lg:top-8 lg:self-start max-h-screen overflow-y-auto ">
             <div className="bg-white p-6 rounded-lg shadow-sm">
               <h3 className="text-xl font-bold text-gray-900 mb-4">Book Appointment</h3>
               <div className="flex items-center justify-between mb-4">
@@ -662,7 +662,7 @@ const DoctorDetails = () => {
                 ) : slotsError ? (
                   <div className="text-center text-red-600 py-8">{slotsError}</div>
                 ) : (
-                  <div className="max-h-96 overflow-y-auto">
+                  <div className="overflow-y-auto">
                     <table className="min-w-full border-collapse">
                     <thead>
                       <tr>
