@@ -566,139 +566,115 @@ const Assessment = () => {
   }
 
   return (
-    <div className="bg-white p-8 rounded-lg w-full mx-auto">
-      <div className="mb-8">
-        <p className="flex items-center text-sm text-gray-600 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
-          <svg
-            className="w-5 h-5 mr-3 text-blue-600"
-            fill="currentColor"
-            viewBox="0 0 20 20"
-          >
-            <path
-              fillRule="evenodd"
-              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-              clipRule="evenodd"
-            />
-          </svg>
-          {isDoctorMode 
-            ? "Reviewing patient assessment. This is a read-only view."
-            : "Please answer honestly and thoroughly. Your answers will be reviewed by a psychiatrist and assist in your ADHD diagnosis."
-          }
-        </p>
-      </div>
-
-      <div className="mb-12">
-        <div className="flex items-center">
-          {steps.map((step, index) => (
-            <React.Fragment key={index}>
-              <div className="relative w-20 flex-shrink-0">
-                <div
-                  className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center text-lg transition-colors duration-300 ${
-                    index + 1 === currentStep
-                      ? "bg-blue-600 text-white"
-                      : index + 1 < currentStep
-                      ? "bg-blue-600 text-white"
-                      : "bg-white text-gray-500 border-2 border-gray-300"
-                  }`}
-                >
-                  {index + 1 < currentStep ? (
-                    <svg
-                      className="w-6 h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M5 13l4 4L19 7"
-                      ></path>
-                    </svg>
-                  ) : (
-                    index + 1
-                  )}
-                </div>
-                <p
-                  className={`absolute top-full w-full mt-2 text-sm text-center ${
-                    index + 1 === currentStep
-                      ? "text-blue-600 font-semibold"
-                      : "text-gray-500"
-                  }`}
-                >
-                  {step}
-                </p>
-              </div>
-              {index < steps.length - 1 && (
-                <div
-                  className={`flex-1 h-1 transition-colors duration-300 ${
-                    index < currentStep - 1 ? "bg-blue-600" : "bg-gray-300"
-                  }`}
-                ></div>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
-
-      <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-        {renderStepContent()}
-      </div>
-
-      {/* Save Progress Button BELOW the form */}
-      {/* (Removed Save Progress button, only show green message if saveSuccess) */}
-      {!isDoctorMode && saveSuccess && (
-        <div className="mt-6 flex flex-col items-end">
-          <span className="text-green-600 text-sm">Progress saved! You can return and continue anytime.</span>
-        </div>
-      )}
-
-      {/* Validation Status Indicator */}
-      {!isCurrentStepValid() && !loading && (
-        <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <p className="text-yellow-700 text-sm flex items-center">
-            <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-4a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd" />
+    <div className="max-w-full w-full mx-auto px-2 sm:px-4 py-8">
+      <div className="bg-white rounded-lg shadow p-4 sm:p-8">
+        <div className="mb-8">
+          <p className="flex items-center text-sm text-gray-600 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
+            <svg
+              className="w-5 h-5 mr-3 text-blue-600"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                clipRule="evenodd"
+              />
             </svg>
-            Please complete all required fields to continue
+            {isDoctorMode 
+              ? "Reviewing patient assessment. This is a read-only view."
+              : "Please answer honestly and thoroughly. Your answers will be reviewed by a psychiatrist and assist in your ADHD diagnosis."
+            }
           </p>
         </div>
-      )}
 
-      <div className="mt-8 flex justify-between items-center">
-        <button
-          onClick={prevStep}
-          disabled={currentStep === 1}
-          className="px-6 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed flex items-center"
-        >
-          <svg
-            className="w-4 h-4 mr-2"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M15 19l-7-7 7-7"
-            ></path>
-          </svg>
-          Back
-        </button>
-        {currentStep < steps.length ? (
+        <div className="mb-12">
+          <div className="flex items-center md:gap-0 gap-2 overflow-x-auto md:overflow-visible flex-nowrap md:flex-wrap scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+            {steps.map((step, index) => (
+              <React.Fragment key={index}>
+                <div className="relative w-20 flex-shrink-0 md:w-20 md:min-w-0 min-w-[64px] sm:min-w-[80px]">
+                  <div
+                    className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center text-base md:text-lg transition-colors duration-300 ${
+                      index + 1 === currentStep
+                        ? "bg-blue-600 text-white"
+                        : index + 1 < currentStep
+                        ? "bg-blue-600 text-white"
+                        : "bg-white text-gray-500 border-2 border-gray-300"
+                    }`}
+                  >
+                    {index + 1 < currentStep ? (
+                      <svg
+                        className="w-5 h-5 md:w-6 md:h-6"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M5 13l4 4L19 7"
+                        ></path>
+                      </svg>
+                    ) : (
+                      index + 1
+                    )}
+                  </div>
+                  <p
+                    className={`absolute top-full w-full mt-2 text-xs md:text-sm text-center ${
+                      index + 1 === currentStep
+                        ? "text-blue-600 font-semibold"
+                        : "text-gray-500"
+                    } ${index + 1 === currentStep ? '' : 'truncate md:truncate-none'}`}
+                    style={{ maxWidth: '80px' }}
+                  >
+                    {step}
+                  </p>
+                </div>
+                {index < steps.length - 1 && (
+                  <div
+                    className={`flex-1 h-1 md:w-8 min-w-[16px] sm:min-w-[32px] transition-colors duration-300 ${
+                      index < currentStep - 1 ? "bg-blue-600" : "bg-gray-300"
+                    }`}
+                  ></div>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl  shadow-sm border border-gray-100">
+          {renderStepContent()}
+        </div>
+
+        {/* Save Progress Button BELOW the form */}
+        {/* (Removed Save Progress button, only show green message if saveSuccess) */}
+        {!isDoctorMode && saveSuccess && (
+          <div className="mt-6 flex flex-col items-end">
+            <span className="text-green-600 text-sm">Progress saved! You can return and continue anytime.</span>
+          </div>
+        )}
+
+        {/* Validation Status Indicator */}
+        {!isCurrentStepValid() && !loading && (
+          <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <p className="text-yellow-700 text-sm flex items-center">
+              <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-4a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd" />
+              </svg>
+              Please complete all required fields to continue
+            </p>
+          </div>
+        )}
+
+        <div className="mt-8 flex justify-between items-center">
           <button
-            onClick={nextStep}
-            disabled={!isCurrentStepValid() || loading}
-            className={`px-8 py-3 rounded-lg flex items-center transition-all ${
-              isCurrentStepValid() && !loading
-                ? 'bg-blue-600 text-white hover:bg-blue-700'
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-            }`}
+            onClick={prevStep}
+            disabled={currentStep === 1}
+            className="px-6 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed flex items-center"
           >
-            Next
             <svg
-              className="w-4 h-4 ml-2"
+              className="w-4 h-4 mr-2"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -707,88 +683,87 @@ const Assessment = () => {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth="2"
-                d="M9 5l7 7-7 7"
+                d="M15 19l-7-7 7-7"
               ></path>
             </svg>
+            Back
           </button>
-        ) : (
-          (isDoctorMode || currentStep === steps.length) && (
-          <button
-            onClick={isDoctorMode ? markAsReviewed : submitAssessment}
-              disabled={isDoctorMode ? false : (!isCurrentStepValid() || loading)}
+          {currentStep < steps.length ? (
+            <button
+              onClick={nextStep}
+              disabled={!isCurrentStepValid() || loading}
               className={`px-8 py-3 rounded-lg flex items-center transition-all ${
                 isCurrentStepValid() && !loading
                   ? 'bg-blue-600 text-white hover:bg-blue-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
-          >
-            {loading ? (
-              <>
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                {isDoctorMode ? 'Marking as Reviewed...' : 'Submitting...'}
-              </>
-            ) : (
-              isDoctorMode ? 'Mark as Reviewed' : 'Submit Assessment'
-            )}
-          </button>
-          )
-        )}
-      </div>
-
-      {error && (
-        <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-red-600 text-sm">{error}</p>
+            >
+              Next
+              <svg
+                className="w-4 h-4 ml-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M9 5l7 7-7 7"
+                ></path>
+              </svg>
+            </button>
+          ) : (
+            (isDoctorMode || currentStep === steps.length) && (
+            <button
+              onClick={isDoctorMode ? markAsReviewed : submitAssessment}
+                disabled={isDoctorMode ? false : (!isCurrentStepValid() || loading)}
+                className={`px-8 py-3 rounded-lg flex items-center transition-all ${
+                  isCurrentStepValid() && !loading
+                    ? 'bg-blue-600 text-white hover:bg-blue-700'
+                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                }`}
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  {isDoctorMode ? 'Marking as Reviewed...' : 'Submitting...'}
+                </>
+              ) : (
+                isDoctorMode ? 'Mark as Reviewed' : 'Submit Assessment'
+              )}
+            </button>
+            )
+          )}
         </div>
-      )}
 
-      <div className="mt-4">
-        <p className="text-sm text-blue-600 flex items-center">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5 inline mr-2"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-          >
-            <path
-              fillRule="evenodd"
-              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-              clipRule="evenodd"
-            />
-          </svg>
-          {isDoctorMode ? 'Assessment review mode' : 'Data loaded from database'}
-        </p>
-      </div>
-
-      {/* Debug Panel - Only show in development */}
-      {/* {process.env.NODE_ENV === 'development' && (
-        <div className="mt-6 p-4 bg-gray-100 rounded-lg border">
-          <h3 className="text-sm font-semibold text-gray-800 mb-2">Debug Info:</h3>
-          <div className="text-xs text-gray-600 space-y-1">
-            <p>Patient Profile ID: {patientProfileId || 'Not set'}</p>
-            <p>Assessment Status: {assessmentStatus || 'Not set'}</p>
-            <p>Current Step: {currentStep}</p>
-            <p>Has Assessment Data: {assessmentData ? 'Yes' : 'No'}</p>
-            <p>Loading: {loading ? 'Yes' : 'No'}</p>
-            <p>Basic Info Age: {basicInfo.age || 'Not set'}</p>
-            <p>Basic Info Sex: {basicInfo.gender || 'Not set'}</p>
-            <p>Symptoms Count: {Object.keys(symptoms).length}</p>
-            <p>Impact Work Performance: {impact.workPerformance}</p>
-            <p>History Diagnosed ADHD: {history.diagnosedADHD || 'Not set'}</p>
-            <p>Consent Clinical Assessment: {consent.clinicalAssessment ? 'Yes' : 'No'}</p>
-            {assessmentData && (
-              <div className="mt-2">
-                <p className="font-semibold">Assessment Data Structure:</p>
-                <pre className="text-xs bg-white p-2 rounded border overflow-auto max-h-32">
-                  {JSON.stringify(assessmentData, null, 2)}
-                </pre>
-              </div>
-            )}
+        {error && (
+          <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-red-600 text-sm">{error}</p>
           </div>
+        )}
+
+        <div className="mt-4">
+          <p className="text-sm text-blue-600 flex items-center">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5 inline mr-2"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clipRule="evenodd"
+              />
+            </svg>
+            {isDoctorMode ? 'Assessment review mode' : 'Data loaded from database'}
+          </p>
         </div>
-      )} */}
+      </div>
     </div>
   );
 };
@@ -848,7 +823,7 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Gender at Birth *
           </label>
-          <div className="flex items-center space-x-8">
+          <div className="flex flex-col sm:flex-row items-start gap-2 sm:gap-8">
             <label className="flex items-center">
               <input
                 type="radio"
@@ -923,7 +898,7 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Your Timezone *
           </label>
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-col sm:flex-row items-stretch gap-2">
             <select
               name="timezone"
               value={data.timezone}
@@ -1031,13 +1006,13 @@ const SymptomsStep = ({ data, onChange, isReadOnly }) => {
 
 const QuestionRow = ({ question, questionId, data, onChange, options, isReadOnly }) => {
   return (
-    <div className="flex justify-between items-center p-3 rounded-lg hover:bg-gray-50 -mx-3">
-      <p className="text-sm text-gray-800 w-2/5 pr-4">{question}</p>
-      <div className="flex items-center space-x-8">
+    <div className="flex flex-col md:flex-row md:justify-between md:items-center p-3 rounded-lg hover:bg-gray-50 -mx-3">
+      <p className="text-sm text-gray-800 w-full md:w-2/5 pr-0 md:pr-4 mb-2 md:mb-0">{question}</p>
+      <div className="flex flex-wrap md:flex-nowrap items-center space-x-4 md:space-x-8 w-full md:w-auto">
         {options.map((option) => (
           <label
             key={option}
-            className="flex items-center space-x-2 text-sm text-gray-600 cursor-pointer"
+            className="flex items-center space-x-2 text-sm text-gray-600 cursor-pointer mb-2 md:mb-0"
           >
             <input
               type="radio"

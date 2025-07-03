@@ -181,7 +181,7 @@ const DoctorList = () => {
         )}
 
         {/* Doctor Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
           {loading ? (
             // Show skeleton loaders while loading
             Array.from({ length: 6 }).map((_, index) => (
@@ -192,23 +192,22 @@ const DoctorList = () => {
             doctors.map((doc, index) => (
               <div
                 key={doc.id}
-                className="bg-white rounded-xl shadow-md border border-gray-200 p-6"
+                className="bg-white rounded-xl shadow-md border border-gray-200 p-4 sm:p-6"
               >
-                <div className="flex items-start gap-6">
+                <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
                   <img
                     src={doc.image}
                     alt={doc.name}
-                    className="w-24 h-24 rounded-full object-cover flex-shrink-0"
+                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover flex-shrink-0 mb-4 sm:mb-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-xl font-bold text-gray-800 mb-1">
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-1">
                       {doc.name}
                     </h3>
-                    <p className="text-sm font-medium text-blue-600 mb-3">
+                    <p className="text-xs sm:text-sm font-medium text-blue-600 mb-3">
                       {doc.specialization}
                     </p>
-
-                    <div className="text-sm text-gray-600 mb-4">
+                    <div className="text-xs sm:text-sm text-gray-600 mb-4">
                       <div className="flex items-center gap-2 mb-2">
                         <img
                           src="/images/SVG (17).svg"
@@ -217,7 +216,6 @@ const DoctorList = () => {
                         />
                         <span>Speaks: {doc.languages}</span>
                       </div>
-
                       <div className="flex gap-4">
                         <div className="flex items-center gap-2">
                           <svg
@@ -245,19 +243,16 @@ const DoctorList = () => {
                         </div>
                       </div>
                     </div>
-
-                    <p className="text-sm font-semibold text-blue-600 mb-3">
+                    <p className="text-xs sm:text-sm font-semibold text-blue-600 mb-3">
                       Available: {doc.availability}
                     </p>
-
-                    <p className="text-sm text-gray-500 mb-6 leading-relaxed line-clamp-2">
+                    <p className="text-xs sm:text-sm text-gray-500 mb-6 leading-relaxed line-clamp-2">
                       {doc.description}
                     </p>
-
                     <div className="flex items-center gap-4">
                       <button
                         onClick={() => handleViewProfile(doc.id)}
-                        className="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                        className="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors w-full sm:w-auto"
                       >
                         View Profile
                       </button>

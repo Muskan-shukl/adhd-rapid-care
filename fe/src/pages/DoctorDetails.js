@@ -28,6 +28,36 @@ import {
 } from "../services/api";
 import { tokenManager } from "../services/tokenManager";
 
+function SlotsSkeleton() {
+  return (
+    <div className="max-h-96 overflow-y-auto animate-pulse">
+      <table className="min-w-full border-collapse">
+        <thead>
+          <tr>
+            {[...Array(7)].map((_, i) => (
+              <th key={i} className="px-2 py-2 text-center">
+                <div className="h-4 bg-gray-200 rounded w-8 mx-auto mb-1"></div>
+                <div className="h-5 bg-gray-200 rounded w-6 mx-auto"></div>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {[...Array(5)].map((_, rowIdx) => (
+            <tr key={rowIdx}>
+              {[...Array(7)].map((_, colIdx) => (
+                <td key={colIdx} className="px-2 py-2 text-center">
+                  <div className="h-6 bg-gray-200 rounded w-full"></div>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 const getLanguages = (doctor) => {
   const langs = (doctor.about && doctor.about.languages) || doctor.languages;
   if (Array.isArray(langs)) return langs.join(", ");
@@ -628,7 +658,7 @@ const DoctorDetails = () => {
               {/* Week Calendar Grid */}
               <div className="overflow-x-auto">
                 {slotsLoading ? (
-                  <div className="text-center text-gray-500 py-8">Loading slots...</div>
+                  <SlotsSkeleton />
                 ) : slotsError ? (
                   <div className="text-center text-red-600 py-8">{slotsError}</div>
                 ) : (
