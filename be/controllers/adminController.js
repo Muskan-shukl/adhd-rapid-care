@@ -426,7 +426,11 @@ exports.getRecentPayments = async (req, res) => {
             .limit(5)
             .populate({
                 path: 'patient',
-                select: 'name email profileImage'
+                select: 'name email user',
+                populate: {
+                    path: 'user',
+                    select: 'profileImage'
+                }
             });
         const formatted = payments.map(payment => ({
             date: payment.createdAt.toISOString().slice(0, 10),
@@ -599,7 +603,11 @@ exports.getRecentPaymentsDetailed = async (req, res) => {
       .limit(10)
       .populate({
         path: 'patient',
-        select: 'name email profileImage'
+        select: 'name email user',
+        populate: {
+          path: 'user',
+          select: 'profileImage'
+        }
       });
 
     // Format the response
@@ -607,7 +615,7 @@ exports.getRecentPaymentsDetailed = async (req, res) => {
       patient: {
         name: payment.patient?.name || 'Unknown',
         email: payment.patient?.email || '',
-        image: payment.patient?.profileImage || null
+        image: payment.patient?.user?.profileImage || null
       },
       type: payment.type || 'Consultation',
       amount: payment.amountCents ? (payment.amountCents / 100).toFixed(2) : '0.00',
