@@ -60,15 +60,14 @@ const Login = () => {
 
 
   return (
-    
-    <div className="min-h-screen flex flex-wrap justify-center overflow-x-hidden">
+    <div className="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
       {/* Left Side: Blue BG with White Login Card */}
-      <div className="w-full lg:w-1/2 min-w-[1024p] flex-none bg-blue-600 flex justify-end py-8">
+      <div className="w-full lg:w-1/2 bg-blue-600 flex justify-center lg:justify-end py-8 ">
         <form
           onSubmit={handleSubmit}
-          className="max-w-xl w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]"
+          className="w-full max-w-xl bg-white shadow-xl p-8 flex flex-col justify-center min-h-[400px] sm:min-h-[500px] lg:min-h-[600px]"
         >
-          <div className="px-4 sm:px-6 lg:px-8">
+          <div>
             <h2 className="text-2xl font-semibold text-gray-900 mb-2 text-center">Login</h2>
             <p className="text-gray-600 text-sm mb-6 text-center">Start your ADHD assessment journey online</p>
 
@@ -173,8 +172,8 @@ const Login = () => {
       </div>
 
       {/* Right Side: Info Card */}
-      <div className="w-full lg:w-1/2 min-w-[1024px] flex-none bg-gray-200 flex items-left py-8">
-        <div className="bg-blue-600 text-white shadow-xl p-9 max-w-xl w-full min-h-[600px]">
+      <div className="w-full lg:w-1/2 bg-gray-200 flex justify-center lg:justify-start py-8 ">
+        <div className="w-full max-w-xl bg-blue-600 text-white shadow-xl p-8 min-h-[400px] sm:min-h-[500px] lg:min-h-[600px]">
           <div className="flex flex-col justify-center h-full">
             {/* Profile Image */}
             <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-white/30 shadow-lg mb-6 mx-auto">
