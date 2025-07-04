@@ -197,6 +197,16 @@ exports.bookSlot = async (req, res) => {
             });
         }
 
+        // Check if the date is in the past
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // Set to start of day
+        const bookingDate = new Date(date);
+        if (bookingDate < today) {
+            return res.status(400).json({ 
+                message: "Cannot book appointments for past dates" 
+            });
+        }
+
         // Check if doctor exists and is a psychiatrist
         const doctor = await User.findById(doctorId);
         if (!doctor || doctor.role !== 'psychiatrist') {

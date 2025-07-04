@@ -78,6 +78,7 @@ const DoctorDetails = () => {
   const [availableSlots, setAvailableSlots] = useState({});
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState(null);
+  const [bookingLoading, setBookingLoading] = useState(null);
 
   const handleGoBack = () => {
     navigate(-1);
@@ -246,32 +247,58 @@ const DoctorDetails = () => {
     setCurrentWeek(currentWeek.clone().add(1, "week"));
   };
 
+  // Helper function to check if date is before today
+  const isDateBeforeToday = (date) => {
+    return date.isBefore(moment(), "day");
+  };
+
   // Build a week grid of all slots
   const buildWeekSlotsGrid = (days, slotsByDate) => {
     const allTimes = new Set();
+    const filteredSlotsByDate = {};
+    
     days.forEach(day => {
       const dateStr = day.format('YYYY-MM-DD');
-      (slotsByDate[dateStr] || []).forEach(slot => {
-        allTimes.add(slot.start);
-      });
+      const isPastDate = isDateBeforeToday(day);
+      
+      if (!isPastDate) {
+        // Only include slots for future dates
+        filteredSlotsByDate[dateStr] = slotsByDate[dateStr] || [];
+        (slotsByDate[dateStr] || []).forEach(slot => {
+          allTimes.add(slot.start);
+        });
+      } else {
+        // For past dates, set empty array
+        filteredSlotsByDate[dateStr] = [];
+      }
     });
+    
     const sortedTimes = Array.from(allTimes).sort((a, b) => {
       const aStart = moment(a, 'HH:mm');
       const bStart = moment(b, 'HH:mm');
       return aStart.diff(bStart);
     });
-    return { sortedTimes, slotsByDate };
+    
+    return { sortedTimes, slotsByDate: filteredSlotsByDate };
   };
   const { sortedTimes, slotsByDate: weekSlots } = buildWeekSlotsGrid(days, availableSlots);
 
   // Booking handler
   const handleTimeSelect = async (date, start, end) => {
+    // Additional safety check to prevent booking past dates
+    const selectedDate = moment(date);
+    if (isDateBeforeToday(selectedDate)) {
+      alert('Cannot book appointments for past dates.');
+      return;
+    }
+    
     const user = tokenManager.getUser();
     if (!user) {
       navigate('/login');
       return;
     }
     try {
+      setBookingLoading(date + start);
       const bookingData = {
         doctorId: id,
         patientId: user.id || user._id,
@@ -280,18 +307,16 @@ const DoctorDetails = () => {
         endTime: end,
       };
       const response = await bookingAPI.bookSlot(bookingData);
+      setBookingLoading(null);
       if (response && response.session && response.session.id) {
         navigate(`/success?session_id=${response.session.id}`);
       } else {
         alert('Booking failed. Please try again.');
       }
     } catch (err) {
+      setBookingLoading(null);
       alert('Booking failed. Please try again.');
     }
-  };
-
-  const isDateBeforeToday = (date) => {
-    return date.isBefore(moment(), "day");
   };
 
   const times = ["09:00 AM", "10:30 AM", "02:00 PM", "03:30 PM"];
@@ -543,15 +568,15 @@ const DoctorDetails = () => {
                   {doctor.degrees}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2 mt-3 text-sm text-gray-800">
-                  <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                  <span className="flex items-center bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
                     <FaRegClock className="mr-2" />
                     {(doctor.about && doctor.about.experience) || doctor.experience}
                   </span>
-                  <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                  <span className="flex items-center bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
                     <FaLanguage className="mr-2" />
                     {getLanguages(doctor)}
                   </span>
-                  <span className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                  <span className="flex items-center bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
                     <FaUser className="mr-2" />
                     {(doctor.about && doctor.about.gender) || doctor.gender}
                   </span>
@@ -635,7 +660,7 @@ const DoctorDetails = () => {
             <div className="bg-white p-6 rounded-lg shadow-sm">
               <h3 className="text-xl font-bold text-gray-900 mb-4">Book Appointment</h3>
               <div className="flex items-center justify-between mb-4">
-                {!currentWeek.isSame(moment().startOf("week"), "week") ? (
+                {!currentWeek.isSame(moment().startOf("week"), "week") && !currentWeek.isBefore(moment().startOf("week")) ? (
                   <button
                     onClick={handlePrevWeek}
                     className="p-2 rounded-full hover:bg-gray-100"
@@ -646,7 +671,23 @@ const DoctorDetails = () => {
                   <div className="w-9 h-9" />
                 )}
                 <div className="text-center font-semibold">
-                  {currentWeek.format("MMMM YYYY")}
+                  {/* Calendar header: show both months if week spans two months */}
+                  {(() => {
+                    const firstDay = days[0];
+                    const lastDay = days[days.length - 1];
+                    if (!firstDay || !lastDay) return currentWeek.format("MMMM YYYY");
+                    const firstMonth = firstDay.format("MMMM");
+                    const lastMonth = lastDay.format("MMMM");
+                    const firstYear = firstDay.format("YYYY");
+                    const lastYear = lastDay.format("YYYY");
+                    if (firstMonth === lastMonth && firstYear === lastYear) {
+                      return `${firstMonth} ${firstYear}`;
+                    } else if (firstYear === lastYear) {
+                      return `${firstMonth} - ${lastMonth} ${firstYear}`;
+                    } else {
+                      return `${firstMonth} ${firstYear} - ${lastMonth} ${lastYear}`;
+                    }
+                  })()}
                 </div>
                 <button
                   onClick={handleNextWeek}
@@ -666,12 +707,19 @@ const DoctorDetails = () => {
                     <table className="min-w-full border-collapse">
                     <thead>
                       <tr>
-                        {days.map((day) => (
-                          <th key={day.format('YYYY-MM-DD')} className="px-2 py-2 text-center text-xs font-semibold text-gray-700 border-b">
-                            <div>{day.format('ddd')}</div>
-                            <div className="font-bold text-base">{day.format('D')}</div>
-                          </th>
-                        ))}
+                        {days.map((day) => {
+                          const isPastDate = isDateBeforeToday(day);
+                          return (
+                            <th key={day.format('YYYY-MM-DD')} className={`px-2 py-2 text-center text-xs font-semibold border-b ${
+                              isPastDate ? 'text-gray-400' : 'text-gray-700'
+                            }`}>
+                              <div>{day.format('ddd')}</div>
+                              <div className={`font-bold text-base ${
+                                isPastDate ? 'text-gray-400' : 'text-gray-900'
+                              }`}>{day.format('D')}</div>
+                            </th>
+                          );
+                        })}
                       </tr>
                     </thead>
                     <tbody>
@@ -685,14 +733,25 @@ const DoctorDetails = () => {
                             {days.map((day) => {
                               const dateStr = day.format('YYYY-MM-DD');
                               const slot = (weekSlots[dateStr] || []).find(s => s.start === time);
+                              const isPastDate = isDateBeforeToday(day);
+                              
                               return (
                                 <td key={dateStr + time} className="px-2 py-2 text-center">
-                                  {slot ? (
+                                  {isPastDate ? (
+                                    <span className="text-gray-300 text-xs">-</span>
+                                  ) : slot ? (
                                     <button
                                       onClick={() => handleTimeSelect(dateStr, slot.start, slot.end)}
-                                      className="bg-blue-100 hover:bg-blue-200 text-blue-700 font-semibold rounded px-2 py-1 text-xs w-full"
+                                      className="bg-blue-100 hover:bg-blue-200 text-blue-700 font-semibold rounded px-2 py-1 text-xs w-full flex items-center justify-center"
+                                      disabled={!!bookingLoading}
                                     >
-                                      {slot.start}
+                                      {bookingLoading === dateStr + slot.start ? (
+                                        <svg className="animate-spin h-4 w-4 mr-1 text-blue-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                        </svg>
+                                      ) : null}
+                                      {bookingLoading === dateStr + slot.start ? 'Booking...' : slot.start}
                                     </button>
                                   ) : (
                                     <span className="text-gray-300 text-xs">-</span>
@@ -707,6 +766,13 @@ const DoctorDetails = () => {
                   </table>
                   </div>
                 )}
+                {/* Note about past dates */}
+                <div className="mt-4 text-xs text-gray-500 text-center">
+                  <span className="inline-flex items-center">
+                    <span className="w-2 h-2 bg-gray-300 rounded-full mr-2"></span>
+                    Past dates are not available for booking
+                  </span>
+                </div>
               </div>
             </div>
           </div>
