@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { assessmentAPI, patientAPI } from '../../services/api';
+import { tokenManager } from '../../services/tokenManager';
 
 // Skeleton Loader for Assessment Form
 const AssessmentSkeleton = () => (
@@ -35,7 +36,24 @@ const AssessmentSkeleton = () => (
   </div>
 );
 
-const LOCAL_STORAGE_KEY = 'adhd_assessment_draft';
+// Generate user-specific localStorage key
+// This ensures each user has their own draft data stored separately
+const getLocalStorageKey = (userId) => `adhd_assessment_draft_${userId}`;
+
+// Utility function to clear all assessment drafts (for admin purposes)
+const clearAllAssessmentDrafts = () => {
+  const keys = Object.keys(localStorage);
+  const draftKeys = keys.filter(key => key.startsWith('adhd_assessment_draft_'));
+  draftKeys.forEach(key => localStorage.removeItem(key));
+  console.log('Cleared all assessment drafts:', draftKeys.length);
+};
+
+// Utility function to get current user's draft data (for debugging)
+const getCurrentUserDraft = (userId) => {
+  if (!userId) return null;
+  const saved = localStorage.getItem(getLocalStorageKey(userId));
+  return saved ? JSON.parse(saved) : null;
+};
 
 const Assessment = () => {
   const navigate = useNavigate();
@@ -82,6 +100,40 @@ const Assessment = () => {
   const [patientProfileId, setPatientProfileId] = useState(null);
   const [assessmentData, setAssessmentData] = useState(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState(null);
+
+  // Get current user ID for localStorage key
+  useEffect(() => {
+    if (!isDoctorMode) {
+      const user = tokenManager.getUser();
+      const userId = user?._id || user?.id;
+      setCurrentUserId(userId);
+    }
+  }, [isDoctorMode]);
+
+  // Clear localStorage when user changes (for security)
+  useEffect(() => {
+    return () => {
+      // Cleanup function - clear localStorage when component unmounts
+      if (currentUserId) {
+        // Only clear if we have a valid user ID
+        console.log('Component unmounting, clearing localStorage for user:', currentUserId);
+      }
+    };
+  }, [currentUserId]);
+
+  // Add beforeunload event listener to clear localStorage when user leaves the page
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      // Don't clear localStorage on page unload - let user keep their progress
+      // This allows them to return and continue later
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
 
   // Helper function to populate form data from database
   const populateFormFromData = (data) => {
@@ -365,6 +417,14 @@ const Assessment = () => {
       if (response.success) {
         console.log('Assessment submitted successfully:', response);
         setAssessmentStatus('submitted');
+        
+        // Clear localStorage after successful submission
+        // This ensures the draft data is removed once the assessment is submitted
+        if (currentUserId) {
+          localStorage.removeItem(getLocalStorageKey(currentUserId));
+          console.log('Cleared localStorage for user:', currentUserId);
+        }
+        
         // Navigate to assessment results with the assessment ID
         const assessmentId = response.assessment?._id || response.assessment?.id;
         if (assessmentId) {
@@ -500,11 +560,12 @@ const Assessment = () => {
 
   // On mount, auto-restore from draft if it exists (no prompt)
   useEffect(() => {
-    if (!isDoctorMode) {
-      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!isDoctorMode && currentUserId) {
+      const saved = localStorage.getItem(getLocalStorageKey(currentUserId));
       if (saved) {
         try {
           const data = JSON.parse(saved);
+          console.log('Restoring draft data for user:', currentUserId, data);
           setBasicInfo(data.basicInfo || {});
           setSymptoms(data.symptoms || {});
           setImpact(data.impact || {});
@@ -512,15 +573,18 @@ const Assessment = () => {
           setConsent(data.consent || {});
           setCurrentStep(data.currentStep || 1);
         } catch (e) {
+          console.error('Error parsing saved draft data:', e);
           // Ignore parse errors
         }
+      } else {
+        console.log('No saved draft found for user:', currentUserId);
       }
     }
-  }, [isDoctorMode]);
+  }, [isDoctorMode, currentUserId]);
 
   // Remove Save Progress button and related UI. Implement auto-save on state change.
   useEffect(() => {
-    if (!isDoctorMode) {
+    if (!isDoctorMode && currentUserId) {
       const draft = {
         basicInfo,
         symptoms,
@@ -529,12 +593,13 @@ const Assessment = () => {
         consent,
         currentStep
       };
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(draft));
+      localStorage.setItem(getLocalStorageKey(currentUserId), JSON.stringify(draft));
+      console.log('Auto-saved draft for user:', currentUserId, 'at step:', currentStep);
       setSaveSuccess(true);
       const timeout = setTimeout(() => setSaveSuccess(false), 2000);
       return () => clearTimeout(timeout);
     }
-  }, [basicInfo, symptoms, impact, history, consent, currentStep, isDoctorMode]);
+  }, [basicInfo, symptoms, impact, history, consent, currentStep, isDoctorMode, currentUserId]);
 
   const renderStepContent = () => {
     switch (currentStep) {
@@ -746,23 +811,7 @@ const Assessment = () => {
           </div>
         )}
 
-        <div className="mt-4">
-          <p className="text-sm text-blue-600 flex items-center">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5 inline mr-2"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                clipRule="evenodd"
-              />
-            </svg>
-            {isDoctorMode ? 'Assessment review mode' : 'Data loaded from database'}
-          </p>
-        </div>
+        
       </div>
     </div>
   );

@@ -117,11 +117,20 @@ const SuccessPage = () => {
 
 
 
+  // Helper function to construct full image URL
+  const getImageUrl = (imagePath) => {
+    if (!imagePath) return 'https://i.pravatar.cc/150?img=1';
+    if (imagePath.startsWith('http')) return imagePath;
+    
+    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    return imagePath.startsWith('/') ? `${baseUrl}${imagePath}` : `${baseUrl}/${imagePath}`;
+  };
+
   const appointmentDetails = {
     doctor: {
       name: bookingData?.doctorName || sessionData?.doctor?.name || 'Unknown Doctor',
       specialization: 'Psychiatrist, MBBS, MD',
-      image: sessionData?.doctor?.profileImage || 'https://i.pravatar.cc/150?img=1',
+      image: getImageUrl(sessionData?.doctor?.profileImage),
     },
     date: bookingData?.date || sessionData?.date,
     formattedDate: new Date(bookingData?.date || sessionData?.date).toLocaleDateString('en-US', {
