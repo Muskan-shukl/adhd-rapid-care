@@ -181,20 +181,17 @@ const AdminPayments = () => {
     const filterParams = {};
     if (newFilters.search) filterParams.search = newFilters.search;
     if (newFilters.startDate) {
-      filterParams.dateFrom = newFilters.startDate;
+      filterParams.startDate = newFilters.startDate;
     }
     if (newFilters.endDate) {
-      filterParams.dateTo = newFilters.endDate;
+      filterParams.endDate = newFilters.endDate;
     }
     if (newFilters.status && newFilters.status !== 'All Status') {
       // Convert status to lowercase to match API response
       filterParams.status = newFilters.status.toLowerCase();
     }
     if (newFilters.paymentType && newFilters.paymentType !== 'All Types') {
-      // Try multiple possible parameter names for payment type filtering
-      filterParams.paymentType = newFilters.paymentType;
       filterParams.type = newFilters.paymentType;
-      filterParams.payment_type = newFilters.paymentType;
       console.log('🔄 Payment type filter applied:', newFilters.paymentType);
     }
     
@@ -211,18 +208,16 @@ const AdminPayments = () => {
       const filterParams = {};
       if (filters.search) filterParams.search = filters.search;
       if (filters.startDate) {
-        filterParams.dateFrom = filters.startDate;
+        filterParams.startDate = filters.startDate;
       }
       if (filters.endDate) {
-        filterParams.dateTo = filters.endDate;
+        filterParams.endDate = filters.endDate;
       }
       if (filters.status && filters.status !== 'All Status') {
         filterParams.status = filters.status.toLowerCase();
       }
       if (filters.paymentType && filters.paymentType !== 'All Types') {
-        filterParams.paymentType = filters.paymentType;
         filterParams.type = filters.paymentType;
-        filterParams.payment_type = filters.paymentType;
       }
       
       fetchPayments(filterParams, newPage);
@@ -374,7 +369,7 @@ const AdminPayments = () => {
                           const newFilters = { ...filters, startDate: startDateStr, endDate: endDateStr };
                           setFilters(newFilters);
                           
-                          // Build filter parameters for API - only use dateFrom and dateTo
+                          // Build filter parameters for API
                           const filterParams = {};
                           if (newFilters.search) filterParams.search = newFilters.search;
                           
@@ -386,9 +381,7 @@ const AdminPayments = () => {
                             filterParams.status = newFilters.status.toLowerCase();
                           }
                           if (newFilters.paymentType && newFilters.paymentType !== 'All Types') {
-                            filterParams.paymentType = newFilters.paymentType;
                             filterParams.type = newFilters.paymentType;
-                            filterParams.payment_type = newFilters.paymentType;
                           }
                           
                           console.log('🔄 Date filter params being sent:', filterParams);
@@ -407,7 +400,7 @@ const AdminPayments = () => {
                             filterParams.status = newFilters.status.toLowerCase();
                           }
                           if (newFilters.paymentType && newFilters.paymentType !== 'All Types') {
-                            filterParams.paymentType = newFilters.paymentType;
+                            filterParams.type = newFilters.paymentType;
                           }
                           
                           console.log('🔄 Cleared date filters, params:', filterParams);
