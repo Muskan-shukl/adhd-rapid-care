@@ -417,9 +417,12 @@ export const sessionAPI = {
     if (filters.doctor) queryParams.append('doctorName', filters.doctor);
     if (filters.startDate) queryParams.append('dateFrom', filters.startDate);
     if (filters.endDate) queryParams.append('dateTo', filters.endDate);
+    
+    // Add pagination parameters
+    if (filters.page) queryParams.append('page', filters.page);
+    if (filters.limit) queryParams.append('limit', filters.limit);
 
     const url = `/admin/sessions?${queryParams.toString()}`;
- 
 
     const res = await axiosInstance.get(url);
     return res.data;

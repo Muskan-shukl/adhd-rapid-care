@@ -14,7 +14,7 @@ exports.getSessions = async (req, res) => {
             dateFrom,
             dateTo,
             page = 1,
-            limit = 10,
+            limit = 9,
             sortBy = 'date',
             sortOrder = 'desc'
         } = req.query;

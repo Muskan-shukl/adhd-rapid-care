@@ -677,4 +677,157 @@ exports.getRecentPaymentsDetailed = async (req, res) => {
     console.error('Get recent payments detailed error:', error);
     res.status(500).json({ message: 'Server error' });
   }
+};
+
+// Admin Sessions with filters and pagination
+exports.getAdminSessions = async (req, res) => {
+    try {
+        const {
+            patientName,
+            doctorName,
+            status,
+            type,
+            date, // Single session date
+            dateFrom,
+            dateTo,
+            page = 1,
+            limit = 9,
+            sortBy = 'date',
+            sortOrder = 'desc'
+        } = req.query;
+
+        console.log('Admin sessions - Received query parameters:', req.query); // Debug log
+        console.log('Admin sessions - Date parameters:', { dateFrom, dateTo, date }); // Debug log
+
+        const skip = (parseInt(page) - 1) * parseInt(limit);
+        const sort = { [sortBy]: sortOrder === 'desc' ? -1 : 1 };
+
+        const pipeline = [];
+
+        // Step 1: Match basic filters
+        const matchStage = {};
+        if (status) matchStage.status = status;
+        if (type) matchStage.type = type;
+        // Date filter logic
+        if (dateFrom || dateTo) {
+            matchStage.date = {};
+            if (dateFrom) matchStage.date.$gte = dateFrom;
+            if (dateTo) matchStage.date.$lte = dateTo;
+            console.log('Admin sessions - Date filter applied:', matchStage.date); // Debug log
+        } else if (date) {
+            matchStage.date = date; // exact match if no range
+            console.log('Admin sessions - Single date filter applied:', matchStage.date); // Debug log
+        }
+        pipeline.push({ $match: matchStage });
+
+        // Step 2: Join doctor
+        pipeline.push({
+            $lookup: {
+                from: 'users',
+                localField: 'doctorId',
+                foreignField: '_id',
+                as: 'doctor'
+            }
+        });
+        pipeline.push({ $unwind: '$doctor' });
+
+        // Step 3: Join patient
+        pipeline.push({
+            $lookup: {
+                from: 'users',
+                localField: 'patientId',
+                foreignField: '_id',
+                as: 'patient'
+            }
+        });
+        pipeline.push({ $unwind: '$patient' });
+
+        // Step 4: Name search
+        const nameFilters = [];
+        if (patientName) nameFilters.push({ 'patient.name': { $regex: patientName, $options: 'i' } });
+        if (doctorName) nameFilters.push({ 'doctor.name': { $regex: doctorName, $options: 'i' } });
+        if (nameFilters.length > 0) {
+            pipeline.push({ $match: { $and: nameFilters } });
+        }
+
+        // Step 5: Sort and paginate
+        pipeline.push({ $sort: sort });
+
+        const countPipeline = [...pipeline];
+        countPipeline.push({ $count: 'total' });
+
+        pipeline.push({ $skip: skip });
+        pipeline.push({ $limit: parseInt(limit) });
+
+        // Step 6: Execute
+        const [sessions, totalResult] = await Promise.all([
+            Session.aggregate(pipeline),
+            Session.aggregate(countPipeline)
+        ]);
+
+        const totalSessions = totalResult[0]?.total || 0;
+        const totalPages = Math.ceil(totalSessions / parseInt(limit));
+        const hasNextPage = parseInt(page) < totalPages;
+        const hasPrevPage = parseInt(page) > 1;
+
+        // Step 7: Format result
+        const formattedSessions = sessions.map(session => ({
+            id: session._id,
+            doctor: {
+                id: session.doctor._id,
+                name: session.doctor.name,
+                email: session.doctor.email,
+                role: session.doctor.role,
+                profileImage: session.doctor.profileImage
+            },
+            patient: {
+                id: session.patient._id,
+                name: session.patient.name,
+                email: session.patient.email,
+                role: session.patient.role,
+                profileImage: session.patient.profileImage
+            },
+            date: session.date,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            status: session.status,
+            duration: session.duration,
+            type: session.type || 'consultation',
+            createdAt: session.createdAt,
+            updatedAt: session.updatedAt
+        }));
+
+        res.json({
+            success: true,
+            message: 'Admin sessions retrieved successfully',
+            data: {
+                sessions: formattedSessions,
+                pagination: {
+                    currentPage: parseInt(page),
+                    totalPages,
+                    totalSessions,
+                    hasNextPage,
+                    hasPrevPage,
+                    limit: parseInt(limit)
+                },
+                filters: {
+                    patientName: patientName || null,
+                    doctorName: doctorName || null,
+                    status: status || null,
+                    type: type || null,
+                    date: date || null,
+                    dateFrom: dateFrom || null,
+                    dateTo: dateTo || null
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error('Admin getSessions error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve admin sessions',
+            error: error.message
+        });
+    }
 }; 
