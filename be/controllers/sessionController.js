@@ -1,5 +1,6 @@
 const Session = require('../models/Session');
 const User = require('../models/user');
+const { Types } = require('mongoose');
 
 // Get all sessions with filtering
 exports.getSessions = async (req, res) => {
@@ -559,21 +560,139 @@ exports.getSessionsByPatientId = async (req, res) => {
 };
 
 
-// Get sessions by doctor ID
+// Get sessions by doctor ID with filters and pagination
 exports.getSessionsByDoctorId = async (req, res) => {
     try {
         const { doctorId } = req.params;
         if (!doctorId) {
             return res.status(400).json({ success: false, message: 'doctorId is required' });
         }
-        const sessions = await Session.find({ doctorId })
-            .populate('doctorId', 'name email role profileImage')
-            .populate('patientId', 'name email role profileImage')
-            .sort({ date: -1 });
+
+        // Filters and pagination from query
+        const {
+            status,
+            type,
+            date, // exact date
+            dateFrom,
+            dateTo,
+            patientName,
+            page = 1,
+            limit = 10,
+            sortBy = 'date',
+            sortOrder = 'desc'
+        } = req.query;
+
+        const skip = (parseInt(page) - 1) * parseInt(limit);
+        const sort = { [sortBy]: sortOrder === 'desc' ? -1 : 1 };
+
+        const pipeline = [];
+
+        // Step 1: Match doctorId and filters
+        const matchStage = { doctorId: new Types.ObjectId(doctorId) };
+        if (status) matchStage.status = status;
+        if (type) matchStage.type = type;
+        if (dateFrom || dateTo) {
+            matchStage.date = {};
+            if (dateFrom) matchStage.date.$gte = dateFrom;
+            if (dateTo) matchStage.date.$lte = dateTo;
+        } else if (date) {
+            matchStage.date = date;
+        }
+        pipeline.push({ $match: matchStage });
+
+        // Step 2: Join patient
+        pipeline.push({
+            $lookup: {
+                from: 'users',
+                localField: 'patientId',
+                foreignField: '_id',
+                as: 'patient'
+            }
+        });
+        pipeline.push({ $unwind: '$patient' });
+
+        // Step 3: Patient name filter
+        if (patientName) {
+            pipeline.push({ $match: { 'patient.name': { $regex: patientName, $options: 'i' } } });
+        }
+
+        // Step 4: Join doctor (for response)
+        pipeline.push({
+            $lookup: {
+                from: 'users',
+                localField: 'doctorId',
+                foreignField: '_id',
+                as: 'doctor'
+            }
+        });
+        pipeline.push({ $unwind: '$doctor' });
+
+        // Step 5: Sort and paginate
+        pipeline.push({ $sort: sort });
+        const countPipeline = [...pipeline];
+        countPipeline.push({ $count: 'total' });
+        pipeline.push({ $skip: skip });
+        pipeline.push({ $limit: parseInt(limit) });
+
+        // Step 6: Execute
+        const [sessions, totalResult] = await Promise.all([
+            Session.aggregate(pipeline),
+            Session.aggregate(countPipeline)
+        ]);
+        const totalSessions = totalResult[0]?.total || 0;
+        const totalPages = Math.ceil(totalSessions / parseInt(limit));
+        const hasNextPage = parseInt(page) < totalPages;
+        const hasPrevPage = parseInt(page) > 1;
+
+        // Step 7: Format result
+        const formattedSessions = sessions.map(session => ({
+            id: session._id,
+            doctor: {
+                id: session.doctor._id,
+                name: session.doctor.name,
+                email: session.doctor.email,
+                role: session.doctor.role,
+                profileImage: session.doctor.profileImage
+            },
+            patient: {
+                id: session.patient._id,
+                name: session.patient.name,
+                email: session.patient.email,
+                role: session.patient.role,
+                profileImage: session.patient.profileImage
+            },
+            date: session.date,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            status: session.status,
+            duration: session.duration,
+            type: session.type || 'consultation',
+            createdAt: session.createdAt,
+            updatedAt: session.updatedAt
+        }));
+
         res.json({
             success: true,
             message: 'Sessions retrieved successfully',
-            sessions
+            data: {
+                sessions: formattedSessions,
+                pagination: {
+                    currentPage: parseInt(page),
+                    totalPages,
+                    totalSessions,
+                    hasNextPage,
+                    hasPrevPage,
+                    limit: parseInt(limit)
+                },
+                filters: {
+                    status: status || null,
+                    type: type || null,
+                    date: date || null,
+                    dateFrom: dateFrom || null,
+                    dateTo: dateTo || null,
+                    patientName: patientName || null
+                }
+            }
         });
     } catch (error) {
         console.error('Get sessions by doctorId error:', error);

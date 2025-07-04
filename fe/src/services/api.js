@@ -480,21 +480,16 @@ export const sessionAPI = {
     return res.data?.data?.sessions || [];
   },
 
-  // Get sessions for a specific doctor by doctor ID
+  // Get sessions for a specific doctor by doctor ID (with filters, pagination, sorting)
   getSessionsByDoctorId: async (doctorId, filters = {}) => {
     const queryParams = new URLSearchParams();
-    
-    // Add doctor filter
-    queryParams.append('doctorId', doctorId);
-    
     // Add filter parameters
     Object.keys(filters).forEach(key => {
       if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
         queryParams.append(key, filters[key]);
       }
     });
-
-    const url = `/admin/sessions?${queryParams.toString()}`;
+    const url = `/admin/sessions/doctor/${doctorId}?${queryParams.toString()}`;
     const res = await axiosInstance.get(url);
     return res.data;
   },

@@ -9,8 +9,19 @@ const Session = require('../models/Session');
 exports.getPatientsForDoctor = async (req, res) => {
   try {
     const { doctorId } = req.params;
-    const { search = '', status, sortBy = 'name', sortOrder = 'asc', page = 1, limit = 10 } = req.query;
+    const {
+      search = '',
+      status,
+      assessmentStatus: assessmentStatusFilter,
+      sortBy = 'name',
+      sortOrder = 'asc',
+      page = 1,
+      limit = 9 // 👈 force 9 per page
+    } = req.query;
+
     const PatientProfile = require('../models/PatientProfile');
+    const Session = require('../models/Session');
+    const Assessment = require('../models/Assessment');
 
     // Build filter
     const filter = { assignedPsychiatrist: doctorId };
@@ -24,99 +35,75 @@ exports.getPatientsForDoctor = async (req, res) => {
       filter.status = status;
     }
 
-    // Pagination
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-    const total = await PatientProfile.countDocuments(filter);
+    // Fetch all matching patients (no skip/limit here)
+    let patients = await PatientProfile.find(filter).populate('user', 'name email profileImage');
 
-    // Query
-    let patients = await PatientProfile.find(filter)
-      .populate('user', 'name email profileImage')
-      .skip(skip)
-      .limit(parseInt(limit));
-
-    // For each patient, find the last session date with this doctor and assessment status
+    // Enrich with session and assessment info
     let results = await Promise.all(patients.map(async (patient) => {
       const lastSession = await Session.findOne({
-        doctorId: doctorId,
-        patientId: patient.user._id
+        doctorId,
+        patientId: patient.user?._id
       }).sort({ date: -1 });
 
-      // Get assessment status for this patient
-      const assessment = await Assessment.findOne({ patient: patient._id })
-        .sort({ createdAt: -1 }); // Get the most recent assessment
+      const assessment = await Assessment.findOne({ patient: patient._id }).sort({ createdAt: -1 });
 
       let assessmentStatus = 'Not Started';
       if (assessment) {
         switch (assessment.status) {
-          case 'not_started':
-            assessmentStatus = 'Not Started';
-            break;
           case 'in_progress':
-            assessmentStatus = 'In Progress';
-            break;
+            assessmentStatus = 'In Progress'; break;
           case 'submitted':
-            assessmentStatus = 'Submitted';
-            break;
+            assessmentStatus = 'Submitted'; break;
           case 'reviewed':
-            assessmentStatus = 'Reviewed';
-            break;
+            assessmentStatus = 'Reviewed'; break;
           default:
-            assessmentStatus = 'Not Started';
+            assessmentStatus = 'Not Started'; break;
         }
       }
 
       return {
         ...patient.toObject(),
         lastSessionDate: lastSession ? lastSession.date : null,
-        assessmentStatus: assessmentStatus,
-        assessmentId: assessment ? assessment._id : null
+        assessmentStatus,
+        assessmentId: assessment?._id || null
       };
     }));
 
-    // Sort
-    if (sortBy === 'lastSession') {
-      results = results.sort((a, b) => {
-        if (!a.lastSessionDate && !b.lastSessionDate) return 0;
-        if (!a.lastSessionDate) return 1;
-        if (!b.lastSessionDate) return -1;
-        if (sortOrder === 'asc') {
-          return a.lastSessionDate.localeCompare(b.lastSessionDate);
-        } else {
-          return b.lastSessionDate.localeCompare(a.lastSessionDate);
-        }
-      });
-    } else if (sortBy === 'name') {
-      results = results.sort((a, b) => {
-        const nameA = a.user.name.toLowerCase();
-        const nameB = b.user.name.toLowerCase();
-        if (sortOrder === 'asc') {
-          return nameA.localeCompare(nameB);
-        } else {
-          return nameB.localeCompare(nameA);
-        }
-      });
-    } else if (sortBy === 'assessmentStatus') {
-      results = results.sort((a, b) => {
-        const statusA = a.assessmentStatus.toLowerCase();
-        const statusB = b.assessmentStatus.toLowerCase();
-        if (sortOrder === 'asc') {
-          return statusA.localeCompare(statusB);
-        } else {
-          return statusB.localeCompare(statusA);
-        }
-      });
-    }
-
-    // Filter by assessment status if provided
-    const { assessmentStatus: assessmentStatusFilter } = req.query;
+    // Filter by assessmentStatus if needed
     if (assessmentStatusFilter) {
-      results = results.filter(patient => 
-        patient.assessmentStatus === assessmentStatusFilter
-      );
+      results = results.filter(p => p.assessmentStatus === assessmentStatusFilter);
     }
 
-    // Recalculate pagination after filtering
-    const filteredTotal = results.length;
+    // Sort results
+    results.sort((a, b) => {
+      if (sortBy === 'lastSession') {
+        const dateA = a.lastSessionDate || null;
+        const dateB = b.lastSessionDate || null;
+        if (!dateA && !dateB) return 0;
+        if (!dateA) return 1;
+        if (!dateB) return -1;
+        return sortOrder === 'asc'
+          ? new Date(dateA) - new Date(dateB)
+          : new Date(dateB) - new Date(dateA);
+      }
+
+      if (sortBy === 'assessmentStatus') {
+        const valA = a.assessmentStatus?.toLowerCase() || '';
+        const valB = b.assessmentStatus?.toLowerCase() || '';
+        return sortOrder === 'asc'
+          ? valA.localeCompare(valB)
+          : valB.localeCompare(valA);
+      }
+
+      const nameA = a.user?.name?.toLowerCase() || '';
+      const nameB = b.user?.name?.toLowerCase() || '';
+      return sortOrder === 'asc'
+        ? nameA.localeCompare(nameB)
+        : nameB.localeCompare(nameA);
+    });
+
+    // Pagination (after filtering/sorting)
+    const total = results.length;
     const startIndex = (parseInt(page) - 1) * parseInt(limit);
     const endIndex = startIndex + parseInt(limit);
     const paginatedResults = results.slice(startIndex, endIndex);
@@ -125,10 +112,12 @@ exports.getPatientsForDoctor = async (req, res) => {
       success: true,
       data: paginatedResults,
       pagination: {
-        total: filteredTotal,
+        total,
         page: parseInt(page),
         limit: parseInt(limit),
-        totalPages: Math.ceil(filteredTotal / parseInt(limit))
+        totalPages: Math.ceil(total / parseInt(limit)),
+        hasNextPage: endIndex < total,
+        hasPrevPage: startIndex > 0
       }
     });
   } catch (error) {
@@ -140,6 +129,7 @@ exports.getPatientsForDoctor = async (req, res) => {
     });
   }
 };
+
 
 // Get all assessments for a doctor
 exports.getAssessmentsByDoctorId = async (req, res) => {
