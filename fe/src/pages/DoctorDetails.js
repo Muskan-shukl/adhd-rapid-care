@@ -618,9 +618,9 @@ const DoctorDetails = () => {
                     ? doctor.about.areasOfExpertise.split(',').map((area) => area.trim())
                     : doctor.areasOfExpertise
                   ).map((area, idx) => (
-                    <div key={idx} className="flex items-center">
-                      <FaCheckCircle className="text-blue-600 mr-2" />
-                      <span className="text-gray-800">{area}</span>
+                    <div key={idx} className="flex items-start">
+                      <FaCheckCircle className="text-blue-600 mr-2 flex-shrink-0 pt-1" size={18} />
+                      <span className="text-gray-800 leading-tight">{area}</span>
                     </div>
                   ))}
                 </div>
