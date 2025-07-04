@@ -131,12 +131,13 @@ const Session = () => {
   const [status, setStatus] = useState("");
   const [sessionType, setSessionType] = useState("");
   const [pagination, setPagination] = useState({
-      currentPage: 1,
-      totalPages: 1,
-      totalSessions: 0,
-      hasNextPage: false,
-      hasPrevPage: false
-    });
+    currentPage: 1,
+    totalPages: 1,
+    totalSessions: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+    limit: 9,
+  });
   
   
   // New state for statistics and today's schedule
@@ -199,7 +200,7 @@ const Session = () => {
           filters.startDate = startDateStr;
           filters.endDate = endDateStr;
           filters.page = 1;
-          filters.limit = 10; // or your preferred page size
+          filters.limit = 9; // or your preferred page size
 
           const response = await sessionAPI.filterSessions(filters);
           if (response.success) {
@@ -365,194 +366,138 @@ const Session = () => {
     }
   };
 
-  // Custom handler for date range selection
+  // Date range handler (keep only this one)
   const handleDateRangeChange = (update) => {
-    // Only update state if both dates are selected or both are cleared
     if ((update[0] && update[1]) || (!update[0] && !update[1])) {
-      setDateRange(update);
+      handleFilterChange("startDate", update[0]);
+      handleFilterChange("endDate", update[1]);
     } else {
-      // Update state so the UI shows the selection, but don't trigger filter
-      setDateRange(update);
+      setFilters(prev => ({
+        ...prev,
+        startDate: update[0],
+        endDate: update[1],
+      }));
     }
   };
 
+  // Jab filter change ho, page 1 set karo aur data fetch karo
+  useEffect(() => {
+    setPagination(prev => ({
+      ...prev,
+      currentPage:1,
+    }));
+  }, [searchText, status, sessionType, selectedProvider, startDate, endDate]);
+
+  // Main data fetcher
   useEffect(() => {
     const applyFilters = async () => {
       try {
         setLoadingSessions(true);
-        
-        // Reset to page 1 when filters change
-        setPagination(prev => ({ ...prev, currentPage: 1 }));
-        
-        // Only apply filters if at least one filter is set
+
         const hasFilters = searchText.trim() || status || sessionType || selectedProvider || startDate || endDate;
-        
-        console.log('Filter values:', { searchText, status, sessionType, selectedProvider, startDate, endDate }); // Debug log
-        
+
         if (!hasFilters) {
-          // If no filters, get all sessions
-          console.log('No filters set, getting all sessions'); // Debug log
-          const response = await sessionAPI.getAdminSessions(1, 10);
+          // No filters, get all sessions
+          const response = await sessionAPI.getAdminSessions(pagination.currentPage, pagination.limit);
           if (response.success) {
             setSessions(response.data.sessions);
-            // Update pagination state from response
             if (response.data.pagination) {
-              setPagination({
-                currentPage: response.data.pagination.currentPage || 1,
-                totalPages: response.data.pagination.totalPages || 1,
-                totalSessions: response.data.pagination.totalSessions || 0,
-                hasNextPage: response.data.pagination.hasNextPage || false,
-                hasPrevPage: response.data.pagination.hasPrevPage || false
-              });
+              setPagination(prev => ({
+                ...prev,
+                ...response.data.pagination,
+              }));
             }
+          } else {
+            setSessions([]);
+            setPagination(prev => ({
+              ...prev,
+              totalPages: 1,
+              totalSessions: 0,
+              hasNextPage: false,
+              hasPrevPage: false,
+            }));
           }
         } else {
           // Apply filters
           const filters = {};
-          
           if (searchText.trim()) filters.patient = searchText.trim();
           if (status) filters.status = status;
           if (sessionType) filters.type = sessionType;
-          
-          // For doctor filter, we need to get the doctor name from the selected doctor ID
           if (selectedProvider) {
             const selectedDoctor = doctors.find(doc => doc._id === selectedProvider);
             if (selectedDoctor) {
               filters.doctor = selectedDoctor.name;
             }
           }
-          
-          // Format dates properly for backend (YYYY-MM-DD format) using local time
           if (startDate) {
             const startDateStr = startDate.getFullYear() + '-' +
               String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
               String(startDate.getDate()).padStart(2, '0');
             filters.startDate = startDateStr;
-            console.log('Start date formatted (local):', startDateStr); // Debug log
           }
           if (endDate) {
             const endDateStr = endDate.getFullYear() + '-' +
               String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
               String(endDate.getDate()).padStart(2, '0');
             filters.endDate = endDateStr;
-            console.log('End date formatted (local):', endDateStr); // Debug log
           }
 
-          // Add pagination parameters for first page
-          filters.page = 1;
-          filters.limit = 10;
+          filters.page = pagination.currentPage;
+          filters.limit = pagination.limit;
 
-          console.log('Filters being sent:', filters); // Debug log
           const response = await sessionAPI.filterSessions(filters);
-          console.log('Filter response:', response); // Debug log
           if (response.success) {
             setSessions(response.data.sessions);
-            // Update pagination state from response
             if (response.data.pagination) {
-              setPagination({
-                currentPage: response.data.pagination.currentPage || 1,
-                totalPages: response.data.pagination.totalPages || 1,
-                totalSessions: response.data.pagination.totalSessions || 0,
-                hasNextPage: response.data.pagination.hasNextPage || false,
-                hasPrevPage: response.data.pagination.hasPrevPage || false
-              });
+              setPagination(prev => ({
+                ...prev,
+                ...response.data.pagination,
+              }));
             }
+          } else {
+            setSessions([]);
+            setPagination(prev => ({
+              ...prev,
+              totalPages: 1,
+              totalSessions: 0,
+              hasNextPage: false,
+              hasPrevPage: false,
+            }));
           }
         }
       } catch (error) {
+        setSessions([]);
+        setPagination(prev => ({
+          ...prev,
+          totalPages: 1,
+          totalSessions: 0,
+          hasNextPage: false,
+          hasPrevPage: false,
+        }));
         console.error("Error applying filters:", error);
-        console.error("Error details:", error.response?.data || error.message);
       } finally {
         setLoadingSessions(false);
       }
     };
 
-    // Only run filter if both dates are selected or both are cleared
-    if ((startDate && endDate) || (!startDate && !endDate)) {
-      applyFilters();
-    }
-  }, [searchText, status, sessionType, selectedProvider, startDate, endDate, doctors]);
+    applyFilters();
+  }, [
+    searchText,
+    status,
+    sessionType,
+    selectedProvider,
+    startDate,
+    endDate,
+    doctors,
+    pagination.currentPage,
+  ]);
 
   // Handle page change
-  const handlePageChange = async (page) => {
-    try {
-      setLoadingSessions(true);
-      
-      // Check if we have active filters
-      const hasFilters = searchText.trim() || status || sessionType || selectedProvider || startDate || endDate;
-      
-      if (hasFilters) {
-        // Apply filters with the new page
-        const filters = {};
-        
-        if (searchText.trim()) filters.patient = searchText.trim();
-        if (status) filters.status = status;
-        if (sessionType) filters.type = sessionType;
-        
-        // For doctor filter, we need to get the doctor name from the selected doctor ID
-        if (selectedProvider) {
-          const selectedDoctor = doctors.find(doc => doc._id === selectedProvider);
-          if (selectedDoctor) {
-            filters.doctor = selectedDoctor.name;
-          }
-        }
-        
-        // Format dates properly for backend (YYYY-MM-DD format) using local time
-        if (startDate) {
-          const startDateStr = startDate.getFullYear() + '-' +
-            String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
-            String(startDate.getDate()).padStart(2, '0');
-          filters.startDate = startDateStr;
-        }
-        if (endDate) {
-          const endDateStr = endDate.getFullYear() + '-' +
-            String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
-            String(endDate.getDate()).padStart(2, '0');
-          filters.endDate = endDateStr;
-        }
-
-        // Add pagination parameters
-        filters.page = page;
-        filters.limit = 10;
-
-        console.log('Filters with pagination:', filters);
-        const response = await sessionAPI.filterSessions(filters);
-        
-        if (response.success) {
-          setSessions(response.data.sessions);
-          // Update pagination state from response
-          if (response.data.pagination) {
-            setPagination({
-              currentPage: response.data.pagination.currentPage || page,
-              totalPages: response.data.pagination.totalPages || 1,
-              totalSessions: response.data.pagination.totalSessions || 0,
-              hasNextPage: response.data.pagination.hasNextPage || false,
-              hasPrevPage: response.data.pagination.hasPrevPage || false
-            });
-          }
-        }
-      } else {
-        // No filters, get all sessions for the specific page
-        const response = await sessionAPI.getAdminSessions(page, 10);
-        if (response.success) {
-          setSessions(response.data.sessions);
-          // Update pagination state from response
-          if (response.data.pagination) {
-            setPagination({
-              currentPage: response.data.pagination.currentPage || page,
-              totalPages: response.data.pagination.totalPages || 1,
-              totalSessions: response.data.pagination.totalSessions || 0,
-              hasNextPage: response.data.pagination.hasNextPage || false,
-              hasPrevPage: response.data.pagination.hasPrevPage || false
-            });
-          }
-        }
-      }
-    } catch (error) {
-      console.error("Error changing page:", error);
-    } finally {
-      setLoadingSessions(false);
-    }
+  const handlePageChange = (page) => {
+    setPagination(prev => ({
+      ...prev,
+      currentPage: page,
+    }));
   };
 
   // Handle session status update
@@ -662,8 +607,32 @@ const Session = () => {
     return `${baseUrl}/${imagePath}`;
   };
 
+  const [showAllTodaySchedule, setShowAllTodaySchedule] = useState(false);
+
+  // 1. All filters in a single object
+  const [filters, setFilters] = useState({
+    searchText: "",
+    status: "",
+    sessionType: "",
+    selectedProvider: "",
+    startDate: null,
+    endDate: null,
+  });
+
+  // 2. Filter change handler
+  const handleFilterChange = (key, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [key]: value,
+    }));
+    setPagination(prev => ({
+      ...prev,
+      currentPage: 1, // filter change par page 1
+    }));
+  };
+
   return (
-    <div className="min-h-screen px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen ">
       <div className="mb-4 sm:mb-6 lg:mb-8">
         <h1 className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800">
           Sessions
@@ -903,19 +872,41 @@ const Session = () => {
                           {item.date && item.startTime ? (
                             <div className="text-sm text-gray-600">
                               <div className="font-medium">
-                                {new Date(item.date)
-                                  .toLocaleDateString("en-GB", {
+                                {(() => {
+                                  // Combine date and time into a single Date object if possible
+                                  let dateObj;
+                                  if (item.startTime.toLowerCase().includes('am') || item.startTime.toLowerCase().includes('pm')) {
+                                    // If startTime is already in 12-hour format
+                                    dateObj = new Date(`${item.date} ${item.startTime}`);
+                                  } else {
+                                    // If startTime is in 24-hour format
+                                    dateObj = new Date(`${item.date}T${item.startTime}`);
+                                  }
+
+                                  // Format date
+                                  const dateString = dateObj.toLocaleDateString("en-GB", {
                                     day: "2-digit",
-                                    month: "short",
+                                    month: "long",
                                     year: "numeric",
-                                  })}
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                {item.startTime}
+                                  });
+
+                                  // Format time as hh:mm am/pm
+                                  let hours = dateObj.getHours();
+                                  let minutes = dateObj.getMinutes();
+                                  const ampm = hours >= 12 ? "pm" : "am";
+                                  hours = hours % 12 || 12;
+                                  const timeString = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${ampm}`;
+
+                                  return (
+                                    <span>
+                                      {dateString} at {timeString}
+                                    </span>
+                                  );
+                                })()}
                               </div>
                             </div>
                           ) : (
-                            <span className="text-gray-400 text-sm">No date set</span>
+                            <span className="text-gray-400">No date set</span>
                           )}
                         </div>
                       </div>
@@ -962,17 +953,37 @@ const Session = () => {
                   <div className="text-sm text-gray-600">
                     {item.date && item.startTime ? (
                       <div>
-                        <div>
-                          {new Date(item.date)
-                            .toLocaleDateString("en-GB", {
-                              day: "2-digit",
-                              month: "long",
-                              year: "numeric",
-                            })}
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          {item.startTime}
-                        </div>
+                        {(() => {
+                          // Combine date and time into a single Date object if possible
+                          let dateObj;
+                          if (item.startTime.toLowerCase().includes('am') || item.startTime.toLowerCase().includes('pm')) {
+                            // If startTime is already in 12-hour format
+                            dateObj = new Date(`${item.date} ${item.startTime}`);
+                          } else {
+                            // If startTime is in 24-hour format
+                            dateObj = new Date(`${item.date}T${item.startTime}`);
+                          }
+
+                          // Format date
+                          const dateString = dateObj.toLocaleDateString("en-GB", {
+                            day: "2-digit",
+                            month: "long",
+                            year: "numeric",
+                          });
+
+                          // Format time as hh:mm am/pm
+                          let hours = dateObj.getHours();
+                          let minutes = dateObj.getMinutes();
+                          const ampm = hours >= 12 ? "pm" : "am";
+                          hours = hours % 12 || 12;
+                          const timeString = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${ampm}`;
+
+                          return (
+                            <span>
+                              {dateString} at {timeString}
+                            </span>
+                          );
+                        })()}
                       </div>
                     ) : (
                       <span className="text-gray-400">No date set</span>
@@ -1190,10 +1201,22 @@ const Session = () => {
             <div className="flex justify-between mb-3 items-center">
               <h3 className="text-base sm:text-lg font-semibold">Today Schedule</h3>
               <div className="flex gap-2">
-                <button 
-                className="text-xs text-blue-500 hover:underline">
-                  See All
-                </button>
+                {todaySchedule.length > 3 && !showAllTodaySchedule && (
+                  <button
+                    className="text-xs text-blue-500 hover:underline"
+                    onClick={() => setShowAllTodaySchedule(true)}
+                  >
+                    See All
+                  </button>
+                )}
+                {showAllTodaySchedule && todaySchedule.length > 3 && (
+                  <button
+                    className="text-xs text-blue-500 hover:underline"
+                    onClick={() => setShowAllTodaySchedule(false)}
+                  >
+                    Show Less
+                  </button>
+                )}
               </div>
             </div>
             {loadingTodaySchedule ? (
@@ -1211,8 +1234,8 @@ const Session = () => {
               </div>
             ) : (
               <ul className="space-y-4">
-                {todaySchedule.length > 0 ? (
-                  todaySchedule.map((session, idx) => (
+                {(showAllTodaySchedule ? todaySchedule : todaySchedule.slice(0, 3)).length > 0 ? (
+                  (showAllTodaySchedule ? todaySchedule : todaySchedule.slice(0, 3)).map((session, idx) => (
                     <li key={idx} className="flex items-center gap-3 text-sm">
                       <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
                         <img
