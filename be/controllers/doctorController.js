@@ -5,6 +5,7 @@ const User = require("../models/user");
 const Session = require('../models/Session');
 
 // Get all patients for a particular doctor
+
 exports.getPatientsForDoctor = async (req, res) => {
   try {
     const { doctorId } = req.params;
@@ -33,15 +34,42 @@ exports.getPatientsForDoctor = async (req, res) => {
       .skip(skip)
       .limit(parseInt(limit));
 
-    // For each patient, find the last session date with this doctor
+    // For each patient, find the last session date with this doctor and assessment status
     let results = await Promise.all(patients.map(async (patient) => {
       const lastSession = await Session.findOne({
         doctorId: doctorId,
         patientId: patient.user._id
       }).sort({ date: -1 });
+
+      // Get assessment status for this patient
+      const assessment = await Assessment.findOne({ patient: patient._id })
+        .sort({ createdAt: -1 }); // Get the most recent assessment
+
+      let assessmentStatus = 'Not Started';
+      if (assessment) {
+        switch (assessment.status) {
+          case 'not_started':
+            assessmentStatus = 'Not Started';
+            break;
+          case 'in_progress':
+            assessmentStatus = 'In Progress';
+            break;
+          case 'submitted':
+            assessmentStatus = 'Submitted';
+            break;
+          case 'reviewed':
+            assessmentStatus = 'Reviewed';
+            break;
+          default:
+            assessmentStatus = 'Not Started';
+        }
+      }
+
       return {
         ...patient.toObject(),
-        lastSessionDate: lastSession ? lastSession.date : null
+        lastSessionDate: lastSession ? lastSession.date : null,
+        assessmentStatus: assessmentStatus,
+        assessmentId: assessment ? assessment._id : null
       };
     }));
 
@@ -67,16 +95,40 @@ exports.getPatientsForDoctor = async (req, res) => {
           return nameB.localeCompare(nameA);
         }
       });
+    } else if (sortBy === 'assessmentStatus') {
+      results = results.sort((a, b) => {
+        const statusA = a.assessmentStatus.toLowerCase();
+        const statusB = b.assessmentStatus.toLowerCase();
+        if (sortOrder === 'asc') {
+          return statusA.localeCompare(statusB);
+        } else {
+          return statusB.localeCompare(statusA);
+        }
+      });
     }
+
+    // Filter by assessment status if provided
+    const { assessmentStatus: assessmentStatusFilter } = req.query;
+    if (assessmentStatusFilter) {
+      results = results.filter(patient => 
+        patient.assessmentStatus === assessmentStatusFilter
+      );
+    }
+
+    // Recalculate pagination after filtering
+    const filteredTotal = results.length;
+    const startIndex = (parseInt(page) - 1) * parseInt(limit);
+    const endIndex = startIndex + parseInt(limit);
+    const paginatedResults = results.slice(startIndex, endIndex);
 
     res.json({
       success: true,
-      data: results,
+      data: paginatedResults,
       pagination: {
-        total,
+        total: filteredTotal,
         page: parseInt(page),
         limit: parseInt(limit),
-        totalPages: Math.ceil(total / parseInt(limit))
+        totalPages: Math.ceil(filteredTotal / parseInt(limit))
       }
     });
   } catch (error) {
