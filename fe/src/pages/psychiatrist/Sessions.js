@@ -150,7 +150,7 @@ const Sessions = () => {
 
       const filters = {
         page,
-        limit: 10
+        limit: 9
       };
 
       // Add date filters based on active option
@@ -522,7 +522,7 @@ const Sessions = () => {
           {sessions.length > 0 && (
       <div className="flex flex-wrap justify-between items-center mt-6 gap-4">
               <p className="text-sm text-gray-500">
-                Showing {((pagination.currentPage - 1) * 10) + 1}–{Math.min(pagination.currentPage * 10, pagination.totalSessions)} of {pagination.totalSessions} sessions
+                Showing {((pagination.currentPage - 1) * 9) + 1}–{Math.min(pagination.currentPage * 9, pagination.totalSessions)} of {pagination.totalSessions} sessions
               </p>
         <nav className="inline-flex rounded-md shadow-sm">
                 <button 

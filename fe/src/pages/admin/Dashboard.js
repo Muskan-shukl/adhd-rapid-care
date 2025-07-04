@@ -752,13 +752,9 @@ const AdminDashboard = () => {
                     <div className="flex items-center justify-between">
                       <div>
                         <div className={`w-6 h-6 ${item.iconBg} rounded-lg flex items-center justify-center mb-2`}>
-                          {statsLoading ? (
-                            <div className="w-4 h-4 bg-gray-300 rounded animate-pulse"></div>
-                          ) : (
-                            <svg className={`w-4 h-4 ${item.iconColor}`} fill="currentColor" viewBox="0 0 24 24">
-                              <path d={item.iconPath} />
-                            </svg>
-                          )}
+                          <svg className={`w-4 h-4 ${item.iconColor}`} fill="currentColor" viewBox="0 0 24 24">
+                            <path d={item.iconPath} />
+                          </svg>
                         </div>
                         <p className="text-xl font-bold text-gray-900">
                           {statsLoading ? (
@@ -768,11 +764,7 @@ const AdminDashboard = () => {
                           )}
                         </p>
                         <p className="text-sm text-gray-500 mt-0.5">
-                          {statsLoading ? (
-                            <div className="h-3 bg-gray-200 rounded animate-pulse w-20 mt-1"></div>
-                          ) : (
-                            item.label
-                          )}
+                          {item.label}
                         </p>
                       </div>
                     </div>

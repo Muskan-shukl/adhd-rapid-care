@@ -55,7 +55,7 @@ const Assessments = () => {
     
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10); // 10 per page for classic pagination
+    const [pageSize, setPageSize] = useState(9); // 9 per page for classic pagination
     const [filteredAssessments, setFilteredAssessments] = useState([]);
     
     // Search and filter state
@@ -274,7 +274,7 @@ const Assessments = () => {
             {filteredAssessments.length > 0 && (
               <div className="flex flex-wrap justify-between items-center mt-8 text-sm text-gray-600">
                 <div className="mb-2">
-                  Showing {startIndex + 1} to {Math.min(endIndex, filteredAssessments.length)} of {filteredAssessments.length} results
+                  Showing {startIndex + 1}–{Math.min(endIndex, filteredAssessments.length)} of {filteredAssessments.length} assessments
                 </div>
                 <div className="flex items-center border rounded-md overflow-hidden">
                   <button

@@ -201,98 +201,92 @@ useEffect(() => {
         
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {loadingMetrics ? (
-            <>
-              <MetricCardSkeleton />
-              <MetricCardSkeleton />
-              <MetricCardSkeleton />
-              <MetricCardSkeleton />
-            </>
-          ) : (
-            <>
-              <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-green-50">
-                {/* Icon with background */}
-                <div className="w-fit mb-3">
-                  <span className="bg-green-100 text-green-600 p-2 rounded-lg inline-flex items-center justify-center">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                    </svg>
-                  </span>
-                </div>
+          {/* Sessions Today */}
+          <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-green-50">
+            {/* Icon with background */}
+            <div className="w-fit mb-3">
+              <span className="bg-green-100 text-green-600 p-2 rounded-lg inline-flex items-center justify-center">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+              </span>
+            </div>
+            {/* Metric Value */}
+            <p className="text-2xl font-bold text-gray-900">
+              {loadingMetrics ? (
+                <span className="h-8 bg-gray-200 rounded w-16 inline-block animate-pulse"></span>
+              ) : (
+                dashboardMetrics.sessionsToday
+              )}
+            </p>
+            {/* Label and Status Row */}
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-sm text-gray-500">Sessions Today</span>
+            </div>
+          </div>
 
-                {/* Metric Value */}
-                <p className="text-2xl font-bold text-gray-900">{dashboardMetrics.sessionsToday}</p>
+          {/* Pending Response */}
+          <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-blue-50">
+            <div className="w-fit mb-3">
+              <span className="bg-blue-100 text-blue-600 p-2 rounded-lg inline-flex items-center justify-center">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+              </span>
+            </div>
+            <p className="text-2xl font-bold text-gray-900">
+              {loadingMetrics ? (
+                <span className="h-8 bg-gray-200 rounded w-16 inline-block animate-pulse"></span>
+              ) : (
+                dashboardMetrics.pendingResponse
+              )}
+            </p>
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-sm text-gray-500">Pending Response</span>
+            </div>
+          </div>
 
-                {/* Label and Status Row */}
-                <div className="flex items-center justify-between mt-1">
-                  <span className="text-sm text-gray-500">Sessions Today</span>
-                  {/* <span className="text-sm text-green-600 font-medium">+2 from yesterday</span> */}
-                </div>
-              </div>
+          {/* Avg Session Length */}
+          <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-yellow-50">
+            <div className="w-fit mb-3">
+              <span className="bg-yellow-100 text-yellow-600 p-2 rounded-lg inline-flex items-center justify-center">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zM12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                </svg>
+              </span>
+            </div>
+            <p className="text-2xl font-bold text-gray-900">
+              {loadingMetrics ? (
+                <span className="h-8 bg-gray-200 rounded w-16 inline-block animate-pulse"></span>
+              ) : (
+                <>{dashboardMetrics.avgSessionLength} <span className="text-sm font-normal text-gray-600">mins</span></>
+              )}
+            </p>
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-sm text-gray-500">Avg session length</span>
+            </div>
+          </div>
 
-              <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-blue-50">
-                {/* Icon with background */}
-                <div className="w-fit mb-3">
-                  <span className="bg-blue-100 text-blue-600 p-2 rounded-lg inline-flex items-center justify-center">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-                    </svg>
-                  </span>
-                </div>
-
-                {/* Metric Value */}
-                <p className="text-2xl font-bold text-gray-900">{dashboardMetrics.pendingResponse}</p>
-
-                {/* Label and Status Row */}
-                <div className="flex items-center justify-between mt-1">
-                  <span className="text-sm text-gray-500">Pending Response</span>
-
-                </div>
-              </div>
-
-              <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-yellow-50">
-                {/* Icon with background */}
-                <div className="w-fit mb-3">
-                  <span className="bg-yellow-100 text-yellow-600 p-2 rounded-lg inline-flex items-center justify-center">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zM12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
-                    </svg>
-                  </span>
-                </div>
-
-                {/* Metric Value */}
-                <p className="text-2xl font-bold text-gray-900">
-                  {dashboardMetrics.avgSessionLength} <span className="text-sm font-normal text-gray-600">mins</span>
-                </p>
-
-                {/* Label and Status Row */}
-                <div className="flex items-center justify-between mt-1">
-                  <span className="text-sm text-gray-500">Avg session length</span>
-                  {/* <span className="text-sm text-yellow-600 font-medium">+3 min</span> */}
-                </div>
-              </div>
-
-              <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-purple-50">
-                {/* Icon with background */}
-                <div className="w-fit mb-3">
-                  <span className="bg-purple-100 text-purple-600 p-2 rounded-lg inline-flex items-center justify-center">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.54-7.63A1.48 1.48 0 0 0 18.54 8H17c-.8 0-1.5.65-1.5 1.45v.55h-3V8.5A1.5 1.5 0 0 0 11 7H9.5A1.48 1.48 0 0 0 8.04 8.37L5.5 16H8v6h4v-6h2v6h6z"/>
-                    </svg>
-                  </span>
-                </div>
-
-                {/* Metric Value */}
-                <p className="text-2xl font-bold text-gray-900">{dashboardMetrics.activePatients}</p>
-
-                {/* Label and Status Row */}
-                <div className="flex items-center justify-between mt-1">
-                  <span className="text-sm text-gray-500">Active Patients</span>
-                  {/* <span className="text-sm text-purple-600 font-medium">+5 this week</span> */}
-                </div>
-              </div>
-            </>
-          )}
+          {/* Active Patients */}
+          <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-purple-50">
+            <div className="w-fit mb-3">
+              <span className="bg-purple-100 text-purple-600 p-2 rounded-lg inline-flex items-center justify-center">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.54-7.63A1.48 1.48 0 0 0 18.54 8H17c-.8 0-1.5.65-1.5 1.45v.55h-3V8.5A1.5 1.5 0 0 0 11 7H9.5A1.48 1.48 0 0 0 8.04 8.37L5.5 16H8v6h4v-6h2v6h6z"/>
+                </svg>
+              </span>
+            </div>
+            <p className="text-2xl font-bold text-gray-900">
+              {loadingMetrics ? (
+                <span className="h-8 bg-gray-200 rounded w-16 inline-block animate-pulse"></span>
+              ) : (
+                dashboardMetrics.activePatients
+              )}
+            </p>
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-sm text-gray-500">Active Patients</span>
+            </div>
+          </div>
         </div>
       </div>
 

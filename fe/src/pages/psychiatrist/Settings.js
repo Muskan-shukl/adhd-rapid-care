@@ -68,6 +68,7 @@ const SaveButtonSkeleton = () => (
 );
 
 const Settings = () => {
+  console.log("Settings component mounted");
   // ----- User Info State -----
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -96,20 +97,23 @@ const Settings = () => {
   const [languages, setLanguages] = useState("");
   const [gender, setGender] = useState("");
 
+  // Set userId from localStorage only once
   useEffect(() => {
-    // Set userId from localStorage first
     const userString = localStorage.getItem("user");
-    let localUserId = "";
     if (userString) {
       const user = JSON.parse(userString);
-      localUserId = user.id || user._id || "";
+      const localUserId = user.id || user._id || "";
       setUserId(localUserId);
     }
-    // Fetch from API if userId is available
+  }, []);
+
+  // Fetch user info when userId is set
+  useEffect(() => {
+    if (!userId) return;
+    console.log("Fetching user info for userId:", userId);
     const fetchUserInfo = async () => {
       try {
-        if (!localUserId) return;
-        const response = await userAPI.getDoctorById(localUserId);
+        const response = await userAPI.getDoctorById(userId);
         const user = response.doctor;
         setName(user.name || "");
         setEmail(user.email || "");
@@ -131,7 +135,7 @@ const Settings = () => {
       }
     };
     fetchUserInfo();
-  }, []);
+  }, [userId]);
 
   // Helper function to get correct image URL
   const getProfileImageUrl = (imagePath) => {
@@ -445,7 +449,6 @@ const Settings = () => {
           console.log('Profile update response:', profileResponse);
 
           if (profileResponse.data) {
-
             const userString = localStorage.getItem("user");
             if (userString) {
               const user = JSON.parse(userString);
@@ -457,9 +460,6 @@ const Settings = () => {
                 profileImage: profileResponse.data.user?.profileImage || profileResponse.data.profileImage || user.profileImage
               };
               localStorage.setItem("user", JSON.stringify(updatedUser));
-
-              // Dispatch custom event to notify other components (like Header)
-              window.dispatchEvent(new CustomEvent('userUpdated'));
             }
 
             let newImageUrl = null;
@@ -469,27 +469,18 @@ const Settings = () => {
               newImageUrl = profileResponse.data.profileImage;
             }
 
-            if (newImageUrl) {
-              setProfileImage(newImageUrl);
+            // Update local state directly after save
+            setName(profileResponse.data.user?.name || name);
+            setProfileImage(newImageUrl || profileImage);
+            setTimezone(profileResponse.data.user?.timezone || timezone);
+            // Optionally update other fields if returned by API
 
-              // Update localStorage
-              const userString = localStorage.getItem("user");
-              if (userString) {
-                const user = JSON.parse(userString);
-                user.profileImage = newImageUrl;
-                localStorage.setItem("user", JSON.stringify(user));
-              }
+            // Clear image preview and selected image
+            setImagePreview("");
+            setSelectedImage(null);
 
-              // Dispatch custom event to notify other components (like Header)
-              window.dispatchEvent(new CustomEvent('userUpdated'));
-
-              // Clear image preview and selected image
-              setImagePreview("");
-              setSelectedImage(null);
-
-              // Force re-render by incrementing counter
-              setImageUpdateCounter(prev => prev + 1);
-            }
+            // Force re-render by incrementing counter
+            setImageUpdateCounter(prev => prev + 1);
 
             setSelectedImage(null);
             setImagePreview("");
@@ -589,10 +580,10 @@ const Settings = () => {
         </h2>
         <div className="flex  items-center lg:w-44 flex-shrink-0 pb-6">
           <img
-            src={imagePreview || (profileImage ? `${getProfileImageUrl(profileImage)}?t=${Date.now()}&v=${imageUpdateCounter}` : "https://cdn-icons-png.flaticon.com/512/149/149071.png")}
+            src={imagePreview || (profileImage ? `${getProfileImageUrl(profileImage)}?v=${imageUpdateCounter}` : "https://cdn-icons-png.flaticon.com/512/149/149071.png")}
             alt="Profile"
             className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
-            key={`${profileImage || 'default'}-${imageUpdateCounter}-${Date.now()}`}
+            key={`${profileImage || 'default'}-${imageUpdateCounter}`}
             onError={(e) => {
               e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
             }}
