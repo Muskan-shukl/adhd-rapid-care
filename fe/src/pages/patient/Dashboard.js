@@ -125,10 +125,10 @@ const NextAppointment = ({ session }) => {
   const now = moment();
   const sessionDate = session?.date ? moment(session.date) : null;
   const sessionStart = sessionDate && session?.startTime
-    ? moment(`${session.date} ${session.startTime}`, "YYYY-MM-DD HH:mm")
+    ? moment(`${session.date} ${session.startTime}`, ["YYYY-MM-DD h:mm A", "YYYY-MM-DD hh:mm A"])
     : null;
   const sessionEnd = sessionDate && session?.endTime
-    ? moment(`${session.date} ${session.endTime}`, "YYYY-MM-DD HH:mm")
+    ? moment(`${session.date} ${session.endTime}`, ["YYYY-MM-DD h:mm A", "YYYY-MM-DD hh:mm A"])
     : null;
 
   // Only show if session is today and end time is in the future, or session is in the future
@@ -625,12 +625,20 @@ const PatientDashboard = () => {
           const sessions = await patientAPI.getSessions(userId);
           if (sessions && sessions.length > 0) {
             bookedConsultation = true;
-            // Get the most recently booked session (latest createdAt)
-            nextSessionObj = sessions.reduce((latest, session) => {
-              return !latest || new Date(session.createdAt) > new Date(latest.createdAt)
-                ? session
-                : latest;
-            }, null);
+            const now = moment();
+            // More robust filter for future sessions
+            const futureSessions = sessions.filter(s => {
+              const end = moment(`${s.date} ${s.endTime}`, ["YYYY-MM-DD h:mm A", "YYYY-MM-DD hh:mm A"]);
+             
+              return end.isValid() && end.isAfter(now);
+            });
+            console.log("Future sessions:", futureSessions); // Debugging
+            nextSessionObj = futureSessions.sort((a, b) =>
+              moment(`${a.date} ${a.startTime}`, ["YYYY-MM-DD h:mm A", "YYYY-MM-DD hh:mm A"]).diff(
+                moment(`${b.date} ${b.startTime}`, ["YYYY-MM-DD h:mm A", "YYYY-MM-DD hh:mm A"])
+              )
+            )[0] || null;
+            console.log("Next session object:", nextSessionObj); // Debugging
           }
           setNextSession(nextSessionObj);
         } catch (e) {
