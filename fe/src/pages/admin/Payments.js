@@ -372,11 +372,9 @@ const AdminPayments = () => {
                           // Build filter parameters for API
                           const filterParams = {};
                           if (newFilters.search) filterParams.search = newFilters.search;
-                          
-                          // Only send dateFrom and dateTo parameters
-                          filterParams.dateFrom = startDateStr;
-                          filterParams.dateTo = endDateStr;
-                          
+                          // Use only startDate and endDate for payments API
+                          filterParams.startDate = startDateStr;
+                          filterParams.endDate = endDateStr;
                           if (newFilters.status && newFilters.status !== 'All Status') {
                             filterParams.status = newFilters.status.toLowerCase();
                           }
