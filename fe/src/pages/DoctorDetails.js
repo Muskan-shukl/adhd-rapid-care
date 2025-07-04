@@ -337,104 +337,72 @@ const DoctorDetails = () => {
   };
 
   if (loading) {
-    console.log('🎨 Rendering content loader');
     return (
       <div className="bg-gray-50 min-h-screen">
-        {/* <Header /> */}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          {/* Test Button - Remove this after testing */}
-          {/* <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <h3 className="text-sm font-semibold text-blue-800 mb-2">Content Loader Test</h3>
-            <p className="text-xs text-blue-700 mb-3">Click the button below to see the content loader in action:</p>
-            <button
-              onClick={testLoading}
-              className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
-            >
-              Show Content Loader (3 seconds)
-            </button>
-          </div> */}
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
-            {/* Left Column */}
-            <div className="lg:col-span-2 space-y-8">
-              {/* Doctor Info Skeleton */}
+          <div className="flex flex-col lg:flex-row gap-8">
+            {/* Left: Doctor Details Skeleton */}
+            <div className="w-full max-w-lg space-y-8 max-h-screen overflow-y-auto scrollbar-hide">
               <div className="bg-white p-6 rounded-lg shadow-sm">
                 <div className="mb-4">
-                  <div className="w-10 h-10 rounded-full bg-gray-200 animate-pulse"></div>
-                </div>
-                <div className="flex flex-col sm:flex-row items-start">
-                  <div className="h-28 w-28 rounded-full bg-gray-200 animate-pulse mx-auto sm:mx-0"></div>
-                  <div className="ml-0 sm:ml-6 mt-4 sm:mt-0 flex-1 w-full">
-                    <div className="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4"></div>
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      <div className="h-6 bg-gray-200 rounded-full animate-pulse w-24"></div>
-                      <div className="h-6 bg-gray-200 rounded-full animate-pulse w-20"></div>
-                      <div className="h-6 bg-gray-200 rounded-full animate-pulse w-16"></div>
-                    </div>
+                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200">
+                    <div className="w-5 h-5 bg-gray-200 rounded-full"></div>
                   </div>
                 </div>
-                <div className="mt-6 p-4 bg-gray-100 rounded-lg flex flex-col sm:flex-row items-center sm:justify-between space-y-4 sm:space-y-0">
-                  <div className="h-4 bg-gray-200 rounded animate-pulse w-20"></div>
-                  <div className="h-4 bg-gray-200 rounded animate-pulse w-24"></div>
-                  <div className="h-4 bg-gray-200 rounded animate-pulse w-20"></div>
+                <div className="flex flex-col items-center">
+                  <div className="h-28 w-28 rounded-full bg-gray-200 animate-pulse mb-4"></div>
+                  <div className="h-8 bg-gray-200 rounded animate-pulse mb-2 w-40"></div>
+                  <div className="h-4 bg-gray-200 rounded animate-pulse w-32 mb-2"></div>
+                  <div className="flex flex-wrap items-center justify-center gap-2 mt-3 text-sm">
+                    <div className="h-6 bg-blue-100 rounded-full animate-pulse w-32"></div>
+                    <div className="h-6 bg-blue-100 rounded-full animate-pulse w-24"></div>
+                    <div className="h-6 bg-blue-100 rounded-full animate-pulse w-20"></div>
+                  </div>
                 </div>
               </div>
-
-              {/* Tabs Skeleton */}
-              <div className="bg-white p-6 rounded-lg shadow-sm">
-                <div className="border-b border-gray-200">
-                  <div className="flex space-x-8">
-                    <div className="h-4 bg-gray-200 rounded animate-pulse w-16"></div>
-                    <div className="h-4 bg-gray-200 rounded animate-pulse w-20"></div>
+              <div className="bg-white p-6 rounded-lg shadow-sm space-y-6">
+                <div>
+                  <div className="h-6 bg-gray-200 rounded animate-pulse w-48 mb-4"></div>
+                  <div className="space-y-2">
+                    <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
+                    <div className="h-4 bg-gray-200 rounded animate-pulse w-5/6"></div>
+                    <div className="h-4 bg-gray-200 rounded animate-pulse w-4/6"></div>
                   </div>
                 </div>
-                <div className="py-6 space-y-6">
-                  <div>
-                    <div className="h-6 bg-gray-200 rounded animate-pulse w-48 mb-4"></div>
-                    <div className="space-y-2">
-                      <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
-                      <div className="h-4 bg-gray-200 rounded animate-pulse w-5/6"></div>
-                      <div className="h-4 bg-gray-200 rounded animate-pulse w-4/6"></div>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="h-6 bg-gray-200 rounded animate-pulse w-56 mb-4"></div>
-                    <div className="space-y-4">
-                      <div className="flex items-start">
-                        <div className="w-6 h-6 bg-gray-200 rounded animate-pulse mr-4"></div>
-                        <div className="flex-1">
-                          <div className="h-4 bg-gray-200 rounded animate-pulse w-32 mb-2"></div>
-                          <div className="h-3 bg-gray-200 rounded animate-pulse w-40"></div>
-                        </div>
+                <div>
+                  <div className="h-6 bg-gray-200 rounded animate-pulse w-56 mb-4"></div>
+                  <div className="space-y-4">
+                    <div className="flex items-start">
+                      <div className="w-6 h-6 bg-gray-200 rounded animate-pulse mr-4"></div>
+                      <div className="flex-1">
+                        <div className="h-4 bg-gray-200 rounded animate-pulse w-32 mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded animate-pulse w-40"></div>
                       </div>
-                      <div className="flex items-start">
-                        <div className="w-6 h-6 bg-gray-200 rounded animate-pulse mr-4"></div>
-                        <div className="flex-1">
-                          <div className="h-4 bg-gray-200 rounded animate-pulse w-36 mb-2"></div>
-                          <div className="h-3 bg-gray-200 rounded animate-pulse w-44"></div>
-                        </div>
+                    </div>
+                    <div className="flex items-start">
+                      <div className="w-6 h-6 bg-gray-200 rounded animate-pulse mr-4"></div>
+                      <div className="flex-1">
+                        <div className="h-4 bg-gray-200 rounded animate-pulse w-36 mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded animate-pulse w-44"></div>
                       </div>
                     </div>
                   </div>
-                  <div>
-                    <div className="h-6 bg-gray-200 rounded animate-pulse w-40 mb-4"></div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2">
-                      {[1, 2, 3, 4, 5, 6].map((item) => (
-                        <div key={item} className="flex items-center">
-                          <div className="w-5 h-5 bg-gray-200 rounded animate-pulse mr-3"></div>
-                          <div className="h-4 bg-gray-200 rounded animate-pulse w-32"></div>
-                        </div>
-                      ))}
-                    </div>
+                </div>
+                <div>
+                  <div className="h-6 bg-gray-200 rounded animate-pulse w-40 mb-4"></div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2">
+                    {[1, 2, 3, 4, 5, 6].map((item) => (
+                      <div key={item} className="flex items-center">
+                        <div className="w-5 h-5 bg-gray-200 rounded animate-pulse mr-3"></div>
+                        <div className="h-4 bg-gray-200 rounded animate-pulse w-32"></div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
             </div>
-
-            {/* Right Column */}
-            <div className="space-y-8">
-              {/* Booking Skeleton */}
+            {/* Right: Booking/Calendar Skeleton */}
+            <div className="flex-1 lg:sticky lg:top-8 lg:self-start max-h-screen overflow-y-auto">
               <div className="bg-white p-6 rounded-lg shadow-sm">
                 <div className="h-6 bg-gray-200 rounded animate-pulse w-40 mb-4"></div>
                 <div className="flex items-center justify-between mb-4">
@@ -442,49 +410,36 @@ const DoctorDetails = () => {
                   <div className="h-4 bg-gray-200 rounded animate-pulse w-24"></div>
                   <div className="w-9 h-9 bg-gray-200 rounded animate-pulse"></div>
                 </div>
-                <div className="bg-gray-100 rounded-lg p-2">
-                  <div className="flex justify-between text-sm text-center">
-                    {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-                      <div key={day} className="py-2 px-1 rounded-lg flex-1">
-                        <div className="h-3 bg-gray-200 rounded animate-pulse w-8 mx-auto mb-1"></div>
-                        <div className="h-6 bg-gray-200 rounded animate-pulse w-6 mx-auto"></div>
-                      </div>
-                    ))}
+                <div className="overflow-x-auto">
+                  <table className="min-w-full border-collapse">
+                    <thead>
+                      <tr>
+                        {[...Array(7)].map((_, i) => (
+                          <th key={i} className="px-2 py-2 text-center text-xs font-semibold border-b">
+                            <div className="h-4 bg-gray-200 rounded w-8 mx-auto mb-1"></div>
+                            <div className="h-5 bg-gray-200 rounded w-6 mx-auto"></div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...Array(3)].map((_, rowIdx) => (
+                        <tr key={rowIdx}>
+                          {[...Array(7)].map((_, colIdx) => (
+                            <td key={colIdx} className="px-2 py-2 text-center">
+                              <div className="h-6 bg-gray-200 rounded w-full"></div>
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="mt-4 text-xs text-gray-400 text-center">
+                    <span className="inline-flex items-center">
+                      <span className="w-2 h-2 bg-gray-300 rounded-full mr-2"></span>
+                      Loading available slots...
+                    </span>
                   </div>
-                </div>
-                <div className="mt-6">
-                  <div className="h-5 bg-gray-200 rounded animate-pulse w-48 mb-4"></div>
-                  <div className="space-y-2">
-                    <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
-                    <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
-                    <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Specializations Skeleton */}
-              <div className="bg-white p-6 rounded-lg border border-gray-200">
-                <div className="h-6 bg-gray-200 rounded animate-pulse w-32 mb-4"></div>
-                <div className="space-y-3">
-                  {[1, 2, 3, 4].map((item) => (
-                    <div key={item} className="flex items-center">
-                      <div className="w-5 h-5 bg-gray-200 rounded animate-pulse mr-3"></div>
-                      <div className="h-4 bg-gray-200 rounded animate-pulse w-32"></div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Certifications Skeleton */}
-              <div className="bg-white p-6 rounded-lg border border-gray-200">
-                <div className="h-6 bg-gray-200 rounded animate-pulse w-28 mb-4"></div>
-                <div className="space-y-3">
-                  {[1, 2, 3].map((item) => (
-                    <div key={item} className="flex items-center">
-                      <div className="w-5 h-5 bg-gray-200 rounded animate-pulse mr-3"></div>
-                      <div className="h-4 bg-gray-200 rounded animate-pulse w-40"></div>
-                    </div>
-                  ))}
                 </div>
               </div>
             </div>
