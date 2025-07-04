@@ -120,130 +120,29 @@ const AdminPayments = () => {
       console.log('✅ Payment table response:', response);
       
       if (response && response.payments) {
+        // Client-side date range filtering (fallback)
         let filteredPayments = response.payments;
-        
-        // Client-side filtering as fallback if API doesn't support it
-        if (filters.paymentType && filters.paymentType !== 'All Types') {
-          filteredPayments = filteredPayments.filter(payment => 
-            (payment.type || payment.paymentType) === filters.paymentType
-          );
-          console.log('🔍 Client-side payment type filtering applied:', {
-            filterType: filters.paymentType,
-            totalPayments: response.payments.length,
-            filteredPayments: filteredPayments.length
-          });
-        }
-        
-        // Client-side date range filtering
         if (filters.startDate && filters.endDate) {
-          const startDate = new Date(filters.startDate + 'T00:00:00');
-          const endDate = new Date(filters.endDate + 'T23:59:59');
-          
-          const originalCount = filteredPayments.length;
+          const start = new Date(filters.startDate + 'T00:00:00');
+          const end = new Date(filters.endDate + 'T23:59:59');
           filteredPayments = filteredPayments.filter(payment => {
             if (!payment.date) return false;
-            
-            // Parse the payment date properly
             const paymentDate = new Date(payment.date);
-            
-            // Check if payment date is within the selected range
-            const isInRange = paymentDate >= startDate && paymentDate <= endDate;
-            
-            console.log('🔍 Date comparison:', {
-              paymentDate: paymentDate.toISOString(),
-              startDate: startDate.toISOString(),
-              endDate: endDate.toISOString(),
-              isInRange: isInRange,
-              paymentId: payment._id
-            });
-            
-            return isInRange;
-          });
-          
-          console.log('🔍 Client-side date range filtering applied:', {
-            startDate: filters.startDate,
-            endDate: filters.endDate,
-            totalPayments: originalCount,
-            filteredPayments: filteredPayments.length,
-            dateRange: `${startDate.toISOString()} to ${endDate.toISOString()}`
-          });
-          
-          // Show warning if no payments match the date range
-          if (filteredPayments.length === 0) {
-            console.warn('⚠️ No payments found for the selected date range:', {
-              selectedRange: `${filters.startDate} to ${filters.endDate}`,
-              availableDates: response.payments.map(p => p.date ? new Date(p.date).toISOString().split('T')[0] : 'No date')
-            });
-          }
-        }
-        
-        // Client-side status filtering
-        if (filters.status && filters.status !== 'All Status') {
-          const originalCount = filteredPayments.length;
-          filteredPayments = filteredPayments.filter(payment => 
-            (payment.status || '').toLowerCase() === filters.status.toLowerCase()
-          );
-          
-          console.log('🔍 Client-side status filtering applied:', {
-            filterStatus: filters.status,
-            totalPayments: originalCount,
-            filteredPayments: filteredPayments.length
+            return paymentDate >= start && paymentDate <= end;
           });
         }
-        
-        // Client-side search filtering
-        if (filters.search) {
-          const originalCount = filteredPayments.length;
-          const searchTerm = filters.search.toLowerCase();
-          filteredPayments = filteredPayments.filter(payment => {
-            const patientName = (payment.patient?.name || payment.patientName || payment.name || '').toLowerCase();
-            const patientEmail = (payment.patient?.email || payment.patientEmail || payment.email || '').toLowerCase();
-            return patientName.includes(searchTerm) || patientEmail.includes(searchTerm);
-          });
-          
-          console.log('🔍 Client-side search filtering applied:', {
-            searchTerm: filters.search,
-            totalPayments: originalCount,
-            filteredPayments: filteredPayments.length
-          });
-        }
-        
         setPayments(filteredPayments);
-        
-        // Update pagination based on filtered results
-        const hasClientSideFilters = (filters.paymentType && filters.paymentType !== 'All Types') ||
-                                   (filters.startDate && filters.endDate) ||
-                                   (filters.status && filters.status !== 'All Status') ||
-                                   filters.search;
-        
-        if (hasClientSideFilters) {
-          // Use filtered count for pagination when client-side filtering is applied
-          setPagination({
-            currentPage: 1, // Reset to first page when filtering
-            totalPages: Math.ceil(filteredPayments.length / pagination.limit),
-            total: filteredPayments.length,
-            limit: pagination.limit
-          });
-          console.log('🔄 Pagination updated for client-side filtering:', {
-            total: filteredPayments.length,
-            totalPages: Math.ceil(filteredPayments.length / pagination.limit)
-          });
-        } else {
-          // Use API pagination when no client-side filtering
-          setPagination({
-            currentPage: response.page || 1,
-            totalPages: response.totalPages || 1,
-            total: response.total || 0,
-            limit: pagination.limit
-          });
-        }
-        
+        // Use API pagination data
+        setPagination({
+          currentPage: response.page || 1,
+          totalPages: response.totalPages || 1,
+          total: response.total || 0,
+          limit: pagination.limit
+        });
         console.log('✅ Payment table updated with', filteredPayments.length, 'payments');
-        
         // Debug: Log all unique payment types
         const uniqueTypes = [...new Set(response.payments.map(p => p.type || p.paymentType))];
         console.log('🔍 Available payment types in API response:', uniqueTypes);
-        
         // Debug: Log all available dates in the table
         const allDates = response.payments.map(p => ({
           id: p._id,
@@ -282,14 +181,10 @@ const AdminPayments = () => {
     const filterParams = {};
     if (newFilters.search) filterParams.search = newFilters.search;
     if (newFilters.startDate) {
-      filterParams.startDate = newFilters.startDate;
       filterParams.dateFrom = newFilters.startDate;
-      filterParams.fromDate = newFilters.startDate;
     }
     if (newFilters.endDate) {
-      filterParams.endDate = newFilters.endDate;
       filterParams.dateTo = newFilters.endDate;
-      filterParams.toDate = newFilters.endDate;
     }
     if (newFilters.status && newFilters.status !== 'All Status') {
       // Convert status to lowercase to match API response
@@ -316,14 +211,10 @@ const AdminPayments = () => {
       const filterParams = {};
       if (filters.search) filterParams.search = filters.search;
       if (filters.startDate) {
-        filterParams.startDate = filters.startDate;
         filterParams.dateFrom = filters.startDate;
-        filterParams.fromDate = filters.startDate;
       }
       if (filters.endDate) {
-        filterParams.endDate = filters.endDate;
         filterParams.dateTo = filters.endDate;
-        filterParams.toDate = filters.endDate;
       }
       if (filters.status && filters.status !== 'All Status') {
         filterParams.status = filters.status.toLowerCase();
@@ -474,26 +365,22 @@ const AdminPayments = () => {
                       onChange={(update) => {
                         setDateRange(update);
                         if (update && update[0] && update[1]) {
-                          // Format dates as YYYY-MM-DD for API
-                          const startDateStr = update[0].toISOString().split('T')[0];
-                          const endDateStr = update[1].toISOString().split('T')[0];
+                          const pad = n => n.toString().padStart(2, '0');
+                          const startDateStr = `${update[0].getFullYear()}-${pad(update[0].getMonth() + 1)}-${pad(update[0].getDate())}`;
+                          const endDateStr = `${update[1].getFullYear()}-${pad(update[1].getMonth() + 1)}-${pad(update[1].getDate())}`;
                           console.log('🔄 Date range selected:', { startDate: startDateStr, endDate: endDateStr });
                           
                           // Update filters and trigger API call
                           const newFilters = { ...filters, startDate: startDateStr, endDate: endDateStr };
                           setFilters(newFilters);
                           
-                          // Build filter parameters for API - try different parameter names
+                          // Build filter parameters for API - only use dateFrom and dateTo
                           const filterParams = {};
                           if (newFilters.search) filterParams.search = newFilters.search;
                           
-                          // Try multiple possible parameter names for date filtering
-                          filterParams.startDate = startDateStr;
-                          filterParams.endDate = endDateStr;
+                          // Only send dateFrom and dateTo parameters
                           filterParams.dateFrom = startDateStr;
                           filterParams.dateTo = endDateStr;
-                          filterParams.fromDate = startDateStr;
-                          filterParams.toDate = endDateStr;
                           
                           if (newFilters.status && newFilters.status !== 'All Status') {
                             filterParams.status = newFilters.status.toLowerCase();
