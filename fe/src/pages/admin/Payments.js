@@ -226,17 +226,15 @@ const AdminPayments = () => {
 
   function formatDateTime(datetimeStr) {
     const date = new Date(datetimeStr);
-    // Format date: 04 July 2025
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = date.toLocaleString('en-GB', { month: 'long' });
-    const year = date.getFullYear();
-    // Format time: 03:14 pm
-    let hours = date.getHours();
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const ampm = hours >= 12 ? 'pm' : 'am';
-    hours = hours % 12 || 12;
-    const hourStr = String(hours).padStart(2, '0');
-    return `${day} ${month} ${year} at ${hourStr}:${minutes} ${ampm}`;
+    const options = {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    };
+    return date.toLocaleString('en-GB', options).replace(',', ' at');
   }
 
   const getPaymentTypeColor = (type) => {
