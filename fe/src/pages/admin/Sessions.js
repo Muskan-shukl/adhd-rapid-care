@@ -294,7 +294,7 @@ const Session = () => {
             const transformedSessions = response.data.map(session => ({
               patient: { 
                 name: session.patientName || "Unknown Patient",
-                profileImage: "" // Default image since backend doesn't provide it
+                profileImage: session.patientImage || "https://cdn-icons-png.flaticon.com/512/149/149071.png"
               },
               doctor: { 
                 name: session.doctorName || "Unknown Provider",
