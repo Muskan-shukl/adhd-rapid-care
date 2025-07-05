@@ -209,7 +209,7 @@ const Assessments = () => {
                         className="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                     >
                         <option value="">All Status</option>
-                        <option value="pending">Pending</option>
+                        <option value="submitted">submitted</option>
                         <option value="in_progress">In Progress</option>
                         <option value="completed">Completed</option>
                         <option value="reviewed">Reviewed</option>
