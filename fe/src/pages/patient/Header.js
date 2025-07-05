@@ -3,6 +3,7 @@ import { BellIcon } from "@heroicons/react/24/outline";
 
 const Header = ({ toggleSidebar, user = { name: '', profileImage: '' }, loadingUser = false }) => {
   const [loading, setLoading] = useState(true);
+  const [localUser, setUser] = useState(user);
 
   // Helper function to get correct image URL
   const getProfileImageUrl = (imagePath) => {
@@ -16,6 +17,10 @@ const Header = ({ toggleSidebar, user = { name: '', profileImage: '' }, loadingU
     }
     return `${baseUrl}/${imagePath}`;
   };
+
+  useEffect(() => {
+    setUser(user);
+  }, [user]);
 
   useEffect(() => {
     setLoading(true);
@@ -96,14 +101,14 @@ const Header = ({ toggleSidebar, user = { name: '', profileImage: '' }, loadingU
           ) : (
             <>
               <img
-                src={getProfileImageUrl(user.profileImage)}
-                alt={user.name}
+                src={getProfileImageUrl(localUser.profileImage)}
+                alt={localUser.name}
                 className="h-9 w-9 rounded-full object-cover border-2 border-white shadow-sm"
                 onError={(e) => {
                   e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
                 }}
               />
-              <span className="text-sm text-gray-800 font-medium">{user.name}</span>
+              <span className="text-sm text-gray-800 font-medium">{localUser.name}</span>
             </>
           )}
         </div>
