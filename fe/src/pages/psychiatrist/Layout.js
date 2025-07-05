@@ -53,7 +53,7 @@ const Layout = ({ children }) => {
     }, []);
 
     return (
-        <div className=" w-full flex overflow-hidden bg-gray-100">
+        <div className="w-full flex overflow-hidden bg-gray-100 h-screen">
 
             {/* Desktop Sidebar */}
             <div className="hidden lg:block lg:w-28 fixed lg:relative top-0 left-0 h-full z-20">
@@ -64,7 +64,7 @@ const Layout = ({ children }) => {
             <Sidebar isOpen={sidebarOpen} toggle={toggleSidebar} user={user} loadingUser={loadingUser} />
 
             {/* Content */}
-            <div className="flex-1 flex flex-col lg:ml-0">
+            <div className="flex-1 flex flex-col lg:ml-0 min-h-screen">
                 <Header toggleSidebar={toggleSidebar} user={user} loadingUser={loadingUser} />
                 <main className="flex-1 overflow-y-auto bg-white">
                     <div className="p-8">
