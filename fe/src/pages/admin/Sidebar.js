@@ -2,21 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { handleLogout } from '../../services/api';
 
-const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
+const Sidebar = ({ isOpen = false, toggle = () => {}, user = { name: '', profileImage: '' }, loadingUser = false }) => {
   const location = useLocation();
-  const [user, setUser] = useState({ name: '', profileImage: '' });
-
-  useEffect(() => {
-    // Try to get user data from localStorage
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      const parsedUser = JSON.parse(storedUser);
-      setUser({
-        name: parsedUser.name || 'User',
-        profileImage: parsedUser.profileImage || 'https://i.pravatar.cc/150?img=3',
-      });
-    }
-  }, []);
 
   const menuItems = [
     {
@@ -55,24 +42,6 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
         </svg>
       ),
     },
-    // {
-    //   label: 'Audit Logs',
-    //   path: '/admin/audit-logs',
-    //   icon: (
-    //     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-    //       <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-    //     </svg>
-    //   ),
-    // },
-    // {
-    //   label: 'Reports',
-    //   path: '/admin/reports',
-    //   icon: (
-    //     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-    //       <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z" />
-    //     </svg>
-    //   ),
-    // },
     {
       label: 'Settings',
       path: '/admin/settings',
@@ -87,39 +56,38 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
   return (
     <>
       {/* Desktop Sidebar */}
-     <div className="hidden lg:flex flex-col w-28 bg-gray-200 items-center fixed left-0 top-0 h-screen">
-             {/* Menu Items - Scrollable */}
-             <div className="flex flex-col items-center pt-20 pb-4 flex-1 overflow-y-auto scrollbar-hide">
-               {menuItems.map((item, index) => {
-                 const isActive = location.pathname === item.path;
-                 return (
-                   <Link key={index} to={item.path} className="flex flex-col items-center mb-6">
-                     <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isActive ? 'bg-blue-600 text-white' : 'bg-white text-gray-500'}`}>
-                       {item.icon}
-                     </div>
-                     <span className={`text-xs mt-1 ${isActive ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
-                       {item.label}
-                     </span>
-                   </Link>
-                 );
-               })}
-             </div>
-             
-             {/* Logout Button - Always at bottom */}
-             <div className="pb-6">
-               <button 
-                 onClick={handleLogout}
-                 className="flex flex-col items-center"
-               >
-                 <div className="w-10 h-10 rounded-full flex items-center justify-center bg-red-500 text-white hover:bg-red-600">
-                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                     <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
-                   </svg>
-                 </div>
-                 <span className="text-xs mt-1 text-gray-500">Logout</span>
-               </button>
-             </div>
-           </div>
+      <div className="hidden lg:flex flex-col w-28 bg-gray-200 items-center fixed left-0 top-0 h-screen">
+        {/* Menu Items - Scrollable */}
+        <div className="flex flex-col items-center pt-20 pb-4 flex-1 overflow-y-auto scrollbar-hide">
+          {menuItems.map((item, index) => {
+            const isActive = location.pathname === item.path;
+            return (
+              <Link key={index} to={item.path} className="flex flex-col items-center mb-6">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isActive ? 'bg-blue-600 text-white' : 'bg-white text-gray-500'}`}>
+                  {item.icon}
+                </div>
+                <span className={`text-xs mt-1 ${isActive ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+        {/* Logout Button - Always at bottom */}
+        <div className="pb-6">
+          <button 
+            onClick={handleLogout}
+            className="flex flex-col items-center"
+          >
+            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-red-500 text-white hover:bg-red-600">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+              </svg>
+            </div>
+            <span className="text-xs mt-1 text-gray-500">Logout</span>
+          </button>
+        </div>
+      </div>
       {/* Mobile Sidebar */}
       <div className={`fixed top-0 left-0 h-full w-64 bg-gray-200 pt-20 px-4 z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <button className="absolute top-4 right-4 text-xl" onClick={toggle}>✕</button>
@@ -140,7 +108,6 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
                 </Link>
               );
             })}
-            
             {/* Mobile Logout */}
             <button
               onClick={() => {
@@ -155,7 +122,6 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
               <span>Logout</span>
             </button>
           </div>
-
           {/* Profile at Bottom */}
           <div className="mb-6 flex items-center space-x-3 px-3">
             <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow">
@@ -163,6 +129,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
                 src={user.profileImage}
                 alt={user.name}
                 className="w-full h-full object-cover"
+                onError={e => { e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png"; }}
               />
             </div>
             <div>

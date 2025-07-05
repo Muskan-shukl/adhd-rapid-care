@@ -1,102 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { handleLogout, userAPI } from '../../services/api';
+import { handleLogout } from '../../services/api';
 
-const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
+const Sidebar = ({ isOpen = false, toggle = () => {}, user = { name: '', profileImage: '' }, loadingUser = false }) => {
   const location = useLocation();
-  const [user, setUser] = useState({ name: '', profileImage: '' });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   // Helper function to get correct image URL (same as in Header)
   const getProfileImageUrl = (imagePath) => {
     if (!imagePath) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-    
-    // If it's already a full URL, return as is
     if (imagePath.startsWith('https')) {
       return imagePath;
     }
-    
-    // Use the same domain as the API but without /api
     const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
-    
-    // If it's a relative path, add the base URL
     if (imagePath.startsWith('/')) {
       return `${baseUrl}${imagePath}`;
     }
-    
-    // If it doesn't start with /, add it
     return `${baseUrl}/${imagePath}`;
   };
-
-  const fetchUserData = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      // Get user ID from localStorage
-      const storedUser = localStorage.getItem('user');
-      if (!storedUser) {
-        throw new Error('No user found in localStorage');
-      }
-      
-      const parsedUser = JSON.parse(storedUser);
-      const userId = parsedUser.id || parsedUser._id;
-      
-      if (!userId) {
-        throw new Error('No user ID found');
-      }
-      
-      // Fetch user data from API
-      const response = await userAPI.getUserById(userId);
-      
-      if (response && response.user) {
-        const userData = response.user;
-        setUser({
-          name: userData.name || 'User',
-          profileImage: userData.profileImage ? getProfileImageUrl(userData.profileImage) : 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
-        });
-        
-        // Update localStorage with fresh data
-        const updatedUser = { ...parsedUser, ...userData };
-        localStorage.setItem('user', JSON.stringify(updatedUser));
-      } else {
-        throw new Error('Invalid response from API');
-      }
-    } catch (err) {
-      console.error('Error fetching user data:', err);
-      setError(err.message);
-      
-      // Fallback to localStorage data
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        const parsed = JSON.parse(storedUser);
-        setUser({
-          name: parsed.name || 'User',
-          profileImage: parsed.profileImage ? getProfileImageUrl(parsed.profileImage) : 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
-        });
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchUserData();
-  }, []);
-
-  // Listen for custom events (when Settings component updates user data)
-  useEffect(() => {
-    const handleUserUpdate = () => {
-      fetchUserData();
-    };
-
-    window.addEventListener('userUpdated', handleUserUpdate);
-
-    return () => {
-      window.removeEventListener('userUpdated', handleUserUpdate);
-    };
-  }, []);
 
   const menuItems = [
     {
@@ -128,7 +48,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
     },
     {
       label: 'Sessions',
-      path: '/psy/session', // Will be replaced dynamically
+      path: '/psy/session',
       icon: (
         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
           <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
@@ -137,23 +57,13 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
     },
     {
       label: 'Assessments',
-      path: '/psy/assessment', // Will be replaced dynamically
+      path: '/psy/assessment',
       icon: (
         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
           <path d="M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h12v2H3v-2z" />
         </svg>
       ),
     },
-    // {
-    //   label: 'Prescriptions',
-    //   path: '/psy/prescriptions',
-    //   icon: (
-    //     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-    //       <path d="M6 2v2H3v2h3v2h2V6h3V4H8V2H6zm10 6h2v14H6V8h2v12h8V8zm0-6H8v2h8V2z" />
-    //     </svg>
-    //   ),
-    // },
-
     {
       label: 'Settings',
       path: '/psy/settings',
@@ -171,7 +81,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
       ),
     },
   ];
-  
+
   return (
     <>
       {/* Desktop Sidebar */}
@@ -189,12 +99,9 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
                   {item.label}
                 </span>
               </Link>
-                          );
-            })}
-            
-       
-          </div>
-        
+            );
+          })}
+        </div>
         {/* Logout Button - Always at bottom */}
         <div className="pb-6">
           <button 
@@ -233,7 +140,6 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
             })}
 
             {/* Mobile Logout */}
-            
             <button
               onClick={() => {
                 handleLogout();
@@ -250,7 +156,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
 
           {/* Profile at Bottom */}
           <div className="mb-6 flex items-center space-x-3 px-3">
-            {loading ? (
+            {loadingUser ? (
               <>
                 <div className="w-10 h-10 rounded-full bg-gray-200 animate-pulse border-2 border-white shadow"></div>
                 <div>
@@ -262,7 +168,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
               <>
                 <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow">
                   <img
-                    src={user.profileImage}
+                    src={getProfileImageUrl(user.profileImage)}
                     alt={user.name}
                     className="w-full h-full object-cover"
                     onError={(e) => {

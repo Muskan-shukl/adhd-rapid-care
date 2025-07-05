@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { BellIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { BellIcon } from '@heroicons/react/24/outline';
 
-const Header = ({ toggleSidebar }) => {
-  const [user, setUser] = useState({ name: '', profileImage: '' });
+const Header = ({ toggleSidebar, user = { name: '', profileImage: '' }, loadingUser = false }) => {
+  const [userState, setUserState] = useState({ name: '', profileImage: '' });
 
   useEffect(() => {
-    // Try to get user data from localStorage
+    // Get user data from localStorage only
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       const parsedUser = JSON.parse(storedUser);
-      setUser({
+      setUserState({
         name: parsedUser.name || 'User',
-        profileImage: parsedUser.profileImage || 'https://i.pravatar.cc/150?img=3',
+        profileImage: parsedUser.profileImage || 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
       });
     }
   }, []);
@@ -30,14 +30,7 @@ const Header = ({ toggleSidebar }) => {
       {/* Search bar (hidden on small screens) */}
       <div className="hidden lg:flex items-center">
         <div className="relative">
-          {/* <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <MagnifyingGlassIcon className="h-4 w-4 text-gray-400" />
-          </div> */}
-          {/* <input
-            type="text"
-            placeholder="Search"
-            className="pl-10 pr-4 py-2.5 w-80 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          /> */}
+          {/* Search bar removed */}
         </div>
       </div>
 
@@ -48,11 +41,12 @@ const Header = ({ toggleSidebar }) => {
         </div>
         <div className="flex items-center space-x-3 pl-4 pr-6">
           <img
-            src={user.profileImage}
-            alt={user.name}
+            src={userState.profileImage}
+            alt={userState.name}
             className="h-9 w-9 rounded-full object-cover border-2 border-white shadow-sm"
+            onError={e => { e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png"; }}
           />
-          <span className="text-sm text-gray-800 font-medium">{user.name}</span>
+          <span className="text-sm text-gray-800 font-medium">{userState.name}</span>
         </div>
       </div>
     </header>
