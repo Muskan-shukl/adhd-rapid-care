@@ -218,9 +218,9 @@ const Sessions = () => {
       }
 
       // Handle different response structures
+      let sessionsArray = [];
       if (response.success && response.data && response.data.sessions) {
-        // Expected structure: { success: true, data: { sessions: [], pagination: {} } }
-        setSessions(response.data.sessions);
+        sessionsArray = response.data.sessions;
         setPagination(response.data.pagination || {
           currentPage: 1,
           totalPages: 1,
@@ -229,8 +229,7 @@ const Sessions = () => {
           hasPrevPage: false
         });
       } else if (response.sessions) {
-        // Alternative structure: { sessions: [], pagination: {} }
-        setSessions(response.sessions);
+        sessionsArray = response.sessions;
         setPagination(response.pagination || {
           currentPage: 1,
           totalPages: 1,
@@ -239,8 +238,7 @@ const Sessions = () => {
           hasPrevPage: false
         });
       } else if (Array.isArray(response)) {
-        // Direct array response: []
-        setSessions(response);
+        sessionsArray = response;
         setPagination({
           currentPage: 1,
           totalPages: 1,
@@ -252,6 +250,19 @@ const Sessions = () => {
         console.error('Unexpected response structure:', response);
         throw new Error('Invalid response structure from server');
       }
+
+      // Add this sorting logic:
+      if (sortBy === 'name') {
+        sessionsArray = sessionsArray.slice().sort((a, b) => {
+          const nameA = (a.patient?.name || '').toLowerCase();
+          const nameB = (b.patient?.name || '').toLowerCase();
+          if (nameA < nameB) return -1;
+          if (nameA > nameB) return 1;
+          return 0;
+        });
+      }
+
+      setSessions(sessionsArray);
     } catch (err) {
       console.error('Error fetching sessions:', err);
       setError(err.message || 'Failed to fetch sessions');
