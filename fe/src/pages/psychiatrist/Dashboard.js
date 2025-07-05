@@ -311,29 +311,31 @@ useEffect(() => {
                 <ScheduleSkeleton />
               ) : todaySchedule.length === 0 ? (
                 <div className="text-center text-gray-400 py-8">No sessions scheduled for today.</div>
-              ) : todaySchedule.map((appointment) => (
-                <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors gap-3">
-                  <div className="flex items-center space-x-4 flex-1 min-w-0">
-                    <div className="text-center min-w-[60px] flex-shrink-0">
-                      <div className="text-sm font-semibold text-gray-900">{appointment.time}</div>
-                      <div className="text-xs text-gray-500">{appointment.duration}</div>
+              ) : (
+                todaySchedule.slice(0, 3).map((appointment) => (
+                  <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors gap-3">
+                    <div className="flex items-center space-x-4 flex-1 min-w-0">
+                      <div className="text-center min-w-[60px] flex-shrink-0">
+                        <div className="text-sm font-semibold text-gray-900">{appointment.time}</div>
+                        <div className="text-xs text-gray-500">{appointment.duration}</div>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-gray-900 truncate">{appointment.patient}</p>
+                        <p className="text-sm text-gray-600 truncate">{appointment.type}</p>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-gray-900 truncate">{appointment.patient}</p>
-                      <p className="text-sm text-gray-600 truncate">{appointment.type}</p>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-shrink-0">
+                      <span className={`px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(appointment.status)} whitespace-nowrap`}>
+                        {appointment.status === 'in-progress' ? 'In Progress' : 
+                          appointment.status === 'completed' ? 'Completed' : 'Scheduled'}
+                      </span>
+                      <button className="text-xs sm:text-sm bg-blue-600 text-white px-2 sm:px-3 py-1 rounded hover:bg-blue-700 whitespace-nowrap w-full sm:w-auto">
+                        Start Session
+                      </button>
                     </div>
                   </div>
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-shrink-0">
-                    <span className={`px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(appointment.status)} whitespace-nowrap`}>
-                      {appointment.status === 'in-progress' ? 'In Progress' : 
-                       appointment.status === 'completed' ? 'Completed' : 'Scheduled'}
-                    </span>
-                    <button className="text-xs sm:text-sm bg-blue-600 text-white px-2 sm:px-3 py-1 rounded hover:bg-blue-700 whitespace-nowrap w-full sm:w-auto">
-                      Start Session
-                    </button>
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
 

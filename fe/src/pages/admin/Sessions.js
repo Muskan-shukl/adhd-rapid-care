@@ -120,13 +120,21 @@ const TodayScheduleSkeleton = () => (
 );
 
 const Session = () => {
+  // 1. All filters in a single object
+  const [filters, setFilters] = useState({
+    searchText: "",
+    status: "",
+    sessionType: "",
+    selectedProvider: "",
+    startDate: null,
+    endDate: null,
+  });
+
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
   const [selectedProvider, setSelectedProvider] = useState("");
   const [sessions, setSessions] = useState([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
-  const [dateRange, setDateRange] = useState([null, null]);
-  const [startDate, endDate] = dateRange;
   const [searchText, setSearchText] = useState("");
   const [status, setStatus] = useState("");
   const [sessionType, setSessionType] = useState("");
@@ -189,14 +197,14 @@ const Session = () => {
         setLoadingSessions(true);
 
         // If a date range is selected, use the filter API
-        if (startDate && endDate) {
+        if (filters.startDate && filters.endDate) {
           const filters = {};
-          const startDateStr = startDate.getFullYear() + '-' +
-            String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
-            String(startDate.getDate()).padStart(2, '0');
-          const endDateStr = endDate.getFullYear() + '-' +
-            String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
-            String(endDate.getDate()).padStart(2, '0');
+          const startDateStr = filters.startDate.getFullYear() + '-' +
+            String(filters.startDate.getMonth() + 1).padStart(2, '0') + '-' +
+            String(filters.startDate.getDate()).padStart(2, '0');
+          const endDateStr = filters.endDate.getFullYear() + '-' +
+            String(filters.endDate.getMonth() + 1).padStart(2, '0') + '-' +
+            String(filters.endDate.getDate()).padStart(2, '0');
           filters.startDate = startDateStr;
           filters.endDate = endDateStr;
           filters.page = 1;
@@ -238,7 +246,7 @@ const Session = () => {
       }
     };
     fetchSessions();
-  }, [startDate, endDate]);
+  }, [filters.startDate, filters.endDate]);
 
   // Fetch session statistics
   useEffect(() => {
@@ -386,7 +394,7 @@ const Session = () => {
       ...prev,
       currentPage:1,
     }));
-  }, [searchText, status, sessionType, selectedProvider, startDate, endDate]);
+  }, [searchText, status, sessionType, selectedProvider, filters.startDate, filters.endDate]);
 
   // Main data fetcher
   useEffect(() => {
@@ -394,7 +402,13 @@ const Session = () => {
       try {
         setLoadingSessions(true);
 
-        const hasFilters = searchText.trim() || status || sessionType || selectedProvider || startDate || endDate;
+        const hasFilters =
+          searchText.trim() ||
+          status ||
+          sessionType ||
+          selectedProvider ||
+          filters.startDate ||
+          filters.endDate;
 
         if (!hasFilters) {
           // No filters, get all sessions
@@ -419,33 +433,39 @@ const Session = () => {
           }
         } else {
           // Apply filters
-          const filters = {};
-          if (searchText.trim()) filters.patient = searchText.trim();
-          if (status) filters.status = status;
-          if (sessionType) filters.type = sessionType;
+          const apiFilters = {};
+          if (searchText.trim()) apiFilters.patient = searchText.trim();
+          if (status) apiFilters.status = status;
+          if (sessionType) apiFilters.type = sessionType;
           if (selectedProvider) {
             const selectedDoctor = doctors.find(doc => doc._id === selectedProvider);
             if (selectedDoctor) {
-              filters.doctor = selectedDoctor.name;
+              apiFilters.doctor = selectedDoctor.name;
             }
           }
-          if (startDate) {
-            const startDateStr = startDate.getFullYear() + '-' +
-              String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
-              String(startDate.getDate()).padStart(2, '0');
-            filters.startDate = startDateStr;
+          if (filters.startDate) {
+            const startDateStr =
+              filters.startDate.getFullYear() +
+              "-" +
+              String(filters.startDate.getMonth() + 1).padStart(2, "0") +
+              "-" +
+              String(filters.startDate.getDate()).padStart(2, "0");
+            apiFilters.startDate = startDateStr;
           }
-          if (endDate) {
-            const endDateStr = endDate.getFullYear() + '-' +
-              String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
-              String(endDate.getDate()).padStart(2, '0');
-            filters.endDate = endDateStr;
+          if (filters.endDate) {
+            const endDateStr =
+              filters.endDate.getFullYear() +
+              "-" +
+              String(filters.endDate.getMonth() + 1).padStart(2, "0") +
+              "-" +
+              String(filters.endDate.getDate()).padStart(2, "0");
+            apiFilters.endDate = endDateStr;
           }
 
-          filters.page = pagination.currentPage;
-          filters.limit = pagination.limit;
+          apiFilters.page = pagination.currentPage;
+          apiFilters.limit = pagination.limit;
 
-          const response = await sessionAPI.filterSessions(filters);
+          const response = await sessionAPI.filterSessions(apiFilters);
           if (response.success) {
             setSessions(response.data.sessions);
             if (response.data.pagination) {
@@ -486,8 +506,8 @@ const Session = () => {
     status,
     sessionType,
     selectedProvider,
-    startDate,
-    endDate,
+    filters.startDate,
+    filters.endDate,
     doctors,
     pagination.currentPage,
   ]);
@@ -609,16 +629,6 @@ const Session = () => {
 
   const [showAllTodaySchedule, setShowAllTodaySchedule] = useState(false);
 
-  // 1. All filters in a single object
-  const [filters, setFilters] = useState({
-    searchText: "",
-    status: "",
-    sessionType: "",
-    selectedProvider: "",
-    startDate: null,
-    endDate: null,
-  });
-
   // 2. Filter change handler
   const handleFilterChange = (key, value) => {
     setFilters(prev => ({
@@ -674,9 +684,19 @@ const Session = () => {
             <div className="relative w-full">
           <DatePicker
             selectsRange
-            startDate={startDate}
-            endDate={endDate}
-            onChange={handleDateRangeChange}
+            startDate={filters.startDate}
+            endDate={filters.endDate}
+            onChange={(update) => {
+              setFilters(prev => ({
+                ...prev,
+                startDate: update[0],
+                endDate: update[1],
+              }));
+              setPagination(prev => ({
+                ...prev,
+                currentPage: 1,
+              }));
+            }}
             placeholderText="Select date range"
             className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             isClearable
@@ -1031,18 +1051,21 @@ const Session = () => {
                     </svg>
                     <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No sessions found</h3>
                     <p className="text-sm sm:text-base text-gray-500 mb-4 px-4">
-                      {searchText || status || sessionType || selectedProvider || startDate || endDate
+                      {searchText || status || sessionType || selectedProvider || filters.startDate || filters.endDate
                         ? "No sessions match your current filters. Try adjusting your search criteria."
                         : "There are no sessions available at the moment."}
                     </p>
-                    {(searchText || status || sessionType || selectedProvider || startDate || endDate) && (
+                    {(searchText || status || sessionType || selectedProvider || filters.startDate || filters.endDate) && (
                       <button
                         onClick={() => {
                           setSearchText("");
                           setStatus("");
                           setSessionType("");
                           setSelectedProvider("");
-                          setDateRange([null, null]);
+                          setFilters({
+                            startDate: null,
+                            endDate: null,
+                          });
                         }}
                         className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
                       >

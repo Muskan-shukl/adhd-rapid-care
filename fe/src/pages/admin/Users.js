@@ -357,57 +357,140 @@ const AdminUsers = () => {
 
       {/* Metric cards - Show skeleton only on initial load */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
-        {loading ? (
-          <>
-            <MetricCardSkeleton />
-            <MetricCardSkeleton />
-            <MetricCardSkeleton />
-          </>
-        ) : (
-          <>
-            <div className="bg-green-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">Patients</h3>
-                <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">
-                  {(() => {
-                    const total = metricCards.patient + metricCards.psychiatrist + metricCards.nurse + metricCards.admin;
-                    const percentage = total > 0 ? ((metricCards.patient / total) * 100).toFixed(1) : 0;
-                    return `${percentage}%`;
-                  })()}
-                </span>
-              </div>
-              <p className="text-2xl md:text-3xl font-bold text-gray-900">{metricCards.patient}</p>
-            </div>
+        {/* Patients */}
+        <div className="bg-green-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-medium text-gray-600">Patients</h3>
+            {loading ? (
+              <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">
+                <ContentLoader
+                  speed={2}
+                  width={40}
+                  height={12}
+                  backgroundColor="#f3f4f6"
+                  foregroundColor="#e5e7eb"
+                  style={{ display: 'inline-block', verticalAlign: 'middle' }}
+                >
+                  <rect x="0" y="0" rx="4" ry="4" width="40" height="12" />
+                </ContentLoader>
+              </span>
+            ) : (
+              <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">
+                {(() => {
+                  const total = metricCards.patient + metricCards.psychiatrist + metricCards.nurse + metricCards.admin;
+                  const percentage = total > 0 ? ((metricCards.patient / total) * 100).toFixed(1) : 0;
+                  return `${percentage}%`;
+                })()}
+              </span>
+            )}
+          </div>
+          <p className="text-2xl md:text-3xl font-bold text-gray-900">
+            {loading ? (
+              <ContentLoader
+                speed={2}
+                width={60}
+                height={28}
+                backgroundColor="#f3f4f6"
+                foregroundColor="#e5e7eb"
+                style={{ display: 'inline-block', verticalAlign: 'middle' }}
+              >
+                <rect x="0" y="0" rx="4" ry="4" width="60" height="28" />
+              </ContentLoader>
+            ) : (
+              metricCards.patient
+            )}
+          </p>
+        </div>
 
-            <div className="bg-red-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">Doctors</h3>
-                <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full font-medium">
-                  {(() => {
-                    const total = metricCards.patient + metricCards.psychiatrist + metricCards.nurse + metricCards.admin;
-                    const percentage = total > 0 ? ((metricCards.psychiatrist / total) * 100).toFixed(1) : 0;
-                    return `${percentage}%`;
-                  })()}
-                </span>
-              </div>
-              <p className="text-2xl md:text-3xl font-bold text-gray-900">{metricCards.psychiatrist}</p>
-            </div>
+        {/* Doctors */}
+        <div className="bg-red-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-medium text-gray-600">Doctors</h3>
+            {loading ? (
+              <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full font-medium">
+                <ContentLoader
+                  speed={2}
+                  width={40}
+                  height={12}
+                  backgroundColor="#f3f4f6"
+                  foregroundColor="#e5e7eb"
+                  style={{ display: 'inline-block', verticalAlign: 'middle' }}
+                >
+                  <rect x="0" y="0" rx="4" ry="4" width="40" height="12" />
+                </ContentLoader>
+              </span>
+            ) : (
+              <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full font-medium">
+                {(() => {
+                  const total = metricCards.patient + metricCards.psychiatrist + metricCards.nurse + metricCards.admin;
+                  const percentage = total > 0 ? ((metricCards.psychiatrist / total) * 100).toFixed(1) : 0;
+                  return `${percentage}%`;
+                })()}
+              </span>
+            )}
+          </div>
+          <p className="text-2xl md:text-3xl font-bold text-gray-900">
+            {loading ? (
+              <ContentLoader
+                speed={2}
+                width={60}
+                height={28}
+                backgroundColor="#f3f4f6"
+                foregroundColor="#e5e7eb"
+                style={{ display: 'inline-block', verticalAlign: 'middle' }}
+              >
+                <rect x="0" y="0" rx="4" ry="4" width="60" height="28" />
+              </ContentLoader>
+            ) : (
+              metricCards.psychiatrist
+            )}
+          </p>
+        </div>
 
-            <div className="bg-purple-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5 sm:col-span-2 lg:col-span-1">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">Nurses</h3>
-                <span className="text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded-full font-medium">
-                  {(() => {
-                    const total = metricCards.patient + metricCards.psychiatrist + metricCards.nurse + metricCards.admin;
-                    const percentage = total > 0 ? ((metricCards.nurse / total) * 100).toFixed(1) : 0;
-                    return `${percentage}%`;
-                  })()}
-                </span>
-              </div>
-              <p className="text-2xl md:text-3xl font-bold text-gray-900">{metricCards.nurse}</p>
-            </div>
-          </>
-        )}
+        {/* Nurses */}
+        <div className="bg-purple-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5 sm:col-span-2 lg:col-span-1">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-medium text-gray-600">Nurses</h3>
+            {loading ? (
+              <span className="text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded-full font-medium">
+                <ContentLoader
+                  speed={2}
+                  width={40}
+                  height={12}
+                  backgroundColor="#f3f4f6"
+                  foregroundColor="#e5e7eb"
+                  style={{ display: 'inline-block', verticalAlign: 'middle' }}
+                >
+                  <rect x="0" y="0" rx="4" ry="4" width="40" height="12" />
+                </ContentLoader>
+              </span>
+            ) : (
+              <span className="text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded-full font-medium">
+                {(() => {
+                  const total = metricCards.patient + metricCards.psychiatrist + metricCards.nurse + metricCards.admin;
+                  const percentage = total > 0 ? ((metricCards.nurse / total) * 100).toFixed(1) : 0;
+                  return `${percentage}%`;
+                })()}
+              </span>
+            )}
+          </div>
+          <p className="text-2xl md:text-3xl font-bold text-gray-900">
+            {loading ? (
+              <ContentLoader
+                speed={2}
+                width={60}
+                height={28}
+                backgroundColor="#f3f4f6"
+                foregroundColor="#e5e7eb"
+                style={{ display: 'inline-block', verticalAlign: 'middle' }}
+              >
+                <rect x="0" y="0" rx="4" ry="4" width="60" height="28" />
+              </ContentLoader>
+            ) : (
+              metricCards.nurse
+            )}
+          </p>
+        </div>
       </div>
 
       {/* Filter Section */}
