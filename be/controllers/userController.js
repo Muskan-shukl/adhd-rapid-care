@@ -5,6 +5,7 @@ const nodemailer = require("nodemailer");
 const { OAuth2Client } = require('google-auth-library');
 const User = require("../models/user");
 const PatientProfile = require("../models/PatientProfile");
+const Availability = require('../models/Availability');
 
 // Initialize Google OAuth client
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -191,6 +192,26 @@ exports.registerUser = async (req, res) => {
             timezone: timezone || 'UTC',
             profileImage: profileImage || undefined,
         });
+
+        // If doctor/psychiatrist, create default availability
+        if (user.role === 'psychiatrist' || user.role === 'doctor') {
+            const defaultAvailability = {
+                Monday:   { start: '8:00 AM', end: '2:00 PM' },
+                Tuesday:  { start: '8:00 AM', end: '2:00 PM' },
+                Wednesday:{ start: '8:00 AM', end: '2:00 PM' },
+                Thursday: { start: '8:00 AM', end: '2:00 PM' },
+                Friday:   { start: '8:00 AM', end: '2:00 PM' },
+                Saturday: { start: '8:00 AM', end: '2:00 PM' },
+                Sunday: { start: '8:00 AM', end: '2:00 PM' }
+            };
+            await Availability.create({
+                userId: user._id,
+                timezone: user.timezone || 'UTC',
+                slotDuration: 30,
+                breakDuration: 10,
+                availability: defaultAvailability
+            });
+        }
 
         // Generate tokens
         const access_token = generateAccessToken(user._id, user.role);
