@@ -3,6 +3,10 @@ import Layout from './Layout';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { adminAPI } from '../../services/api';
+import { jsPDF } from 'jspdf';
+import 'jspdf-autotable';
+import PaymentVoicePopup from '../../components/PaymentVoicePopup';
+import { generatePaymentPDF } from '../../components/paymentPdfUtils';
 
 const AdminPayments = () => {
   const [dateRange, setDateRange] = React.useState([null, null]);
@@ -41,6 +45,12 @@ const AdminPayments = () => {
     status: 'All Status',
     paymentType: 'All Types'
   });
+
+  // Popup state
+  const [selectedPayment, setSelectedPayment] = useState(null);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
+
 
   // Fetch payment stats
   useEffect(() => {
@@ -246,6 +256,10 @@ const AdminPayments = () => {
       case 'custom_price': return 'bg-orange-100 text-orange-800';
       default: return 'bg-gray-100 text-gray-800';
     }
+  };
+
+  const downloadPaymentPDF = (payment) => {
+    generatePaymentPDF(payment);
   };
 
   return (
@@ -664,9 +678,27 @@ const AdminPayments = () => {
                     <div className="text-sm text-gray-600">
                       {payment.date ? formatDateTime(payment.date) : 'No date'}
                     </div>
-                    <button className="text-blue-600 hover:text-blue-800 text-xs font-medium mt-1">
-                      View Invoice
-                    </button>
+                    <div className="flex items-center space-x-2 mt-1">
+                      <button 
+                        onClick={() => downloadPaymentPDF(payment)}
+                        className="text-green-600 hover:text-green-800 text-xs font-medium flex items-center"
+                        title="Download PDF Receipt"
+                      >
+                        <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Download
+                      </button>
+                      <button 
+                        onClick={() => {
+                          setSelectedPayment(payment);
+                          setIsPopupOpen(true);
+                        }}
+                        className="text-blue-600 hover:text-blue-800 text-xs font-medium"
+                      >
+                        View
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -679,7 +711,7 @@ const AdminPayments = () => {
           {payments.map((payment, index) => (
             <div
               key={index}
-              className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+              className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50 mb-3"
             >
               <div className="grid grid-cols-12 gap-4 px-4 py-4">
                 {/* Patient Info */}
@@ -753,13 +785,28 @@ const AdminPayments = () => {
 
                 {/* Invoice */}
                 <div className="col-span-1">
-                  <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                  <button 
+                    onClick={() => {
+                      setSelectedPayment(payment);
+                      setIsPopupOpen(true);
+                    }}
+                    className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                  >
                     View
                   </button>
                 </div>
 
                 {/* Actions */}
                 <div className="col-span-1 flex items-center justify-start space-x-1">
+                  <button 
+                    onClick={() => downloadPaymentPDF(payment)}
+                    className="p-1 rounded hover:bg-green-100 text-green-600 hover:text-green-800 transition-colors"
+                    title="Download PDF Receipt"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </button>
                   <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -866,10 +913,20 @@ const AdminPayments = () => {
                     </svg>
                   </button>
                 </nav>
-              </div>
-            </div>
-          </div>
-</div>
+                        </div>
+        </div>
+      </div>
+
+      {/* Payment Details Popup */}
+      <PaymentVoicePopup
+        isOpen={isPopupOpen}
+        onClose={() => {
+          setIsPopupOpen(false);
+          setSelectedPayment(null);
+        }}
+        payment={selectedPayment}
+      />
+    </div>
   );
 };
 
