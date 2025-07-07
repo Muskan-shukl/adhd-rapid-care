@@ -36,6 +36,15 @@
    duration: {
      type: Number,
      required: true
+   },
+   zoomJoinUrl: {
+     type: String
+   },
+   zoomStartUrl: {
+     type: String
+   },
+   zoomMeetingId: {
+     type: String
    }
  }, { 
    timestamps: true 

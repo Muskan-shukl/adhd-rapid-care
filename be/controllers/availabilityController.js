@@ -2,6 +2,7 @@ const Availability = require("../models/Availability");
 const User = require("../models/user");
 const Session = require("../models/Session");
 const PatientProfile = require('../models/PatientProfile');
+const { createZoomMeeting } = require('../utils/zoom');
 // Helper function to convert AM/PM time to 24-hour format
 const convertTo24Hour = (time12h) => {
     const [time, modifier] = time12h.split(/\s+/);
@@ -238,6 +239,24 @@ exports.bookSlot = async (req, res) => {
         const endMinutes = parseInt(end24h.split(':')[0]) * 60 + parseInt(end24h.split(':')[1]);
         const duration = endMinutes - startMinutes;
 
+        // Create a unique Zoom meeting for this session
+        let zoomJoinUrl = null;
+        let zoomStartUrl = null;
+        let zoomMeetingId = null;
+        try {
+            const zoomMeeting = await createZoomMeeting({
+                topic: `Session with Doctor ${doctor.name}`,
+                startTime: new Date(date + 'T' + start24h + ':00').toISOString(),
+            });
+            console.log('Zoom meeting created:', zoomMeeting); // Log the full response
+            zoomJoinUrl = zoomMeeting.join_url;
+            zoomStartUrl = zoomMeeting.start_url;
+            zoomMeetingId = zoomMeeting.id;
+        } catch (zoomErr) {
+            console.error('Zoom meeting creation failed:', zoomErr.message);
+            console.error('Zoom error details:', zoomErr.response?.data || zoomErr);
+        }
+
         // Create the session
         const session = await Session.create({
             doctorId,
@@ -246,7 +265,10 @@ exports.bookSlot = async (req, res) => {
             startTime,
             endTime,
             duration,
-            status: "scheduled"
+            status: "scheduled",
+            zoomJoinUrl,
+            zoomStartUrl,
+            zoomMeetingId
         });
 
         // Update patient profile with assigned psychiatrist

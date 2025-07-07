@@ -382,7 +382,9 @@ exports.getTodaySessionsByDoctorId = async (req, res) => {
         endTime: session.endTime,
         status: session.status,
         duration: session.duration,
-        type: session.type || 'consultation'
+        type: session.type || 'consultation',
+        zoomStartUrl: session.zoomStartUrl,
+        zoomJoinUrl: session.zoomJoinUrl
       };
     });
 

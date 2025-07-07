@@ -117,7 +117,9 @@ exports.getSessions = async (req, res) => {
             duration: session.duration,
             type: session.type || 'consultation',
             createdAt: session.createdAt,
-            updatedAt: session.updatedAt
+            updatedAt: session.updatedAt,
+            zoomJoinUrl: session.zoomJoinUrl,
+            zoomStartUrl: session.zoomStartUrl
         }));
 
         res.json({
@@ -230,7 +232,9 @@ exports.getSessionById = async (req, res) => {
             duration: session.duration,
             type: session.type || 'consultation',
             createdAt: session.createdAt,
-            updatedAt: session.updatedAt
+            updatedAt: session.updatedAt,
+            zoomJoinUrl: session.zoomJoinUrl,
+            zoomStartUrl: session.zoomStartUrl
         };
 
         res.json({
@@ -384,7 +388,9 @@ exports.updateSessionStatus = async (req, res) => {
             duration: session.duration,
             type: session.type || 'consultation',
             createdAt: session.createdAt,
-            updatedAt: session.updatedAt
+            updatedAt: session.updatedAt,
+            zoomJoinUrl: session.zoomJoinUrl,
+            zoomStartUrl: session.zoomStartUrl
         };
 
         res.json({
@@ -668,7 +674,9 @@ exports.getSessionsByDoctorId = async (req, res) => {
             duration: session.duration,
             type: session.type || 'consultation',
             createdAt: session.createdAt,
-            updatedAt: session.updatedAt
+            updatedAt: session.updatedAt,
+            zoomJoinUrl: session.zoomJoinUrl,
+            zoomStartUrl: session.zoomStartUrl
         }));
 
         res.json({
