@@ -663,9 +663,10 @@ const DoctorDetails = () => {
                     <thead>
                       <tr>
                         {days.map((day) => {
+                          const dateStr = day.format('YYYY-MM-DD');
                           const isPastDate = isDateBeforeToday(day);
                           return (
-                            <th key={day.format('YYYY-MM-DD')} className={`px-2 py-2 text-center text-xs font-semibold border-b ${
+                            <th key={dateStr} className={`px-2 py-2 text-center text-xs font-semibold border-b ${
                               isPastDate ? 'text-gray-400' : 'text-gray-700'
                             }`}>
                               <div>{day.format('ddd')}</div>
@@ -678,20 +679,32 @@ const DoctorDetails = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {sortedTimes.length === 0 ? (
-                        <tr>
-                          <td colSpan={7} className="text-center text-gray-400 py-8">No available slots for this week.</td>
-                        </tr>
-                      ) : (
-                        sortedTimes.map((time) => (
+                        {/* Find all unique times for the week, sort them */}
+                        {(() => {
+                          // Collect all unique times from all slots in the week
+                          const allTimesSet = new Set();
+                          days.forEach(day => {
+                            const dateStr = day.format('YYYY-MM-DD');
+                            (weekSlots[dateStr] || []).forEach(slot => {
+                              allTimesSet.add(slot.start);
+                            });
+                          });
+                          // Sort times
+                          const allTimes = Array.from(allTimesSet).sort((a, b) => {
+                            const aStart = moment(a, ['HH:mm', 'hh:mm A']);
+                            const bStart = moment(b, ['HH:mm', 'hh:mm A']);
+                            return aStart.diff(bStart);
+                          });
+                          // Render a row for each time
+                          return allTimes.map(time => (
                           <tr key={time}>
-                            {days.map((day) => {
+                            {days.map(day => {
                               const dateStr = day.format('YYYY-MM-DD');
-                              const slot = (weekSlots[dateStr] || []).find(s => s.start === time);
                               const isPastDate = isDateBeforeToday(day);
-                              
+                              // Find slot for this day/time
+                              const slot = (weekSlots[dateStr] || []).find(s => s.start === time);
                               return (
-                                <td key={dateStr + time} className="px-2 py-2 text-center">
+                                <td key={dateStr} className="px-2 py-2 text-center">
                                   {isPastDate ? (
                                     <span className="text-gray-300 text-xs">-</span>
                                   ) : slot ? (
@@ -715,8 +728,8 @@ const DoctorDetails = () => {
                               );
                             })}
                           </tr>
-                        ))
-                      )}
+                        ));
+                        })()}
                     </tbody>
                   </table>
                   </div>

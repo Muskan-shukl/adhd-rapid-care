@@ -45,6 +45,12 @@ exports.getPatientsForDoctor = async (req, res) => {
         patientId: patient.user?._id
       }).sort({ date: -1 });
 
+      // Count total sessions for this doctor-patient pair
+      const totalSessions = await Session.countDocuments({
+        doctorId,
+        patientId: patient.user?._id
+      });
+
       const assessment = await Assessment.findOne({ patient: patient._id }).sort({ createdAt: -1 });
 
       let assessmentStatus = 'Not Started';
@@ -65,7 +71,8 @@ exports.getPatientsForDoctor = async (req, res) => {
         ...patient.toObject(),
         lastSessionDate: lastSession ? lastSession.date : null,
         assessmentStatus,
-        assessmentId: assessment?._id || null
+        assessmentId: assessment?._id || null,
+        totalSessions
       };
     }));
 

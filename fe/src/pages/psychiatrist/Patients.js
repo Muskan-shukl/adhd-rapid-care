@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { doctorAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
+import { FaEnvelope } from 'react-icons/fa';
 
 const dotColors = [
   'bg-blue-500',
@@ -10,6 +11,122 @@ const dotColors = [
   'bg-indigo-500',
   'bg-gray-500',
 ];
+
+// Patient Profile Modal Component
+const PatientProfileModal = ({ isOpen, onClose, patient }) => {
+  if (!isOpen || !patient) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-gray-200">
+          <h3 className="text-xl font-semibold text-gray-900">Patient Profile</h3>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 flex-1 overflow-y-auto">
+          {/* Patient Basic Info */}
+          <div className="flex items-center gap-4 mb-6">
+            <img 
+              src={patient.image} 
+              alt={patient.name} 
+              className="w-16 h-16 rounded-full object-cover"
+            />
+            <div>
+              <h4 className="text-xl font-semibold text-gray-900">{patient.name}</h4>
+              <p className="text-gray-600 text-xs">Patient ID: #{patient.id}</p>
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                patient.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+              }`}>
+                {patient.status}
+              </span>
+            </div>
+          </div>
+
+          {/* Tables for Details */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            {/* Contact Information Table */}
+            <div>
+              <h5 className="text-lg font-semibold text-gray-900 mb-3">Contact Information</h5>
+              <table className="min-w-full text-sm">
+                <tbody>
+                  <tr>
+                    <td className="font-semibold pr-2 py-1 text-gray-600">Email</td>
+                    <td className="py-1 text-gray-900">
+                      <span className="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full inline-block">
+                        {patient.email}
+                      </span>
+                    </td>
+                  </tr>
+                  {patient.rawEmail && patient.userEmail && patient.rawEmail !== patient.userEmail && (
+                    <tr>
+                      <td className="font-semibold pr-2 py-1 text-gray-600">Alt Email</td>
+                      <td className="py-1 text-gray-900">{patient.rawEmail}</td>
+                    </tr>
+                  )}
+                  {patient.address && (
+                    <tr>
+                      <td className="font-semibold pr-2 py-1 text-gray-600">Address</td>
+                      <td className="py-1 text-gray-900">{patient.address}</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            {/* Personal Information Table */}
+            <div>
+              <h5 className="text-lg font-semibold text-gray-900 mb-3">Personal Information</h5>
+              <table className="min-w-full text-sm">
+                <tbody>
+                  {patient.dateOfBirth && (
+                    <tr>
+                      <td className="font-semibold pr-2 py-1 text-gray-600">Date of Birth</td>
+                      <td className="py-1 text-gray-900">{new Date(patient.dateOfBirth).toLocaleDateString()}</td>
+                    </tr>
+                  )}
+                  {patient.gender && (
+                    <tr>
+                      <td className="font-semibold pr-2 py-1 text-gray-600">Gender</td>
+                      <td className="py-1 text-gray-900">{patient.gender}</td>
+                    </tr>
+                  )}
+                  <tr>
+                    <td className="font-semibold pr-2 py-1 text-gray-600">Assessment Status</td>
+                    <td className="py-1 text-gray-900">{patient.assessment}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Session Information Table */}
+          <div className="mb-6">
+            <h5 className="text-lg font-semibold text-gray-900 mb-3">Session Information</h5>
+            <table className="min-w-full text-sm bg-gray-50 rounded-lg">
+              <tbody>
+                <tr>
+                  <td className="font-semibold pr-2 py-1 text-gray-600">Last Session</td>
+                  <td className="py-1 text-gray-900">{patient.lastSession}</td>
+                  <td className="font-semibold pr-2 py-1 text-gray-600 text-right">Total Sessions</td>
+                  <td className="py-1 text-gray-900">{typeof patient.totalSessions !== 'undefined' ? patient.totalSessions : '-'}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const Patients = () => {
   // State for patients data
@@ -32,6 +149,10 @@ const Patients = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [sortBy, setSortBy] = useState('name');
   const [sortOrder, setSortOrder] = useState('asc');
+  
+  // State for patient profile modal
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [selectedPatient, setSelectedPatient] = useState(null);
   
   // Get current doctor ID from token manager
   const currentUser = tokenManager.getUser();
@@ -70,6 +191,8 @@ const Patients = () => {
           id: patient._id || patient.user?._id,
           name: patient.user?.name || patient.name || 'Unknown Patient',
           email: patient.user?.email || patient.email || 'No email',
+          userEmail: patient.user?.email,
+          rawEmail: patient.email,
           lastSession: patient.lastSessionDate ? new Date(patient.lastSessionDate).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
@@ -82,7 +205,8 @@ const Patients = () => {
           phone: patient.phone || 'No phone',
           dateOfBirth: patient.dateOfBirth,
           gender: patient.gender,
-          address: patient.address
+          address: patient.address,
+          totalSessions: patient.totalSessions
         }));
 
         setPatients(transformedPatients);
@@ -169,9 +293,11 @@ const Patients = () => {
 
   // Handle view profile
   const handleViewProfile = (patientId) => {
-    // Navigate to patient profile page
-    console.log('View profile for patient:', patientId);
-    // You can implement navigation here
+    const patient = patients.find(p => p.id === patientId);
+    if (patient) {
+      setSelectedPatient(patient);
+      setIsProfileModalOpen(true);
+    }
   };
 
   // Handle schedule session
@@ -179,6 +305,12 @@ const Patients = () => {
     // Navigate to schedule session page
     console.log('Schedule session for patient:', patientId);
     // You can implement navigation here
+  };
+
+  // Handle close profile modal
+  const handleCloseProfileModal = () => {
+    setIsProfileModalOpen(false);
+    setSelectedPatient(null);
   };
 
   // Loading skeleton
@@ -284,11 +416,11 @@ const Patients = () => {
   </div>
 
   {/* Right side button */}
-  <div className="mt-6 sm:mt-0">
+  {/* <div className="mt-6 sm:mt-0">
     <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium">
       Add New Patient
     </button>
-  </div>
+  </div> */}
 </div>
 
       {/* Patient Cards */}
@@ -452,6 +584,13 @@ const Patients = () => {
           </div>
         </div>
       )}
+
+      {/* Patient Profile Modal */}
+      <PatientProfileModal
+        isOpen={isProfileModalOpen}
+        onClose={handleCloseProfileModal}
+        patient={selectedPatient}
+      />
     </div>
   );
 };
