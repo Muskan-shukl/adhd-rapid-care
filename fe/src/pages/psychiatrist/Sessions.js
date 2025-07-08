@@ -6,9 +6,12 @@ import {
   FaTimes,
   FaEllipsisV,
   FaExclamation,
+  FaVideo,
 } from 'react-icons/fa';
 import { sessionAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
+import { isSessionJoinable, getSessionStatus, shouldShowJoinButton } from '../../utils/sessionTimeUtils';
+import SessionDetailModal from './SessionDetailModal';
 
 // Pill Components
 const StatusPill = ({ status }) => {
@@ -86,6 +89,9 @@ const Sessions = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [sortBy, setSortBy] = useState('upcoming');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+  const [updatingSession, setUpdatingSession] = useState(null);
+  const [showSessionModal, setShowSessionModal] = useState(false);
+  const [selectedSessionId, setSelectedSessionId] = useState(null);
 
   const options = ['Today', 'This Week', 'This Month'];
 
@@ -97,6 +103,49 @@ const Sessions = () => {
 
     return () => clearTimeout(timer);
   }, [searchTerm]);
+
+  // Handle session start
+  const handleStartSession = async (sessionId, session) => {
+    try {
+      setUpdatingSession(sessionId);
+
+      // Update session status to in_progress
+      await sessionAPI.updateSessionStatus(sessionId, 'in_progress');
+
+      // If session has Zoom URL, open it in new tab
+      if (session.zoomStartUrl) {
+        window.open(session.zoomStartUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      // Refresh the sessions to show updated status
+      await fetchSessions();
+
+    } catch (error) {
+      console.error('Failed to start session:', error);
+      alert('Failed to start session. Please try again.');
+    } finally {
+      setUpdatingSession(null);
+    }
+  };
+
+  // Handle session completion
+  const handleCompleteSession = async (sessionId) => {
+    try {
+      setUpdatingSession(sessionId);
+
+      // Update session status to completed
+      await sessionAPI.updateSessionStatus(sessionId, 'completed');
+
+      // Refresh the sessions
+      await fetchSessions();
+
+    } catch (error) {
+      console.error('Failed to complete session:', error);
+      alert('Failed to complete session. Please try again.');
+    } finally {
+      setUpdatingSession(null);
+    }
+  };
 
   // Helper function to get profile image URL
   const getProfileImageUrl = (imagePath) => {
@@ -283,7 +332,7 @@ const Sessions = () => {
   // Initial load
   useEffect(() => {
     fetchSessions();
-  }, [active, statusFilter, debouncedSearchTerm, sortBy]);
+  }, [active, debouncedSearchTerm, statusFilter, sortBy]);
 
   // Handle filter change
   const handleFilterChange = (filter) => {
@@ -296,7 +345,7 @@ const Sessions = () => {
     fetchSessions(page);
   };
 
-  // Handle search with debouncing
+  // Handle search
   const handleSearch = (term) => {
     setSearchTerm(term);
     setPagination(prev => ({ ...prev, currentPage: 1 }));
@@ -331,18 +380,14 @@ const Sessions = () => {
   }
 
   return (
-    <div className="">
+    <>
       {/* Header */}
       <div className="mb-6 md:mb-8">
         <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Sessions</h1>
         <p className="text-gray-600 mt-2">
           Track your session history, progress, and upcoming appointments in one place.
         </p>
-        {debouncedSearchTerm && (
-          <div className="mt-2 text-sm text-blue-600">
-            Search results for "{debouncedSearchTerm}" • {sessions.length} session{sessions.length !== 1 ? 's' : ''} found
-          </div>
-        )}
+        
       </div>
 
       {/* Filters */}
@@ -399,7 +444,7 @@ const Sessions = () => {
           </div>
 
           {/* Filters */}
-          <select 
+          <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="border border-gray-300 px-3 py-2 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -411,7 +456,7 @@ const Sessions = () => {
             <option value="cancelled">Cancelled</option>
           </select>
 
-          <select 
+          <select
             value={sortBy}
             onChange={(e) => handleSortChange(e.target.value)}
             className="border border-gray-300 px-3 py-2 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -466,8 +511,7 @@ const Sessions = () => {
                 </div>
               </div>
               <span
-                className={`text-xs px-2 py-0.5 rounded ${
-                        session.type === 'consultation'
+                className={`text-xs px-2 py-0.5 rounded ${session.type === 'consultation'
                     ? 'bg-blue-100 text-blue-600'
                     : 'bg-gray-200 text-gray-700'
                 }`}
@@ -498,17 +542,42 @@ const Sessions = () => {
 
             {/* Buttons */}
             <div className="flex items-center gap-2">
-              {session.status === 'scheduled' ? (
+              {session.status === 'scheduled' && (
                 <>
-                  <button className="bg-blue-500 text-white text-sm px-4 py-2 rounded-md w-full">
+                  <button className={`bg-blue-500 text-white text-sm px-4 py-2 rounded-md w-full flex items-center justify-center gap-2 ${isSessionJoinable(session) ? 'hover:bg-blue-600' : 'opacity-50 cursor-not-allowed'}`}
+                          onClick={() => handleStartSession(session.id || session._id, session)}
+                          disabled={!isSessionJoinable(session)}
+                        >
                           Join Session
                   </button>
-                  <button className="bg-white border border-gray-200 text-gray-700 text-sm px-4 py-2 rounded-md w-full">
+                  <button
+                          className="bg-white border border-gray-200 text-gray-700 text-sm px-4 py-2 rounded-md w-full"
+                          onClick={() => { setSelectedSessionId(session.id || session._id); setShowSessionModal(true); }}
+                        >
+                          View Details
+                        </button>
+                      </>
+                    )}
+                    {session.status === 'in_progress' && (
+                      <>
+                        <button
+                          onClick={() => handleCompleteSession(session.id || session._id)}
+                          className="bg-green-500 text-white text-sm px-4 py-2 rounded-md w-full flex items-center justify-center gap-2 hover:bg-green-600"
+                        >
+                          Complete Session
+                        </button>
+                        <button
+                          className="bg-white border border-gray-200 text-gray-700 text-sm px-4 py-2 rounded-md w-full"
+                          onClick={() => { setSelectedSessionId(session.id || session._id); setShowSessionModal(true); }}
+                        >
                     View Details
                   </button>
                 </>
-              ) : (
-                <button className="bg-white text-gray-700 border border-gray-200 text-sm px-4 py-2 rounded-md w-full">
+              )}
+                    {(session.status === 'completed' || session.status === 'cancelled') && (
+                      <button className="bg-white text-gray-700 border border-gray-200 text-sm px-4 py-2 rounded-md w-full"
+                        onClick={() => { setSelectedSessionId(session.id || session._id); setShowSessionModal(true); }}
+                      >
                   View Details
                 </button>
               )}
@@ -516,6 +585,26 @@ const Sessions = () => {
                 <FaEllipsisV className="text-gray-400 text-sm" />
               </button>
             </div>
+
+                  {/* Join Session Button - Always visible but conditionally enabled */}
+                  {/* {session.zoomJoinUrl && session.status !== 'completed' && (
+                    <div className="mt-2">
+                      <a
+                        href={session.zoomJoinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`flex items-center justify-center w-full text-sm px-4 py-2 rounded-md ${isSessionJoinable(session)
+                          ? 'bg-green-600 text-white hover:bg-green-700'
+                          : 'bg-gray-300 text-gray-500 cursor-not-allowed pointer-events-none'
+                          }`}
+                        tabIndex={isSessionJoinable(session) ? 0 : -1}
+                        aria-disabled={!isSessionJoinable(session)}
+                      >
+                        Join Session
+                      </a>
+                    </div>
+                  )} */}
+
           </div>
         ))}
       </div>
@@ -554,8 +643,7 @@ const Sessions = () => {
             <button
                       key={pageNum}
                       onClick={() => handlePageChange(pageNum)}
-                      className={`px-4 py-2 border text-sm font-medium ${
-                        isActive
+                      className={`px-4 py-2 border text-sm font-medium ${isActive
                           ? 'bg-blue-50 border-blue-500 text-blue-600'
                           : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                       }`}
@@ -579,7 +667,13 @@ const Sessions = () => {
           )}
         </>
       )}
-    </div>
+
+      <SessionDetailModal
+        sessionId={selectedSessionId}
+        open={showSessionModal}
+        onClose={() => setShowSessionModal(false)}
+      />
+    </>
   );
 };
 

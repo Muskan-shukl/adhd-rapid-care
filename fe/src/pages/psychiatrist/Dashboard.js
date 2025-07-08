@@ -1,8 +1,10 @@
-import React, { useState ,useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from './Layout';
+import SessionDetailModal from './SessionDetailModal';
 
 import { userAPI, doctorAPI, sessionAPI, assessmentAPI } from '../../services/api';
+import { isSessionJoinable } from '../../utils/sessionTimeUtils';
 
 // Skeleton Loader Components
 const MetricCardSkeleton = () => (
@@ -62,12 +64,15 @@ const [doctorName, setDoctorName] = useState('');
   const [loadingUrgent, setLoadingUrgent] = useState(true);
   const [loadingPending, setLoadingPending] = useState(true);
   const [showAllPending, setShowAllPending] = useState(false);
+  const [startingSession, setStartingSession] = useState(null);
+  const [showSessionModal, setShowSessionModal] = useState(false);
+  const [selectedSessionId, setSelectedSessionId] = useState(null);
   const navigate = useNavigate();
 
   const getStatusColor = (status) => {
     switch (status) {
       case 'completed': return 'bg-green-100 text-green-700';
-      case 'in-progress': return 'bg-blue-100 text-blue-700';
+      case 'in_progress': return 'bg-blue-100 text-blue-700';
       case 'scheduled': return 'bg-yellow-100 text-yellow-700';
       default: return 'bg-gray-100 text-gray-700';
     }
@@ -82,6 +87,78 @@ const [doctorName, setDoctorName] = useState('');
     }
   };
   const [loginDate, setLoginDate] = useState('');
+
+  // Handle session start
+  const handleStartSession = async (sessionId, session) => {
+    try {
+      setStartingSession(sessionId);
+
+      // Update session status to in_progress
+      await sessionAPI.updateSessionStatus(sessionId, 'in_progress');
+
+      // If session has Zoom URL, open it in new tab
+      if (session.zoomStartUrl) {
+        window.open(session.zoomStartUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      // Refresh the schedule to show updated status
+      await fetchTodaySchedule();
+
+    } catch (error) {
+      console.error('Failed to start session:', error);
+      alert('Failed to start session. Please try again.');
+    } finally {
+      setStartingSession(null);
+    }
+  };
+
+  // Handle session completion
+  const handleCompleteSession = async (sessionId) => {
+    try {
+      setStartingSession(sessionId);
+
+      // Update session status to completed
+      await sessionAPI.updateSessionStatus(sessionId, 'completed');
+
+      // Refresh the schedule
+      await fetchTodaySchedule();
+
+    } catch (error) {
+      console.error('Failed to complete session:', error);
+      alert('Failed to complete session. Please try again.');
+    } finally {
+      setStartingSession(null);
+    }
+  };
+
+  // Fetch today's schedule
+  const fetchTodaySchedule = async () => {
+    try {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user) return;
+
+      const data = await doctorAPI.getTodaySessionsByDoctorId(user.id || user._id);
+      const mapped = (data.data || [])
+        .map(session => ({
+          id: session.id,
+          time: session.startTime ? session.startTime.slice(0, 5) : '',
+          patient: session.patient?.name || 'Unknown',
+          type: session.type || 'Session',
+          status: session.status || 'scheduled',
+          duration: session.duration ? `${session.duration} mins` : '',
+          zoomStartUrl: session.zoomStartUrl,
+          zoomJoinUrl: session.zoomJoinUrl,
+          date: session.date,
+          startTime: session.startTime,
+          endTime: session.endTime,
+        }));
+      setTodaySchedule(mapped);
+      setLoadingSchedule(false);
+    } catch (error) {
+      console.error('Failed to fetch today schedule:', error);
+      setLoadingSchedule(false);
+    }
+  };
 
 useEffect(() => {
   const storedUser = localStorage.getItem('user');
@@ -114,21 +191,7 @@ useEffect(() => {
         })
         .catch(() => setLoadingMetrics(false));
       // Fetch today's schedule
-      doctorAPI.getTodaySessionsByDoctorId(user.id || user._id)
-        .then(data => {
-          // Map/transform if needed
-          const mapped = (data.data || []).map(session => ({
-            id: session.id,
-            time: session.startTime ? session.startTime.slice(0,5) : '',
-            patient: session.patient?.name || 'Unknown',
-            type: session.type || 'Session',
-            status: session.status || 'scheduled',
-            duration: session.duration ? `${session.duration} mins` : '',
-          }));
-          setTodaySchedule(mapped);
-          setLoadingSchedule(false);
-        })
-        .catch(() => setLoadingSchedule(false));
+        fetchTodaySchedule();
       // Fetch urgent cases (high risk)
       setLoadingUrgent(true);
       assessmentAPI.getAssessmentsForDoctor(user.id || user._id, { risk: 'High' })
@@ -150,6 +213,16 @@ useEffect(() => {
     }
   }
 }, []);
+
+  // Real-time updates for session status
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // Force re-render to update session status and join buttons
+      setTodaySchedule(prev => prev.map(session => ({ ...session })));
+    }, 60000); // Update every minute
+
+    return () => clearInterval(interval);
+ }, []);
 
   // Helper to format time ago
   const timeAgo = (dateString) => {
@@ -195,6 +268,7 @@ useEffect(() => {
   );
 
   return (
+    <>
        <div className="min-h-screen ">
       {/* Welcome Header */}
       <div className="mb-8">
@@ -213,7 +287,7 @@ useEffect(() => {
             <div className="w-fit mb-3">
               <span className="bg-green-100 text-green-600 p-2 rounded-lg inline-flex items-center justify-center">
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                 </svg>
               </span>
             </div>
@@ -236,7 +310,7 @@ useEffect(() => {
             <div className="w-fit mb-3">
               <span className="bg-blue-100 text-blue-600 p-2 rounded-lg inline-flex items-center justify-center">
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
                 </svg>
               </span>
             </div>
@@ -278,7 +352,7 @@ useEffect(() => {
             <div className="w-fit mb-3">
               <span className="bg-purple-100 text-purple-600 p-2 rounded-lg inline-flex items-center justify-center">
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.54-7.63A1.48 1.48 0 0 0 18.54 8H17c-.8 0-1.5.65-1.5 1.45v.55h-3V8.5A1.5 1.5 0 0 0 11 7H9.5A1.48 1.48 0 0 0 8.04 8.37L5.5 16H8v6h4v-6h2v6h6z"/>
+                  <path d="M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.54-7.63A1.48 1.48 0 0 0 18.54 8H17c-.8 0-1.5.65-1.5 1.45v.55h-3V8.5A1.5 1.5 0 0 0 11 7H9.5A1.48 1.48 0 0 0 8.04 8.37L5.5 16H8v6h4v-6h2v6h6z" />
                 </svg>
               </span>
             </div>
@@ -332,12 +406,40 @@ useEffect(() => {
                     </div>
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-shrink-0">
                       <span className={`px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(appointment.status)} whitespace-nowrap`}>
-                        {appointment.status === 'in-progress' ? 'In Progress' : 
+                        {appointment.status === 'in_progress' ? 'In Progress' :
                           appointment.status === 'completed' ? 'Completed' : 'Scheduled'}
                       </span>
-                      <button className="text-xs sm:text-sm bg-blue-600 text-white px-2 sm:px-3 py-1 rounded hover:bg-blue-700 whitespace-nowrap w-full sm:w-auto">
-                        Start Session
-                      </button>
+                        {appointment.status === 'scheduled' && (
+                          (() => {
+                            const disabled = startingSession === appointment.id || !isSessionJoinable(appointment);
+                            console.log('Doctor Dashboard Start Session button disabled:', disabled, {
+                              startingSession,
+                              appointmentId: appointment.id,
+                              isSessionJoinable: isSessionJoinable(appointment),
+                              appointment
+                            });
+                            return (
+                              <button
+                                className="text-xs sm:text-sm bg-blue-600 text-white px-2 sm:px-3 py-1 rounded hover:bg-blue-700 whitespace-nowrap w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                                style={disabled ? { background: '#ccc', color: '#fff', cursor: 'not-allowed', border: 'none' } : {}}
+                                onClick={() => handleStartSession(appointment.id, appointment)}
+                                disabled={disabled}
+                              >
+                                {startingSession === appointment.id ? 'Starting...' : 'Start Session'}
+                              </button>
+                            );
+                          })()
+                        )}
+                        {appointment.status === 'in_progress' && (
+                          <button
+                            className="text-xs sm:text-sm bg-green-600 text-white px-2 sm:px-3 py-1 rounded hover:bg-green-700 whitespace-nowrap w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                            onClick={() => handleCompleteSession(appointment.id)}
+                            disabled={startingSession === appointment.id}
+                          >
+                            {startingSession === appointment.id ? 'Completing...' : 'Complete Session'}
+                          </button>
+                        )}
+                       
                     </div>
                   </div>
                 ))
@@ -350,7 +452,7 @@ useEffect(() => {
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-gray-900">Pending Assessments</h2>
               {!loadingPending && pendingAssessments.length > 3 && (
-                <button 
+                <button
                   className="text-sm text-blue-600 hover:text-blue-700 font-medium"
                   onClick={() => setShowAllPending(!showAllPending)}
                 >
@@ -512,6 +614,12 @@ useEffect(() => {
         </div>
       </div>
    </div>
+      <SessionDetailModal
+        sessionId={selectedSessionId}
+        open={showSessionModal}
+        onClose={() => setShowSessionModal(false)}
+      />
+    </>
   );
 };
 

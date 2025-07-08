@@ -11,6 +11,7 @@ import {
   CreditCardIcon,
 } from "@heroicons/react/24/solid";
 import moment from "moment";
+import { isSessionJoinable, getSessionStatus, getTimeUntilSession, shouldShowJoinButton } from '../../utils/sessionTimeUtils';
 
 const ProgressBar = ({ status }) => {
   const steps = [
@@ -122,35 +123,16 @@ const YourJourney = () => (
 const NextAppointment = ({ session }) => {
   if (!session) return null;
 
-  const now = moment();
-  const sessionDate = session?.date ? moment(session.date) : null;
-  const sessionStart = sessionDate && session?.startTime
-    ? moment(`${session.date} ${session.startTime}`, ["YYYY-MM-DD h:mm A", "YYYY-MM-DD hh:mm A"])
-    : null;
-  const sessionEnd = sessionDate && session?.endTime
-    ? moment(`${session.date} ${session.endTime}`, ["YYYY-MM-DD h:mm A", "YYYY-MM-DD hh:mm A"])
-    : null;
+  const sessionStatus = getSessionStatus(session);
+  const isJoinable = isSessionJoinable(session);
+  const timeUntilSession = getTimeUntilSession(session);
 
-  // Only show if session is today and end time is in the future, or session is in the future
-  const isFutureSession =
-    sessionDate && (
-      sessionDate.isAfter(now, 'day') ||
-      (sessionDate.isSame(now, 'day') && sessionEnd && sessionEnd.isAfter(now))
-    );
-
-  if (!isFutureSession) return null;
-
-  // Enable button if now is within 10 minutes before start and before end
-  let joinEnabled = false;
-  if (sessionStart && sessionEnd) {
-    const diffToStart = sessionStart.diff(now, 'minutes');
-    joinEnabled = diffToStart <= 10 && diffToStart >= -1 * sessionEnd.diff(sessionStart, 'minutes');
-    // joinEnabled: true if now is between (start-10min) and end
-    if (now.isAfter(sessionStart) && now.isBefore(sessionEnd)) joinEnabled = true;
-    if (diffToStart > 10) joinEnabled = false;
-    if (now.isAfter(sessionEnd)) joinEnabled = false;
+  // Don't show completed or cancelled sessions
+  if (sessionStatus === 'completed' || sessionStatus === 'cancelled') {
+    return null;
   }
 
+  const sessionDate = session?.date ? moment(session.date) : null;
   const formattedDate = sessionDate
     ? sessionDate.format("dddd, MMMM D, YYYY")
     : "No date";
@@ -174,23 +156,34 @@ const NextAppointment = ({ session }) => {
             <ClockIcon className="w-5 h-5 mr-2 text-gray-400" />
             <span>{timeRange}</span>
           </div>
+          {timeUntilSession && (
+            <div className="flex items-center text-gray-600 mt-1">
+              <ClockIcon className="w-4 h-4 mr-2 text-gray-400" />
+              <span className="text-sm">Starts in {timeUntilSession}</span>
+            </div>
+          )}
         </div>
-        {/* <div className="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
-          
-        </div> */}
       </div>
       <div className="mt-4 flex flex-col items-center justify-between">
-        <button
-          disabled={!joinEnabled}
-          className={`flex items-center justify-center w-full font-semibold py-3 px-6 rounded-lg mb-2 ${
-            joinEnabled ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-400 text-white cursor-not-allowed'
-          }`}
-        >
-          <VideoCameraIcon className="w-5 h-5 mr-2" />
-          Join Zoom Meeting
-        </button>
+        {session.zoomJoinUrl && (
+          <a
+            href={isJoinable ? session.zoomJoinUrl : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`flex items-center justify-center w-full font-semibold py-3 px-6 rounded-lg mb-2 ${isJoinable ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-400 text-white cursor-not-allowed pointer-events-none'
+              }`}
+            tabIndex={0}
+            aria-disabled={!isJoinable}
+            onClick={e => {
+              if (!isJoinable) e.preventDefault();
+            }}
+          >
+            <VideoCameraIcon className="w-5 h-5 mr-2" />
+            Join Zoom Meeting
+          </a>
+        )}
         <p className="text-center text-xs text-gray-400 mb-2">
-          Five to ten minutes before your appointment, click this button to connect by video to your doctor.
+          Join button will be available 10 minutes before your appointment time.
         </p>
         <button className="text-sm font-medium text-blue-600 hover:text-blue-700">
           Reschedule
@@ -629,8 +622,7 @@ const PatientDashboard = () => {
             // More robust filter for future sessions
             const futureSessions = sessions.filter(s => {
               const end = moment(`${s.date} ${s.endTime}`, ["YYYY-MM-DD h:mm A", "YYYY-MM-DD hh:mm A"]);
-             
-              return end.isValid() && end.isAfter(now);
+              return end.isValid() && end.isAfter(now) && s.status !== 'completed' && s.status !== 'cancelled';
             });
             console.log("Future sessions:", futureSessions); // Debugging
             nextSessionObj = futureSessions.sort((a, b) =>
@@ -676,6 +668,16 @@ const PatientDashboard = () => {
       }
     }
     fetchStatus();
+  }, []);
+
+  // Real-time updates for session status
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // Force re-render to update join button status
+      setNextSession(prev => prev ? { ...prev } : null);
+    }, 60000); // Update every minute
+
+    return () => clearInterval(interval);
   }, []);
 
   if (loading) return <DashboardSkeleton />;
