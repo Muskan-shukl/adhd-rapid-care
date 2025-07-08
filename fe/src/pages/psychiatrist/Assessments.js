@@ -6,27 +6,27 @@ import { assessmentAPI } from '../../services/api';
 import { useNavigate } from 'react-router-dom';
 import AssessmentModal from './AssessmentModal';
 
-// Skeleton Loader Components
+// Enhanced Skeleton Loader Components
 const AssessmentCardSkeleton = () => (
-  <div className="bg-white rounded-xl border shadow-sm p-4 flex flex-col gap-2">
+  <div className="bg-white rounded-xl border shadow-sm p-4 flex flex-col gap-2 animate-pulse">
     <div>
       {/* Patient Name Skeleton */}
-      <div className="h-4 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
+      <div className="h-4 bg-gray-200 rounded w-24 mb-1"></div>
       {/* Patient ID Skeleton */}
-      <div className="h-3 bg-gray-200 rounded w-32 animate-pulse mb-2"></div>
+      <div className="h-3 bg-gray-200 rounded w-32 mb-2"></div>
       {/* Status Skeleton */}
-      <div className="h-3 bg-gray-200 rounded w-16 animate-pulse mb-2"></div>
+      <div className="h-3 bg-gray-200 rounded w-16 mb-2"></div>
       {/* Progress Bar Skeleton */}
       <div className="w-full bg-gray-200 rounded-full h-1.5 my-2">
-        <div className="bg-gray-300 h-1.5 rounded-full w-1/3 animate-pulse"></div>
+        <div className="bg-gray-300 h-1.5 rounded-full w-1/3"></div>
       </div>
       {/* Progress Text Skeleton */}
-      <div className="h-3 bg-gray-200 rounded w-28 animate-pulse mb-2"></div>
+      <div className="h-3 bg-gray-200 rounded w-28 mb-2"></div>
       {/* Risk Skeleton */}
-      <div className="h-3 bg-gray-200 rounded w-20 animate-pulse mb-2"></div>
+      <div className="h-3 bg-gray-200 rounded w-20 mb-2"></div>
     </div>
     {/* Button Skeleton */}
-    <div className="h-10 bg-gray-200 rounded-md animate-pulse mt-2"></div>
+    <div className="h-10 bg-gray-200 rounded-md mt-2"></div>
   </div>
 );
 
@@ -34,14 +34,45 @@ const FiltersSkeleton = () => (
   <div className="mb-6 justify-between flex flex-wrap gap-3">
     {/* Search Input Skeleton */}
     <div className="relative">
-      <div className="w-72 h-10 bg-gray-200 rounded-lg animate-pulse"></div>
+      <div className="w-72 h-10 bg-gray-200 rounded-lg"></div>
     </div>
     
     {/* Filter Dropdowns Skeleton */}
     <div className="flex gap-4 flex-wrap">
-      <div className="w-24 h-10 bg-gray-200 rounded-md animate-pulse"></div>
-      <div className="w-20 h-10 bg-gray-200 rounded-md animate-pulse"></div>
-      <div className="w-32 h-10 bg-gray-200 rounded-md animate-pulse"></div>
+      <div className="w-24 h-10 bg-gray-200 rounded-md"></div>
+      <div className="w-20 h-10 bg-gray-200 rounded-md"></div>
+      <div className="w-32 h-10 bg-gray-200 rounded-md"></div>
+    </div>
+  </div>
+);
+
+// Content Loader Component
+const ContentLoader = () => (
+  <div className="min-h-screen">
+    <div className="mb-6">
+      {/* Header Skeleton */}
+      <div className="h-8 bg-gray-200 rounded w-64 mb-2"></div>
+      <div className="h-4 bg-gray-200 rounded w-96"></div>
+    </div>
+
+    {/* Filters Skeleton */}
+    <FiltersSkeleton />
+
+    {/* Assessment Cards Skeleton */}
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {[...Array(9)].map((_, idx) => (
+        <AssessmentCardSkeleton key={idx} />
+      ))}
+    </div>
+
+    {/* Pagination Skeleton */}
+    <div className="flex justify-between items-center mt-8">
+      <div className="h-4 bg-gray-200 rounded w-48"></div>
+      <div className="flex gap-2">
+        {[...Array(5)].map((_, idx) => (
+          <div key={idx} className="w-8 h-8 bg-gray-200 rounded"></div>
+        ))}
+      </div>
     </div>
   </div>
 );
@@ -51,11 +82,13 @@ const Assessments = () => {
     const [selectedAssessment, setSelectedAssessment] = useState(null);
     const [assessments, setAssessments] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [initialLoading, setInitialLoading] = useState(true);
+    const [paginationLoading, setPaginationLoading] = useState(false);
     const navigate = useNavigate();
     
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(9); // 9 per page for classic pagination
+    const [pageSize, setPageSize] = useState(9);
     const [filteredAssessments, setFilteredAssessments] = useState([]);
     
     // Search and filter state
@@ -64,66 +97,92 @@ const Assessments = () => {
     const [sortBy, setSortBy] = useState('');
     const [assessmentTypeFilter, setAssessmentTypeFilter] = useState('');
 
+    // Define getProgress function before using it in useEffect
+    const getProgress = (responses) => {
+        const requiredSections = ['basicInfo', 'symptoms', 'impact', 'History', 'consent'];
+        return requiredSections.filter(section => responses && responses[section]).length;
+    };
+
     useEffect(() => {
         const user = JSON.parse(localStorage.getItem('user'));
         const doctorId = user?._id || user?.id;
         if (!doctorId) return;
-        assessmentAPI.getAssessmentsForDoctor(doctorId)
-            .then(res => {
+        
+        setInitialLoading(true);
+        
+        // Add artificial delay for initial loading
+        const loadData = async () => {
+            try {
+                await new Promise(resolve => setTimeout(resolve, 800));
+                const res = await assessmentAPI.getAssessmentsForDoctor(doctorId);
                 const allAssessments = res.assessments || [];
                 setAssessments(allAssessments);
                 setLoading(false);
-            })
-            .catch(() => setLoading(false));
+                setInitialLoading(false);
+            } catch (error) {
+                setLoading(false);
+                setInitialLoading(false);
+            }
+        };
+        
+        loadData();
     }, []);
 
     // Filter and paginate assessments
     useEffect(() => {
-        let filtered = [...assessments];
+        setPaginationLoading(true);
+        
+        // Consistent delay for all loading states
+        const timeoutId = setTimeout(() => {
+            let filtered = [...assessments];
 
-        // Apply search filter
-        if (searchTerm) {
-            filtered = filtered.filter(assessment => 
-                assessment.patient?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                assessment.patient?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                assessment.patient?._id?.toLowerCase().includes(searchTerm.toLowerCase())
-            );
-        }
+            // Apply search filter
+            if (searchTerm) {
+                filtered = filtered.filter(assessment => 
+                    assessment.patient?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    assessment.patient?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    assessment.patient?._id?.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
 
-        // Apply status filter
-        if (statusFilter) {
-            filtered = filtered.filter(assessment => 
-                assessment.status === statusFilter
-            );
-        }
+            // Apply status filter
+            if (statusFilter) {
+                filtered = filtered.filter(assessment => 
+                    assessment.status === statusFilter
+                );
+            }
 
-        // Apply assessment type filter
-        if (assessmentTypeFilter) {
-            filtered = filtered.filter(assessment => 
-                assessment.type === assessmentTypeFilter
-            );
-        }
+            // Apply assessment type filter
+            if (assessmentTypeFilter) {
+                filtered = filtered.filter(assessment => 
+                    assessment.type === assessmentTypeFilter
+                );
+            }
 
-        // Apply sorting
-        if (sortBy) {
-            filtered.sort((a, b) => {
-                switch (sortBy) {
-                    case 'name':
-                        return (a.patient?.name || '').localeCompare(b.patient?.name || '');
-                    case 'date':
-                        return new Date(b.createdAt) - new Date(a.createdAt);
-                    case 'status':
-                        return (a.status || '').localeCompare(b.status || '');
-                    case 'progress':
-                        return getProgress(b.responses) - getProgress(a.responses);
-                    default:
-                        return 0;
-                }
-            });
-        }
+            // Apply sorting
+            if (sortBy) {
+                filtered.sort((a, b) => {
+                    switch (sortBy) {
+                        case 'name':
+                            return (a.patient?.name || '').localeCompare(b.patient?.name || '');
+                        case 'date':
+                            return new Date(b.createdAt) - new Date(a.createdAt);
+                        case 'status':
+                            return (a.status || '').localeCompare(b.status || '');
+                        case 'progress':
+                            return getProgress(b.responses) - getProgress(a.responses);
+                        default:
+                            return 0;
+                    }
+                });
+            }
 
-        setFilteredAssessments(filtered);
-        setCurrentPage(1); // Reset to first page when filters change
+            setFilteredAssessments(filtered);
+            setCurrentPage(1); // Reset to first page when filters change
+            setPaginationLoading(false);
+        }, 800); // Consistent 800ms delay
+
+        return () => clearTimeout(timeoutId);
     }, [assessments, searchTerm, statusFilter, sortBy, assessmentTypeFilter]);
 
     // Pagination logic
@@ -131,11 +190,6 @@ const Assessments = () => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
     const currentAssessments = filteredAssessments.slice(startIndex, endIndex);
-
-    const getProgress = (responses) => {
-        const requiredSections = ['basicInfo', 'symptoms', 'impact', 'History', 'consent'];
-        return requiredSections.filter(section => responses && responses[section]).length;
-    };
 
     const openAssessmentModal = async (assessment) => {
         try {
@@ -153,31 +207,26 @@ const Assessments = () => {
         setSelectedAssessment(null);
     };
 
-    if (loading) {
-        return (
-            <div className="min-h-screen">
-                <div className="mb-6">
-                    <h1 className="text-2xl font-semibold text-gray-800">Patient Assessments</h1>
-                    <p className="text-gray-600 mt-1">
-                        Manage and review patient assessments with progress and risk insights.
-                    </p>
-                </div>
+    // Handle page change with loading state
+    const handlePageChange = (newPage) => {
+        if (newPage === currentPage) return; // Prevent unnecessary loading
+        
+        setPaginationLoading(true);
+        setCurrentPage(newPage);
+        
+        // Consistent delay for pagination
+        setTimeout(() => {
+            setPaginationLoading(false);
+        }, 800); // Consistent 800ms delay
+    };
 
-                {/* Filters Skeleton */}
-                <FiltersSkeleton />
-
-                {/* Assessment Cards Skeleton */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {[...Array(6)].map((_, idx) => (
-                        <AssessmentCardSkeleton key={idx} />
-                    ))}
-                </div>
-            </div>
-        );
+    // Show content loader during initial load
+    if (initialLoading) {
+        return <ContentLoader />;
     }
 
     return (
-        <div className="min-h-screen ">
+        <div className="min-h-screen">
             <div className="mb-6">
                 <h1 className="text-2xl font-semibold text-gray-800">Patient Assessments</h1>
                 <p className="text-gray-600 mt-1">
@@ -238,48 +287,56 @@ const Assessments = () => {
                 </div>
             </div>
 
-            {/* Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {currentAssessments.map((a) => (
-                    <div key={a._id} className="bg-white rounded-xl border shadow-sm p-4 flex flex-col gap-2">
-                        <div>
-                            <h3 className="text-sm font-semibold text-gray-800">{a.patient?.name || 'Unknown'}</h3>
-                            <p className="text-xs text-gray-500">{a.patient?._id || ''}</p>
-                            <p>Status: <span className="font-medium">{a.status}</span></p>
-                            {/* Progress Bar */}
-                            <div className="w-full bg-gray-200 rounded-full h-1.5 my-2">
-                                <div
-                                    className="bg-blue-500 h-1.5 rounded-full"
-                                    style={{ width: `${(getProgress(a.responses) / 5) * 100}%` }}
-                                ></div>
+            {/* Cards with loading state */}
+            {(loading || paginationLoading) ? (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {[...Array(6)].map((_, idx) => (
+                        <AssessmentCardSkeleton key={idx} />
+                    ))}
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {currentAssessments.map((a) => (
+                        <div key={a._id} className="bg-white rounded-xl border shadow-sm p-4 flex flex-col gap-2">
+                            <div>
+                                <h3 className="text-sm font-semibold text-gray-800">{a.patient?.name || 'Unknown'}</h3>
+                                <p className="text-xs text-gray-500">{a.patient?._id || ''}</p>
+                                <p>Status: <span className="font-medium">{a.status}</span></p>
+                                {/* Progress Bar */}
+                                <div className="w-full bg-gray-200 rounded-full h-1.5 my-2">
+                                    <div
+                                        className="bg-blue-500 h-1.5 rounded-full"
+                                        style={{ width: `${(getProgress(a.responses) / 5) * 100}%` }}
+                                    ></div>
+                                </div>
+                                <p className="text-xs text-gray-600 mb-1">
+                                    {getProgress(a.responses) === 0
+                                        ? 'Not Started'
+                                        : `Step ${getProgress(a.responses)} of 5 Complete`}
+                                </p>
+                                <p>Risk: <span className="font-medium">{a.riskFlags?.[0]}</span></p>
                             </div>
-                            <p className="text-xs text-gray-600 mb-1">
-                                {getProgress(a.responses) === 0
-                                    ? 'Not Started'
-                                    : `Step ${getProgress(a.responses)} of 5 Complete`}
-                            </p>
-                            <p>Risk: <span className="font-medium">{a.riskFlags?.[0]}</span></p>
+                            <button
+                                onClick={() => openAssessmentModal(a)}
+                                className="mt-2 w-full bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium py-2 rounded-md"
+                            >
+                                Review Assessment
+                            </button>
                         </div>
-                        <button
-                            onClick={() => openAssessmentModal(a)}
-                            className="mt-2 w-full bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium py-2 rounded-md"
-                        >
-                            Review Assessment
-                        </button>
-                 </div>
-                ))}
-            </div>
+                    ))}
+                </div>
+            )}
 
             {/* Pagination Controls */}
-            {filteredAssessments.length > 0 && (
+            {filteredAssessments.length > 0 && !loading && !paginationLoading && (
               <div className="flex flex-wrap justify-between items-center mt-8 text-sm text-gray-600">
                 <div className="mb-2">
                   Showing {startIndex + 1}–{Math.min(endIndex, filteredAssessments.length)} of {filteredAssessments.length} assessments
                 </div>
                 <div className="flex items-center border rounded-md overflow-hidden">
                   <button
-                    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                    disabled={currentPage === 1}
+                    onClick={() => handlePageChange(Math.max(currentPage - 1, 1))}
+                    disabled={currentPage === 1 || paginationLoading}
                     className="px-3 py-1 hover:bg-gray-100 disabled:opacity-50"
                   >
                     &lt;
@@ -287,7 +344,8 @@ const Assessments = () => {
                   {Array.from({ length: totalPages }, (_, idx) => (
                     <button
                       key={idx}
-                      onClick={() => setCurrentPage(idx + 1)}
+                      onClick={() => handlePageChange(idx + 1)}
+                      disabled={paginationLoading}
                       className={`px-3 py-1 ${
                         currentPage === idx + 1
                           ? 'bg-blue-100 text-blue-600 font-medium'
@@ -298,8 +356,8 @@ const Assessments = () => {
                     </button>
                   ))}
                   <button
-                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                    disabled={currentPage === totalPages}
+                    onClick={() => handlePageChange(Math.min(currentPage + 1, totalPages))}
+                    disabled={currentPage === totalPages || paginationLoading}
                     className="px-3 py-1 hover:bg-gray-100 disabled:opacity-50"
                   >
                     &gt;
@@ -309,7 +367,7 @@ const Assessments = () => {
             )}
 
             {/* No Results Message */}
-            {filteredAssessments.length === 0 && !loading && (
+            {filteredAssessments.length === 0 && !loading && !initialLoading && !paginationLoading && (
                 <div className="text-center py-8">
                     <p className="text-gray-500 text-lg">No assessments found matching your criteria.</p>
                     <button
@@ -325,6 +383,7 @@ const Assessments = () => {
                     </button>
                 </div>
             )}
+            
             {/* Assessment Modal */}
             {openModal && selectedAssessment && (
                 <AssessmentModal
