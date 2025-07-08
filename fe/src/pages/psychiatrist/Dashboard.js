@@ -158,10 +158,16 @@ useEffect(() => {
     const date = new Date(dateString);
     const diffMs = now - date;
     const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
     const diffMins = Math.floor((diffMs / (1000 * 60)) % 60);
-    if (diffHrs > 0) return `${diffHrs} hour${diffHrs > 1 ? 's' : ''} ago`;
-    if (diffMins > 0) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
-    return 'Just now';
+
+    if (diffMs < 1000 * 60 * 60) { // less than 1 hour
+      return `${diffMins} minute${diffMins !== 1 ? 's' : ''} ago`;
+    } else if (diffMs < 1000 * 60 * 60 * 24) { // less than 24 hours
+      return `${diffHrs} hour${diffHrs !== 1 ? 's' : ''} ago`;
+    } else {
+      return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
+    }
   };
 
   // Skeleton loader for schedule items

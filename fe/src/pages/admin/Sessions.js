@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect,useRef } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { userAPI, sessionAPI } from "../../services/api";
@@ -108,7 +108,7 @@ const TodayScheduleSkeleton = () => (
       {[...Array(3)].map((_, idx) => (
         <div key={idx} className="flex items-center gap-3 text-sm">
           <div className="w-9 h-9 bg-gray-200 rounded-full animate-pulse flex-shrink-0"></div>
-          <div className="flex-1 min-w-0">
+          <div className="flex-1">
             <div className="h-4 bg-gray-200 rounded w-24 animate-pulse mb-1"></div>
             <div className="h-3 bg-gray-200 rounded w-32 animate-pulse"></div>
           </div>
@@ -120,7 +120,7 @@ const TodayScheduleSkeleton = () => (
 );
 
 const Session = () => {
-  // 1. All filters in a single object
+  // Consolidate all state into a single filters object
   const [filters, setFilters] = useState({
     searchText: "",
     status: "",
@@ -132,12 +132,8 @@ const Session = () => {
 
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
-  const [selectedProvider, setSelectedProvider] = useState("");
   const [sessions, setSessions] = useState([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
-  const [searchText, setSearchText] = useState("");
-  const [status, setStatus] = useState("");
-  const [sessionType, setSessionType] = useState("");
   const [pagination, setPagination] = useState({
     currentPage: 1,
     totalPages: 1,
@@ -146,7 +142,6 @@ const Session = () => {
     hasPrevPage: false,
     limit: 9,
   });
-  
   
   // New state for statistics and today's schedule
   const [sessionStats, setSessionStats] = useState({
@@ -161,6 +156,7 @@ const Session = () => {
   
   // State for dropdown menu
   const [openDropdown, setOpenDropdown] = useState(null);
+  const [showAllTodaySchedule, setShowAllTodaySchedule] = useState(false);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -192,87 +188,21 @@ const Session = () => {
   }, []);
 
   useEffect(() => {
-    const fetchSessions = async () => {
-      try {
-        setLoadingSessions(true);
-
-        // If a date range is selected, use the filter API
-        if (filters.startDate && filters.endDate) {
-          const filters = {};
-          const startDateStr = filters.startDate.getFullYear() + '-' +
-            String(filters.startDate.getMonth() + 1).padStart(2, '0') + '-' +
-            String(filters.startDate.getDate()).padStart(2, '0');
-          const endDateStr = filters.endDate.getFullYear() + '-' +
-            String(filters.endDate.getMonth() + 1).padStart(2, '0') + '-' +
-            String(filters.endDate.getDate()).padStart(2, '0');
-          filters.startDate = startDateStr;
-          filters.endDate = endDateStr;
-          filters.page = 1;
-          filters.limit = 9; // or your preferred page size
-
-          const response = await sessionAPI.filterSessions(filters);
-          if (response.success) {
-            setSessions(response.data.sessions);
-            if (response.data.pagination) {
-              setPagination({
-                currentPage: response.data.pagination.currentPage || 1,
-                totalPages: response.data.pagination.totalPages || 1,
-                totalSessions: response.data.pagination.totalSessions || 0,
-                hasNextPage: response.data.pagination.hasNextPage || false,
-                hasPrevPage: response.data.pagination.hasPrevPage || false
-              });
-            }
-          }
-        } else {
-          // No date range: get all sessions (first page)
-          const response = await sessionAPI.getAdminSessions();
-          if (response.success) {
-            setSessions(response.data.sessions);
-            if (response.data.pagination) {
-              setPagination({
-                currentPage: response.data.pagination.currentPage || 1,
-                totalPages: response.data.pagination.totalPages || 1,
-                totalSessions: response.data.pagination.totalSessions || 0,
-                hasNextPage: response.data.pagination.hasNextPage || false,
-                hasPrevPage: response.data.pagination.hasPrevPage || false
-              });
-            }
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching sessions:", error);
-      } finally {
-        setLoadingSessions(false);
-      }
-    };
-    fetchSessions();
-  }, [filters.startDate, filters.endDate]);
-
-  // Fetch session statistics
-  useEffect(() => {
     const fetchSessionStats = async () => {
       try {
         setLoadingStats(true);
-        console.log('Fetching session stats...'); // Debug log
         const response = await sessionAPI.getSessionStats();
-        console.log('Session stats response:', response); // Debug log
         if (response.success) {
-          // Map backend status names to frontend expected names
           const mappedStats = {
             ongoing: response.data.in_progress || 0,
             pending: response.data.scheduled || 0,
             cancelled: response.data.cancelled || 0,
-            completed: response.data.completed || 0 // Map completed sessions
+            completed: response.data.completed || 0
           };
-          console.log('Mapped stats:', mappedStats); // Debug log
           setSessionStats(mappedStats);
-        } else {
-          console.log('Response not successful:', response);
         }
       } catch (error) {
         console.error("Error fetching session stats:", error);
-        console.error("Error details:", error.response?.data || error.message);
-        console.error("Error status:", error.response?.status);
       } finally {
         setLoadingStats(false);
       }
@@ -280,6 +210,16 @@ const Session = () => {
     fetchSessionStats();
   }, []);
 
+
+  useEffect(() => {
+  const selectedDoctor = doctors.find(doc => doc._id === filters.selectedProvider);
+  if (selectedDoctor) {
+    setFilters(prev => ({
+      ...prev,
+      doctorName: selectedDoctor.name
+    }));
+  }
+}, [filters.selectedProvider, doctors]);
   // Fetch today's schedule
   useEffect(() => {
     const fetchTodaySchedule = async () => {
@@ -288,17 +228,15 @@ const Session = () => {
         const response = await sessionAPI.getTodaySchedule();
         
         if (response.success && response.data) {
-          // Check if data is an array
           if (Array.isArray(response.data)) {
-            // Transform the backend data structure to match frontend expectations
             const transformedSessions = response.data.map(session => ({
               patient: { 
                 name: session.patientName || "Unknown Patient",
-                profileImage: session.patientImage || "https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                profileImage: session.patientImage || ""
               },
               doctor: { 
                 name: session.doctorName || "Unknown Provider",
-                profileImage: "" // Default image since backend doesn't provide it
+                profileImage: ""
               },
               scheduledAt: session.startTime
             }));
@@ -319,204 +257,145 @@ const Session = () => {
     fetchTodaySchedule();
   }, []);
 
+const latestPageRef = useRef(pagination.currentPage);
 
-  const testOverviewAPI = async () => {
-    try {
-      console.log('Manual test: Fetching overview stats...');
-      const response = await sessionAPI.getSessionStats();
-      console.log('Overview API response:', response);
-      
-      if (response.success) {
-        const mappedStats = {
-          ongoing: response.data.in_progress || 0,
-          pending: response.data.scheduled || 0,
-          cancelled: response.data.cancelled || 0,
-          completed: response.data.completed || 0
-        };
-        console.log('Mapped overview stats:', mappedStats);
-        setSessionStats(mappedStats);
-      } else {
-        console.log('Overview API response not successful:', response);
-      }
-    } catch (error) {
-      console.error('Overview API test error:', error);
-      console.error('Error details:', error.response?.data || error.message);
-      console.error('Error status:', error.response?.status);
-      
-      // Show error in UI for debugging
-      alert(`Overview API Error: ${error.response?.status} - ${error.response?.data?.message || error.message}`);
-    }
-  };
+useEffect(() => {
+  const pageSnapshot = pagination.currentPage;
+  latestPageRef.current = pageSnapshot;
 
-  // Manual test function for date range filtering
-  const testDateRangeFilter = async () => {
-    try {
-      console.log('Manual test: Testing date range filter...');
-      const testFilters = {
-        startDate: '2025-06-01',
-        endDate: '2025-06-16'
-      };
-      console.log('Test filters:', testFilters);
-      
-      const response = await sessionAPI.filterSessions(testFilters);
-      console.log('Date range filter response:', response);
-      
-      if (response.success) {
-        console.log('Sessions found:', response.data.sessions.length);
-        setSessions(response.data.sessions);
-      } else {
-        console.log('Date range filter failed:', response);
-      }
-    } catch (error) {
-      console.error('Date range filter test error:', error);
-      console.error('Error details:', error.response?.data || error.message);
-      alert(`Date Range Filter Error: ${error.response?.status} - ${error.response?.data?.message || error.message}`);
-    }
-  };
+  const timeoutId = setTimeout(() => {
+    applyFilters(pageSnapshot); // ✅ correct
+  }, 300);
 
-  // Date range handler (keep only this one)
-  const handleDateRangeChange = (update) => {
-    if ((update[0] && update[1]) || (!update[0] && !update[1])) {
-      handleFilterChange("startDate", update[0]);
-      handleFilterChange("endDate", update[1]);
+  return () => clearTimeout(timeoutId);
+}, [filters, pagination.currentPage]);
+
+const applyFilters = async (page) => {
+  try {
+    setLoadingSessions(true);
+
+    const hasFilters =
+      filters.searchText.trim() ||
+      filters.status ||
+      filters.sessionType ||
+      filters.selectedProvider ||
+      filters.startDate ||
+      filters.endDate;
+
+    let response;
+
+    if (!hasFilters) {
+      response = await sessionAPI.getAdminSessions(page, pagination.limit);
     } else {
-      setFilters(prev => ({
-        ...prev,
-        startDate: update[0],
-        endDate: update[1],
-      }));
+      const apiFilters = {};
+      if (filters.searchText.trim()) apiFilters.patient = filters.searchText.trim();
+      if (filters.status) apiFilters.status = filters.status;
+      if (filters.sessionType) apiFilters.type = filters.sessionType;
+      
+      // Only add doctor filter if a specific provider is selected
+      if (filters.selectedProvider && filters.doctorName) {
+        apiFilters.doctor = filters.doctorName;
+      }
+      
+      if (filters.startDate) {
+        const startDateStr =
+          filters.startDate.getFullYear() +
+          "-" +
+          String(filters.startDate.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(filters.startDate.getDate()).padStart(2, "0");
+        apiFilters.startDate = startDateStr;
+      }
+      if (filters.endDate) {
+        const endDateStr =
+          filters.endDate.getFullYear() +
+          "-" +
+          String(filters.endDate.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(filters.endDate.getDate()).padStart(2, "0");
+        apiFilters.endDate = endDateStr;
+      }
+
+      apiFilters.page = page;
+      apiFilters.limit = pagination.limit;
+
+      response = await sessionAPI.filterSessions(apiFilters);
     }
-  };
 
-  // Jab filter change ho, page 1 set karo aur data fetch karo
-  useEffect(() => {
-    setPagination(prev => ({
-      ...prev,
-      currentPage:1,
-    }));
-  }, [searchText, status, sessionType, selectedProvider, filters.startDate, filters.endDate]);
+    // Ignore outdated calls
+    if (latestPageRef.current !== page) return;
 
-  // Main data fetcher
-  useEffect(() => {
-    const applyFilters = async () => {
-      try {
-        setLoadingSessions(true);
-
-        const hasFilters =
-          searchText.trim() ||
-          status ||
-          sessionType ||
-          selectedProvider ||
-          filters.startDate ||
-          filters.endDate;
-
-        if (!hasFilters) {
-          // No filters, get all sessions
-          const response = await sessionAPI.getAdminSessions(pagination.currentPage, pagination.limit);
-          if (response.success) {
-            setSessions(response.data.sessions);
-            if (response.data.pagination) {
-              setPagination(prev => ({
-                ...prev,
-                ...response.data.pagination,
-              }));
-            }
-          } else {
-            setSessions([]);
-            setPagination(prev => ({
-              ...prev,
-              totalPages: 1,
-              totalSessions: 0,
-              hasNextPage: false,
-              hasPrevPage: false,
-            }));
-          }
-        } else {
-          // Apply filters
-          const apiFilters = {};
-          if (searchText.trim()) apiFilters.patient = searchText.trim();
-          if (status) apiFilters.status = status;
-          if (sessionType) apiFilters.type = sessionType;
-          if (selectedProvider) {
-            const selectedDoctor = doctors.find(doc => doc._id === selectedProvider);
-            if (selectedDoctor) {
-              apiFilters.doctor = selectedDoctor.name;
-            }
-          }
-          if (filters.startDate) {
-            const startDateStr =
-              filters.startDate.getFullYear() +
-              "-" +
-              String(filters.startDate.getMonth() + 1).padStart(2, "0") +
-              "-" +
-              String(filters.startDate.getDate()).padStart(2, "0");
-            apiFilters.startDate = startDateStr;
-          }
-          if (filters.endDate) {
-            const endDateStr =
-              filters.endDate.getFullYear() +
-              "-" +
-              String(filters.endDate.getMonth() + 1).padStart(2, "0") +
-              "-" +
-              String(filters.endDate.getDate()).padStart(2, "0");
-            apiFilters.endDate = endDateStr;
-          }
-
-          apiFilters.page = pagination.currentPage;
-          apiFilters.limit = pagination.limit;
-
-          const response = await sessionAPI.filterSessions(apiFilters);
-          if (response.success) {
-            setSessions(response.data.sessions);
-            if (response.data.pagination) {
-              setPagination(prev => ({
-                ...prev,
-                ...response.data.pagination,
-              }));
-            }
-          } else {
-            setSessions([]);
-            setPagination(prev => ({
-              ...prev,
-              totalPages: 1,
-              totalSessions: 0,
-              hasNextPage: false,
-              hasPrevPage: false,
-            }));
-          }
-        }
-      } catch (error) {
-        setSessions([]);
-        setPagination(prev => ({
+    if (response.success) {
+      setSessions(response.data.sessions);
+      if (response.data.pagination) {
+        setPagination((prev) => ({
           ...prev,
+          currentPage: page,
+          totalPages: response.data.pagination.totalPages || 1,
+          totalSessions: response.data.pagination.totalSessions || 0,
+          hasNextPage: response.data.pagination.hasNextPage || false,
+          hasPrevPage: response.data.pagination.hasPrevPage || false,
+        }));
+      } else {
+        setPagination((prev) => ({
+          ...prev,
+          currentPage: page,
           totalPages: 1,
-          totalSessions: 0,
+          totalSessions: response.data.sessions?.length || 0,
           hasNextPage: false,
           hasPrevPage: false,
         }));
-        console.error("Error applying filters:", error);
-      } finally {
-        setLoadingSessions(false);
       }
-    };
-
-    applyFilters();
-  }, [
-    searchText,
-    status,
-    sessionType,
-    selectedProvider,
-    filters.startDate,
-    filters.endDate,
-    doctors,
-    pagination.currentPage,
-  ]);
+    } else {
+      setSessions([]);
+      setPagination((prev) => ({
+        ...prev,
+        currentPage: 1,
+        totalPages: 1,
+        totalSessions: 0,
+        hasNextPage: false,
+        hasPrevPage: false,
+      }));
+    }
+  } catch (error) {
+    console.error("Error applying filters:", error);
+    setSessions([]);
+    setPagination((prev) => ({
+      ...prev,
+      currentPage: 1,
+      totalPages: 1,
+      totalSessions: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+    }));
+  } finally {
+    setLoadingSessions(false);
+  }
+};
 
   // Handle page change
   const handlePageChange = (page) => {
+    // Ensure page is within valid range
+    if (page < 1 || page > pagination.totalPages) {
+      return;
+    }
+    
     setPagination(prev => ({
       ...prev,
       currentPage: page,
+    }));
+  };
+
+  // Handle filter changes
+  const handleFilterChange = (key, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [key]: value,
+    }));
+    // Reset pagination to page 1 when filters change
+    setPagination(prev => ({
+      ...prev,
+      currentPage: 1,
     }));
   };
 
@@ -525,7 +404,6 @@ const Session = () => {
     try {
       const response = await sessionAPI.updateSessionStatus(sessionId, newStatus);
       if (response.success) {
-        // Update the session in the local state
         setSessions(prevSessions => 
           prevSessions.map(session => 
             session._id === sessionId 
@@ -537,12 +415,11 @@ const Session = () => {
         // Refresh statistics after status update
         const statsResponse = await sessionAPI.getSessionStats();
         if (statsResponse.success) {
-          // Map backend status names to frontend expected names
           setSessionStats({
             ongoing: statsResponse.data.in_progress || 0,
             pending: statsResponse.data.scheduled || 0,
             cancelled: statsResponse.data.cancelled || 0,
-            completed: statsResponse.data.completed || 0 // Map completed sessions
+            completed: statsResponse.data.completed || 0
           });
         }
       }
@@ -556,9 +433,7 @@ const Session = () => {
     try {
       const response = await sessionAPI.getSessionById(sessionId);
       if (response.success) {
-     
         console.log("Joining session:", response.data);
-       
       }
     } catch (error) {
       console.error("Error joining session:", error);
@@ -567,12 +442,10 @@ const Session = () => {
 
   // Format time for today's schedule
   const formatTime = (timeString) => {
-    // If the time is already in AM/PM format (like "11:00 AM"), return it as is
     if (typeof timeString === 'string' && (timeString.includes('AM') || timeString.includes('PM'))) {
       return timeString;
     }
     
-    // If it's a time string in HH:MM format (24-hour), convert to 12-hour format
     if (typeof timeString === 'string' && timeString.includes(':') && !timeString.includes('AM') && !timeString.includes('PM')) {
       const [hours, minutes] = timeString.split(':');
       const hour = parseInt(hours);
@@ -581,7 +454,6 @@ const Session = () => {
       return `${displayHour}:${minutes} ${ampm}`;
     }
     
-    // If it's a date string, format it as time
     if (timeString instanceof Date || (typeof timeString === 'string' && timeString.includes('T'))) {
       return new Date(timeString).toLocaleTimeString('en-US', {
         hour: 'numeric',
@@ -590,7 +462,6 @@ const Session = () => {
       });
     }
     
-    // Fallback: return the original string
     return timeString;
   };
 
@@ -606,39 +477,21 @@ const Session = () => {
     return typeMap[type] || type;
   };
 
-  // Helper function to get correct image URL (same as in Settings)
+  // Helper function to get correct image URL
   const getProfileImageUrl = (imagePath) => {
     if (!imagePath) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
     
-    // If it's already a full URL, return as is
     if (imagePath.startsWith('https')) {
       return imagePath;
     }
     
-    // Use the same domain as the API but without /api
     const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
     
-    // If it's a relative path, add the base URL
     if (imagePath.startsWith('/')) {
       return `${baseUrl}${imagePath}`;
     }
     
-    // If it doesn't start with /, add it
     return `${baseUrl}/${imagePath}`;
-  };
-
-  const [showAllTodaySchedule, setShowAllTodaySchedule] = useState(false);
-
-  // 2. Filter change handler
-  const handleFilterChange = (key, value) => {
-    setFilters(prev => ({
-      ...prev,
-      [key]: value,
-    }));
-    setPagination(prev => ({
-      ...prev,
-      currentPage: 1, // filter change par page 1
-    }));
   };
 
   return (
@@ -659,8 +512,8 @@ const Session = () => {
         <div className="relative sm:col-span-2 lg:col-span-1">
          <input
   type="text"
-  value={searchText}
-  onChange={(e) => setSearchText(e.target.value)}
+  value={filters.searchText}
+  onChange={(e) => handleFilterChange("searchText", e.target.value)}
   placeholder="Search patient"
   className="pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm w-full placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
 />
@@ -687,15 +540,8 @@ const Session = () => {
             startDate={filters.startDate}
             endDate={filters.endDate}
             onChange={(update) => {
-              setFilters(prev => ({
-                ...prev,
-                startDate: update[0],
-                endDate: update[1],
-              }));
-              setPagination(prev => ({
-                ...prev,
-                currentPage: 1,
-              }));
+              handleFilterChange("startDate", update[0]);
+              handleFilterChange("endDate", update[1]);
             }}
             placeholderText="Select date range"
             className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -723,8 +569,8 @@ const Session = () => {
      
         <div className="relative">
           <select
-  value={status}
-  onChange={(e) => setStatus(e.target.value)}
+  value={filters.status}
+  onChange={(e) => handleFilterChange("status", e.target.value)}
   className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
 >
   <option value="">Status</option>
@@ -753,15 +599,13 @@ const Session = () => {
         {/* Session Type */}
         <div className="relative">
           <select
-  value={sessionType}
-  onChange={(e) => setSessionType(e.target.value)}
+  value={filters.sessionType}
+  onChange={(e) => handleFilterChange("sessionType", e.target.value)}
   className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
 >
   <option value="">Session</option>
   <option value="initial_consultation">Initial Consultation</option>
   <option value="follow_up">Follow-Up</option>
-  {/* <option value="medication_review">Medication Review</option>
-  <option value="assessment">Assessment</option> */}
   <option value="consultation">Consultation</option>
 </select>
           <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
@@ -785,8 +629,8 @@ const Session = () => {
         <div className="relative sm:col-span-2 lg:col-span-1">
           <select
             className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
-            value={selectedProvider}
-            onChange={(e) => setSelectedProvider(e.target.value)}
+            value={filters.selectedProvider}
+            onChange={(e) => handleFilterChange("selectedProvider", e.target.value)}
             disabled={loadingDoctors}
           >
             <option value="">
@@ -893,24 +737,19 @@ const Session = () => {
                             <div className="text-sm text-gray-600">
                               <div className="font-medium">
                                 {(() => {
-                                  // Combine date and time into a single Date object if possible
                                   let dateObj;
                                   if (item.startTime.toLowerCase().includes('am') || item.startTime.toLowerCase().includes('pm')) {
-                                    // If startTime is already in 12-hour format
                                     dateObj = new Date(`${item.date} ${item.startTime}`);
                                   } else {
-                                    // If startTime is in 24-hour format
                                     dateObj = new Date(`${item.date}T${item.startTime}`);
                                   }
 
-                                  // Format date
                                   const dateString = dateObj.toLocaleDateString("en-GB", {
                                     day: "2-digit",
                                     month: "long",
                                     year: "numeric",
                                   });
 
-                                  // Format time as hh:mm am/pm
                                   let hours = dateObj.getHours();
                                   let minutes = dateObj.getMinutes();
                                   const ampm = hours >= 12 ? "pm" : "am";
@@ -974,24 +813,19 @@ const Session = () => {
                     {item.date && item.startTime ? (
                       <div>
                         {(() => {
-                          // Combine date and time into a single Date object if possible
                           let dateObj;
                           if (item.startTime.toLowerCase().includes('am') || item.startTime.toLowerCase().includes('pm')) {
-                            // If startTime is already in 12-hour format
                             dateObj = new Date(`${item.date} ${item.startTime}`);
                           } else {
-                            // If startTime is in 24-hour format
                             dateObj = new Date(`${item.date}T${item.startTime}`);
                           }
 
-                          // Format date
                           const dateString = dateObj.toLocaleDateString("en-GB", {
                             day: "2-digit",
                             month: "long",
                             year: "numeric",
                           });
 
-                          // Format time as hh:mm am/pm
                           let hours = dateObj.getHours();
                           let minutes = dateObj.getMinutes();
                           const ampm = hours >= 12 ? "pm" : "am";
@@ -1051,18 +885,18 @@ const Session = () => {
                     </svg>
                     <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No sessions found</h3>
                     <p className="text-sm sm:text-base text-gray-500 mb-4 px-4">
-                      {searchText || status || sessionType || selectedProvider || filters.startDate || filters.endDate
+                      {filters.searchText || filters.status || filters.sessionType || filters.selectedProvider || filters.startDate || filters.endDate
                         ? "No sessions match your current filters. Try adjusting your search criteria."
                         : "There are no sessions available at the moment."}
                     </p>
-                    {(searchText || status || sessionType || selectedProvider || filters.startDate || filters.endDate) && (
+                    {(filters.searchText || filters.status || filters.sessionType || filters.selectedProvider || filters.startDate || filters.endDate) && (
                       <button
                         onClick={() => {
-                          setSearchText("");
-                          setStatus("");
-                          setSessionType("");
-                          setSelectedProvider("");
                           setFilters({
+                            searchText: "",
+                            status: "",
+                            sessionType: "",
+                            selectedProvider: "",
                             startDate: null,
                             endDate: null,
                           });
@@ -1084,14 +918,14 @@ const Session = () => {
             <div className="flex-1 flex justify-between sm:hidden">
               <button
                 onClick={() => handlePageChange(pagination.currentPage - 1)}
-                disabled={!pagination.hasPrevPage}
+                disabled={!pagination.hasPrevPage || pagination.currentPage <= 1}
                 className="relative inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed min-w-[80px] justify-center"
               >
                 Previous
               </button>
               <button
                 onClick={() => handlePageChange(pagination.currentPage + 1)}
-                disabled={!pagination.hasNextPage}
+                disabled={!pagination.hasNextPage || pagination.currentPage >= pagination.totalPages}
                 className="ml-3 relative inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed min-w-[80px] justify-center"
               >
                 Next
@@ -1100,7 +934,7 @@ const Session = () => {
             <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm text-gray-700">
-                  Showing <span className="font-medium">{(pagination.currentPage - 1) * 10 + 1}</span> to <span className="font-medium">{Math.min(pagination.currentPage * 10, pagination.totalSessions)}</span> of{' '}
+                  Showing <span className="font-medium">{((pagination.currentPage - 1) * pagination.limit) + 1}</span> to <span className="font-medium">{Math.min(pagination.currentPage * pagination.limit, pagination.totalSessions)}</span> of{' '}
                   <span className="font-medium">{pagination.totalSessions}</span> results
                 </p>
               </div>
@@ -1108,7 +942,7 @@ const Session = () => {
               <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
                   <button
                     onClick={() => handlePageChange(pagination.currentPage - 1)}
-                    disabled={!pagination.hasPrevPage}
+                    disabled={!pagination.hasPrevPage || pagination.currentPage <= 1}
                     className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <span className="sr-only">Previous</span>
@@ -1164,7 +998,7 @@ const Session = () => {
 
                   <button
                     onClick={() => handlePageChange(pagination.currentPage + 1)}
-                    disabled={!pagination.hasNextPage}
+                    disabled={!pagination.hasNextPage || pagination.currentPage >= pagination.totalPages}
                     className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <span className="sr-only">Next</span>
