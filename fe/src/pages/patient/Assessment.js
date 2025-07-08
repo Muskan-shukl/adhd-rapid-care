@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { assessmentAPI, patientAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 
@@ -372,10 +373,25 @@ const Assessment = () => {
       }));
       
       // Show success message or navigate
-      alert('Assessment marked as reviewed successfully! Type changed to follow-up.');
+      toast.success('Assessment has been successfully reviewed ', {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
       navigate('/psy/dashboard');
     } catch (error) {
       console.error("Error marking assessment as reviewed:", error);
+      toast.error('Unable to update assessment status. Please try again or contact support if the issue persists.', {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
       setError('Failed to mark assessment as reviewed. Please try again.');
     } finally {
       setLoading(false);
@@ -385,11 +401,27 @@ const Assessment = () => {
   // Submit assessment function
   const submitAssessment = async () => {
     if (!isCurrentStepValid()) {
+      toast.error('Please complete all required fields before submitting.', {
+        position: "top-right",
+        autoClose: 4000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
       setError('Please complete all required fields before submitting.');
       return;
     }
 
     if (!patientProfileId) {
+      toast.error('Patient profile not found. Please try refreshing the page.', {
+        position: "top-right",
+        autoClose: 4000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
       setError('Patient profile not found. Please try refreshing the page.');
       return;
     }
@@ -418,6 +450,16 @@ const Assessment = () => {
         console.log('Assessment submitted successfully:', response);
         setAssessmentStatus('submitted');
         
+        // Show success toast
+        toast.success('Assessment submitted successfully! Redirecting to results...', {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        });
+        
         // Clear localStorage after successful submission
         // This ensures the draft data is removed once the assessment is submitted
         if (currentUserId) {
@@ -433,11 +475,28 @@ const Assessment = () => {
           navigate('/assessment-results');
         }
       } else {
+        toast.error('Failed to submit assessment. Please try again.', {
+          position: "top-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        });
         setError('Failed to submit assessment. Please try again.');
       }
     } catch (err) {
       console.error('Error submitting assessment:', err);
-      setError('Failed to submit assessment: ' + (err.response?.data?.message || err.message || 'Unknown error'));
+      const errorMessage = err.response?.data?.message || err.message || 'Unknown error';
+      toast.error(`Failed to submit assessment: ${errorMessage}`, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      setError('Failed to submit assessment: ' + errorMessage);
     } finally {
       setLoading(false);
     }
