@@ -126,6 +126,7 @@ const Session = () => {
     status: "",
     sessionType: "",
     selectedProvider: "",
+    doctorId: "",
     startDate: null,
     endDate: null,
   });
@@ -216,7 +217,7 @@ const Session = () => {
   if (selectedDoctor) {
     setFilters(prev => ({
       ...prev,
-      doctorName: selectedDoctor.name
+      doctorId: selectedDoctor._id
     }));
   }
 }, [filters.selectedProvider, doctors]);
@@ -293,8 +294,8 @@ const applyFilters = async (page) => {
       if (filters.sessionType) apiFilters.type = filters.sessionType;
       
       // Only add doctor filter if a specific provider is selected
-      if (filters.selectedProvider && filters.doctorName) {
-        apiFilters.doctor = filters.doctorName;
+      if (filters.selectedProvider && filters.doctorId) {
+        apiFilters.doctorId = filters.doctorId;
       }
       
       if (filters.startDate) {

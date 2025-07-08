@@ -684,7 +684,7 @@ exports.getAdminSessions = async (req, res) => {
     try {
         const {
             patientName,
-            doctorName,
+            doctorId,
             status,
             type,
             date, // Single session date
@@ -742,10 +742,16 @@ exports.getAdminSessions = async (req, res) => {
         });
         pipeline.push({ $unwind: '$patient' });
 
-        // Step 4: Name search
+        // Step 4: Name and ID search
         const nameFilters = [];
         if (patientName) nameFilters.push({ 'patient.name': { $regex: patientName, $options: 'i' } });
-        if (doctorName) nameFilters.push({ 'doctor.name': { $regex: doctorName, $options: 'i' } });
+        if (doctorId) {
+            // Convert string ID to ObjectId if it's a valid ObjectId
+            const mongoose = require('mongoose');
+            if (mongoose.Types.ObjectId.isValid(doctorId)) {
+                nameFilters.push({ 'doctorId': new mongoose.Types.ObjectId(doctorId) });
+            }
+        }
         if (nameFilters.length > 0) {
             pipeline.push({ $match: { $and: nameFilters } });
         }
@@ -812,7 +818,7 @@ exports.getAdminSessions = async (req, res) => {
                 },
                 filters: {
                     patientName: patientName || null,
-                    doctorName: doctorName || null,
+                    doctorId: doctorId || null,
                     status: status || null,
                     type: type || null,
                     date: date || null,

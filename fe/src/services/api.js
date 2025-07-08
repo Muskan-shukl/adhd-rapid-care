@@ -414,7 +414,7 @@ export const sessionAPI = {
     if (filters.patient) queryParams.append('patientName', filters.patient);
     if (filters.status) queryParams.append('status', filters.status);
     if (filters.type) queryParams.append('type', filters.type);
-    if (filters.doctor) queryParams.append('doctorName', filters.doctor);
+    if (filters.doctorId) queryParams.append('doctorId', filters.doctorId);
     if (filters.startDate) queryParams.append('dateFrom', filters.startDate);
     if (filters.endDate) queryParams.append('dateTo', filters.endDate);
     
