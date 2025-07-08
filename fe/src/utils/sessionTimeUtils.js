@@ -90,7 +90,9 @@ export const getTimeUntilSession = (session) => {
     const now = moment();
     const sessionStart = moment(`${session.date} ${session.startTime}`, ["YYYY-MM-DD HH:mm", "YYYY-MM-DD h:mm A"]);
 
-    const diffMinutes = sessionStart.diff(now, 'minutes');
+    // FIX: Use Math.ceil to avoid off-by-one minute issue
+    const diffMs = sessionStart.diff(now);
+    const diffMinutes = Math.ceil(diffMs / 60000);
 
     if (diffMinutes > 0) {
         const hours = Math.floor(diffMinutes / 60);
