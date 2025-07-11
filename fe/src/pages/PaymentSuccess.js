@@ -10,6 +10,45 @@ const PaymentSuccess = () => {
   const [error, setError] = useState('');
   const [paymentData, setPaymentData] = useState(null);
   const [userData, setUserData] = useState(null);
+  const [receiptData, setReceiptData] = useState(null);
+  const [downloadStarted, setDownloadStarted] = useState(false);
+
+  // Simple auto-download receipt function
+  const autoDownloadReceipt = (receipt) => {
+    console.log('🔍 Auto-download called with receipt:', receipt);
+    
+    if (!receipt || !receipt.downloadUrl || downloadStarted) {
+      console.log('❌ Cannot download:', { 
+        hasReceipt: !!receipt, 
+        hasUrl: !!receipt?.downloadUrl, 
+        alreadyStarted: downloadStarted 
+      });
+      return;
+    }
+
+    try {
+      console.log('🔽 Starting auto-download for:', receipt.receiptNumber);
+      console.log('🔗 Download URL:', receipt.downloadUrl);
+      
+      setDownloadStarted(true);
+      
+      // Simple and reliable method - create hidden link and click
+      const link = document.createElement('a');
+      link.href = receipt.downloadUrl;
+      link.download = `Receipt_${receipt.receiptNumber}.pdf`;
+      link.style.display = 'none';
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      console.log('✅ Auto-download triggered');
+      
+    } catch (error) {
+      console.error('❌ Auto-download failed:', error);
+      setDownloadStarted(false);
+    }
+  };
 
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
@@ -33,8 +72,17 @@ const PaymentSuccess = () => {
 
         setUserData(response.user);
         setPaymentData(response.payment);
+        setReceiptData(response.receipt);
 
         console.log('✅ User auto-logged in successfully');
+
+        // Immediate auto-download attempt
+        if (response.receipt && response.receipt.downloadUrl) {
+          console.log('🔄 Receipt received, attempting immediate download...');
+          setTimeout(() => {
+            autoDownloadReceipt(response.receipt);
+          }, 500);
+        }
       } catch (error) {
         console.error('❌ Payment success processing failed:', error);
         setError(error.response?.data?.error || 'Failed to process payment success');
@@ -45,6 +93,60 @@ const PaymentSuccess = () => {
 
     processPaymentSuccess();
   }, [searchParams]);
+
+  // Auto-download when receipt data becomes available
+  useEffect(() => {
+    if (receiptData && !downloadStarted && !loading) {
+      console.log('🔄 Receipt data available, starting auto-download...');
+      // Small delay to ensure page is fully loaded
+      setTimeout(() => {
+        autoDownloadReceipt(receiptData);
+      }, 1000);
+    }
+  }, [receiptData, downloadStarted, loading]);
+
+  // Retry mechanism for receipt data (in case webhook is still processing)
+  useEffect(() => {
+    if (!receiptData && !loading && userData) {
+      console.log('🔄 No receipt data initially, setting up retry mechanism...');
+      
+      let retryCount = 0;
+      const maxRetries = 5;
+      const retryInterval = 2000; // 2 seconds
+      
+      const retryFetch = async () => {
+        try {
+          retryCount++;
+          console.log(`🔄 Retry attempt ${retryCount}/${maxRetries} for receipt data...`);
+          
+          const sessionId = searchParams.get('session_id');
+          const response = await authAPI.getPaymentSuccessData(sessionId);
+          
+          if (response.receipt) {
+            console.log('✅ Receipt found on retry:', response.receipt.receiptNumber);
+            setReceiptData(response.receipt);
+            return; // Stop retrying
+          }
+          
+          if (retryCount < maxRetries) {
+            setTimeout(retryFetch, retryInterval);
+          } else {
+            console.log('❌ Max retries reached, no receipt found');
+          }
+        } catch (error) {
+          console.error('❌ Retry fetch error:', error);
+          if (retryCount < maxRetries) {
+            setTimeout(retryFetch, retryInterval);
+          }
+        }
+      };
+      
+      // Start retrying after 3 seconds
+      const timeoutId = setTimeout(retryFetch, 3000);
+      
+      return () => clearTimeout(timeoutId);
+    }
+  }, [receiptData, loading, userData, searchParams]);
 
   const handleStartAssessment = () => {
     navigate('/assessment');
@@ -110,6 +212,28 @@ const PaymentSuccess = () => {
           <div className="text-green-500 text-6xl mb-3">✅</div>
           <h1 className="text-3xl font-bold text-gray-900 mb-1">Payment Successful!</h1>
           <p className="text-gray-600">Welcome to ADHD Rapid Care, {userData?.name}!</p>
+          {downloadStarted && receiptData && (
+            <div className="mt-4 inline-flex items-center bg-green-100 text-green-800 px-6 py-3 rounded-lg text-sm font-medium shadow-sm border border-green-200">
+              <svg className="w-5 h-5 mr-3 animate-bounce" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd"></path>
+              </svg>
+              Receipt PDF Download Started - Check your downloads folder
+            </div>
+          )}
+          
+          {receiptData && receiptData.downloadUrl && !downloadStarted && (
+            <div className="mt-4">
+              <button
+                onClick={() => autoDownloadReceipt(receiptData)}
+                className="inline-flex items-center bg-blue-600 text-white px-6 py-3 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm"
+              >
+                <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd"></path>
+                </svg>
+                Download Receipt PDF
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Payment Details Card */}

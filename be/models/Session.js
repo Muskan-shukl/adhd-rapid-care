@@ -45,6 +45,11 @@
    },
    zoomMeetingId: {
      type: String
+   },
+   // Link to GP referral (required for booking)
+   referral: {
+     type: mongoose.Schema.Types.ObjectId,
+     ref: 'Referral'
    }
  }, { 
    timestamps: true 

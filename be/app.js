@@ -12,6 +12,8 @@ const errorHandler = require("./middlewares/errorMiddleware");
 const assessment = require('./routes/assessmentRoutes')
 const doctorRoutes = require('./routes/doctorRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const referralRoutes = require('./routes/referralRoutes');
+const receiptRoutes = require('./routes/receiptRoutes');
 
 const app = express();
 
@@ -37,6 +39,8 @@ app.use("/api/sessions", patientSessionRoutes);
 app.use("/api/assessment", assessment)
 app.use('/api/doctor', doctorRoutes);
 app.use('/api', notificationRoutes);
+app.use('/api/referrals', referralRoutes);
+app.use('/api/receipts', receiptRoutes);
 
 // Serve static files from React build directory
 app.use(express.static(path.join(__dirname, '../fe/build')));

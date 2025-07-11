@@ -1,5 +1,6 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const Payment = require('../models/Payment');
+const Receipt = require('../models/Receipt');
 const PatientProfile = require('../models/PatientProfile');
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
@@ -197,7 +198,7 @@ exports.handleWebhook = async (req, res) => {
                     if (user) {
                       patientProfile = await PatientProfile.findOne({ user: user._id });
                     }
-                    await Payment.findOneAndUpdate(
+                    const updatedPayment = await Payment.findOneAndUpdate(
                         { stripePaymentIntentId: session.id },
                         {
                             stripePaymentIntentId: session.payment_intent,
@@ -217,9 +218,95 @@ exports.handleWebhook = async (req, res) => {
                                 invoiceUrl
                             },
                             patient: patientProfile ? patientProfile._id : undefined
-                        }
+                        },
+                        { new: true }
                     );
                     console.log('✅ Payment record updated successfully');
+
+                    // Generate Type 1 Receipt (Payment Confirmation)
+                    if (updatedPayment && user && patientProfile) {
+                        try {
+                           
+                            
+                            // Get payment method details from Stripe
+                            let paymentMethodDetails = 'Card';
+                            let transactionId = session.payment_intent;
+                            
+                            try {
+                                if (paymentIntent && paymentIntent.charges?.data[0]) {
+                                    const charge = paymentIntent.charges.data[0];
+                                    transactionId = charge.id;
+                                    
+                                    // Determine payment method
+                                    if (charge.payment_method_details) {
+                                        const methodType = charge.payment_method_details.type;
+                                        if (methodType === 'card') {
+                                            const cardBrand = charge.payment_method_details.card?.brand || 'Card';
+                                            paymentMethodDetails = cardBrand.charAt(0).toUpperCase() + cardBrand.slice(1) + ' Card';
+                                        } else if (methodType === 'afterpay_clearpay') {
+                                            paymentMethodDetails = 'Afterpay';
+                                        } else {
+                                            paymentMethodDetails = methodType.charAt(0).toUpperCase() + methodType.slice(1);
+                                        }
+                                    }
+                                }
+                            } catch (methodError) {
+                                console.error('❌ Error getting payment method details:', methodError);
+                            }
+                            
+                            // Generate unique receipt number
+                            const timestamp = Date.now().toString().slice(-8);
+                            const random = Math.random().toString(36).substring(2, 4).toUpperCase();
+                            const receiptNumber = `PC-${timestamp}-${random}`;
+                            
+                            // Generate secure download token first
+                            const crypto = require('crypto');
+                            const tempDate = new Date();
+                            const downloadToken = crypto.createHash('sha256')
+                                .update(receiptNumber + tempDate.getTime() + 'ADHD_RAPID_CARE_SECRET')
+                                .digest('hex').substring(0, 16);
+                            
+                            const downloadUrl = `${process.env.BACKEND_URL || 'http://localhost:5000'}/api/receipts/download/${receiptNumber}/${downloadToken}`;
+                            
+                            const receipt = await Receipt.create({
+                                patient: user._id,
+                                payment: updatedPayment._id,
+                                receiptNumber: receiptNumber,
+                                receiptType: 'payment_confirmation',
+                                amountPaid: amountPaid / 100, // Convert from cents to dollars
+                                currency: currency.toUpperCase(),
+                                paymentMethod: paymentMethodDetails,
+                                paymentDate: new Date(),
+                                serviceDescription: 'Payment received for ADHD Assessment Package',
+                                patientName: name,
+                                emailAddress: email,
+                                transactionId: transactionId,
+                                includeDisclaimer: true,
+                                disclaimerText: 'Official receipt for Medicare and other claims will be issued after your consultation is completed.',
+                                status: 'generated',
+                                pdfUrl: downloadUrl 
+                            });
+                          
+                            
+                            // Send email with receipt
+                            try {
+                                const receiptController = require('./receiptController');
+                                await receiptController.emailReceiptToPatient(
+                                    { 
+                                        params: { receiptId: receipt._id },
+                                        body: { downloadUrl } 
+                                    },
+                                    { json: () => {}, status: () => ({ json: () => {} }) }
+                                );
+                                console.log('📧 Payment confirmation email sent successfully');
+                            } catch (emailError) {
+                                console.error('❌ Failed to send receipt email:', emailError);
+                            }
+                            
+                        } catch (receiptError) {
+                            console.error('❌ Failed to create Type 1 receipt:', receiptError);
+                        }
+                    }
                 } catch (paymentError) {
                     console.error('❌ Error updating payment record:', paymentError);
                 }
@@ -334,6 +421,59 @@ exports.getUserBySessionId = async (req, res) => {
         
         console.log('🎫 Tokens generated and saved');
         
+        // Find the receipt for this payment to include download info
+        let receiptDownloadInfo = null;
+        try {
+            const Receipt = require('../models/Receipt');
+            
+          
+            let recentReceipt = null;
+            
+            // First try: Find by payment ID (most specific)
+            if (payment._id) {
+                recentReceipt = await Receipt.findOne({ payment: payment._id });
+                console.log('🔍 Receipt found by payment ID:', !!recentReceipt);
+            }
+            
+            // Second try: Find by patient and sort by creation time
+            if (!recentReceipt) {
+                recentReceipt = await Receipt.findOne({ 
+                    patient: user._id 
+                }).sort({ createdAt: -1 });
+                console.log('🔍 Receipt found by patient ID:', !!recentReceipt);
+            }
+            
+            // Third try: Find by patient and sort by payment date (fallback)
+            if (!recentReceipt) {
+                recentReceipt = await Receipt.findOne({ 
+                    patient: user._id 
+                }).sort({ paymentDate: -1 });
+                console.log('🔍 Receipt found by payment date:', !!recentReceipt);
+            }
+            
+            if (recentReceipt) {
+                console.log('✅ Receipt found:', recentReceipt.receiptNumber);
+                
+                const crypto = require('crypto');
+                const downloadToken = crypto.createHash('sha256')
+                    .update(recentReceipt.receiptNumber + (recentReceipt.paymentDate || recentReceipt.createdAt).getTime() + 'ADHD_RAPID_CARE_SECRET')
+                    .digest('hex').substring(0, 16);
+                
+                receiptDownloadInfo = {
+                    receiptNumber: recentReceipt.receiptNumber,
+                    downloadUrl: `${process.env.BACKEND_URL || 'http://localhost:5000'}/api/receipts/download/${recentReceipt.receiptNumber}/${downloadToken}`,
+                    amount: recentReceipt.amountPaid,
+                    currency: recentReceipt.currency
+                };
+                
+                console.log('🔗 Receipt download info created:', receiptDownloadInfo);
+            } else {
+                console.log('❌ No receipt found for user:', user._id);
+            }
+        } catch (receiptError) {
+            console.error('❌ Error fetching receipt info:', receiptError);
+        }
+
         res.json({ 
             access_token,
             refresh_token,
@@ -348,7 +488,8 @@ exports.getUserBySessionId = async (req, res) => {
                 currency: payment.currency,
                 completedAt: payment.completedAt,
                 invoiceUrl: payment.invoiceUrl
-            }
+            },
+            receipt: receiptDownloadInfo
         });
     } catch (err) {
         console.error('getUserBySessionId error:', err);

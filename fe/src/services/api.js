@@ -398,6 +398,39 @@ export const paymentAPI = {
 };
 
 // ============================================================================
+// RECEIPT APIs  
+// ============================================================================
+
+export const receiptAPI = {
+  getPatientReceipts: async () => {
+    const res = await axiosInstance.get('/receipts/patient');
+    return res.data;
+  },
+  downloadReceiptPDF: async (receiptId) => {
+    const res = await axiosInstance.get(`/receipts/${receiptId}/download`, {
+      responseType: 'blob'
+    });
+    
+    // Create blob URL and trigger download
+    const blob = new Blob([res.data], { type: 'application/pdf' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `payment-receipt-${receiptId}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+    
+    return res.data;
+  },
+  getReceiptByPayment: async (paymentId) => {
+    const res = await axiosInstance.get(`/receipts/payment/${paymentId}`);
+    return res.data;
+  }
+};
+
+// ============================================================================
 // SESSION APIs
 // ============================================================================
 
