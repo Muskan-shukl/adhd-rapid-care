@@ -6,6 +6,7 @@ const generatePaymentConfirmationPDF = async (receiptData) => {
   return new Promise((resolve, reject) => {
     try {
       console.log('📄 Generating PDF with PDFKit for:', receiptData.receiptNumber);
+      console.log('📊 Receipt data:', JSON.stringify(receiptData, null, 2));
 
       // Create a new PDF document with exact dimensions
       const doc = new PDFDocument({
@@ -112,7 +113,14 @@ const generatePaymentConfirmationPDF = async (receiptData) => {
 
       // Format amount correctly (convert cents to dollars)
       const formatAmount = (amount) => {
-        const dollars = typeof amount === 'number' && amount > 999 ? (amount / 100) : amount;
+        // Handle undefined, null, or invalid amounts
+        if (amount === undefined || amount === null || isNaN(amount)) {
+          console.warn('⚠️ Amount is undefined/null/invalid:', amount);
+          return 'AUD $0.00';
+        }
+        
+        const numAmount = parseFloat(amount);
+        const dollars = typeof numAmount === 'number' && numAmount > 999 ? (numAmount / 100) : numAmount;
         return `AUD $${dollars.toFixed(2)}`;
       };
 
@@ -121,7 +129,7 @@ const generatePaymentConfirmationPDF = async (receiptData) => {
         { label: 'Receipt Number:', value: receiptData.receiptNumber },
         { label: 'Patient Name:', value: receiptData.patientName },
         { label: 'Email Address:', value: receiptData.patientEmail || receiptData.emailAddress || 'Not provided' },
-        { label: 'Amount Paid:', value: formatAmount(receiptData.amount), isAmount: true },
+        { label: 'Amount Paid:', value: formatAmount(receiptData.amount || receiptData.amountPaid), isAmount: true },
         { label: 'Payment Date:', value: new Date(receiptData.paymentDate).toLocaleDateString('en-AU', { 
           day: 'numeric', 
           month: 'long', 
