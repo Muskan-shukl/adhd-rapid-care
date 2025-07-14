@@ -1,353 +1,366 @@
-const puppeteer = require('puppeteer');
+const PDFDocument = require('pdfkit');
 const path = require('path');
 const fs = require('fs');
 
-// Configuration for different environments
-const getPuppeteerConfig = () => {
-  const isProduction = process.env.NODE_ENV === 'production';
-  const isServer = process.env.SERVER_ENV === 'true';
-  
-  let config = {
-    headless: true,
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-accelerated-2d-canvas',
-      '--no-first-run',
-      '--no-zygote',
-      '--single-process', // <- this one doesn't work in Windows
-      '--disable-gpu'
-    ]
-  };
-
-  // If running on server, try to find Chrome executable
-  if (isProduction || isServer) {
-    const chromePaths = [
-      '/usr/bin/google-chrome-stable',
-      '/usr/bin/google-chrome',
-      '/usr/bin/chromium-browser',
-      '/usr/bin/chromium',
-      '/snap/bin/chromium',
-      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
-    ];
-
-    for (const chromePath of chromePaths) {
-      if (fs.existsSync(chromePath)) {
-        config.executablePath = chromePath;
-        break;
-      }
-    }
-  }
-
-  return config;
-};
-
 const generatePaymentConfirmationPDF = async (receiptData) => {
-  let browser;
+  return new Promise((resolve, reject) => {
+    try {
+      console.log('📄 Generating PDF with PDFKit for:', receiptData.receiptNumber);
 
-  try {
-    const puppeteerConfig = getPuppeteerConfig();
-    console.log('🚀 Launching Puppeteer with config:', JSON.stringify(puppeteerConfig, null, 2));
-    
-    browser = await puppeteer.launch(puppeteerConfig);
+      // Create a new PDF document
+      const doc = new PDFDocument({
+        size: 'A4',
+        margins: {
+          top: 50,
+          bottom: 50,
+          left: 50,
+          right: 50
+        }
+      });
 
-    const page = await browser.newPage();
+      const chunks = [];
+      doc.on('data', (chunk) => chunks.push(chunk));
+      doc.on('end', () => {
+        const pdfBuffer = Buffer.concat(chunks);
+        console.log('✅ PDF generated successfully with PDFKit');
+        resolve(pdfBuffer);
+      });
+      doc.on('error', (error) => {
+        console.error('❌ PDFKit error:', error);
+        reject(error);
+      });
 
-    // Generate clean HTML
-    const html = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8">
-        <style>
-          html, body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            color: #374151;
-            background-color: #ffffff;
-            height: auto;
-            overflow: hidden;
-          }
+      // Define colors
+      const colors = {
+        primary: '#2563eb',
+        secondary: '#1d4ed8',
+        text: '#374151',
+        lightText: '#6b7280',
+        background: '#f8fafc',
+        border: '#e5e7eb',
+        warning: '#f59e0b',
+        warningBg: '#fef3c7'
+      };
 
-          .receipt-container {
-            max-width: 580px;
-            margin: 20px auto;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-            border: 2px solid #e5e7eb;
-            overflow: hidden;
-            page-break-inside: avoid;
-            break-inside: avoid;
-          }
+      // Helper function to add rounded rectangle
+      const addRoundedRect = (x, y, width, height, radius = 5) => {
+        doc.roundedRect(x, y, width, height, radius);
+      };
 
-          .header {
-            text-align: center;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            color: white;
-            padding: 25px 20px;
-          }
+      // Header
+      addRoundedRect(50, 50, 495, 80, 10);
+      doc.fillAndStroke(colors.primary, colors.primary);
+      
+      doc.fillColor('white')
+         .fontSize(24)
+         .font('Helvetica-Bold')
+         .text('Payment Receipt', 50, 70, { align: 'center' });
+      
+      doc.fontSize(14)
+         .font('Helvetica')
+         .text('ADHD Rapid Care', 50, 100, { align: 'center' });
 
-          .title {
-            font-size: 26px;
-            font-weight: 700;
-            margin: 0 0 8px 0;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-          }
+      // Receipt info section
+      const receiptY = 150;
+      addRoundedRect(50, receiptY, 495, 50, 8);
+      doc.fillAndStroke(colors.background, colors.border);
+      
+      doc.fillColor(colors.text)
+         .fontSize(16)
+         .font('Helvetica-Bold')
+         .text(`Receipt #${receiptData.receiptNumber}`, 70, receiptY + 15);
+      
+      doc.fontSize(12)
+         .font('Helvetica')
+         .fillColor(colors.lightText)
+         .text(new Date(receiptData.paymentDate).toLocaleDateString('en-AU', {
+           day: 'numeric',
+           month: 'long',
+           year: 'numeric'
+         }), 70, receiptY + 35);
 
-          .subtitle {
-            font-size: 14px;
-            font-weight: 500;
-            margin: 0;
-            color: rgba(255, 255, 255, 0.95);
-          }
+      // Patient Information Section
+      let currentY = receiptY + 80;
+      doc.fillColor(colors.text)
+         .fontSize(16)
+         .font('Helvetica-Bold')
+         .text('Patient Information', 50, currentY);
+      
+      // Draw underline
+      doc.strokeColor(colors.border)
+         .lineWidth(2)
+         .moveTo(50, currentY + 20)
+         .lineTo(545, currentY + 20)
+         .stroke();
 
-          .content-body {
-            padding: 24px;
-          }
+      currentY += 35;
 
-          .success-message {
-            text-align: center;
-            margin-bottom: 20px;
-          }
+      // Patient info grid
+      const infoItems = [
+        { label: 'Patient Name', value: receiptData.patientName },
+        { label: 'Patient ID', value: receiptData.patientId },
+        { label: 'Date of Birth', value: receiptData.dateOfBirth || 'Not provided' },
+        { label: 'Contact', value: receiptData.contactNumber || 'Not provided' }
+      ];
 
-          .success-text {
-            color: #059669;
-            font-size: 16px;
-            font-weight: 600;
-            margin: 0;
-          }
+      for (let i = 0; i < infoItems.length; i += 2) {
+        const leftItem = infoItems[i];
+        const rightItem = infoItems[i + 1];
 
-          .purpose-box {
-            background: #dbeafe;
-            border: 2px solid #3b82f6;
-            border-radius: 12px;
-            padding: 16px;
-            margin: 20px 0;
-            text-align: center;
-          }
+        // Left box
+        if (leftItem) {
+          addRoundedRect(50, currentY, 240, 50, 5);
+          doc.fillAndStroke('white', colors.border);
+          
+          doc.fillColor(colors.lightText)
+             .fontSize(10)
+             .font('Helvetica-Bold')
+             .text(leftItem.label.toUpperCase(), 65, currentY + 10);
+          
+          doc.fillColor(colors.text)
+             .fontSize(12)
+             .font('Helvetica')
+             .text(leftItem.value, 65, currentY + 25);
+        }
 
-          .purpose-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: #1e40af;
-            margin: 0 0 4px 0;
-            text-transform: uppercase;
-          }
+        // Right box
+        if (rightItem) {
+          addRoundedRect(305, currentY, 240, 50, 5);
+          doc.fillAndStroke('white', colors.border);
+          
+          doc.fillColor(colors.lightText)
+             .fontSize(10)
+             .font('Helvetica-Bold')
+             .text(rightItem.label.toUpperCase(), 320, currentY + 10);
+          
+          doc.fillColor(colors.text)
+             .fontSize(12)
+             .font('Helvetica')
+             .text(rightItem.value, 320, currentY + 25);
+        }
 
-          .purpose-text {
-            font-size: 12px;
-            font-weight: 600;
-            color: #1e40af;
-          }
-
-          .details-section {
-            background-color: #f8fafc;
-            border-radius: 12px;
-            padding: 20px;
-            border: 2px solid #e2e8f0;
-            margin: 20px 0;
-          }
-
-          .details-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 16px;
-            border-bottom: 3px solid #2563eb;
-            padding-bottom: 8px;
-            text-transform: uppercase;
-          }
-
-          .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 13px;
-          }
-
-          .detail-label {
-            font-weight: 600;
-            color: #4b5563;
-          }
-
-          .detail-value {
-            font-weight: 500;
-            color: #1f2937;
-            text-align: right;
-          }
-
-          .amount-highlight {
-            font-size: 18px;
-            font-weight: 700;
-            color: #059669;
-            background: #f0fdf4;
-            padding: 4px 10px;
-            border-radius: 6px;
-            border: 1px solid #bbf7d0;
-          }
-
-          .receipt-number {
-            font-family: 'Courier New', monospace;
-            background: #f1f5f9;
-            padding: 4px 8px;
-            border-radius: 5px;
-            border: 1px solid #cbd5e1;
-          }
-
-          .disclaimer {
-            background: #fee2e2;
-            border: 2px solid #f87171;
-            border-radius: 12px;
-            padding: 16px;
-            margin: 20px 0;
-            text-align: center;
-          }
-
-          .disclaimer-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: #dc2626;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-          }
-
-          .disclaimer-text {
-            font-size: 12px;
-            color: #dc2626;
-            font-weight: 500;
-            line-height: 1.4;
-          }
-
-          .footer {
-            text-align: center;
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 2px solid #e5e7eb;
-            color: #6b7280;
-          }
-
-          .footer-date {
-            font-size: 12px;
-            margin: 0 0 6px 0;
-            font-weight: 500;
-          }
-
-          .footer-copyright {
-            font-size: 10px;
-            margin: 0;
-            font-weight: 400;
-          }
-        </style>
-      </head>
-      <body>
-        <div class="receipt-container">
-          <div class="header">
-            <h1 class="title">Payment Confirmation</h1>
-            <p class="subtitle">ADHD Rapid Care</p>
-          </div>
-
-          <div class="content-body">
-            <div class="success-message">
-              <h2 class="success-text">Payment received for ADHD Assessment Package</h2>
-            </div>
-
-            <div class="purpose-box">
-              <h3 class="purpose-title">Purpose</h3>
-              <p class="purpose-text">Proof of payment only. Not valid for Medicare claims.</p>
-            </div>
-
-            <div class="details-section">
-              <h3 class="details-title">Receipt Details</h3>
-
-              <div class="detail-row">
-                <span class="detail-label">Receipt Number:</span>
-                <span class="detail-value receipt-number">${receiptData.receiptNumber}</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Patient Name:</span>
-                <span class="detail-value">${receiptData.patientName}</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Email Address:</span>
-                <span class="detail-value">${receiptData.patientEmail}</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Amount Paid:</span>
-                <span class="detail-value amount-highlight">${receiptData.currency} $${receiptData.amountPaid.toFixed(2)}</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Payment Date:</span>
-                <span class="detail-value">${new Date(receiptData.paymentDate).toLocaleString('en-AU', {
-      day: 'numeric', month: 'long', year: 'numeric',
-      hour: '2-digit', minute: '2-digit'
-    })}</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Service Description:</span>
-                <span class="detail-value">${receiptData.serviceDescription || 'Payment received for ADHD Assessment Package'}</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Payment Method:</span>
-                <span class="detail-value">${receiptData.paymentMethod}</span>
-              </div>
-              ${receiptData.transactionId ? `
-              <div class="detail-row">
-                <span class="detail-label">Transaction ID:</span>
-                <span class="detail-value receipt-number">${receiptData.transactionId}</span>
-              </div>` : ''}
-            </div>
-
-            <div class="disclaimer">
-              <h3 class="disclaimer-title">Important Disclaimer</h3>
-              <p class="disclaimer-text">
-                Official receipt for Medicare and other claims will be issued after your consultation is completed.
-                <br />
-                This document serves as proof of payment only and cannot be used for Medicare reimbursement or insurance claims.
-              </p>
-            </div>
-
-            <div class="footer">
-              <p class="footer-date">Generated on ${new Date().toLocaleString('en-AU', {
-      day: 'numeric', month: 'long', year: 'numeric',
-      hour: '2-digit', minute: '2-digit'
-    })}</p>
-              <p class="footer-copyright">© ${new Date().getFullYear()} ADHD Rapid Care. All rights reserved.</p>
-            </div>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
-
-    await page.setContent(html, { waitUntil: 'networkidle0' });
-
-    const pdfBuffer = await page.pdf({
-      format: 'A4',
-      printBackground: true,
-      preferCSSPageSize: true,
-      margin: {
-        top: '20px',
-        right: '20px',
-        bottom: '20px',
-        left: '20px'
+        currentY += 65;
       }
-    });
 
-    return pdfBuffer;
+      // Service Details Section
+      currentY += 10;
+      doc.fillColor(colors.text)
+         .fontSize(16)
+         .font('Helvetica-Bold')
+         .text('Service Details', 50, currentY);
+      
+      doc.strokeColor(colors.border)
+         .lineWidth(2)
+         .moveTo(50, currentY + 20)
+         .lineTo(545, currentY + 20)
+         .stroke();
 
-  } catch (error) {
-    console.error('❌ PDF generation error:', error);
-    throw error;
-  } finally {
-    if (browser) await browser.close();
-  }
+      currentY += 35;
+
+      const serviceItems = [
+        { label: 'Service', value: receiptData.serviceType || 'ADHD Consultation' },
+        { label: 'Duration', value: receiptData.duration || '30 minutes' },
+        { label: 'Provider', value: receiptData.providerName || 'ADHD Rapid Care' },
+        { label: 'Location', value: receiptData.location || 'Online Consultation' }
+      ];
+
+      for (let i = 0; i < serviceItems.length; i += 2) {
+        const leftItem = serviceItems[i];
+        const rightItem = serviceItems[i + 1];
+
+        // Left box
+        if (leftItem) {
+          addRoundedRect(50, currentY, 240, 50, 5);
+          doc.fillAndStroke('white', colors.border);
+          
+          doc.fillColor(colors.lightText)
+             .fontSize(10)
+             .font('Helvetica-Bold')
+             .text(leftItem.label.toUpperCase(), 65, currentY + 10);
+          
+          doc.fillColor(colors.text)
+             .fontSize(12)
+             .font('Helvetica')
+             .text(leftItem.value, 65, currentY + 25);
+        }
+
+        // Right box
+        if (rightItem) {
+          addRoundedRect(305, currentY, 240, 50, 5);
+          doc.fillAndStroke('white', colors.border);
+          
+          doc.fillColor(colors.lightText)
+             .fontSize(10)
+             .font('Helvetica-Bold')
+             .text(rightItem.label.toUpperCase(), 320, currentY + 10);
+          
+          doc.fillColor(colors.text)
+             .fontSize(12)
+             .font('Helvetica')
+             .text(rightItem.value, 320, currentY + 25);
+        }
+
+        currentY += 65;
+      }
+
+      // Payment Summary Section
+      currentY += 10;
+      doc.fillColor(colors.text)
+         .fontSize(16)
+         .font('Helvetica-Bold')
+         .text('Payment Summary', 50, currentY);
+      
+      doc.strokeColor(colors.border)
+         .lineWidth(2)
+         .moveTo(50, currentY + 20)
+         .lineTo(545, currentY + 20)
+         .stroke();
+
+      currentY += 35;
+
+      // Payment summary box
+      addRoundedRect(50, currentY, 495, 90, 8);
+      doc.fillAndStroke('#f0f9ff', '#0ea5e9');
+
+      // Payment rows
+      const consultationFee = receiptData.consultationFee || receiptData.amount;
+      const gstAmount = receiptData.gstAmount || (receiptData.amount * 0.1).toFixed(2);
+
+      const paymentRows = [
+        { label: 'Consultation Fee', amount: `$${consultationFee}` },
+        { label: 'GST (10%)', amount: `$${gstAmount}` },
+        { label: 'Total Amount', amount: `$${receiptData.amount}`, isTotal: true }
+      ];
+
+      let paymentY = currentY + 15;
+      paymentRows.forEach((row, index) => {
+        if (row.isTotal) {
+          // Draw separator line
+          doc.strokeColor('#0ea5e9')
+             .lineWidth(1)
+             .moveTo(70, paymentY - 5)
+             .lineTo(525, paymentY - 5)
+             .stroke();
+          
+          doc.font('Helvetica-Bold')
+             .fontSize(14);
+        } else {
+          doc.font('Helvetica')
+             .fontSize(12);
+        }
+
+        doc.fillColor(colors.text)
+           .text(row.label, 70, paymentY);
+        
+        doc.text(row.amount, 70, paymentY, { align: 'right', width: 455 });
+        
+        paymentY += 25;
+      });
+
+      // Payment Details Section
+      currentY += 110;
+      doc.fillColor(colors.text)
+         .fontSize(16)
+         .font('Helvetica-Bold')
+         .text('Payment Details', 50, currentY);
+      
+      doc.strokeColor(colors.border)
+         .lineWidth(2)
+         .moveTo(50, currentY + 20)
+         .lineTo(545, currentY + 20)
+         .stroke();
+
+      currentY += 35;
+
+      const paymentDetails = [
+        { label: 'Payment Method', value: receiptData.paymentMethod || 'Credit Card' },
+        { label: 'Transaction ID', value: receiptData.transactionId || 'N/A' },
+        { label: 'Status', value: receiptData.status || 'Completed' },
+        { label: 'Payment Date', value: new Date(receiptData.paymentDate).toLocaleDateString('en-AU') }
+      ];
+
+      for (let i = 0; i < paymentDetails.length; i += 2) {
+        const leftItem = paymentDetails[i];
+        const rightItem = paymentDetails[i + 1];
+
+        // Left box
+        if (leftItem) {
+          addRoundedRect(50, currentY, 240, 50, 5);
+          doc.fillAndStroke('white', colors.border);
+          
+          doc.fillColor(colors.lightText)
+             .fontSize(10)
+             .font('Helvetica-Bold')
+             .text(leftItem.label.toUpperCase(), 65, currentY + 10);
+          
+          doc.fillColor(colors.text)
+             .fontSize(12)
+             .font('Helvetica')
+             .text(leftItem.value, 65, currentY + 25);
+        }
+
+        // Right box
+        if (rightItem) {
+          addRoundedRect(305, currentY, 240, 50, 5);
+          doc.fillAndStroke('white', colors.border);
+          
+          doc.fillColor(colors.lightText)
+             .fontSize(10)
+             .font('Helvetica-Bold')
+             .text(rightItem.label.toUpperCase(), 320, currentY + 10);
+          
+          doc.fillColor(colors.text)
+             .fontSize(12)
+             .font('Helvetica')
+             .text(rightItem.value, 320, currentY + 25);
+        }
+
+        currentY += 65;
+      }
+
+      // Disclaimer Section
+      currentY += 10;
+      addRoundedRect(50, currentY, 495, 80, 8);
+      doc.fillAndStroke(colors.warningBg, colors.warning);
+
+      doc.fillColor('#92400e')
+         .fontSize(12)
+         .font('Helvetica-Bold')
+         .text('Important Notice', 70, currentY + 15);
+
+      doc.fontSize(10)
+         .font('Helvetica')
+         .text('This is a payment receipt for services provided by ADHD Rapid Care.', 70, currentY + 35);
+      
+      doc.text('Official receipt for Medicare and other claims will be issued after your consultation is completed.', 70, currentY + 50);
+      
+      doc.text('This document serves as proof of payment only and cannot be used for Medicare reimbursement or insurance claims.', 70, currentY + 65);
+
+      // Footer
+      currentY += 100;
+      addRoundedRect(50, currentY, 495, 50, 8);
+      doc.fillAndStroke(colors.background, colors.border);
+
+      doc.fillColor(colors.lightText)
+         .fontSize(10)
+         .font('Helvetica')
+         .text(`Generated on ${new Date().toLocaleString('en-AU', {
+           day: 'numeric', month: 'long', year: 'numeric',
+           hour: '2-digit', minute: '2-digit'
+         })}`, 50, currentY + 15, { align: 'center' });
+
+      doc.fontSize(9)
+         .fillColor('#9ca3af')
+         .text(`© ${new Date().getFullYear()} ADHD Rapid Care. All rights reserved.`, 50, currentY + 30, { align: 'center' });
+
+      // Finalize the PDF
+      doc.end();
+
+    } catch (error) {
+      console.error('❌ Error generating PDF:', error);
+      reject(error);
+    }
+  });
 };
 
 const saveReceiptPDF = async (receiptData, filename) => {
