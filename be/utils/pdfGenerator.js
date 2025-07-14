@@ -2,14 +2,57 @@ const puppeteer = require('puppeteer');
 const path = require('path');
 const fs = require('fs');
 
+// Configuration for different environments
+const getPuppeteerConfig = () => {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isServer = process.env.SERVER_ENV === 'true';
+  
+  let config = {
+    headless: true,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--single-process', // <- this one doesn't work in Windows
+      '--disable-gpu'
+    ]
+  };
+
+  // If running on server, try to find Chrome executable
+  if (isProduction || isServer) {
+    const chromePaths = [
+      '/usr/bin/google-chrome-stable',
+      '/usr/bin/google-chrome',
+      '/usr/bin/chromium-browser',
+      '/usr/bin/chromium',
+      '/snap/bin/chromium',
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+    ];
+
+    for (const chromePath of chromePaths) {
+      if (fs.existsSync(chromePath)) {
+        config.executablePath = chromePath;
+        break;
+      }
+    }
+  }
+
+  return config;
+};
+
 const generatePaymentConfirmationPDF = async (receiptData) => {
   let browser;
 
   try {
-    browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
-    });
+    const puppeteerConfig = getPuppeteerConfig();
+    console.log('🚀 Launching Puppeteer with config:', JSON.stringify(puppeteerConfig, null, 2));
+    
+    browser = await puppeteer.launch(puppeteerConfig);
 
     const page = await browser.newPage();
 
