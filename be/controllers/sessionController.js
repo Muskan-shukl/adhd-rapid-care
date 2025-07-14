@@ -93,8 +93,24 @@ exports.getSessions = async (req, res) => {
         const hasNextPage = parseInt(page) < totalPages;
         const hasPrevPage = parseInt(page) > 1;
 
-        // Step 7: Format result
-        const formattedSessions = sessions.map(session => ({
+        // Step 7: Format result and check referral verification
+        const Referral = require('../models/Referral');
+        const formattedSessions = await Promise.all(sessions.map(async session => {
+            // Check if the session doctor has verified the patient's referral
+            let canStartSession = false;
+            try {
+                const referral = await Referral.findOne({
+                    patient: session.patient._id,
+                    status: 'verified',
+                    verifiedBy: session.doctor._id // Must be verified by THIS doctor
+                });
+                canStartSession = !!referral;
+            } catch (error) {
+                console.error('Error checking referral verification:', error);
+                canStartSession = false;
+            }
+
+            return {
             id: session._id,
             doctor: {
                 id: session.doctor._id,
@@ -119,7 +135,9 @@ exports.getSessions = async (req, res) => {
             createdAt: session.createdAt,
             updatedAt: session.updatedAt,
             zoomJoinUrl: session.zoomJoinUrl,
-            zoomStartUrl: session.zoomStartUrl
+            zoomStartUrl: session.zoomStartUrl,
+                canStartSession: canStartSession
+            };
         }));
 
         res.json({
@@ -209,6 +227,21 @@ exports.getSessionById = async (req, res) => {
             status: session.status
         });
 
+        // Check if the session doctor has verified the patient's referral
+        const Referral = require('../models/Referral');
+        let canStartSession = false;
+        try {
+            const referral = await Referral.findOne({
+                patient: session.patientId._id,
+                status: 'verified',
+                verifiedBy: session.doctorId._id // Must be verified by THIS doctor
+            });
+            canStartSession = !!referral;
+        } catch (error) {
+            console.error('Error checking referral verification:', error);
+            canStartSession = false;
+        }
+
         const formattedSession = {
             id: session._id,
             doctor: {
@@ -234,7 +267,8 @@ exports.getSessionById = async (req, res) => {
             createdAt: session.createdAt,
             updatedAt: session.updatedAt,
             zoomJoinUrl: session.zoomJoinUrl,
-            zoomStartUrl: session.zoomStartUrl
+            zoomStartUrl: session.zoomStartUrl,
+            canStartSession: canStartSession
         };
 
         res.json({
@@ -390,7 +424,8 @@ exports.updateSessionStatus = async (req, res) => {
             createdAt: session.createdAt,
             updatedAt: session.updatedAt,
             zoomJoinUrl: session.zoomJoinUrl,
-            zoomStartUrl: session.zoomStartUrl
+            zoomStartUrl: session.zoomStartUrl,
+            canStartSession: true // For updateSessionStatus, assume it can start if status is being updated
         };
 
         res.json({
@@ -558,8 +593,29 @@ exports.getAllSessionsDebug = async (req, res) => {
 exports.getSessionsByPatientId = async (req, res) => {
   try {
     const { patientId } = req.params;
-    const sessions = await Session.find({ patientId }).sort({ date: -1 });
-    res.json({ success: true, sessions });
+    const sessions = await Session.find({ patientId })
+      .populate('doctorId', 'name email profileImage')
+      .sort({ date: -1 });
+
+    // Check referral status for each session
+    const Referral = require('../models/Referral');
+    const activeReferral = await Referral.findActiveForPatient(patientId);
+    
+    const sessionsWithReferralStatus = sessions.map(session => {
+      let canStartSession = false;
+      
+      // Check if referral is verified
+      if (activeReferral && activeReferral.status === 'verified') {
+        canStartSession = true;
+      }
+      
+      return {
+        ...session.toObject(),
+        canStartSession
+      };
+    });
+
+    res.json({ success: true, sessions: sessionsWithReferralStatus });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Failed to fetch sessions', error: err.message });
   }
@@ -650,8 +706,24 @@ exports.getSessionsByDoctorId = async (req, res) => {
         const hasNextPage = parseInt(page) < totalPages;
         const hasPrevPage = parseInt(page) > 1;
 
-        // Step 7: Format result
-        const formattedSessions = sessions.map(session => ({
+        // Step 7: Format result and check referral verification
+        const Referral = require('../models/Referral');
+        const formattedSessions = await Promise.all(sessions.map(async session => {
+            // Check if the session doctor has verified the patient's referral
+            let canStartSession = false;
+            try {
+                const referral = await Referral.findOne({
+                    patient: session.patient._id,
+                    status: 'verified',
+                    verifiedBy: session.doctor._id // Must be verified by THIS doctor
+                });
+                canStartSession = !!referral;
+            } catch (error) {
+                console.error('Error checking referral verification:', error);
+                canStartSession = false;
+            }
+
+            return {
             id: session._id,
             doctor: {
                 id: session.doctor._id,
@@ -676,7 +748,9 @@ exports.getSessionsByDoctorId = async (req, res) => {
             createdAt: session.createdAt,
             updatedAt: session.updatedAt,
             zoomJoinUrl: session.zoomJoinUrl,
-            zoomStartUrl: session.zoomStartUrl
+            zoomStartUrl: session.zoomStartUrl,
+                canStartSession: canStartSession
+            };
         }));
 
         res.json({

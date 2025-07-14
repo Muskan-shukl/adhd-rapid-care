@@ -35,7 +35,7 @@ const upload = multer({
   storage: storage,
   fileFilter: fileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024 // 10MB limit
+    fileSize: 5 * 1024 * 1024 // 5MB limit
   }
 });
 
@@ -190,6 +190,7 @@ exports.getReferralStatus = async (req, res) => {
 };
 
 // Get pending referrals for psychiatrist verification
+// Only show referrals from patients who have booked sessions with this doctor
 exports.getPendingReferrals = async (req, res) => {
   try {
     // Only psychiatrists can access this
@@ -199,7 +200,20 @@ exports.getPendingReferrals = async (req, res) => {
       });
     }
 
-    const pendingReferrals = await Referral.findPendingVerifications();
+    const doctorId = req.user.id;
+    const Session = require('../models/Session');
+
+    // Find all patients who have booked sessions with this doctor
+    const doctorSessions = await Session.find({ 
+      doctorId: doctorId 
+    }).distinct('patientId');
+
+    // Find pending referrals only from these patients
+    const pendingReferrals = await Referral.find({
+      patient: { $in: doctorSessions },
+      status: 'pending',
+      expiryDate: { $gt: new Date() }
+    }).populate('patient', 'name email');
 
     res.json({
       count: pendingReferrals.length,
@@ -262,7 +276,8 @@ exports.getReferralDocument = async (req, res) => {
     const contentType = contentTypes[referral.documentFileType] || 'application/octet-stream';
     
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Content-Disposition', `inline; filename="${referral.documentFileName}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${referral.documentFileName}"`);
+    res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
     
     // Stream the file
     const fileStream = fs.createReadStream(referral.documentUrl);

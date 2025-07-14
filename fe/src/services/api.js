@@ -291,6 +291,36 @@ export const patientAPI = {
     const res = await axiosInstance.get(`/patients/${patientId}/assigned-psychiatrist`);
     return res.data;
   },
+
+  // Referral functions
+  getReferralStatus: async () => {
+    const res = await axiosInstance.get('/referrals/status');
+    return res.data;
+  },
+
+  getPendingReferrals: async () => {
+    const res = await axiosInstance.get('/referrals/pending');
+    return res.data;
+  },
+
+  verifyReferral: async (referralId, notes) => {
+    const res = await axiosInstance.post(`/referrals/verify/${referralId}`, { notes });
+    return res.data;
+  },
+
+  rejectReferral: async (referralId, reason, notes) => {
+    const res = await axiosInstance.post(`/referrals/reject/${referralId}`, { reason, notes });
+    return res.data;
+  },
+
+  uploadReferral: async (formData) => {
+    const res = await axiosInstance.post('/referrals/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      }
+    });
+    return res.data;
+  },
 };
 
 // ============================================================================

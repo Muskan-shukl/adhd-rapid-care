@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { assessmentAPI, paymentAPI, sessionAPI, patientAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import {  ExclamationCircleIcon } from '@heroicons/react/24/outline';
@@ -12,6 +12,7 @@ import {
 } from "@heroicons/react/24/solid";
 import moment from "moment";
 import { isSessionJoinable, getSessionStatus, getTimeUntilSession, shouldShowJoinButton } from '../../utils/sessionTimeUtils';
+import ReferralUpload from '../../components/ReferralUpload';
 
 const ProgressBar = ({ status }) => {
   const steps = [
@@ -141,6 +142,35 @@ const NextAppointment = ({ session }) => {
     ? `${session.startTime} - ${session.endTime}`
     : "No time";
 
+  // Check if timing would allow joining (ignoring referral status)
+  const isTimingCorrect = () => {
+    if (!session?.date || !session?.startTime) return false;
+    
+    const now = moment();
+    const sessionStart = moment(`${session.date} ${session.startTime}`, ["YYYY-MM-DD HH:mm", "YYYY-MM-DD h:mm A"]);
+    const sessionDate = moment(session.date);
+    
+    if (sessionDate.isSame(now, 'day')) {
+      const diffToStart = sessionStart.diff(now, 'minutes');
+      return diffToStart <= 10; // Within 10 minutes of start time
+    }
+    return false;
+  };
+
+  // Determine the status message
+  const getStatusMessage = () => {
+    const timingOk = isTimingCorrect();
+    const canStart = session.canStartSession !== false;
+    
+    if (!timingOk) {
+      return "Join button will be available 10 minutes before your appointment time.";
+    } else if (!canStart) {
+      return "⚠️ Your GP referral is pending verification by the doctor. You can join once it's verified.";
+    } else {
+      return "Ready to join! Click the button above.";
+    }
+  };
+
   return (
     <div className="bg-white p-6 rounded-2xl shadow-md border-l-4 border-blue-500">
       <div className="flex justify-between items-start">
@@ -165,6 +195,21 @@ const NextAppointment = ({ session }) => {
         </div>
       </div>
       <div className="mt-4 flex flex-col items-center justify-between">
+        {/* Referral pending warning */}
+        {session.canStartSession === false && isTimingCorrect() && (
+          <div className="w-full mb-2 p-2 bg-amber-50 border border-amber-200 rounded-md">
+            <div className="flex items-start">
+              <ExclamationCircleIcon className="w-4 h-4 text-amber-500 mr-2 flex-shrink-0 mt-0.5" />
+              <div className="text-xs text-amber-700">
+                <span className="font-medium">Referral Verification Pending</span>
+                <p className="text-xs text-amber-600 mt-0.5 leading-tight">
+                  Your doctor is reviewing your GP referral. You'll be able to join once verified.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {session.zoomJoinUrl && (
           <a
             href={isJoinable ? session.zoomJoinUrl : undefined}
@@ -182,8 +227,8 @@ const NextAppointment = ({ session }) => {
             Join Zoom Meeting
           </a>
         )}
-        <p className="text-center text-xs text-gray-400 mb-2">
-          Join button will be available 10 minutes before your appointment time.
+        <p className={`text-center text-xs mb-2 ${session.canStartSession === false && isTimingCorrect() ? 'text-amber-600 font-medium' : 'text-gray-400'}`}>
+          {getStatusMessage()}
         </p>
         <button className="text-sm font-medium text-blue-600 hover:text-blue-700">
           Reschedule
@@ -560,6 +605,7 @@ const DashboardSkeleton = () => (
 
 const PatientDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [status, setStatus] = useState({
     paidAssessment: false,
     submittedAssessment: false,
@@ -574,6 +620,19 @@ const PatientDashboard = () => {
   const [assignedDoctor, setAssignedDoctor] = useState(null);
   const [loadingDoctor, setLoadingDoctor] = useState(true);
   const [nextSession, setNextSession] = useState(null);
+  const [referralStatus, setReferralStatus] = useState(null);
+  const [showReferralSuccess, setShowReferralSuccess] = useState(false);
+
+  // Check for referral success message from location state
+  useEffect(() => {
+    if (location.state?.referralSuccess) {
+      setShowReferralSuccess(true);
+      // Clear the state to prevent showing it again
+      window.history.replaceState({}, document.title);
+      // Hide the message after 5 seconds
+      setTimeout(() => setShowReferralSuccess(false), 5000);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     async function fetchStatus() {
@@ -583,6 +642,19 @@ const PatientDashboard = () => {
         const currentUser = tokenManager.getUser();
         const userId = currentUser?._id || currentUser?.id;
         const userName = currentUser?.name;
+
+        // 0. Check Referral Status First
+        let referralSubmitted = false;
+        try {
+          const referralResponse = await patientAPI.getReferralStatus();
+          setReferralStatus(referralResponse);
+          if (referralResponse && referralResponse.hasReferral) {
+            referralSubmitted = true;
+          }
+        } catch (e) {
+          console.log('No referral found or error fetching referral status:', e);
+          setReferralStatus(null);
+        }
 
         // 1. Paid Assessment
         let paidAssessment = false;
@@ -682,31 +754,99 @@ const PatientDashboard = () => {
 
   if (loading) return <DashboardSkeleton />;
 
-  if (!status.submittedAssessment) {
+  // Handle referral success message and redirect to assessment
+  const handleReferralSuccess = (uploadedReferral) => {
+    console.log('Referral uploaded successfully:', uploadedReferral);
+    navigate('/assessment', { 
+      state: { 
+        referralSuccess: true,
+        message: 'Referral submitted successfully! Please complete your assessment below.' 
+      } 
+    });
+  };
+
+  // Show referral form if referral not submitted
+  if (!referralStatus || !referralStatus.hasReferral) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center py-10">
-        <div className="w-full max-w-xl bg-white rounded-2xl shadow-md p-8 mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 text-center">Welcome to Your ADHD Assessment</h1>
-          <div className="flex items-center justify-center mb-6">
+        <div className="w-full max-w-4xl">
+          <div className="mb-8 text-center">
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Welcome to Your ADHD Care Journey</h1>
+            <p className="text-gray-600">Let's start by uploading your GP referral to begin your assessment.</p>
+          </div>
+          
+          {/* Progress Steps */}
+          <div className="flex items-center justify-center mb-8">
             <div className="flex items-center space-x-8">
               <div className="flex flex-col items-center">
                 <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">1</div>
-                <span className="text-xs font-semibold text-blue-700">Start</span>
+                <span className="text-xs font-semibold text-blue-700">Upload Referral</span>
               </div>
               <div className="w-8 h-0.5 bg-gray-300" />
               <div className="flex flex-col items-center">
                 <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">2</div>
-                <span className="text-xs font-semibold text-gray-400">In Progress</span>
+                <span className="text-xs font-semibold text-gray-400">Complete Assessment</span>
               </div>
               <div className="w-8 h-0.5 bg-gray-300" />
               <div className="flex flex-col items-center">
                 <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">3</div>
-                <span className="text-xs font-semibold text-gray-400">Submit</span>
+                <span className="text-xs font-semibold text-gray-400">Book Consultation</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Referral Upload Component */}
+          <ReferralUpload 
+            onUploadSuccess={handleReferralSuccess}
+            showStatus={false}
+          />
+
+          <div className="mt-8 text-center text-xs text-gray-400">
+            <span>Need help? Contact our support team</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show assessment form if assessment not submitted
+  if (!status.submittedAssessment) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center py-10">
+        {/* Success Message for Referral */}
+        {showReferralSuccess && (
+          <div className="fixed top-4 right-4 z-50">
+            <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded shadow-lg flex items-center">
+              <CheckCircleIcon className="w-5 h-5 mr-2" />
+              <span className="font-medium">Referral submitted successfully!</span>
+            </div>
+          </div>
+        )}
+
+        <div className="w-full max-w-xl bg-white rounded-2xl shadow-md p-8 mb-8">
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 text-center">Complete Your ADHD Assessment</h1>
+          <div className="flex items-center justify-center mb-6">
+            <div className="flex items-center space-x-8">
+              <div className="flex flex-col items-center">
+                <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center mb-1">
+                  <CheckCircleIcon className="w-5 h-5" />
+                </div>
+                <span className="text-xs font-semibold text-green-700">Referral Uploaded</span>
+              </div>
+              <div className="w-8 h-0.5 bg-green-600" />
+              <div className="flex flex-col items-center">
+                <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">2</div>
+                <span className="text-xs font-semibold text-blue-700">Complete Assessment</span>
+              </div>
+              <div className="w-8 h-0.5 bg-gray-300" />
+              <div className="flex flex-col items-center">
+                <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">3</div>
+                <span className="text-xs font-semibold text-gray-400">Book Consultation</span>
               </div>
             </div>
           </div>
           <h2 className="text-lg font-semibold text-gray-800 text-center mb-2">Complete Your Assessment</h2>
-          <p className="text-gray-600 text-center mb-6">Your journey starts with a comprehensive ADHD assessment. This will help us understand your needs and provide personalised care.</p>
+          <p className="text-gray-600 text-center mb-6">Now that your referral is submitted, let's complete your comprehensive ADHD assessment.</p>
           <div className="flex flex-col items-center">
             <button
               onClick={() => navigate('/assessment')}

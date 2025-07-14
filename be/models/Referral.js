@@ -67,8 +67,8 @@ const ReferralSchema = new mongoose.Schema({
   
   // Referral validity (12 months from referral date)
   expiryDate: { 
-    type: Date,
-    required: true
+    type: Date
+    // Not required - calculated automatically in pre-save hook
   },
   
   // Rejection details

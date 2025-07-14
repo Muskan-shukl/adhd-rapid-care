@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from './Layout';
 import SessionDetailModal from './SessionDetailModal';
+import ReferralVerification from '../../components/ReferralVerification';
 
 import { userAPI, doctorAPI, sessionAPI, assessmentAPI } from '../../services/api';
 import { isSessionJoinable } from '../../utils/sessionTimeUtils';
@@ -521,6 +522,12 @@ useEffect(() => {
                 </>
               )}
             </div>
+          </div>
+
+          {/* Referral Verification */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 ">
+            
+            <ReferralVerification />
           </div>
         </div>
 

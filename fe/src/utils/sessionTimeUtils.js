@@ -6,6 +6,13 @@ export const isSessionJoinable = (session) => {
         return false;
     }
 
+    // CRITICAL: Check if referral is verified by the session doctor
+    // If canStartSession is false, session cannot be joined regardless of time
+    if (session.canStartSession === false) {
+        console.log('Session not joinable: Referral not verified by session doctor');
+        return false;
+    }
+
     const now = moment();
     const sessionDate = moment(session.date);
     const sessionStart = moment(`${session.date} ${session.startTime}`, ["YYYY-MM-DD HH:mm", "YYYY-MM-DD h:mm A"]);
@@ -29,6 +36,7 @@ export const isSessionJoinable = (session) => {
             canJoinEarly,
             sessionDate: sessionDate.format(),
             sessionEnd: sessionEnd.format(),
+            canStartSession: session.canStartSession,
             session
         });
         // Enable during the session

@@ -220,6 +220,26 @@ exports.bookSlot = async (req, res) => {
             return res.status(404).json({ message: "Patient not found" });
         }
 
+        // Check if patient has a verified referral
+        const Referral = require('../models/Referral');
+        const activeReferral = await Referral.findActiveForPatient(patientId);
+        
+        // Allow booking but warn if referral not verified
+        let referralStatus = {
+            hasVerifiedReferral: false,
+            canStartSession: false,
+            message: null
+        };
+        
+        if (activeReferral && activeReferral.status === 'verified') {
+            referralStatus.hasVerifiedReferral = true;
+            referralStatus.canStartSession = true;
+        } else if (activeReferral) {
+            referralStatus.message = `Referral status: ${activeReferral.status}. Session cannot start until referral is verified by a psychiatrist.`;
+        } else {
+            referralStatus.message = "No referral found. Please upload a GP referral. Session cannot start until referral is verified.";
+        }
+
         // Check if the slot is already booked
         const existingSession = await Session.findOne({
             doctorId,
@@ -257,6 +277,12 @@ exports.bookSlot = async (req, res) => {
             console.error('Zoom error details:', zoomErr.response?.data || zoomErr);
         }
 
+        // Link the patient's referral to this doctor when session is booked
+        const patientReferral = await Referral.findOne({ 
+            patient: patientId,
+            status: { $in: ['pending', 'verified'] }
+        }).sort({ createdAt: -1 });
+
         // Create the session
         const session = await Session.create({
             doctorId,
@@ -268,7 +294,8 @@ exports.bookSlot = async (req, res) => {
             status: "scheduled",
             zoomJoinUrl,
             zoomStartUrl,
-            zoomMeetingId
+            zoomMeetingId,
+            referral: patientReferral?._id // Link referral to session
         });
 
         // Update patient profile with assigned psychiatrist
@@ -296,6 +323,7 @@ exports.bookSlot = async (req, res) => {
 
         res.status(201).json({
             message: "Slot booked successfully",
+            referralStatus: referralStatus,
             session: {
                 id: populatedSession._id,
                 doctor: {
@@ -319,7 +347,8 @@ exports.bookSlot = async (req, res) => {
                 duration: populatedSession.duration,
                 type: populatedSession.type || 'consultation',
                 createdAt: populatedSession.createdAt,
-                updatedAt: populatedSession.updatedAt
+                updatedAt: populatedSession.updatedAt,
+                canStartSession: referralStatus.canStartSession
             }
         });
 
