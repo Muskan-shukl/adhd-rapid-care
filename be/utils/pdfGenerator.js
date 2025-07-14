@@ -33,7 +33,7 @@ const generatePaymentConfirmationPDF = async (receiptData) => {
 
       // Define exact colors from target image
       const colors = {
-        headerBlue: '#5145E5',      // Exact blue from header
+        headerBlue: '#1e40af',      // Clear bright blue (no purple)
         successGreen: '#059669',    // Green for success message
         purposeBlue: '#DBEAFE',     // Light blue for purpose box
         purposeBorder: '#93C5FD',   // Purpose box border
