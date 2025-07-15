@@ -50,6 +50,60 @@
    referral: {
      type: mongoose.Schema.Types.ObjectId,
      ref: 'Referral'
+  },
+  
+  // Consultation completion data (Stage 3.1)
+  completionForm: {
+    consultationDuration: {
+      type: Number,
+      min: 0,
+      max: 120 // Maximum 2 hours
+    },
+    actualServiceDate: {
+      type: Date
+    },
+    serviceProvided: {
+      type: Boolean,
+      default: false
+    },
+    referralConfirmed: {
+      type: Boolean,
+      default: false
+    },
+    consultationCompleted: {
+      type: Boolean,
+      default: false
+    },
+    clinicalNotes: {
+      type: String,
+      maxlength: 2000
+    },
+    completedAt: {
+      type: Date
+    },
+    completedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    }
+  },
+  
+  // Medicare receipt generation tracking
+  medicareReceiptGenerated: {
+    type: Boolean,
+    default: false
+  },
+  medicareReceiptId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Receipt'
+  },
+  
+  // Receipt issued tracking (Stage 4.2)
+  receiptIssued: {
+    type: Boolean,
+    default: false
+  },
+  receiptIssuedAt: {
+    type: Date
    }
  }, { 
    timestamps: true 

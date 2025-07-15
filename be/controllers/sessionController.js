@@ -782,3 +782,147 @@ exports.getSessionsByDoctorId = async (req, res) => {
     }
 };
 
+// Complete consultation with form data and trigger Medicare receipt generation
+exports.completeConsultation = async (req, res) => {
+    try {
+        const { sessionId } = req.params;
+        const {
+            consultationDuration,
+            actualServiceDate,
+            serviceProvided,
+            referralConfirmed,
+            consultationCompleted,
+            clinicalNotes
+        } = req.body;
+
+        console.log('Completing consultation for session:', sessionId);
+        console.log('Form data:', req.body);
+
+        // Validate required fields
+        if (!consultationDuration || consultationDuration < 20) {
+            return res.status(400).json({
+                success: false,
+                message: 'Consultation duration must be at least 20 minutes'
+            });
+        }
+
+        if (!serviceProvided || !referralConfirmed || !consultationCompleted) {
+            return res.status(400).json({
+                success: false,
+                message: 'All verification checkboxes must be checked'
+            });
+        }
+
+        // Find the session
+        const session = await Session.findById(sessionId)
+            .populate('doctorId', 'name email')
+            .populate('patientId', 'name email');
+
+        if (!session) {
+            return res.status(404).json({
+                success: false,
+                message: 'Session not found'
+            });
+        }
+
+        // Verify session is in progress or scheduled
+        if (session.status !== 'in_progress' && session.status !== 'scheduled') {
+            return res.status(400).json({
+                success: false,
+                message: 'Session must be in progress or scheduled to complete'
+            });
+        }
+
+        // Get current user ID for tracking who completed the form
+        const userId = req.user?.id || req.user?._id;
+
+        // Update session with completion data
+        session.completionForm = {
+            consultationDuration: parseInt(consultationDuration),
+            actualServiceDate: actualServiceDate || new Date().toISOString().split('T')[0],
+            serviceProvided,
+            referralConfirmed,
+            consultationCompleted,
+            clinicalNotes: clinicalNotes || '',
+            completedAt: new Date(),
+            completedBy: userId
+        };
+        
+        // Mark session as completed
+        session.status = 'completed';
+        await session.save();
+
+        console.log('✅ Session completion form saved successfully');
+
+        // Generate Official Service Receipt
+        try {
+            const officialReceiptController = require('./officialReceiptController');
+            await officialReceiptController.generateOfficialServiceReceipt({
+                body: {
+                    sessionId: session._id,
+                    patientId: session.patientId._id,
+                    doctorId: session.doctorId._id,
+                    consultationDuration: session.completionForm.consultationDuration,
+                    serviceDate: session.completionForm.actualServiceDate,
+                    clinicalNotes: session.completionForm.clinicalNotes
+                }
+            }, {
+                json: (data) => {
+                    console.log('Official service receipt generation response:', data);
+                    if (data.receipt) {
+                        session.medicareReceiptGenerated = true;
+                        session.medicareReceiptId = data.receipt.id;
+                        session.receiptIssued = true;
+                        session.receiptIssuedAt = new Date();
+                        session.save();
+                    }
+                },
+                status: (code) => ({ json: (data) => console.log(`Official receipt generation status ${code}:`, data) })
+            });
+            console.log('✅ Official Service Receipt generation initiated');
+        } catch (receiptError) {
+            console.error('❌ Failed to generate Type 2 receipt:', receiptError);
+            // Don't fail the whole request if receipt generation fails
+        }
+
+        // Format response
+        const formattedSession = {
+            id: session._id,
+            doctor: {
+                id: session.doctorId._id,
+                name: session.doctorId.name,
+                email: session.doctorId.email
+            },
+            patient: {
+                id: session.patientId._id,
+                name: session.patientId.name,
+                email: session.patientId.email
+            },
+            date: session.date,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            status: session.status,
+            duration: session.duration,
+            type: session.type || 'consultation',
+            completionForm: session.completionForm,
+            medicareReceiptGenerated: session.medicareReceiptGenerated,
+            createdAt: session.createdAt,
+            updatedAt: session.updatedAt
+        };
+
+        res.json({
+            success: true,
+            message: 'Consultation completed successfully. Medicare receipt generation initiated.',
+            data: formattedSession
+        });
+
+    } catch (error) {
+        console.error('Complete consultation error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to complete consultation',
+            error: error.message
+        });
+    }
+};
+

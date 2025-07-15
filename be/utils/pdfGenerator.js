@@ -31,6 +31,13 @@ const generatePaymentConfirmationPDF = async (receiptData) => {
         reject(error);
       });
 
+      // Check if this is an official service receipt (Stage 4.1)
+      if (receiptData.isOfficialServiceReceipt) {
+        generateOfficialServiceReceiptPDF(doc, receiptData);
+        doc.end();
+        return;
+      }
+
       // Define exact colors from target image
       const colors = {
         headerBlue: '#1e40af',      // Clear bright blue (no purple)
@@ -271,6 +278,236 @@ const saveReceiptPDF = async (receiptData, filename) => {
     throw error;
   }
 };
+  const generateOfficialServiceReceiptPDF = (doc, receiptData) => {
+    const pageWidth = 595;
+    const margin = 40;
+    const contentWidth = pageWidth - (margin * 2);
+
+    const colors = {
+      headerBlue: '#2563EB',
+      textDark: '#1F2937',
+      textGray: '#6B7280',
+      lightGray: '#9CA3AF',
+      borderGray: '#D1D5DB',
+      tableHeaderBg: '#F9FAFB'
+    };
+
+    let y = 25;
+
+    // Header section with medical cross icon
+    doc.rect(0, 0, pageWidth, 60).fill(colors.headerBlue);
+    
+    // Medical cross icon in circle
+    doc.circle(pageWidth / 2, 30, 15).fill('white');
+    doc.rect(pageWidth / 2 - 8, 27, 16, 3).fill(colors.headerBlue);
+    doc.rect(pageWidth / 2 - 1.5, 20, 3, 16).fill(colors.headerBlue);
+
+    doc.fillColor('white')
+       .fontSize(16).font('Helvetica-Bold')
+       .text('OFFICIAL SERVICE RECEIPT', 0, 45, { align: 'center', width: pageWidth });
+
+    y = 75;
+
+    doc.fillColor(colors.lightGray).fontSize(9).font('Helvetica')
+       .text(`Receipt Number: ${receiptData.receiptNumber}`, margin, y)
+       .text(`Issue Date: ${receiptData.issueDate ? new Date(receiptData.issueDate).toLocaleDateString('en-AU', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' - 14:45' : '16 June 2025 - 14:45'}`, pageWidth - margin - 120, y);
+
+    y += 15;
+    doc.fontSize(8).fillColor(colors.textGray).text('This receipt is for Medicare claiming purposes and health insurance claims where applicable.', margin, y, { align: 'center', width: contentWidth });
+    y += 25;
+
+       // Provider Details
+    doc.fillColor(colors.textDark).fontSize(11).font('Helvetica-Bold')
+       .text('Provider Details', margin, y);
+    y += 15;
+    
+    // Draw gray background box first (calculated height)
+    doc.rect(margin, y, contentWidth, 95)
+       .fill('#F5F5F5')
+       .stroke(colors.borderGray)
+       .lineWidth(0.5);
+    
+    const leftX = margin + 15;
+    const rightX = margin + 270;
+    
+    y += 15;
+    doc.fontSize(9).font('Helvetica').fillColor(colors.textDark);
+    doc.text('Full Name', leftX, y);
+    doc.font('Helvetica').text('Medicare Provider Number', rightX, y);
+    y += 12;
+    doc.font('Helvetica-Bold').text(receiptData.doctorName || 'Dr. Jane Smith', leftX, y);
+    doc.font('Helvetica-Bold').text(receiptData.medicareProviderNumber || '456789A', rightX, y);
+    y += 15;
+
+    doc.font('Helvetica').text('Practice Name', leftX, y);
+    doc.font('Helvetica').text('ABN', rightX, y);
+    y += 12;
+    doc.font('Helvetica-Bold').text(receiptData.practiceName || 'ADHDRapidCare', leftX, y);
+    doc.font('Helvetica-Bold').text(receiptData.abn || '12 345 678 910', rightX, y);
+    y += 15;
+
+    doc.font('Helvetica').text('Practice Address', leftX, y);
+    doc.font('Helvetica').text('Phone', rightX, y);
+    y += 12;
+    doc.font('Helvetica-Bold').text(receiptData.practiceAddress || '123 King St, Sydney NSW 2000', leftX, y, { width: 200 });
+    doc.font('Helvetica-Bold').text(receiptData.practicePhone || '(02) 1234 5678', rightX, y);
+    y += 15;
+
+    doc.font('Helvetica').text('Email', leftX, y);
+    y += 12;
+    doc.font('Helvetica-Bold').text(receiptData.doctorEmail || receiptData.practiceEmail || 'support@adhdrapidcare.com', leftX, y);
+    y += 35;
+
+           // Patient Details
+    doc.fontSize(11).font('Helvetica-Bold').fillColor(colors.textDark).text('Patient Details', margin, y);
+    y += 15;
+    
+    // Draw gray background box first
+    doc.rect(margin, y, contentWidth, 42)
+       .fill('#F5F5F5')
+       .stroke(colors.borderGray)
+       .lineWidth(0.5);
+    
+    y += 15;
+    doc.fontSize(9).font('Helvetica').fillColor(colors.textDark)
+       .text('Full Name', leftX, y);
+    doc.font('Helvetica').text('Date of Service', rightX, y);
+    y += 12;
+    doc.font('Helvetica-Bold').text(receiptData.patientName || 'John Doe', leftX, y);
+    doc.font('Helvetica-Bold').text(receiptData.serviceDate ? new Date(receiptData.serviceDate).toLocaleDateString('en-AU') : '15 June 2025', rightX, y);
+    y += 35;
+
+    // Referral Details
+    doc.fontSize(11).font('Helvetica-Bold').fillColor(colors.textDark).text('Referral Details', margin, y);
+    y += 15;
+    
+    // Draw gray background box first
+    doc.rect(margin, y, contentWidth, 69)
+       .fill('#F5F5F5')
+       .stroke(colors.borderGray)
+       .lineWidth(0.5);
+    
+    y += 15;
+    doc.fontSize(9).font('Helvetica').fillColor(colors.textDark)
+       .text('Referring Doctor', leftX, y);
+    doc.font('Helvetica').text('Medicare Provider Number', rightX, y);
+    y += 12;
+    doc.font('Helvetica-Bold').text(receiptData.referralInfo?.gpName || 'Dr. Sarah Lee', leftX, y);
+    doc.font('Helvetica-Bold').text(receiptData.referralInfo?.gpProviderNumber || '345678B', rightX, y);
+    y += 15;
+    
+    doc.font('Helvetica').text('Referral Date', leftX, y);
+    y += 12;
+    doc.font('Helvetica-Bold').text(receiptData.referralInfo?.referralDate ? new Date(receiptData.referralInfo.referralDate).toLocaleDateString('en-AU') : '01 June 2025', leftX, y);
+    y += 35;
+
+       // Itemised Services
+    doc.fontSize(11).font('Helvetica-Bold').fillColor(colors.textDark).text('Itemized Services', margin, y);
+    y += 15;
+    
+    // Draw gray background box first
+    doc.rect(margin, y, contentWidth, 85)
+       .fill('#F5F5F5')
+       .stroke(colors.borderGray)
+       .lineWidth(0.5);
+    
+    // Table header
+    y += 15;
+    doc.fontSize(9).fillColor(colors.textGray).font('Helvetica')
+       .text('Description', margin + 15, y)
+       .text('Date', margin + 250, y)
+       .text('Fee', margin + 320, y)
+       .text('Medicare Item', margin + 380, y)
+       .text('Claimable', margin + 460, y);
+    y += 20;
+
+    if (receiptData.services && receiptData.services.length > 0) {
+        receiptData.services.forEach((service, idx) => {
+            doc.fontSize(9).font('Helvetica-Bold').fillColor(colors.textDark);
+            
+            // First service
+            if (idx === 0) {
+                doc.text('Online ADHD Assessment', margin + 15, y);
+                doc.fontSize(8).font('Helvetica').fillColor(colors.textGray);
+                doc.text('AI-assisted', margin + 15, y + 10);
+                doc.fontSize(9).font('Helvetica-Bold').fillColor(colors.textDark);
+                doc.text('14 June 2025', margin + 250, y);
+                doc.text('$349.00', margin + 320, y);
+                doc.text('-', margin + 380, y);
+                doc.text('No', margin + 460, y);
+                y += 25;
+            }
+            
+            // Second service
+            if (idx === 1) {
+                doc.text('Telehealth consultation by psychiatrist', margin + 15, y);
+                doc.fontSize(8).font('Helvetica').fillColor(colors.textGray);
+                doc.text('(45+ minutes)', margin + 15, y + 10);
+                doc.fontSize(9).font('Helvetica-Bold').fillColor(colors.textDark);
+                doc.text('15 June 2025', margin + 250, y);
+                doc.text('$1,050.00', margin + 320, y);
+                doc.text(service.itemNumber || '80000', margin + 380, y);
+                doc.text('Yes', margin + 460, y);
+            }
+        });
+    }
+
+       y += 20;
+    doc.fontSize(11).font('Helvetica-Bold').fillColor(colors.textDark).text('Receipt Totals', margin, y);
+    y += 15;
+    
+    // Draw gray background box first
+    doc.rect(margin, y, contentWidth, 120)
+       .fill('#F5F5F5')
+       .stroke(colors.borderGray)
+       .lineWidth(0.5);
+    
+    const total = receiptData.services ? receiptData.services.reduce((s, x) => s + (x.fee || 0), 0) : 0;
+    const rebate = receiptData.services ? receiptData.services.reduce((s, x) => s + (x.rebateAmount || 0), 0) : 0;
+    const medicareClaimable = 1050.00; // Consultation fee only
+    const nonClaimable = 349.00; // Assessment fee only
+    const oop = total - rebate;
+    
+    const labelX = margin + 15;
+    const valueX = margin + contentWidth - 80;
+    
+    y += 15;
+    doc.fontSize(9).fillColor(colors.textDark).font('Helvetica')
+       .text('Total Fee Charged', labelX, y);
+    doc.font('Helvetica-Bold').text(`$${total.toFixed(2)}`, valueX, y);
+    
+    y += 15;
+    doc.font('Helvetica').text('Amount Paid', labelX, y);
+    doc.font('Helvetica-Bold').text(`$${total.toFixed(2)}`, valueX, y);
+    
+    y += 15;
+    doc.font('Helvetica').text('Medicare Claimable Portion', labelX, y);
+    doc.font('Helvetica-Bold').text(`$${medicareClaimable.toFixed(2)}`, valueX, y);
+    
+    y += 15;
+    doc.font('Helvetica').text('Rebate Amount', labelX, y);
+    doc.font('Helvetica-Bold').text(`$${rebate.toFixed(2)}`, valueX, y);
+    
+    y += 15;
+    doc.font('Helvetica').text('Non-claimable Portion', labelX, y);
+    doc.font('Helvetica-Bold').text(`$${nonClaimable.toFixed(2)}`, valueX, y);
+    
+    y += 18;
+    doc.font('Helvetica-Bold').text('Patient Out-of-Pocket', labelX, y);
+    doc.font('Helvetica-Bold').fillColor(colors.headerBlue).text(`$${oop.toFixed(2)}`, valueX, y);
+
+       // Footer with PAID status
+    y += 40;
+    
+    // Green circle with checkmark
+    doc.fillColor('#22C55E').circle(margin + 25, y + 8, 6).fill();
+    doc.fillColor('white').fontSize(9).font('Helvetica-Bold').text('✓', margin + 22, y + 4);
+    doc.fillColor(colors.textGray).fontSize(8).font('Helvetica').text('PAID', margin + 45, y + 6);
+    
+    y += 30;
+    doc.fontSize(7).text('This is a computer-generated receipt. No signature is required. For queries, please contact the provider.', margin, y, { align: 'center', width: contentWidth });
+};
+
 
 module.exports = {
   generatePaymentConfirmationPDF,

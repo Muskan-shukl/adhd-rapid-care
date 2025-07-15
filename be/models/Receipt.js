@@ -25,10 +25,19 @@ const ReceiptSchema = new mongoose.Schema({
     default: 'payment_confirmation'
   },
   
+  // Type field for distinguishing receipt types
+  type: {
+    type: String,
+    enum: ['type1', 'type2', 'payment_confirmation'],
+    default: 'payment_confirmation'
+  },
+  
   // Payment details
   amountPaid: {
     type: Number,
-    required: true
+    required: function() {
+      return this.type === 'payment_confirmation' || this.receiptType === 'payment_confirmation';
+    }
   },
   currency: {
     type: String,
@@ -36,7 +45,9 @@ const ReceiptSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    required: true
+    required: function() {
+      return this.type === 'payment_confirmation' || this.receiptType === 'payment_confirmation';
+    }
   },
   transactionId: {
     type: String,

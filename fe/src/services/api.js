@@ -436,6 +436,13 @@ export const receiptAPI = {
     const res = await axiosInstance.get('/receipts/patient');
     return res.data;
   },
+  
+  // Get patient's official service receipts (Stage 4.2)
+  getPatientOfficialReceipts: async () => {
+    const res = await axiosInstance.get('/official-receipts');
+    return res.data;
+  },
+  
   downloadReceiptPDF: async (receiptId) => {
     const res = await axiosInstance.get(`/receipts/${receiptId}/download`, {
       responseType: 'blob'
@@ -454,6 +461,27 @@ export const receiptAPI = {
     
     return res.data;
   },
+  
+  // Download official service receipt with proper filename
+  downloadOfficialReceiptPDF: async (receiptId, filename) => {
+    const res = await axiosInstance.get(`/official-receipts/${receiptId}/download`, {
+      responseType: 'blob'
+    });
+    
+    // Create blob URL and trigger download
+    const blob = new Blob([res.data], { type: 'application/pdf' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename || 'OfficialServiceReceipt.pdf';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+    
+    return res.data;
+  },
+  
   getReceiptByPayment: async (paymentId) => {
     const res = await axiosInstance.get(`/receipts/payment/${paymentId}`);
     return res.data;
@@ -563,6 +591,12 @@ export const sessionAPI = {
   // Fallback function using the existing today sessions endpoint
   getTodaySessionsByDoctorId: async (doctorId) => {
     const res = await axiosInstance.get(`/doctor/${doctorId}/today-sessions`);
+    return res.data;
+  },
+
+  // Complete consultation with form data
+  completeConsultation: async (sessionId, formData) => {
+    const res = await axiosInstance.post(`/admin/sessions/${sessionId}/complete`, formData);
     return res.data;
   },
 };

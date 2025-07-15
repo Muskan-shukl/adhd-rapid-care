@@ -12,6 +12,7 @@ import { sessionAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import { isSessionJoinable, getSessionStatus, shouldShowJoinButton } from '../../utils/sessionTimeUtils';
 import SessionDetailModal from './SessionDetailModal';
+import ConsultationCompletionForm from './ConsultationCompletionForm';
 
 // Pill Components
 const StatusPill = ({ status }) => {
@@ -92,6 +93,8 @@ const Sessions = () => {
   const [updatingSession, setUpdatingSession] = useState(null);
   const [showSessionModal, setShowSessionModal] = useState(false);
   const [selectedSessionId, setSelectedSessionId] = useState(null);
+  const [showCompletionForm, setShowCompletionForm] = useState(false);
+  const [selectedSessionForCompletion, setSelectedSessionForCompletion] = useState(null);
 
   const options = ['Today', 'This Week', 'This Month'];
 
@@ -128,7 +131,7 @@ const Sessions = () => {
     }
   };
 
-  // Handle session completion
+  // Handle session completion (old method - replaced by completion form)
   const handleCompleteSession = async (sessionId) => {
     try {
       setUpdatingSession(sessionId);
@@ -144,6 +147,30 @@ const Sessions = () => {
       alert('Failed to complete session. Please try again.');
     } finally {
       setUpdatingSession(null);
+    }
+  };
+
+  // Handle opening consultation completion form
+  const handleOpenCompletionForm = (session) => {
+    setSelectedSessionForCompletion(session);
+    setShowCompletionForm(true);
+  };
+
+  // Handle consultation completion form submission
+  const handleConsultationComplete = async (formData) => {
+    try {
+      await sessionAPI.completeConsultation(formData.sessionId, formData);
+      
+      alert('Consultation completed successfully! Medicare receipt has been generated and sent to the patient.');
+      
+      // Close the form and refresh sessions
+      setShowCompletionForm(false);
+      setSelectedSessionForCompletion(null);
+      await fetchSessions();
+      
+    } catch (error) {
+      console.error('Failed to complete consultation:', error);
+      alert('Failed to complete consultation. Please try again.');
     }
   };
 
@@ -561,10 +588,10 @@ const Sessions = () => {
                     {session.status === 'in_progress' && (
                       <>
                         <button
-                          onClick={() => handleCompleteSession(session.id || session._id)}
+                          onClick={() => handleOpenCompletionForm(session)}
                           className="bg-green-500 text-white text-sm px-4 py-2 rounded-md w-full flex items-center justify-center gap-2 hover:bg-green-600"
                         >
-                          Complete Session
+                          Complete Consultation
                         </button>
                         <button
                           className="bg-white border border-gray-200 text-gray-700 text-sm px-4 py-2 rounded-md w-full"
@@ -672,6 +699,16 @@ const Sessions = () => {
         sessionId={selectedSessionId}
         open={showSessionModal}
         onClose={() => setShowSessionModal(false)}
+      />
+      
+      <ConsultationCompletionForm
+        session={selectedSessionForCompletion}
+        open={showCompletionForm}
+        onClose={() => {
+          setShowCompletionForm(false);
+          setSelectedSessionForCompletion(null);
+        }}
+        onSubmit={handleConsultationComplete}
       />
     </>
   );

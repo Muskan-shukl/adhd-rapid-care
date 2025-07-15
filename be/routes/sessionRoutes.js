@@ -7,7 +7,8 @@ const {
     getTodaySchedule,
     updateSessionStatus,
     getDoctorCalendarSessions,
-    getSessionsByDoctorId
+    getSessionsByDoctorId,
+    completeConsultation
 } = require('../controllers/sessionController');
 const { protect } = require('../middlewares/authMiddleware');
 
@@ -22,5 +23,6 @@ router.get('/doctor/:doctorId', protect, getSessionsByDoctorId);
 router.get('/', protect, getSessions);
 router.get('/:id', protect, getSessionById);
 router.patch('/:id/status', protect, updateSessionStatus);
+router.post('/:sessionId/complete', protect, completeConsultation);
 
 module.exports = router; 
