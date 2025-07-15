@@ -125,7 +125,6 @@ const ReceiptSchema = new mongoose.Schema({
 ReceiptSchema.index({ patient: 1 });
 ReceiptSchema.index({ payment: 1 });
 ReceiptSchema.index({ receiptType: 1 });
-ReceiptSchema.index({ receiptNumber: 1 });
 ReceiptSchema.index({ status: 1 });
 ReceiptSchema.index({ paymentDate: 1 });
 

@@ -105,6 +105,6 @@ AvailabilitySchema.pre('save', function(next) {
 });
 
 // Index for efficient queries
-AvailabilitySchema.index({ userId: 1 });
+// AvailabilitySchema.index({ userId: 1 }); // Removed - already unique: true in schema
 
 module.exports = mongoose.model('Availability', AvailabilitySchema); 

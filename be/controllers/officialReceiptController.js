@@ -14,9 +14,17 @@ const createEmailTransporter = () => {
     console.log('📧 Email Configuration Check:');
     console.log('EMAIL_USER:', process.env.EMAIL_USER ? '✅ Set' : '❌ Not set');
     console.log('EMAIL_PASS:', process.env.EMAIL_PASS ? '✅ Set' : '❌ Not set');
+    console.log('NODE_ENV:', process.env.NODE_ENV || 'development');
+    
+    // In production, require proper email credentials
+    if (process.env.NODE_ENV === 'production' && (!process.env.EMAIL_USER || !process.env.EMAIL_PASS)) {
+        console.error('❌ Production environment requires EMAIL_USER and EMAIL_PASS to be set');
+        throw new Error('Email credentials not configured for production environment');
+    }
     
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-        console.log('⚠️  No email credentials found. Creating test account with Ethereal...');
+        console.log('⚠️  No email credentials found. Using Ethereal for testing...');
+        console.log('⚠️  NOTE: Emails will NOT be delivered - this is for testing only');
         
         return nodemailer.createTransport({
             host: 'smtp.ethereal.email',
@@ -28,12 +36,19 @@ const createEmailTransporter = () => {
         });
     }
     
+    console.log('📧 Configuring Gmail SMTP transporter...');
     return nodemailer.createTransport({
         service: 'gmail',
         auth: {
-            user: process.env.EMAIL_USER || 'your-email@gmail.com',
-            pass: process.env.EMAIL_PASS || 'your-app-password'
-        }
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS
+        },
+        // Add additional configuration for better reliability
+        tls: {
+            rejectUnauthorized: false
+        },
+        debug: process.env.NODE_ENV === 'development',
+        logger: process.env.NODE_ENV === 'development'
     });
 };
 
@@ -226,15 +241,47 @@ exports.generateOfficialServiceReceipt = async (req, res) => {
     try {
       const pdfBuffer = await generatePaymentConfirmationPDF(receiptData);
       
-      // Save PDF to filesystem
+      // Save PDF to filesystem with improved error handling
       const receiptsDir = 'uploads/receipts';
-      if (!fs.existsSync(receiptsDir)) {
-        fs.mkdirSync(receiptsDir, { recursive: true });
-      }
       
-      const pdfFilename = officialReceipt.generateFilename();
-      const pdfPath = path.join(receiptsDir, pdfFilename);
-      fs.writeFileSync(pdfPath, pdfBuffer);
+      try {
+        // Ensure directory exists with proper permissions
+        if (!fs.existsSync(receiptsDir)) {
+          fs.mkdirSync(receiptsDir, { recursive: true, mode: 0o755 });
+        }
+        
+        // Check if directory is writable
+        fs.accessSync(receiptsDir, fs.constants.W_OK);
+      } catch (dirError) {
+        console.error('❌ Directory access error:', dirError);
+        throw new Error(`Cannot access uploads directory: ${dirError.message}`);
+             }
+       
+       const pdfFilename = officialReceipt.generateFilename();
+       let pdfPath = path.join(receiptsDir, pdfFilename);
+      
+      try {
+        // Use async file writing with proper error handling
+        await fs.promises.writeFile(pdfPath, pdfBuffer, { mode: 0o644 });
+        console.log('💾 Saving PDF to:', pdfPath);
+        console.log('✅ PDF saved successfully:', pdfFilename);
+      } catch (writeError) {
+        console.error('❌ File write error:', writeError);
+        
+        // Try alternative filename if write fails
+        const alternativeFilename = `OfficialReceipt_${officialReceipt.receiptNumber}_${Date.now()}.pdf`;
+        const alternativePath = path.join(receiptsDir, alternativeFilename);
+        
+                 try {
+           await fs.promises.writeFile(alternativePath, pdfBuffer, { mode: 0o644 });
+           console.log('✅ PDF saved with alternative filename:', alternativeFilename);
+           // Update filename references
+           pdfPath = alternativePath;
+        } catch (altWriteError) {
+          console.error('❌ Alternative file write also failed:', altWriteError);
+          throw new Error(`Cannot write PDF file: ${writeError.message}`);
+        }
+      }
       
       // Generate secure download token
       const downloadToken = crypto.createHash('sha256')
@@ -243,8 +290,8 @@ exports.generateOfficialServiceReceipt = async (req, res) => {
       
       // Update receipt with PDF details
       officialReceipt.pdfPath = pdfPath;
-      officialReceipt.pdfFilename = pdfFilename;
-      officialReceipt.pdfUrl = `${process.env.BACKEND_URL }/api/official-receipts/download/${officialReceipt.receiptNumber}/${downloadToken}`;
+      officialReceipt.pdfFilename = path.basename(pdfPath);
+      officialReceipt.pdfUrl = `${process.env.BACKEND_URL}/api/official-receipts/download/${officialReceipt.receiptNumber}/${downloadToken}`;
       officialReceipt.status = 'generated';
       await officialReceipt.save();
 
@@ -389,7 +436,32 @@ exports.downloadOfficialReceiptPDF = async (req, res) => {
 // Email official receipt to patient
 exports.emailOfficialReceipt = async (receipt) => {
   try {
+    console.log('📧 Starting email process for receipt:', receipt.receiptNumber);
+    console.log('📧 Patient email:', receipt.patientEmail);
+    
+    // Validate email address
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!receipt.patientEmail || !emailRegex.test(receipt.patientEmail)) {
+      throw new Error(`Invalid email address: ${receipt.patientEmail}`);
+    }
+    
+    // Validate PDF file exists
+    if (!receipt.pdfPath || !fs.existsSync(receipt.pdfPath)) {
+      throw new Error(`PDF file not found: ${receipt.pdfPath}`);
+    }
+    
+    console.log('📧 Creating email transporter...');
     const transporter = createEmailTransporter();
+    
+    // Test transporter connection
+    console.log('📧 Verifying email connection...');
+    try {
+      await transporter.verify();
+      console.log('✅ Email transporter verified successfully');
+    } catch (verifyError) {
+      console.error('❌ Email transporter verification failed:', verifyError);
+      throw new Error(`Email service unavailable: ${verifyError.message}`);
+    }
     
     const mailOptions = {
       from: process.env.EMAIL_USER || 'noreply@adhdrapidcare.com',
@@ -410,7 +482,7 @@ exports.emailOfficialReceipt = async (receipt) => {
           <!-- Content -->
           <div style="padding: 30px 20px;">
             <p style="color: #374151; font-size: 16px; margin: 0 0 20px 0;">
-              Dear ${receipt.patientName},
+              Dear ${receipt.patientName}
             </p>
             
             <p style="color: #374151; margin: 0 0 20px 0; line-height: 1.6;">
@@ -477,7 +549,22 @@ exports.emailOfficialReceipt = async (receipt) => {
       }]
     };
 
-    await transporter.sendMail(mailOptions);
+    console.log('📧 Sending email to:', receipt.patientEmail);
+    console.log('📧 Attachment:', receipt.pdfFilename);
+    
+    const info = await transporter.sendMail(mailOptions);
+    
+    console.log('✅ Email sent successfully!');
+    console.log('📧 Message ID:', info.messageId);
+    console.log('📧 Response:', info.response);
+    
+    // If using Ethereal, provide preview URL
+    if (process.env.NODE_ENV !== 'production' && (!process.env.EMAIL_USER || !process.env.EMAIL_PASS)) {
+      const previewUrl = nodemailer.getTestMessageUrl(info);
+      if (previewUrl) {
+        console.log('👀 Preview URL (Ethereal):', previewUrl);
+      }
+    }
     
     // Update receipt status
     await receipt.markAsSent();
@@ -486,6 +573,13 @@ exports.emailOfficialReceipt = async (receipt) => {
 
   } catch (error) {
     console.error('❌ Email official receipt error:', error);
+    console.error('❌ Error details:', {
+      message: error.message,
+      stack: error.stack,
+      receiptNumber: receipt?.receiptNumber,
+      patientEmail: receipt?.patientEmail,
+      pdfPath: receipt?.pdfPath
+    });
     throw error;
   }
 };

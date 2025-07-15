@@ -235,7 +235,9 @@ OfficialReceiptSchema.methods.calculateTotals = function() {
 OfficialReceiptSchema.methods.generateFilename = function() {
   const currentDate = new Date();
   const monthYear = currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  this.pdfFilename = `OfficialReceipt_${monthYear.replace(' ', '')}.pdf`;
+  // Include receipt number and timestamp to ensure uniqueness
+  const timestamp = Date.now();
+  this.pdfFilename = `OfficialReceipt_${this.receiptNumber}_${monthYear.replace(' ', '')}_${timestamp}.pdf`;
   return this.pdfFilename;
 };
 
@@ -282,7 +284,6 @@ OfficialReceiptSchema.pre('save', function(next) {
 // Indexes for performance
 OfficialReceiptSchema.index({ patient: 1, serviceDate: -1 });
 OfficialReceiptSchema.index({ session: 1 });
-OfficialReceiptSchema.index({ receiptNumber: 1 });
 OfficialReceiptSchema.index({ status: 1 });
 
 module.exports = mongoose.model('OfficialReceipt', OfficialReceiptSchema); 
