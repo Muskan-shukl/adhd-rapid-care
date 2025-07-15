@@ -524,11 +524,7 @@ useEffect(() => {
             </div>
           </div>
 
-          {/* Referral Verification */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 ">
-            
-            <ReferralVerification />
-          </div>
+         
         </div>
 
         {/* Right Side - Urgent Cases & Quick Actions */}
@@ -617,7 +613,11 @@ useEffect(() => {
               </button> */}
             </div>
           </div>
+            {/* Referral Verification */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-6">
 
+              <ReferralVerification />
+            </div>
         </div>
       </div>
    </div>
