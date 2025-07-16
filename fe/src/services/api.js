@@ -321,6 +321,34 @@ export const patientAPI = {
     });
     return res.data;
   },
+
+  downloadReferralDocument: async (referralId) => {
+    const res = await axiosInstance.get(`/referrals/document/${referralId}`, {
+      responseType: 'blob'
+    });
+    
+    // Create blob URL and trigger download
+    const blob = new Blob([res.data]);
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    
+    // Extract filename from response headers
+    const contentDisposition = res.headers['content-disposition'];
+    let filename = 'referral-document.pdf';
+    if (contentDisposition) {
+      const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+      if (filenameMatch) filename = filenameMatch[1];
+    }
+    
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+    
+    return res.data;
+  },
 };
 
 // ============================================================================

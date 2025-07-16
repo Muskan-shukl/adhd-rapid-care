@@ -170,7 +170,8 @@ const [doctorName, setDoctorName] = useState('');
         .map(session => ({
           id: session.id,
           time: session.startTime ? session.startTime.slice(0, 5) : '',
-          patient: session.patient?.name || 'Unknown',
+          patient: session.patient || { name: 'Unknown', email: '', profileImage: '' }, // Keep full patient object
+          patientName: session.patient?.name || 'Unknown', // For display purposes
           type: session.type || 'Session',
           status: session.status || 'scheduled',
           duration: session.duration ? `${session.duration} mins` : '',
@@ -428,7 +429,7 @@ useEffect(() => {
                         <div className="text-xs text-gray-500">{appointment.duration}</div>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-900 truncate">{appointment.patient}</p>
+                        <p className="font-medium text-gray-900 truncate">{appointment.patientName}</p>
                         <p className="text-sm text-gray-600 truncate">{appointment.type}</p>
                       </div>
                     </div>

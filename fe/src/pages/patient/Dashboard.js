@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { assessmentAPI, paymentAPI, sessionAPI, patientAPI } from '../../services/api';
+import { assessmentAPI, paymentAPI, sessionAPI, patientAPI, receiptAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import {  ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import {
@@ -473,6 +473,114 @@ const RecentNotifications = ({ notifications }) => (
   </div>
 );
 
+const OfficialReceipts = ({ receipts }) => {
+  const handleDownload = async (receipt) => {
+    try {
+      await receiptAPI.downloadOfficialReceiptPDF(receipt.id, receipt.pdfFilename);
+    } catch (err) {
+      console.error('Error downloading receipt:', err);
+      alert('Failed to download receipt. Please try again.');
+    }
+  };
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
+  const formatCurrency = (amount, currency = 'AUD') => {
+    return new Intl.NumberFormat('en-AU', {
+      style: 'currency',
+      currency: currency
+    }).format(amount);
+  };
+
+  return (
+    <div className="bg-white p-6 rounded-2xl shadow-md">
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">
+        Official Receipts
+      </h2>
+      <div className="space-y-4">
+        {(!receipts || receipts.length === 0) ? (
+          <div className="text-center py-6">
+            <svg className="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p className="text-gray-500 text-sm">No official receipts available yet</p>
+            <p className="text-gray-400 text-xs mt-1">Receipts will appear here after consultation completion</p>
+          </div>
+        ) : (
+          receipts.map((receipt) => (
+            <div key={receipt.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex-1">
+                  <h3 className="font-medium text-gray-800 text-sm">
+                    Receipt #{receipt.receiptNumber}
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Service Date: {formatDate(receipt.serviceDate)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold text-gray-900 text-sm">
+                    {formatCurrency(receipt.amount, receipt.currency)}
+                  </p>
+                  <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${
+                    receipt.status === 'sent' 
+                      ? 'bg-green-100 text-green-800' 
+                      : 'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {receipt.status === 'sent' ? 'Available' : 'Processing'}
+                  </span>
+                </div>
+              </div>
+              
+              {receipt.rebateAmount && (
+                <div className="mb-3">
+                  <p className="text-xs text-blue-600">
+                    Medicare Rebate: {formatCurrency(receipt.rebateAmount, receipt.currency)}
+                  </p>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-gray-500">
+                  Issue Date: {formatDate(receipt.issueDate)}
+                </p>
+                
+                {receipt.canDownload ? (
+                  <button
+                    onClick={() => handleDownload(receipt)}
+                    className="flex items-center gap-1 bg-blue-600 text-white px-3 py-1 rounded text-xs hover:bg-blue-700 transition-colors"
+                  >
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Download PDF
+                  </button>
+                ) : (
+                  <button
+                    disabled
+                    className="flex items-center gap-1 bg-gray-300 text-gray-500 px-3 py-1 rounded text-xs cursor-not-allowed"
+                  >
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Not Available
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
 // Skeleton Loader Components
 const ProgressBarSkeleton = () => (
   <div className="flex justify-between items-center bg-white rounded-xl p-6 shadow">
@@ -622,6 +730,7 @@ const PatientDashboard = () => {
   const [nextSession, setNextSession] = useState(null);
   const [referralStatus, setReferralStatus] = useState(null);
   const [showReferralSuccess, setShowReferralSuccess] = useState(false);
+  const [officialReceipts, setOfficialReceipts] = useState([]);
 
   // Check for referral success message from location state
   useEffect(() => {
@@ -729,6 +838,17 @@ const PatientDashboard = () => {
           setAssignedDoctor(null);
         } finally {
           setLoadingDoctor(false);
+        }
+
+        // Fetch official receipts
+        try {
+          const receiptsData = await receiptAPI.getPatientOfficialReceipts();
+          if (receiptsData.success) {
+            setOfficialReceipts(receiptsData.receipts || []);
+          }
+        } catch (e) {
+          console.log('Error fetching official receipts:', e);
+          setOfficialReceipts([]);
         }
         setStatus({ paidAssessment, submittedAssessment, bookedConsultation, finalDiagnosis });
       } catch (e) {
@@ -895,13 +1015,14 @@ const PatientDashboard = () => {
           <ProgressBar status={status} />
           <AssessmentStatus assessmentData={assessmentData} />
           {nextSession && <NextAppointment session={nextSession} />}
-         
+         <OfficialReceipts receipts={officialReceipts} />
           {/* <NextStep /> */}
         </div>
         <div className="space-y-8">
           {/* <SubscriptionStatus /> */}
           <LatestPayment payment={latestPayment} />
           <DoctorDetails doctor={assignedDoctor} navigate={navigate} canBookSession={status.submittedAssessment && !nextSession} />
+          
           <RecentNotifications notifications={notifications} />
         </div>
       </div>
