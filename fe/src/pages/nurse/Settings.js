@@ -1,31 +1,339 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { userAPI, availabilityAPI } from "../../services/api";
+import axiosInstance from '../../services/axiosInstance';
+
+// Skeleton Loader Components
+const AvailabilitySkeleton = () => (
+  <div className="space-y-3">
+    {[...Array(7)].map((_, idx) => (
+      <div key={idx} className="flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-md px-4 py-3 gap-3 sm:gap-6">
+        {/* Day Label Skeleton */}
+        <div className="w-28">
+          <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
+        </div>
+
+        {/* Right Side Skeleton */}
+        <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap sm:justify-end w-full sm:w-auto">
+          {/* Toggle Skeleton */}
+          <div className="w-10 h-6 bg-gray-200 rounded-full animate-pulse"></div>
+
+          {/* Time Selectors Skeleton */}
+          <div className="flex items-center gap-2">
+            <div className="w-20 h-8 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-20 h-8 bg-gray-200 rounded animate-pulse"></div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const SettingsSkeleton = () => (
+  <div className="space-y-4">
+    {/* Session Duration Skeleton */}
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+        <div>
+          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse mb-1"></div>
+          <div className="h-3 bg-gray-200 rounded w-48 animate-pulse"></div>
+        </div>
+      </div>
+      <div className="w-full h-10 bg-gray-200 rounded animate-pulse"></div>
+    </div>
+
+    {/* Buffer Time Skeleton */}
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+        <div>
+          <div className="h-4 bg-gray-200 rounded w-36 animate-pulse mb-1"></div>
+          <div className="h-3 bg-gray-200 rounded w-40 animate-pulse"></div>
+        </div>
+      </div>
+      <div className="w-full h-10 bg-gray-200 rounded animate-pulse"></div>
+    </div>
+  </div>
+);
+
+const SaveButtonSkeleton = () => (
+  <div className="flex items-center justify-between">
+    <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
+    <div className="flex items-center gap-3">
+      <div className="h-10 w-20 bg-gray-200 rounded animate-pulse"></div>
+      <div className="h-10 w-32 bg-gray-200 rounded animate-pulse"></div>
+    </div>
+  </div>
+);
 
 const Settings = () => {
-  const days = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-  ];
+  console.log("Settings component mounted");
+  
+  // ----- User Info State -----
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [profileImage, setProfileImage] = useState("");
+  const [timezone, setTimezone] = useState("");
+  const [userId, setUserId] = useState("");
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
+  const [imageUpdateCounter, setImageUpdateCounter] = useState(0);
 
+
+
+  // Set userId from localStorage only once
+  useEffect(() => {
+    const userString = localStorage.getItem("user");
+    if (userString) {
+      const user = JSON.parse(userString);
+      const localUserId = user.id || user._id || "";
+      setUserId(localUserId);
+    }
+  }, []);
+
+  // Fetch user info when userId is set
+  useEffect(() => {
+    if (!userId) return;
+    console.log("Fetching user info for userId:", userId);
+    const fetchUserInfo = async () => {
+      try {
+        const response = await userAPI.getUserById(userId);
+        const user = response.user;
+        setName(user.name || "");
+        setEmail(user.email || "");
+        setProfileImage(user.profileImage || "");
+        setTimezone(user.timezone || "Asia/Kolkata");
+      } catch (error) {
+        console.error("Error fetching user info from API:", error);
+      }
+    };
+    fetchUserInfo();
+  }, [userId]);
+
+  // Helper function to get correct image URL
+  const getProfileImageUrl = (imagePath) => {
+    console.log('getProfileImageUrl called with:', imagePath);
+    if (!imagePath) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+    // If it's already a full URL, return as is
+    if (imagePath.startsWith('https')) {
+      console.log('Returning full URL as is:', imagePath);
+      return imagePath;
+    }
+
+    // Use the same domain as the API but without /api
+    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+
+    // If it's a relative path, add the base URL
+    if (imagePath.startsWith('/')) {
+      const fullUrl = `${baseUrl}${imagePath}`;
+      console.log('Constructed full URL from relative path:', fullUrl);
+      return fullUrl;
+    }
+
+    // If it doesn't start with /, add it
+    const fullUrl = `${baseUrl}/${imagePath}`;
+    console.log('Constructed full URL from path without slash:', fullUrl);
+    return fullUrl;
+  };
+
+  // Handle image selection
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Handle password change
+  const handlePasswordChange = async () => {
+    if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
+      setPasswordMessage({ type: 'error', text: 'All fields are required' });
+      return;
+    }
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setPasswordMessage({ type: 'error', text: 'New passwords do not match' });
+      return;
+    }
+
+    if (passwordData.newPassword.length < 6) {
+      setPasswordMessage({ type: 'error', text: 'New password must be at least 6 characters long' });
+      return;
+    }
+
+    setChangingPassword(true);
+    setPasswordMessage({ type: '', text: '' });
+
+    try {
+      const response = await axiosInstance.put(`/users/change-password`, {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
+      });
+
+      if (response.data) {
+        setPasswordMessage({ type: 'success', text: 'Password changed successfully!' });
+        setPasswordData({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: ''
+        });
+        setTimeout(() => {
+          setShowPasswordModal(false);
+          setPasswordMessage({ type: '', text: '' });
+        }, 2000);
+      }
+    } catch (error) {
+      console.error('Error changing password:', error);
+      setPasswordMessage({
+        type: 'error',
+        text: 'Failed to change password: ' + (error.response?.data?.message || error.message || 'Unknown error')
+      });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  // ----- Availability State -----
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const [availability, setAvailability] = useState(
     days.map(() => ({
-      enabled: true,
+      enabled: false,
       from: "9:00 AM",
       to: "5:00 PM",
     }))
   );
-  const [sessionDuration, setSessionDuration] = useState("30 minutes");
-  const [autoJoin, setAutoJoin] = useState(false);
-  const [notesPopup, setNotesPopup] = useState(false);
-  const [manualApproval, setManualApproval] = useState(false);
-  const [autoStartZoom, setAutoStartZoom] = useState(true);
-  const [emailReminders, setEmailReminders] = useState(true);
-  const [bufferTime, setBufferTime] = useState("10 minutes");
-  const [postSessionEmails, setPostSessionEmails] = useState(true);
+  const [slotDuration, setSlotDuration] = useState(30);
+  const [breakDuration, setBreakDuration] = useState(10);
+  const [loadingAvailability, setLoadingAvailability] = useState(true);
+  const [savingAvailability, setSavingAvailability] = useState(false);
+  const [saveMessage, setSaveMessage] = useState({ type: '', text: '' });
+
+  // Fetch availability data
+  useEffect(() => {
+    const fetchAvailability = async () => {
+      if (!userId) return;
+
+      try {
+        setLoadingAvailability(true);
+        console.log('Fetching availability for user:', userId);
+
+        const response = await availabilityAPI.getAvailabilityByUserId(userId);
+        console.log('Availability response:', response);
+
+        if (response.message && response.availability) {
+          const data = response.availability;
+
+          console.log('Raw availability data from API:', data);
+          console.log('Slot duration from API:', data.slotDuration);
+          console.log('Break duration from API:', data.breakDuration);
+
+          // Update timezone
+          setTimezone(data.timezone || "Asia/Kolkata");
+
+          // Update slot and break duration
+          setSlotDuration(data.slotDuration || 30);
+          setBreakDuration(data.breakDuration || 10);
+
+          // Update session duration from API (convert slotDuration to sessionDuration format)
+          const sessionDurationValue = data.slotDuration || 30;
+          console.log('Setting session duration from API:', sessionDurationValue, 'minutes');
+          setSessionDuration(`${sessionDurationValue} minutes`);
+
+          // Update availability for each day
+          const updatedAvailability = days.map(day => {
+            const dayData = data.availability && data.availability[day];
+            console.log(`Processing ${day}:`, dayData);
+
+            if (dayData && dayData.start && dayData.end) {
+              // Convert time format if needed
+              const startTime = formatTimeForAPI(dayData.start);
+              const endTime = formatTimeForAPI(dayData.end);
+
+              console.log(`${day} - Start: ${dayData.start} -> ${startTime}, End: ${dayData.end} -> ${endTime}`);
+
+              return {
+                enabled: true,
+                from: startTime,
+                to: endTime,
+              };
+            } else {
+              console.log(`${day} - No data found, using defaults`);
+              return {
+                enabled: false,
+                from: "9:00 AM",
+                to: "5:00 PM",
+              };
+            }
+          });
+
+          setAvailability(updatedAvailability);
+          console.log('Updated availability state:', updatedAvailability);
+        } else {
+          console.log('No availability data found, using defaults');
+          // Keep default values if no data found
+        }
+      } catch (error) {
+        console.error("Error fetching availability:", error);
+        console.error("Error details:", error.response?.data || error.message);
+
+        // Handle specific error cases
+        if (error.response?.status === 404) {
+          console.log('No availability found for user, using default values');
+          // This is normal for new users who haven't set availability yet
+        } else {
+          console.error("Unexpected error fetching availability");
+        }
+
+        // Keep default values if fetch fails
+      } finally {
+        setLoadingAvailability(false);
+      }
+    };
+
+    const fetchSessionPreferences = async () => {
+      if (!userId) return;
+
+      try {
+        console.log('Fetching toggle preferences for user:', userId);
+
+        // Load toggle preferences from localStorage only
+        const savedTogglePreferences = localStorage.getItem(`togglePreferences_${userId}`);
+        if (savedTogglePreferences) {
+          const preferences = JSON.parse(savedTogglePreferences);
+          console.log('Loaded toggle preferences from localStorage:', preferences);
+          setAutoJoin(preferences.autoJoin || false);
+          setNotesPopup(preferences.notesPopup || false);
+          setManualApproval(preferences.manualApproval || false);
+          setEmailReminders(preferences.emailReminders !== undefined ? preferences.emailReminders : true);
+          setPostSessionEmails(preferences.postSessionEmails !== undefined ? preferences.postSessionEmails : true);
+        } else {
+          console.log('No toggle preferences found in localStorage, using defaults');
+          // Keep default values if no data found
+        }
+      } catch (error) {
+        console.error("Error loading toggle preferences:", error);
+        // Keep default values if load fails
+      }
+    };
+
+    fetchAvailability();
+    fetchSessionPreferences();
+  }, [userId]);
 
   const handleToggle = (index) => {
     const updated = [...availability];
@@ -40,19 +348,182 @@ const Settings = () => {
   };
 
   const timeOptions = [
-    "8:00 AM",
-    "9:00 AM",
-    "10:00 AM",
-    "11:00 AM",
-    "12:00 PM",
-    "1:00 PM",
-    "2:00 PM",
-    "3:00 PM",
-    "4:00 PM",
-    "5:00 PM",
-    "6:00 PM",
-    "7:00 PM",
+    "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM",
+    "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM",
+    "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM",
   ];
+
+  // Helper function to format time to HH:MM AM/PM format
+  const formatTimeForAPI = (timeString) => {
+    if (timeString.match(/^\d{1,2}:\d{2}\s(AM|PM)$/)) {
+      return timeString;
+    }
+
+    if (timeString.match(/^\d{2}:\d{2}$/)) {
+      const [hours, minutes] = timeString.split(':');
+      const hour = parseInt(hours);
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const displayHour = hour % 12 || 12;
+      return `${displayHour.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+    }
+
+    if (timeString.match(/^\d{1,2}:\d{2}\s(AM|PM)$/)) {
+      const [time, ampm] = timeString.split(' ');
+      const [hours, minutes] = time.split(':');
+      return `${hours.padStart(2, '0')}:${minutes} ${ampm}`;
+    }
+
+    return timeString;
+  };
+
+  const saveAllSettings = async () => {
+    try {
+      setSavingAvailability(true);
+      setSaveMessage({ type: '', text: '' });
+
+      console.log('Starting to save all settings...');
+      console.log('Selected image:', selectedImage ? selectedImage.name : 'No image selected');
+
+      if (userId) {
+        try {
+          let profileData;
+          if (selectedImage) {
+            profileData = new FormData();
+            profileData.append('name', name);
+            profileData.append('email', email);
+            profileData.append('timezone', timezone);
+            profileData.append('profileImage', selectedImage);
+          } else {
+            profileData = {
+              name,
+              email,
+              timezone
+            };
+          }
+          const profileResponse = await axiosInstance.put(`/users/${userId}`, profileData, selectedImage ? {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          } : {});
+
+          console.log('Profile update response:', profileResponse);
+
+          if (profileResponse.data) {
+            const userString = localStorage.getItem("user");
+            if (userString) {
+              const user = JSON.parse(userString);
+              const updatedUser = {
+                ...user,
+                name: name,
+                email: email,
+                timezone: timezone,
+                profileImage: profileResponse.data.user?.profileImage || profileResponse.data.profileImage || user.profileImage
+              };
+              localStorage.setItem("user", JSON.stringify(updatedUser));
+            }
+
+            let newImageUrl = null;
+            if (profileResponse.data.user && profileResponse.data.user.profileImage) {
+              newImageUrl = profileResponse.data.user.profileImage;
+            } else if (profileResponse.data.profileImage) {
+              newImageUrl = profileResponse.data.profileImage;
+            }
+
+            // Update local state directly after save
+            setName(profileResponse.data.user?.name || name);
+            setProfileImage(newImageUrl || profileImage);
+            setTimezone(profileResponse.data.user?.timezone || timezone);
+
+            // Clear image preview and selected image
+            setImagePreview("");
+            setSelectedImage(null);
+
+            // Force re-render by incrementing counter
+            setImageUpdateCounter(prev => prev + 1);
+
+            setSelectedImage(null);
+            setImagePreview("");
+
+            console.log('Profile update successful');
+          }
+        } catch (error) {
+          console.error('Error updating profile:', error);
+          setSaveMessage({
+            type: 'error',
+            text: 'Failed to update profile: ' + (error.response?.data?.message || error.message || 'Unknown error')
+          });
+          return;
+        }
+      }
+
+      // Build the availability object
+      const availabilityData = {};
+      days.forEach((day, index) => {
+        if (availability[index].enabled) {
+          const startTime = formatTimeForAPI(availability[index].from);
+          const endTime = formatTimeForAPI(availability[index].to);
+          availabilityData[day] = {
+            start: startTime,
+            end: endTime
+          };
+        }
+      });
+
+      const availabilityPayload = {
+        userId: userId,
+        timezone: timezone,
+        slotDuration: parseInt(sessionDuration.split(' ')[0]), // Convert "60 minutes" to 60
+        breakDuration: breakDuration,
+        availability: availabilityData
+      };
+
+      const togglePreferencesPayload = {
+        userId: userId,
+        autoJoin: autoJoin,
+        notesPopup: notesPopup,
+        manualApproval: manualApproval,
+        emailReminders: emailReminders,
+        postSessionEmails: postSessionEmails
+      };
+
+      console.log('Saving availability with payload:', availabilityPayload);
+      console.log('Saving toggle preferences to localStorage:', togglePreferencesPayload);
+
+      // Save availability, session duration, and buffer time to API
+      const availabilityResponse = await availabilityAPI.createDoctorAvailability(availabilityPayload);
+
+      // Save toggle preferences to localStorage only
+      localStorage.setItem(`togglePreferences_${userId}`, JSON.stringify(togglePreferencesPayload));
+
+      if (availabilityResponse.message) {
+        setSaveMessage({ type: 'success', text: 'All settings saved successfully!' });
+        setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
+      } else {
+        setSaveMessage({ type: 'error', text: 'Failed to save settings: ' + (availabilityResponse.message || 'Unknown error') });
+      }
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      setSaveMessage({
+        type: 'error',
+        text: 'Error saving settings: ' + (error.response?.data?.message || error.message || 'Unknown error')
+      });
+    } finally {
+      setSavingAvailability(false);
+    }
+  };
+
+  // Keep the old function name for backward compatibility
+  const saveAvailability = saveAllSettings;
+
+  const [sessionDuration, setSessionDuration] = useState("30 minutes");
+  const [autoJoin, setAutoJoin] = useState(false);
+  const [notesPopup, setNotesPopup] = useState(false);
+  const [manualApproval, setManualApproval] = useState(false);
+  const [emailReminders, setEmailReminders] = useState(true);
+  const [postSessionEmails, setPostSessionEmails] = useState(true);
+  const [bufferTime, setBufferTime] = useState("10 minutes");
+
+  useEffect(() => {
+    console.log('Session duration changed to:', sessionDuration);
+  }, [sessionDuration]);
 
   return (
     <div className="space-y-10">
@@ -72,13 +543,17 @@ const Settings = () => {
           {/* Left column: Profile image and Upload icon */}
           <div className="flex flex-col items-center sm:w-28 flex-shrink-0">
             <img
-              src="https://randomuser.me/api/portraits/women/44.jpg"
+              src={imagePreview || (profileImage ? `${getProfileImageUrl(profileImage)}?v=${imageUpdateCounter}` : "https://cdn-icons-png.flaticon.com/512/149/149071.png")}
               alt="Profile"
               className="w-28 h-28 rounded-full object-cover border-2 border-gray-100"
+              key={`${profileImage || 'default'}-${imageUpdateCounter}`}
+              onError={(e) => {
+                e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+              }}
             />
 
             <label className="cursor-pointer mt-1 ml-16">
-              <input type="file" className="hidden" />
+              <input type="file" className="hidden" onChange={handleImageChange} accept="image/*" />
               <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition">
                 <svg
                   className="w-6 h-6"
@@ -96,6 +571,9 @@ const Settings = () => {
                 </svg>
               </div>
             </label>
+            {selectedImage && (
+              <p className="text-xs text-blue-600 mt-1">Image selected</p>
+            )}
           </div>
 
           {/* Right column: Form Fields */}
@@ -107,9 +585,10 @@ const Settings = () => {
               </label>
               <input
                 type="text"
-                placeholder="Sarah Johnson"
-                readOnly
-                className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter your full name"
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
 
@@ -120,56 +599,56 @@ const Settings = () => {
               </label>
               <input
                 type="email"
-                placeholder="sarah.johnson@adhdcare.com"
+                value={email || ""}
                 readOnly
-                className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none"
+                className="w-full border border-gray-200 bg-gray-100 text-gray-500 rounded-md px-3 py-2 text-sm focus:ring-0 focus:border-gray-300 cursor-not-allowed"
+                placeholder="Enter your email address"
               />
             </div>
 
-            {/* Spacer to push content down */}
-            <div className="flex-grow"></div>
-
-            {/* Timezone + Button at the bottom */}
-            <div className="flex items-end gap-4">
-              {/* Timezone Dropdown */}
-              <div className="flex-1">
-                <label className="block text-sm text-gray-600 font-medium mb-1">
-                  Timezone
-                </label>
-                <div className="relative w-full">
-                  <select
-                    defaultValue="ET"
-                    className="appearance-none w-full border border-gray-200 rounded-md px-4 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 pr-10"
+            {/* Timezone */}
+            <div className="mb-4">
+              <label className="block text-sm text-gray-600 font-medium mb-1">
+                Timezone
+              </label>
+              <div className="relative w-full">
+                <select
+                  value={timezone}
+                  onChange={(e) => setTimezone(e.target.value)}
+                  className="appearance-none w-full border border-gray-300 rounded-md px-4 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 pr-10"
+                >
+                  <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
+                  <option value="Australia/Sydney">Australia (Sydney)</option>
+                  <option value="America/New_York">New York (EST)</option>
+                  <option value="Europe/London">London (GMT)</option>
+                </select>
+                {/* Custom Dropdown Icon */}
+                <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+                  <svg
+                    className="w-4 h-4 text-gray-500"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
                   >
-                    <option value="ET">Eastern Time (ET)</option>
-                    <option value="CT">Central Time (CT)</option>
-                    <option value="PT">Pacific Time (PT)</option>
-                  </select>
-                  {/* Custom Dropdown Icon */}
-                  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-                    <svg
-                      className="w-4 h-4 text-gray-500"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M19 9l-7 7-7-7"
-                      />
-                    </svg>
-                  </div>
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
                 </div>
               </div>
+            </div>
 
-              {/* Change Password Button */}
-              <div className="flex-shrink-0 ">
-                <button className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm whitespace-nowrap">
-                  Change Password
-                </button>
-              </div>
+            {/* Change Password Button */}
+            <div className="mt-4">
+              <button 
+                onClick={() => setShowPasswordModal(true)}
+                className="bg-white text-blue-600 font-medium px-4 py-2 rounded-md border border-blue-500 hover:bg-blue-50 transition text-sm"
+              >
+                Change Password
+              </button>
             </div>
           </div>
         </div>
@@ -179,109 +658,124 @@ const Settings = () => {
       <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
         <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
           <img
-            src="/images/SVG (9).svg" // Update this path
+            src="/images/SVG (9).svg"
             alt="Account Icon"
             className="w-5 h-5 object-contain"
           />
           Availability Settings
         </h2>
 
-        {days.map((day, index) => (
-          <div
-            key={day}
-            className="flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-md px-4 py-3 mb-3 gap-3 sm:gap-6"
-          >
-            {/* Day Label */}
-            <div className="w-28 text-sm font-medium text-gray-700">{day}</div>
+        {loadingAvailability ? (
+          <div className="space-y-6">
+            {/* Availability Days Skeleton */}
+            <AvailabilitySkeleton />
 
-            {/* Right Side: Toggle + Time Range */}
-            <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap sm:justify-end w-full sm:w-auto">
-              {/* Toggle */}
-              <button
-                onClick={() => handleToggle(index)}
-                className={`w-10 h-6 rounded-full relative transition-colors duration-200 ${
-                  availability[index].enabled ? "bg-blue-500" : "bg-gray-300"
-                }`}
+            {/* Divider */}
+            <hr className="my-6" />
+
+            {/* Settings Skeleton */}
+            <SettingsSkeleton />
+          </div>
+        ) : (
+          <>
+            {days.map((day, index) => (
+              <div
+                key={day}
+                className="flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-md px-4 py-3 mb-3 gap-3 sm:gap-6"
               >
-                <span
-                  className={`absolute left-0 top-0 h-6 w-6 bg-white rounded-full shadow transform transition-transform duration-200 ${
-                    availability[index].enabled ? "translate-x-4" : ""
-                  }`}
-                ></span>
-              </button>
+                {/* Day Label */}
+                <div className="w-28 text-sm font-medium text-gray-700">{day}</div>
 
-              {/* Time Selectors */}
-              <div className="flex items-center gap-2">
-                <select
-                  value={availability[index].from}
-                  onChange={(e) =>
-                    handleTimeChange(index, "from", e.target.value)
-                  }
-                  className="border border-gray-300 rounded-md px-2 py-1 bg-white text-sm focus:ring-1 focus:ring-blue-500"
-                >
-                  {timeOptions.map((time) => (
-                    <option key={time} value={time}>
-                      {time}
-                    </option>
-                  ))}
-                </select>
-                <span className="text-sm text-gray-500">to</span>
-                <select
-                  value={availability[index].to}
-                  onChange={(e) =>
-                    handleTimeChange(index, "to", e.target.value)
-                  }
-                  className="border border-gray-300 rounded-md bg-white px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500"
-                >
-                  {timeOptions.map((time) => (
-                    <option key={time} value={time}>
-                      {time}
-                    </option>
-                  ))}
-                </select>
+                {/* Right Side: Toggle + Time Range */}
+                <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap sm:justify-end w-full sm:w-auto">
+                  {/* Toggle */}
+                  <button
+                    onClick={() => handleToggle(index)}
+                    className={`w-10 h-6 rounded-full relative transition-colors duration-200 ${
+                      availability[index].enabled ? "bg-blue-500" : "bg-gray-300"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-0 top-0 h-6 w-6 bg-white rounded-full shadow transform transition-transform duration-200 ${
+                        availability[index].enabled ? "translate-x-4" : ""
+                      }`}
+                    ></span>
+                  </button>
+
+                  {/* Time Selectors */}
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={availability[index].from}
+                      onChange={(e) =>
+                        handleTimeChange(index, "from", e.target.value)
+                      }
+                      className="border border-gray-300 rounded-md px-2 py-1 bg-white text-sm focus:ring-1 focus:ring-blue-500"
+                    >
+                      {timeOptions.map((time) => (
+                        <option key={time} value={time}>
+                          {time}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="text-sm text-gray-500">to</span>
+                    <select
+                      value={availability[index].to}
+                      onChange={(e) =>
+                        handleTimeChange(index, "to", e.target.value)
+                      }
+                      className="border border-gray-300 rounded-md bg-white px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500"
+                    >
+                      {timeOptions.map((time) => (
+                        <option key={time} value={time}>
+                          {time}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               </div>
+            ))}
+
+            {/* Divider */}
+            <hr className="my-6" />
+
+            {/* Session Buffer Time */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 text-blue-500"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                <div>
+                  <p className="text-sm font-medium text-gray-700">
+                    Session Buffer Time
+                  </p>
+                  <p className="text-xs text-gray-500">Time between sessions</p>
+                </div>
+              </div>
+
+              <select
+                value={breakDuration}
+                onChange={(e) => setBreakDuration(parseInt(e.target.value))}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value={5}>5 minutes</option>
+                <option value={10}>10 minutes</option>
+                <option value={15}>15 minutes</option>
+                <option value={30}>30 minutes</option>
+              </select>
             </div>
-          </div>
-        ))}
-
-        {/* Divider */}
-        <hr className="my-6" />
-
-        {/* Session Buffer Time */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <svg
-              className="w-4 h-4 text-blue-500"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            <div>
-              <p className="text-sm font-medium text-gray-700">
-                Session Buffer Time
-              </p>
-              <p className="text-xs text-gray-500">Time between sessions</p>
-            </div>
-          </div>
-
-          <select
-            value={bufferTime}
-            onChange={(e) => setBufferTime(e.target.value)}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
-          >
-            <option>5 minutes</option>
-            <option>10 minutes</option>
-            <option>15 minutes</option>
-            <option>30 minutes</option>
-          </select>
-        </div>
+          </>
+        )}
       </div>
 
       {/* Zoom + Session + Notification */}
@@ -297,7 +791,7 @@ const Settings = () => {
           <div>
             <div className="flex items-center gap-3 mb-2">
               <img
-                src="/images/SVG (14).svg" // update with correct path
+                src="/images/SVG (14).svg"
                 alt="Zoom Icon"
                 className="w-5 h-5 object-contain"
               />
@@ -340,11 +834,6 @@ const Settings = () => {
       <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
         {/* Header */}
         <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-          {/* <img
-              src="/images/SVG (14).svg"
-              alt="Session Icon"
-              className="w-5 h-5 object-contain"
-            /> */}
           Session Preferences
         </h2>
 
@@ -359,10 +848,10 @@ const Settings = () => {
               onChange={(e) => setSessionDuration(e.target.value)}
               className="appearance-none w-full border border-gray-300  bg-white rounded-md px-4 py-2 text-sm  pr-10 focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
-              <option>15 minutes</option>
-              <option>30 minutes</option>
-              <option>45 minutes</option>
-              <option>60 minutes</option>
+              <option value="15 minutes">15 minutes</option>
+              <option value="30 minutes">30 minutes</option>
+              <option value="45 minutes">45 minutes</option>
+              <option value="60 minutes">60 minutes</option>
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
               <svg
@@ -480,16 +969,143 @@ const Settings = () => {
           </button>
         </div>
       </div>
+      
       {/* Save Button */}
-      <div className="flex items-center justify-between mt-6">
-        <button className="text-sm text-gray-600 hover:underline">
-          Reset to Default
-        </button>
+      <div className="flex flex-col gap-4 mt-6">
+        {/* Message Display */}
+        {saveMessage.text && (
+          <div className={`p-3 rounded-md text-sm ${saveMessage.type === 'success'
+              ? 'bg-green-50 text-green-700 border border-green-200'
+              : 'bg-red-50 text-red-700 border border-red-200'
+            }`}>
+            {saveMessage.text}
+          </div>
+        )}
 
-        <button className="bg-blue-600 text-white text-sm font-semibold px-6 py-2 rounded-md hover:bg-blue-700 transition">
-          Save Changes
-        </button>
+        <div className="flex items-center justify-between">
+          <button className="text-sm text-gray-600 hover:underline">
+            Reset to Default
+          </button>
+
+          <button
+            onClick={saveAvailability}
+            disabled={loadingAvailability}
+            className={`text-sm font-semibold px-6 py-2 rounded-md transition
+              bg-blue-600 text-white hover:bg-blue-700`}
+          >
+            {savingAvailability ? (
+              <span className="flex items-center gap-2">
+                <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                </svg>
+                Saving...
+              </span>
+            ) : 'Save All Changes'}
+          </button>
+        </div>
       </div>
+
+      {/* Password Change Modal */}
+      {showPasswordModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Change Password</h3>
+              <button
+                onClick={() => {
+                  setShowPasswordModal(false);
+                  setPasswordData({
+                    currentPassword: '',
+                    newPassword: '',
+                    confirmPassword: ''
+                  });
+                  setPasswordMessage({ type: '', text: '' });
+                }}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Current Password
+                </label>
+                <input
+                  type="password"
+                  value={passwordData.currentPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter current password"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  New Password
+                </label>
+                <input
+                  type="password"
+                  value={passwordData.newPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter new password"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Confirm New Password
+                </label>
+                <input
+                  type="password"
+                  value={passwordData.confirmPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Confirm new password"
+                />
+              </div>
+
+              {passwordMessage.text && (
+                <div className={`p-3 rounded-md text-sm ${passwordMessage.type === 'success'
+                    ? 'bg-green-50 text-green-700 border border-green-200'
+                    : 'bg-red-50 text-red-700 border border-red-200'
+                  }`}>
+                  {passwordMessage.text}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3 pt-4">
+                <button
+                  onClick={() => {
+                    setShowPasswordModal(false);
+                    setPasswordData({
+                      currentPassword: '',
+                      newPassword: '',
+                      confirmPassword: ''
+                    });
+                    setPasswordMessage({ type: '', text: '' });
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handlePasswordChange}
+                  disabled={changingPassword}
+                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {changingPassword ? 'Changing...' : 'Change Password'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
