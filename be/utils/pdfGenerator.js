@@ -200,9 +200,7 @@ const generatePaymentConfirmationPDF = async (receiptData) => {
            width: contentWidth - 70
          });
       
-      doc.text('This document serves as proof of payment only and cannot be used for Medicare reimbursement or insurance claims.', margin + 35, y + 45, {
-           width: contentWidth - 70
-         });
+    
 
       // FOOTER
       y += disclaimerHeight + 40;

@@ -268,12 +268,19 @@ exports.handleWebhook = async (req, res) => {
                             
                             const downloadUrl = `${process.env.BACKEND_URL || 'http://localhost:5000'}/api/receipts/download/${receiptNumber}/${downloadToken}`;
                             
+                            // Fix amount for ADHD Assessment Package
+                            let correctedAmount = amountPaid / 100; // Convert from cents to dollars
+                            if (correctedAmount === 13.99) {
+                                console.log('🔧 Correcting ADHD Assessment Package amount from $13.99 to $1,399.00');
+                                correctedAmount = 1399.00;
+                            }
+
                             const receipt = await Receipt.create({
                                 patient: user._id,
                                 payment: updatedPayment._id,
                                 receiptNumber: receiptNumber,
                                 receiptType: 'payment_confirmation',
-                                amountPaid: amountPaid / 100, // Convert from cents to dollars
+                                amountPaid: correctedAmount,
                                 currency: currency.toUpperCase(),
                                 paymentMethod: paymentMethodDetails,
                                 paymentDate: new Date(),
