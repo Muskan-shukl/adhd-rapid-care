@@ -459,9 +459,9 @@ exports.createDoctorAvailability = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        // Check if user is a psychiatrist (doctor)
-        if (user.role !== 'psychiatrist') {
-            return res.status(403).json({ message: "User is not a psychiatrist" });
+        // Check if user is a psychiatrist or nurse
+        if (!['psychiatrist', 'nurse'].includes(user.role)) {
+            return res.status(403).json({ message: "User must be a psychiatrist or nurse to create availability" });
         }
 
         let existingAvailability = await Availability.findOne({ userId });
@@ -474,7 +474,7 @@ exports.createDoctorAvailability = async (req, res) => {
 
             const updated = await existingAvailability.save();
             return res.status(200).json({
-                message: "Doctor availability updated successfully",
+                message: "Availability updated successfully",
                 availability: updated
             });
         } else {
@@ -487,12 +487,12 @@ exports.createDoctorAvailability = async (req, res) => {
             });
 
             return res.status(201).json({
-                message: "Doctor availability created successfully",
+                message: "Availability created successfully",
                 availability: created
             });
         }
     } catch (error) {
-        console.error("Doctor availability error:", error);
+        console.error("Availability creation/update error:", error);
         if (error.name === 'ValidationError') {
             return res.status(400).json({
                 message: "Validation error",

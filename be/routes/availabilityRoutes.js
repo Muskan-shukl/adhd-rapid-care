@@ -16,7 +16,7 @@ const {
 const { protect } = require("../middlewares/authMiddleware");
 
 // Protected availability management routes
-router.post("/", protect, createDoctorAvailability); // Create or update doctor availability
+router.post("/", protect, createDoctorAvailability); // Create or update availability (psychiatrist/nurse)
 
 // Protected availability viewing routes
 router.get("/user/:userId", protect, getAvailabilityByUserId); // Get availability by user ID

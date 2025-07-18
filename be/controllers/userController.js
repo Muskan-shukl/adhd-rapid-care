@@ -193,8 +193,8 @@ exports.registerUser = async (req, res) => {
             profileImage: profileImage || undefined,
         });
 
-        // If doctor/psychiatrist, create default availability
-        if (user.role === 'psychiatrist' || user.role === 'doctor') {
+        // If doctor/psychiatrist/nurse, create default availability
+        if (user.role === 'psychiatrist' || user.role === 'doctor' || user.role === 'nurse') {
             const defaultAvailability = {
                 Monday:   { start: '8:00 AM', end: '2:00 PM' },
                 Tuesday:  { start: '8:00 AM', end: '2:00 PM' },

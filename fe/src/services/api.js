@@ -369,7 +369,7 @@ export const availabilityAPI = {
     return res.data;
   },
 
-  // Create or update doctor availability
+  // Create or update availability (psychiatrist/nurse)
   createDoctorAvailability: async (availabilityData) => {
     const res = await axiosInstance.post('/availability', availabilityData);
     return res.data;
