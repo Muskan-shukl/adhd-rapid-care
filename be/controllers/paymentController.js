@@ -129,7 +129,7 @@ exports.handleWebhook = async (req, res) => {
 
                 // Check if user exists
                 console.log('🔍 Checking if user exists...');
-                let user = await User.findOne({ email, role: 'patient' });
+                let user = await User.findOne({ email });
                 console.log('User found:', user ? 'Yes' : 'No');
 
                     if (!user) {
@@ -149,27 +149,30 @@ exports.handleWebhook = async (req, res) => {
                         });
                         console.log('✅ User created successfully:', user._id);
 
-                        try {
-                        await PatientProfile.create({
-                            user: user._id,
-                            name: user.name,
-                            email: user.email,
-                                dateOfBirth: null,
-                                countryCode: null,
-                                phone: null,
-                                emergencyContact: { name: null, phone: null },
-                                medicalHistory: {},
-                                intakeStatus: 'pending',
-                                assignedPsychiatrist: null
-                            });
-                            console.log(`✅ Patient profile created for user ${email}`);
-                        } catch (profileError) {
-                            console.error('❌ Failed to create patient profile:', profileError);
-                            console.error('Profile error details:', {
-                                name: profileError.name,
-                                message: profileError.message,
-                                code: profileError.code
-                            });
+                        // Create patient profile only if role is patient
+                        if (user.role === 'patient') {
+                            try {
+                                await PatientProfile.create({
+                                    user: user._id,
+                                    name: user.name,
+                                    email: user.email,
+                                    dateOfBirth: null,
+                                    countryCode: null,
+                                    phone: null,
+                                    emergencyContact: { name: null, phone: null },
+                                    medicalHistory: {},
+                                    intakeStatus: 'pending',
+                                    assignedPsychiatrist: null
+                                });
+                                console.log(`✅ Patient profile created for user ${email}`);
+                            } catch (profileError) {
+                                console.error('❌ Failed to create patient profile:', profileError);
+                                console.error('Profile error details:', {
+                                    name: profileError.name,
+                                    message: profileError.message,
+                                    code: profileError.code
+                                });
+                            }
                         }
                     } catch (userError) {
                         console.error('❌ Failed to create user:', userError);
@@ -181,7 +184,7 @@ exports.handleWebhook = async (req, res) => {
                         });
                     }
                 } else {
-                    console.log(`ℹ️ User already exists for email: ${email}`);
+                    console.log(`ℹ️ User already exists for email: ${email} with role: ${user.role}`);
                 }
 
                 // Generate JWT token for auto-login
@@ -382,7 +385,7 @@ exports.getUserBySessionId = async (req, res) => {
         console.log('📧 Customer email from Stripe:', email);
         
         // Find or create user
-        let user = await User.findOne({ email, role: 'patient' });
+        let user = await User.findOne({ email });
         if (!user) {
             console.log('👤 User not found, creating new user...');
             const hashedPassword = await bcrypt.hash('adhd2025', 10);
@@ -396,26 +399,28 @@ exports.getUserBySessionId = async (req, res) => {
             });
             console.log('✅ User created:', user._id);
             
-            // Create patient profile
-            try {
-                await PatientProfile.create({
-                    user: user._id,
-                    name: user.name,
-                    email: user.email,
-                    dateOfBirth: null,
-                    countryCode: null,
-                    phone: null,
-                    emergencyContact: { name: null, phone: null },
-                    medicalHistory: {},
-                    intakeStatus: 'pending',
-                    assignedPsychiatrist: null
-                });
-                console.log('✅ Patient profile created');
-            } catch (profileError) {
-                console.error('❌ Failed to create patient profile:', profileError);
+            // Create patient profile only if role is patient
+            if (user.role === 'patient') {
+                try {
+                    await PatientProfile.create({
+                        user: user._id,
+                        name: user.name,
+                        email: user.email,
+                        dateOfBirth: null,
+                        countryCode: null,
+                        phone: null,
+                        emergencyContact: { name: null, phone: null },
+                        medicalHistory: {},
+                        intakeStatus: 'pending',
+                        assignedPsychiatrist: null
+                    });
+                    console.log('✅ Patient profile created');
+                } catch (profileError) {
+                    console.error('❌ Failed to create patient profile:', profileError);
+                }
             }
         } else {
-            console.log('ℹ️ User already exists:', user._id);
+            console.log('ℹ️ User already exists:', user._id, 'with role:', user.role);
         }
         
         // Generate tokens (like normal login)
