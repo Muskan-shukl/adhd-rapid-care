@@ -8,17 +8,56 @@ const Payment = () => {
   const [error, setError] = useState('');
   const [email, setEmail] = useState('');
 
-  const handlePayment = async () => {
+  const plans = [
+    {
+      id: 'monthly',
+      title: 'Monthly Care Plan',
+      price: '$79',
+      period: '/month',
+      description: 'Most cost-effective, continuous care.',
+      features: [
+        '1 Nurse session per billing cycle',
+        'Weekly SMS check-ins',
+        'Monthly AI analysis',
+        'Secure nurse consultation',
+        'Personalized insights dashboard'
+      ],
+      isBestValue: true,
+      priceId: 'price_monthly_plan' // Replace with actual Stripe price ID
+    },
+    {
+      id: 'weekly',
+      title: 'Weekly Care Plan',
+      price: '$29',
+      period: '/week',
+      description: 'Short-term, flexible support.',
+      features: [
+        '1 Nurse session per billing cycle',
+        'Weekly SMS check-ins',
+        'Monthly AI analysis',
+        'Secure nurse consultation',
+        'Personalized insights dashboard'
+      ],
+      isBestValue: false,
+      priceId: 'price_weekly_plan' // Replace with actual Stripe price ID
+    }
+  ];
+
+  const handlePlanSelection = async (planId) => {
     try {
       setLoading(true);
       setError('');
-      // Call payment API with only Stripe priceId
+      
+      const selectedPlanData = plans.find(plan => plan.id === planId);
+      
+      // Call payment API with the selected plan's priceId
       const paymentResult = await paymentAPI.createCheckoutSession({
         priceId: 'price_1RfaFIFRtxUdrNGCbtID54fa',
         
         success_url: `${process.env.FRONTEND_URL || 'https://adhd.algofolks.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${window.location.origin}/payment/cancel`
       });
+      
       window.location.href = paymentResult.url;
     } catch (err) {
       setError(handleAPIError(err, 'Payment initialization failed. Please try again.'));
@@ -27,85 +66,113 @@ const Payment = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="mt-12 sm:mt-16 max-w-2xl mx-auto bg-white border border-blue-200 rounded-2xl p-6 sm:p-8 text-left">
-        <div className="text-center">
-          <h3 className="text-xl sm:text-2xl font-semibold text-gray-900">
-            Comprehensive ADHD Assessment
-          </h3>
-          <p className="text-4xl sm:text-5xl font-semibold mt-3 sm:mt-4 text-blue-600">
-            $1,399
-          </p>
-          <p className="mt-2 text-xs sm:text-sm text-gray-500">
-            Complete process from start to finish in 14 days
-          </p>
-          <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-gray-500">
-            OR AfterPay 4 payments of <span className="text-blue-600 font-bold">$350</span>
+    <div className="min-h-screen bg-gray-50 px-4 py-8">
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            Choose Your ADHD Care Plan
+          </h1>
+          <p className="text-lg text-gray-600">
+            Select a subscription that fits your needs and start personalized care today.
           </p>
         </div>
 
-        <ul className="mt-6 sm:mt-8 space-y-3 sm:space-y-4 text-xs sm:text-sm text-gray-900">
-          {[
-            ["Comprehensive Assessment", "Validated diagnostic tools and questionnaires"],
-            ["Psychiatric Consultation", "One-on-one session with qualified psychiatrist"],
-            ["Confirmed Diagnosis", "Detailed diagnostic report"],
-            ["Medication Consultation", "Treatment recommendations if needed"],
-            ["14-Day Turnaround", "Complete process from start to finish"],
-          ].map(([title, desc], i) => (
-            <li className="flex items-start" key={i}>
-              <svg
-                className="h-4 w-4 sm:h-5 sm:w-5 text-green-500 mr-2 sm:mr-3 mt-0.5 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                viewBox="0 0 24 24"
+        {/* Plan Cards */}
+        <div className="grid md:grid-cols-2 gap-8 mb-8">
+          {plans.map((plan) => (
+            <div
+              key={plan.id}
+              className={`relative bg-white rounded-xl border-2 p-8 shadow-sm transition-all duration-200 hover:shadow-md ${
+                plan.isBestValue 
+                  ? 'border-blue-600' 
+                  : 'border-gray-200'
+              }`}
+            >
+              {/* Best Value Badge - Inside the card */}
+              {plan.isBestValue && (
+                <div className="absolute top-6 right-6">
+                  <span className="bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                    BEST VALUE
+                  </span>
+                </div>
+              )}
+
+              {/* Plan Title */}
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                {plan.title}
+              </h3>
+
+              {/* Price */}
+              <div className="mb-4">
+                <span className="text-3xl font-bold text-gray-900">
+                  {plan.price}
+                </span>
+                <span className="text-lg text-gray-500 ml-1">
+                  {plan.period}
+                </span>
+              </div>
+
+              {/* Description */}
+              <p className="text-gray-600 mb-6">
+                {plan.description}
+              </p>
+
+              {/* Features */}
+              <ul className="space-y-3 mb-8">
+                {plan.features.map((feature, index) => (
+                  <li key={index} className="flex items-start">
+                    <div
+                      className={`w-5 h-5 rounded-full mr-3 mt-0.5 flex-shrink-0 flex items-center justify-center ${
+                        plan.isBestValue ? 'bg-blue-600' : 'bg-gray-400'
+                      }`}
+                    >
+                      <svg
+                        className="w-3 h-3 text-white"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M5 13l4 4L19 7"></path>
+                      </svg>
+                    </div>
+                    <span className="text-gray-700">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Select Button */}
+              <button
+                onClick={() => handlePlanSelection(plan.id)}
+                disabled={loading === plan.id}
+                className={`w-full py-3 px-6 rounded-lg font-semibold transition-colors duration-200 ${
+                  plan.isBestValue
+                    ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                    : 'bg-white border-2 border-gray-300 text-gray-700 hover:bg-gray-50'
+                }`}
               >
-                <path d="M21.801 10A10 10 0 1 1 17 3.335"></path>
-                <path d="m9 11 3 3L22 4"></path>
-              </svg>
-              <span>
-                <span className="text-gray-900 font-medium">{title}</span> – {desc}
-              </span>
-            </li>
+                {loading === plan.id ? 'Processing...' : 'Select Plan'}
+              </button>
+            </div>
           ))}
-        </ul>
+        </div>
 
-        <div className="mt-6 sm:mt-8 flex items-start text-xs sm:text-sm text-gray-500">
-          <svg
-            className="h-4 w-4 sm:h-5 sm:w-5 text-red-500 mr-2 sm:mr-3 mt-0.5 flex-shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            viewBox="0 0 24 24"
-          >
-            <circle cx="12" cy="12" r="10"></circle>
-            <path d="m15 9-6 6"></path>
-            <path d="m9 9 6 6"></path>
-          </svg>
-          <p>
-            Please note: Our services are privately billed and not eligible for Medicare rebates or private health insurance claims.
+        {/* Footer Note */}
+        <div className="text-center">
+          <p className="text-sm text-gray-500">
+            You can cancel or change your plan at any time from your patient portal.
           </p>
         </div>
 
+        {/* Error Message */}
         {error && (
-          <div className="mt-6 p-3 bg-red-50 border border-red-200 rounded-md text-red-600 text-sm text-center">
+          <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-center">
             {error}
           </div>
         )}
-
-        <div className="mt-6 sm:mt-8">
-          <button
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-6 py-3 sm:py-4 rounded-lg shadow-md transition duration-200 text-sm sm:text-base"
-            onClick={handlePayment}
-            disabled={loading}
-          >
-            {loading ? 'Processing Payment...' : 'Book Assessment Now'}
-          </button>
-        </div>
       </div>
     </div>
   );

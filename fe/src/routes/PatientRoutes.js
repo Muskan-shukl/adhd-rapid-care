@@ -5,6 +5,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import PatientDashboard from "../pages/patient/Dashboard";
 import Assessment from "../pages/patient/Assessment";
 import AssessmentResults from "../pages/patient/AssessmentResults";
+import Diagnosis from "../pages/patient/Diagnosis";
 import Layout from "../pages/patient/Layout";
 // Coming Soon Component
 import ComingSoon from "../components/ComingSoon";
@@ -16,6 +17,7 @@ const PatientRoutes = () => {
         <Route path="/" element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<PatientDashboard />} />
         <Route path="assessment" element={<Assessment />} />
+        <Route path="diagnosis" element={<Diagnosis />} />
         {/* <Route path="assessment-results" element={<AssessmentResults />} /> */}
         <Route path="assessment-results/:assessmentId" element={<AssessmentResults />} />
 

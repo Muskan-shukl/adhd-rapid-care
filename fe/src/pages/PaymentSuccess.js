@@ -155,6 +155,10 @@ const PaymentSuccess = () => {
   const handleGoToDashboard = () => {
     navigate('/dashboard');
   };
+  
+  const handleNext = () => {
+    navigate('/diagnosis');
+  };
 
   const formatAmount = (amountCents, currency = 'AUD') => {
     if (!amountCents) return 'N/A';
@@ -275,7 +279,7 @@ const PaymentSuccess = () => {
             You can save and resume your assessment anytime. Choose an option below to continue:
           </p>
 
-          <div className="flex flex-col md:flex-row gap-4">
+          {/* <div className="flex flex-col md:flex-row gap-4">
             <button
               onClick={handleStartAssessment}
               className="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
@@ -290,6 +294,15 @@ const PaymentSuccess = () => {
             >
               <span className="mr-2">⏳</span>
               Continue Later
+            </button>
+          </div> */}
+          <div className="flex flex-col md:flex-row gap-4">
+            <button
+              onClick={handleNext}
+              className="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
+            >
+              <span className="mr-2">📋</span>
+              Next
             </button>
           </div>
           <div className="mt-4 text-gray-700 text-sm text-center">

@@ -66,45 +66,39 @@ const DoctorList = () => {
     const fetchDoctors = async () => {
       try {
         setLoading(true);
-        const response = await userAPI.getDoctorsList(currentPage, 10);
-        const doctorsData = response.doctors || [];
+        const response = await userAPI.filterUsers({
+          role: 'nurse',
+          page: currentPage,
+          limit: 10
+        });
+        const nursesData = response.users || [];
 
-        // Parse about data and transform API data to match the expected format
-        const transformedDoctors = doctorsData.map((doctor, index) => {
-          // Parse about data if it's a string
-          let aboutData = doctor.about;
-          if (typeof aboutData === 'string') {
-            try {
-              aboutData = JSON.parse(aboutData);
-            } catch (e) {
-              aboutData = {};
-            }
-          }
-
+        // Transform API data to match the expected format
+        const transformedNurses = nursesData.map((nurse, index) => {
           return {
-            id: doctor._id,
-            name: doctor.name,
+            id: nurse._id,
+            name: nurse.name,
             specialization: `${
-              doctor.role === "psychiatrist" ? "Psychiatrist" : "Doctor"
+              nurse.role === "nurse" ? "Nurse" : "Healthcare Professional"
             }`,
-            languages: aboutData?.languages || "English",
-            gender: aboutData?.gender || "Not specified",
-            experience: aboutData?.experience || "Experience not specified",
+            languages: "English", // Default since this field is not in the new API response
+            gender: "Not specified", // Default since this field is not in the new API response
+            experience: "Experience not specified", // Default since this field is not in the new API response
             availability: "Available for booking", // Will be updated when availability API is integrated
-            description: aboutData?.professionalSummary || `Dr. ${doctor.name} is an experienced ${doctor.role} with a focus on patient care and treatment. Specialized in mental health and well-being.`,
-            image: doctor.profileImage 
-              ? (doctor.profileImage.startsWith('https') 
-                  ? doctor.profileImage 
-                : `https://adhdrapidcare-be.algofolks.com${doctor.profileImage}`)
+            description: `${nurse.name} is an experienced ${nurse.role} with a focus on patient care and treatment. Specialized in healthcare and patient support.`,
+            image: nurse.profileImage 
+              ? (nurse.profileImage.startsWith('https') 
+                  ? nurse.profileImage 
+                : `https://adhdrapidcare-be.algofolks.com${nurse.profileImage}`)
               : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80",
           };
         });
 
-        setDoctors(transformedDoctors);
+        setDoctors(transformedNurses);
         setTotalPages(response.pagination?.totalPages || 1);
       } catch (err) {
-        console.error("Error fetching doctors:", err);
-        setError("Failed to load doctors");
+        console.error("Error fetching nurses:", err);
+        setError("Failed to load nurses");
       } finally {
         setLoading(false);
       }
@@ -156,7 +150,7 @@ const DoctorList = () => {
             </button>
             <div>
               <h1 className="text-xl md:text-2xl font-semibold text-gray-800 mb-1">
-                Find a Doctor
+                Find a Nurse
               </h1>
               <p className="text-gray-600">
                 Connect with qualified healthcare professionals
