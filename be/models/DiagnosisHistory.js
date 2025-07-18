@@ -1,0 +1,63 @@
+const mongoose = require('mongoose');
+
+const DiagnosisHistorySchema = new mongoose.Schema({
+  // ADHD Diagnosis
+  patient_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  diagnosis_date: { type: Date, required: true },
+  diagnosing_doctor_name: { type: String, required: true },
+  diagnosing_clinic_name: { type: String },
+  adhd_type: {
+    type: String,
+    enum: ['inattentive', 'hyperactive', 'combined', 'unknown'],
+    required: true,
+  },
+  diagnosis_document_url: { type: String },
+
+  // Medication Info
+  medication_name: { type: String },
+  dosage: { type: String },
+  frequency: {
+    type: String,
+    enum: ['Once daily', 'Twice daily', 'Three times daily', 'As needed'],
+  },
+  prescribing_doctor_name: { type: String },
+  prescribing_doctor_contact: { type: String },
+  last_prescription_date: { type: Date },
+  prescription_document_url: { type: String },
+  other_medications: [String],
+  known_allergies: [String],
+  medical_conditions: [String],
+
+  // GP Info
+  gp_name: { type: String },
+  gp_clinic: { type: String },
+  gp_phone: { type: String },
+  last_visit_date: { type: Date },
+
+  // Functional Assessment
+  symptom_management: { type: Number, min: 1, max: 10 },
+  work_impact: { type: Number, min: 1, max: 10 },
+  study_impact: { type: Number, min: 1, max: 10 },
+  sleep_quality: { type: Number, min: 1, max: 10 },
+  mood: { type: Number, min: 1, max: 10 },
+  lifestyle: { type: Number, min: 1, max: 10 },
+  help_needed: { type: String },
+
+  // Preferences
+  session_preference: {
+    type: String,
+    enum: ['video', 'phone'],
+    default: 'video',
+  },
+  preferred_appointment_times: [String],
+  timezone: { type: String },
+
+  // Completion Timestamp
+  completed_at: { type: Date, default: Date.now }
+}, {
+  timestamps: true
+});
+
+const DiagnosisHistory = mongoose.model('DiagnosisHistory', DiagnosisHistorySchema);
+
+module.exports = DiagnosisHistory;

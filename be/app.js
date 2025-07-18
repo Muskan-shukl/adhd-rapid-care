@@ -15,6 +15,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const referralRoutes = require('./routes/referralRoutes');
 const receiptRoutes = require('./routes/receiptRoutes');
 const officialReceiptRoutes = require('./routes/officialReceiptRoutes');
+const diagnosisHistoryRoutes = require('./routes/diagnosisHistoryRoutes.js');
 
 const app = express();
 
@@ -43,6 +44,8 @@ app.use('/api', notificationRoutes);
 app.use('/api/referrals', referralRoutes);
 app.use('/api/receipts', receiptRoutes);
 app.use('/api/official-receipts', officialReceiptRoutes);
+// app.use('/api/diagnosis-history', diagnosisHistoryRoutes);
+
 
 // Serve static files from React build directory
 app.use(express.static(path.join(__dirname, '../fe/build')));
