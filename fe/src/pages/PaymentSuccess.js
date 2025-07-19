@@ -13,7 +13,8 @@ const PaymentSuccess = () => {
   const [receiptData, setReceiptData] = useState(null);
   const [downloadStarted, setDownloadStarted] = useState(false);
 
-  // Simple auto-download receipt function
+  // Simple auto-download receipt function - COMMENTED OUT FOR DIAGNOSIS WORK
+  /*
   const autoDownloadReceipt = (receipt) => {
     console.log('🔍 Auto-download called with receipt:', receipt);
     
@@ -49,6 +50,7 @@ const PaymentSuccess = () => {
       setDownloadStarted(false);
     }
   };
+  */
 
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
@@ -76,13 +78,15 @@ const PaymentSuccess = () => {
 
         console.log('✅ User auto-logged in successfully');
 
-        // Immediate auto-download attempt
+        // Immediate auto-download attempt - COMMENTED OUT FOR DIAGNOSIS WORK
+        /*
         if (response.receipt && response.receipt.downloadUrl) {
           console.log('🔄 Receipt received, attempting immediate download...');
           setTimeout(() => {
             autoDownloadReceipt(response.receipt);
           }, 500);
         }
+        */
       } catch (error) {
         console.error('❌ Payment success processing failed:', error);
         setError(error.response?.data?.error || 'Failed to process payment success');
@@ -94,7 +98,8 @@ const PaymentSuccess = () => {
     processPaymentSuccess();
   }, [searchParams]);
 
-  // Auto-download when receipt data becomes available
+  // Auto-download when receipt data becomes available - COMMENTED OUT FOR DIAGNOSIS WORK
+  /*
   useEffect(() => {
     if (receiptData && !downloadStarted && !loading) {
       console.log('🔄 Receipt data available, starting auto-download...');
@@ -104,6 +109,7 @@ const PaymentSuccess = () => {
       }, 1000);
     }
   }, [receiptData, downloadStarted, loading]);
+  */
 
   // Retry mechanism for receipt data (in case webhook is still processing)
   useEffect(() => {
@@ -225,7 +231,7 @@ const PaymentSuccess = () => {
             </div>
           )}
           
-          {receiptData && receiptData.downloadUrl && !downloadStarted && (
+          {/* {receiptData && receiptData.downloadUrl && !downloadStarted && (
             <div className="mt-4">
               <button
                 onClick={() => autoDownloadReceipt(receiptData)}
@@ -237,7 +243,7 @@ const PaymentSuccess = () => {
                 Download Receipt PDF
               </button>
             </div>
-          )}
+          )} */}
         </div>
 
         {/* Payment Details Card */}
@@ -276,7 +282,7 @@ const PaymentSuccess = () => {
         <div className="bg-white rounded-lg shadow-lg p-4">
           <h2 className="text-xl font-semibold text-gray-900 mb-3">Next Steps</h2>
           <p className="text-gray-600 text-sm mb-4">
-            You can save and resume your assessment anytime. Choose an option below to continue:
+            You can save and resume your diagnosis anytime. Click Next to continue:
           </p>
 
           {/* <div className="flex flex-col md:flex-row gap-4">
@@ -301,13 +307,13 @@ const PaymentSuccess = () => {
               onClick={handleNext}
               className="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
             >
-              <span className="mr-2">📋</span>
+              <span className="mr-2">🩺</span>
               Next
             </button>
           </div>
-          <div className="mt-4 text-gray-700 text-sm text-center">
-            You can always return to your dashboard and resume your assessment from where you left off. Just click "Take Assessment" on your dashboard.
-          </div>
+          {/* <div className="mt-4 text-gray-700 text-sm text-center">
+            You can always return to your dashboard and resume your diagnosis from where you left off. Just click "Start Diagnosis" on your dashboard.
+          </div> */}
         </div>
 
         {/* Welcome Message */}
