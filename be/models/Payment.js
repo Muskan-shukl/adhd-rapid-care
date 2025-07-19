@@ -6,9 +6,10 @@ const PaymentSchema = new mongoose.Schema({
   currency: { type: String, default: 'AUD' },
   type: {
     type: String,
-    enum: ['pre_assessment', 'full_consultation', 'follow_up', 'medication_review', 'custom_price']
+    enum: ['monthly_subscription', 'weekly_subscription', 'custom_price']
   },
   stripePaymentIntentId: String,
+  stripeSubscriptionId: String, // For subscription payments
   afterpayOrderId: String,
   status: {
     type: String,
@@ -27,6 +28,7 @@ const PaymentSchema = new mongoose.Schema({
 // Index for faster queries
 PaymentSchema.index({ patient: 1 });
 PaymentSchema.index({ stripePaymentIntentId: 1 });
+PaymentSchema.index({ stripeSubscriptionId: 1 });
 PaymentSchema.index({ afterpayOrderId: 1 });
 PaymentSchema.index({ status: 1 });
 PaymentSchema.index({ type: 1 });

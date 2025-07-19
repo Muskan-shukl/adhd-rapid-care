@@ -133,22 +133,15 @@ const generatePaymentConfirmationPDF = async (receiptData) => {
         const numAmount = parseFloat(amount);
         console.log('🔍 DEBUG: Parsed amount:', numAmount);
         
-        // FORCE FIX: Always show 1399.00 for amounts that are 1399 (the stored corrected amount)
-        if (numAmount === 1399 || amount === 1399 || amount === '1399') {
-          console.log('🔧 FORCE CORRECTING amount from', amount, 'to $1,399.00');
-          return 'AUD $1,399.00';
-        }
+        // Format amount with proper currency display
+        // Amount should already be in dollars from the controller
+        const formattedAmount = `AUD $${numAmount.toLocaleString('en-AU', { 
+          minimumFractionDigits: 2, 
+          maximumFractionDigits: 2 
+        })}`;
         
-        // BACKUP FIX: Also catch if it's 13.99 (in case old receipts)
-        if (numAmount === 13.99 || amount === '13.99' || amount === 13.99 || 
-            String(amount).includes('13.99') || Math.abs(numAmount - 13.99) < 0.01) {
-          console.log('🔧 BACKUP CORRECTING amount from', amount, 'to $1,399.00');
-          return 'AUD $1,399.00';
-        }
-        
-        const dollars = typeof numAmount === 'number' && numAmount > 999 ? (numAmount / 100) : numAmount;
-        console.log('🔍 DEBUG: Final formatted amount would be:', `AUD $${dollars.toFixed(2)}`);
-        return `AUD $${dollars.toFixed(2)}`;
+        console.log('🔍 DEBUG: Final formatted amount:', formattedAmount);
+        return formattedAmount;
       };
 
       // Receipt details data
@@ -161,25 +154,26 @@ const generatePaymentConfirmationPDF = async (receiptData) => {
           const paymentDate = new Date(receiptData.paymentDate);
           console.log('🔍 DEBUG: UTC payment date:', paymentDate.toISOString());
           
-          // Convert to Australian timezone
-          const australianDate = new Date(paymentDate.toLocaleString("en-US", {timeZone: "Australia/Sydney"}));
-          console.log('🔍 DEBUG: Australian date:', australianDate);
-          
-          const dateStr = australianDate.toLocaleDateString('en-AU', { 
+          // Fix timezone conversion - use proper Intl.DateTimeFormat
+          const australianDateStr = paymentDate.toLocaleDateString('en-AU', { 
+            timeZone: 'Australia/Sydney',
             day: 'numeric', 
             month: 'long', 
             year: 'numeric'
           });
           
-          const timeStr = australianDate.toLocaleTimeString('en-AU', { 
+          const australianTimeStr = paymentDate.toLocaleTimeString('en-AU', { 
+            timeZone: 'Australia/Sydney',
             hour: '2-digit', 
-            minute: '2-digit'
+            minute: '2-digit',
+            hour12: true
           });
           
-          console.log('🔍 DEBUG: Formatted date/time:', dateStr, 'at', timeStr);
-          return dateStr + ' at ' + timeStr;
+          const formattedDateTime = australianDateStr + ' at ' + australianTimeStr;
+          console.log('🔍 DEBUG: Formatted date/time (AU timezone):', formattedDateTime);
+          return formattedDateTime;
         })()},
-        { label: 'Service Description:', value: 'Payment received for ADHD Assessment Package' },
+        { label: 'Service Description:', value: receiptData.serviceDescription || 'Payment received for ADHD Assessment Package' },
         { label: 'Payment Method:', value: receiptData.paymentMethod || 'Card' },
         { label: 'Transaction ID:', value: receiptData.transactionId || 'N/A' }
       ];

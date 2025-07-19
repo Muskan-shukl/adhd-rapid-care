@@ -23,7 +23,7 @@ const Payment = () => {
         'Personalized insights dashboard'
       ],
       isBestValue: true,
-      priceId: 'price_monthly_plan' // Replace with actual Stripe price ID
+      priceId: 'price_1RmE7QFRtxUdrNGCJ44NM9fJ'
     },
     {
       id: 'weekly',
@@ -39,7 +39,7 @@ const Payment = () => {
         'Personalized insights dashboard'
       ],
       isBestValue: false,
-      priceId: 'price_weekly_plan' // Replace with actual Stripe price ID
+      priceId: 'price_1RmE92FRtxUdrNGCCmFVCyyj'
     }
   ];
 
@@ -48,12 +48,11 @@ const Payment = () => {
       setLoading(true);
       setError('');
       
-      const selectedPlanData = plans.find(plan => plan.id === planId);
+      const selectedPlan = plans.find(plan => plan.id === planId);
       
       // Call payment API with the selected plan's priceId
       const paymentResult = await paymentAPI.createCheckoutSession({
-        priceId: 'price_1RfaFIFRtxUdrNGCbtID54fa',
-        
+        priceId: selectedPlan.priceId,
         success_url: `${process.env.FRONTEND_URL || 'https://adhd.algofolks.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${window.location.origin}/payment/cancel`
       });
