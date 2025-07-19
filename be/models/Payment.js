@@ -34,4 +34,25 @@ PaymentSchema.index({ status: 1 });
 PaymentSchema.index({ type: 1 });
 PaymentSchema.index({ 'metadata.sessionId': 1 });
 
+// Post-save hook to update PatientProfile when Payment status changes
+PaymentSchema.post('save', async function(doc) {
+  try {
+    // Only trigger update when payment is completed
+    if (doc.status === 'completed' && doc.patient) {
+      console.log('🔄 Payment completed, updating PatientProfile...');
+      const PatientProfile = require('./PatientProfile');
+      
+      const patientProfile = await PatientProfile.findById(doc.patient);
+      if (patientProfile) {
+        await patientProfile.updateCarePlanOnboardingStatus();
+        console.log('✅ PatientProfile updated after Payment completion');
+      } else {
+        console.log('⚠️ PatientProfile not found for patient:', doc.patient);
+      }
+    }
+  } catch (error) {
+    console.error('❌ Error updating PatientProfile after Payment save:', error);
+  }
+});
+
 module.exports = mongoose.model('Payment', PaymentSchema); 

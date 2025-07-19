@@ -237,7 +237,14 @@ exports.registerUser = async (req, res) => {
                     },
                     medicalHistory: {},
                     intakeStatus: 'pending',
-                    assignedPsychiatrist: null
+                    assignedPsychiatrist: null,
+                    
+                    // Initialize new fields with defaults
+                    care_plan_onboarding_completed: false,
+                    subscription_status: 'active',
+                    preferred_session_type: 'video',
+                    preferred_appointment_times: [],
+                    assigned_nurse_id: null
                 });
                 console.log(`✅ Patient profile created for user: ${user.name} (${user.email}) with role: ${user.role}`);
             } catch (profileError) {

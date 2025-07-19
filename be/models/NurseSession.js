@@ -1,0 +1,99 @@
+const mongoose = require('mongoose');
+
+const NurseSessionSchema = new mongoose.Schema({
+  patientId: { 
+    type: mongoose.Schema.Types.ObjectId, 
+    ref: 'PatientProfile', 
+    required: true 
+  },
+  nurseId: { 
+    type: mongoose.Schema.Types.ObjectId, 
+    ref: 'User', 
+    required: true 
+  },
+  
+  // Session scheduling
+  scheduledAt: Date,
+  sessionType: { 
+    type: String, 
+    default: 'monthly_checkin' 
+  },
+  sessionMode: { 
+    type: String, 
+    enum: ['video', 'phone'], 
+    default: 'video' 
+  },
+  durationMinutes: {
+    type: Number,
+    default: 30
+  },
+
+  // AI Integration
+  aiAnalysisId: { 
+    type: mongoose.Schema.Types.ObjectId, 
+    ref: 'AIAnalysis' 
+  },
+  aiReviewed: { 
+    type: Boolean, 
+    default: false 
+  },
+
+  // Session Data
+  sessionNotes: String,
+  focusAreas: [String],
+  recommendationsGiven: [String],
+  actionItems: [String],
+
+  // Escalation
+  escalationNeeded: {
+    type: Boolean,
+    default: false
+  },
+  escalationReason: String,
+
+  // Status
+  status: {
+    type: String,
+    enum: ['scheduled', 'in_progress', 'completed', 'cancelled'],
+    default: 'scheduled'
+  },
+  completedAt: Date
+}, { 
+  timestamps: true 
+});
+
+// Indexes for better query performance
+NurseSessionSchema.index({ patientId: 1, scheduledAt: 1 });
+NurseSessionSchema.index({ nurseId: 1, status: 1 });
+NurseSessionSchema.index({ status: 1, scheduledAt: 1 });
+
+// Static method to find sessions by patient
+NurseSessionSchema.statics.findByPatient = function(patientId) {
+  return this.find({ patientId })
+    .populate('nurseId', 'name email')
+    .sort({ scheduledAt: -1 });
+};
+
+// Static method to find sessions by nurse
+NurseSessionSchema.statics.findByNurse = function(nurseId) {
+  return this.find({ nurseId })
+    .populate('patientId', 'name email')
+    .sort({ scheduledAt: -1 });
+};
+
+// Instance method to complete session
+NurseSessionSchema.methods.completeSession = function(sessionData) {
+  this.status = 'completed';
+  this.completedAt = new Date();
+  
+  if (sessionData.sessionNotes) this.sessionNotes = sessionData.sessionNotes;
+  if (sessionData.focusAreas) this.focusAreas = sessionData.focusAreas;
+  if (sessionData.recommendationsGiven) this.recommendationsGiven = sessionData.recommendationsGiven;
+  if (sessionData.actionItems) this.actionItems = sessionData.actionItems;
+  if (sessionData.escalationNeeded) this.escalationNeeded = sessionData.escalationNeeded;
+  if (sessionData.escalationReason) this.escalationReason = sessionData.escalationReason;
+  
+  return this.save();
+};
+
+module.exports = mongoose.model('NurseSession', NurseSessionSchema); 

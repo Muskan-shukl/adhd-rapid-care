@@ -36,13 +36,17 @@ exports.createPatientProfile = async (req, res) => {
             existingProfile.medicalHistory = medicalHistory || existingProfile.medicalHistory;
 
             await existingProfile.save();
+            
+            // Populate related fields before returning
+            await existingProfile.populate('assignedPsychiatrist', 'name email role profileImage');
+            await existingProfile.populate('assigned_nurse_id', 'name email role profileImage');
 
             return res.status(200).json({
                 message: "Patient profile updated successfully",
                 patientProfile: existingProfile
             });
         } else {
-            // Create new patient profile
+            // Create new patient profile with all fields properly initialized
             const patientProfile = await PatientProfile.create({
                 user: userId,
                 name: name || user.name,
@@ -52,8 +56,19 @@ exports.createPatientProfile = async (req, res) => {
                 dateOfBirth: dateOfBirth || null,
                 emergencyContact: emergencyContact || {},
                 medicalHistory: medicalHistory || {},
-                intakeStatus: 'pending'
+                intakeStatus: 'pending',
+                
+                // Initialize new fields with defaults
+                care_plan_onboarding_completed: false,
+                subscription_status: 'active',
+                preferred_session_type: 'video',
+                preferred_appointment_times: [],
+                assigned_nurse_id: null
             });
+            
+            // Populate related fields before returning
+            await patientProfile.populate('assignedPsychiatrist', 'name email role profileImage');
+            await patientProfile.populate('assigned_nurse_id', 'name email role profileImage');
 
             res.status(201).json({
                 message: "Patient profile created successfully",
@@ -102,6 +117,7 @@ exports.getAllPatientProfiles = async (req, res) => {
         
         const patientProfiles = await PatientProfile.find()
             .populate('assignedPsychiatrist', 'name email role profileImage')
+            .populate('assigned_nurse_id', 'name email role profileImage')
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit);
@@ -208,9 +224,39 @@ exports.assignPsychiatrist = async (req, res) => {
 
 exports.getMyProfile = async (req, res) => {
   try {
-    const profile = await PatientProfile.findOne({ user: req.user.id });
+    const profile = await PatientProfile.findOne({ user: req.user.id })
+      .populate('assignedPsychiatrist', 'name email role profileImage')
+      .populate('assigned_nurse_id', 'name email role profileImage');
+    
     if (!profile) return res.status(404).json({ message: 'Patient profile not found' });
-    res.json(profile);
+    
+    // Ensure all new fields are included in the response
+    const profileResponse = {
+      _id: profile._id,
+      user: profile.user,
+      name: profile.name,
+      email: profile.email,
+      dateOfBirth: profile.dateOfBirth,
+      countryCode: profile.countryCode,
+      phone: profile.phone,
+      emergencyContact: profile.emergencyContact,
+      medicalHistory: profile.medicalHistory,
+      intakeStatus: profile.intakeStatus,
+      assignedPsychiatrist: profile.assignedPsychiatrist,
+      status: profile.status,
+      
+      // New fields that should be included
+      care_plan_onboarding_completed: profile.care_plan_onboarding_completed,
+      subscription_status: profile.subscription_status,
+      preferred_session_type: profile.preferred_session_type,
+      preferred_appointment_times: profile.preferred_appointment_times,
+      assigned_nurse_id: profile.assigned_nurse_id,
+      
+      createdAt: profile.createdAt,
+      updatedAt: profile.updatedAt
+    };
+    
+    res.json(profileResponse);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

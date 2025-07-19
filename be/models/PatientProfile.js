@@ -18,7 +18,107 @@ const PatientProfileSchema = new mongoose.Schema({
         default: 'pending'
     },
     assignedPsychiatrist: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-    status: { type: String, enum: ['active', 'inactive'], default: 'active' }
+    status: { type: String, enum: ['active', 'inactive'], default: 'active' },
+    
+    // Care plan and subscription management
+    care_plan_onboarding_completed: { type: Boolean, default: false },
+    subscription_status: {
+        type: String,
+        enum: ['active', 'paused', 'cancelled'],
+        default: 'active',
+    },
+    
+    // Session preferences
+    preferred_session_type: {
+        type: String,
+        enum: ['video', 'phone'],
+        default: 'video',
+    },
+    preferred_appointment_times: [String],
+    
+    // Care team assignment
+    assigned_nurse_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, { timestamps: true });
+
+// Instance method to update care plan onboarding status
+PatientProfileSchema.methods.updateCarePlanOnboardingStatus = async function() {
+    try {
+        const DiagnosisHistory = require('./DiagnosisHistory');
+        const Payment = require('./Payment');
+        
+        // Check if diagnosis history is completed for this patient
+        const diagnosisCompleted = await DiagnosisHistory.findOne({ 
+            patient_id: this._id, // Use PatientProfile._id, not user._id
+            completed_at: { $exists: true, $ne: null }
+        });
+        
+        // Check if payment is completed for this patient
+        const paymentCompleted = await Payment.findOne({
+            patient: this._id,
+            status: 'completed'
+        });
+        
+        // Update care plan onboarding status
+        const shouldBeCompleted = !!(diagnosisCompleted && paymentCompleted);
+        
+        if (this.care_plan_onboarding_completed !== shouldBeCompleted) {
+            this.care_plan_onboarding_completed = shouldBeCompleted;
+            console.log(`📋 Updated care plan onboarding for patient ${this._id}: ${shouldBeCompleted}`);
+        }
+        
+        // Update preferred session type from diagnosis history
+        if (diagnosisCompleted && diagnosisCompleted.session_preference) {
+            if (this.preferred_session_type !== diagnosisCompleted.session_preference) {
+                this.preferred_session_type = diagnosisCompleted.session_preference;
+                console.log(`📹 Updated preferred session type for patient ${this._id}: ${diagnosisCompleted.session_preference}`);
+            }
+        }
+        
+        // Update preferred appointment times from diagnosis history
+        if (diagnosisCompleted && diagnosisCompleted.preferred_appointment_times && 
+            diagnosisCompleted.preferred_appointment_times.length > 0) {
+            this.preferred_appointment_times = diagnosisCompleted.preferred_appointment_times;
+            console.log(`⏰ Updated preferred appointment times for patient ${this._id}`);
+        }
+        
+        return this.save();
+    } catch (error) {
+        console.error('Error updating care plan onboarding status:', error);
+        return this;
+    }
+};
+
+// Instance method to assign nurse
+PatientProfileSchema.methods.assignNurse = async function(nurseId) {
+    try {
+        const User = require('./user');
+        
+        // Verify the nurse exists and has nurse role
+        const nurse = await User.findOne({ _id: nurseId, role: 'nurse' });
+        if (!nurse) {
+            throw new Error('Invalid nurse ID or user is not a nurse');
+        }
+        
+        this.assigned_nurse_id = nurseId;
+        console.log(`👩‍⚕️ Assigned nurse ${nurseId} to patient ${this._id}`);
+        
+        return this.save();
+    } catch (error) {
+        console.error('Error assigning nurse:', error);
+        throw error;
+    }
+};
+
+// Static method to update all patients' care plan status
+PatientProfileSchema.statics.updateAllCarePlanStatuses = async function() {
+    try {
+        const patients = await this.find({});
+        const updatePromises = patients.map(patient => patient.updateCarePlanOnboardingStatus());
+        await Promise.all(updatePromises);
+        console.log(`✅ Updated care plan statuses for ${patients.length} patients`);
+    } catch (error) {
+        console.error('Error updating all care plan statuses:', error);
+    }
+};
 
 module.exports = mongoose.model('PatientProfile', PatientProfileSchema);
