@@ -138,6 +138,29 @@ const Diagnosis = () => {
     setCurrentStep(prev => prev - 1);
   };
 
+  const handleSubmit = async () => {
+    if (validateCurrentStep()) {
+      setLoading(true);
+      setError(null);
+      
+      try {
+        // Here you would typically send the form data to your backend
+        console.log('Form data to submit:', formData);
+        
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // Navigate to success page or dashboard
+        navigate('/patient/dashboard');
+      } catch (err) {
+        setError('Failed to submit form. Please try again.');
+        console.error('Submit error:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
   const renderStepContent = () => {
     switch (currentStep) {
       case 1:
@@ -159,16 +182,12 @@ const Diagnosis = () => {
                   name="diagnosisDate"
                   value={formData.diagnosisDate}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
                   placeholder="YYYY / MM / DD"
+                  onClick={(e) => e.target.showPicker && e.target.showPicker()}
                 />
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                </div>
               </div>
-              <p className="text-xs text-gray-500 mt-1">SELECT valid date only</p>
+              <p className="text-xs text-gray-500 mt-1">Click the input field to open the calendar</p>
             </div>
 
             {/* Diagnosed By */}
@@ -316,7 +335,7 @@ const Diagnosis = () => {
                     name="frequency"
                     value={formData.frequency}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none"
+                    className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none"
                   >
                     <option value="">Select frequency</option>
                     <option value="daily">Daily</option>
@@ -327,8 +346,8 @@ const Diagnosis = () => {
                     <option value="other">Other</option>
                   </select>
                   <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                    <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
                 </div>
@@ -375,14 +394,10 @@ const Diagnosis = () => {
                     name="lastPrescriptionDate"
                     value={formData.lastPrescriptionDate}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
                     placeholder="Select date"
+                    onClick={(e) => e.target.showPicker && e.target.showPicker()}
                   />
-                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                    <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                  </div>
                 </div>
               </div>
 
@@ -542,14 +557,10 @@ const Diagnosis = () => {
                   name="lastGpVisit"
                   value={formData.lastGpVisit}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
                   placeholder="Select date"
+                  onClick={(e) => e.target.showPicker && e.target.showPicker()}
                 />
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                </div>
               </div>
             </div>
           </div>
@@ -816,7 +827,7 @@ const Diagnosis = () => {
                   name="timezone"
                   value={formData.timezone}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none"
+                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none"
                 >
                   <option value="Australia/Sydney">Australia/Sydney</option>
                   <option value="Australia/Melbourne">Australia/Melbourne</option>
@@ -833,16 +844,14 @@ const Diagnosis = () => {
                   <option value="America/Los_Angeles">US (Los Angeles)</option>
                 </select>
                 <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 2.25A9.75 9.75 0 002.25 12c0 5.385 4.365 9.75 9.75 9.75 5.385 0 9.75-4.365 9.75-9.75 0-5.385-4.365-9.75-9.75-9.75zM12 6a6 6 0 016 6c0 3.314-2.686 6-6 6s-6-2.686-6-6c0-3.314 2.686-6 6-6z" />
                   </svg>
                 </div>
               </div>
             </div>
           </div>
         );
-      default:
-        return <div>Unknown Step</div>;
     }
   };
 
@@ -923,6 +932,18 @@ const Diagnosis = () => {
           {renderStepContent()}
         </div>
 
+        {/* Error Message */}
+        {error && (
+          <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="flex items-center">
+              <svg className="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span className="text-red-800">{error}</span>
+            </div>
+          </div>
+        )}
+
         {/* Navigation Buttons */}
         <div className="flex justify-between mt-8">
           <button
@@ -940,22 +961,49 @@ const Diagnosis = () => {
             {currentStep === 2 ? 'Back to Step 1' : currentStep === 3 ? 'Back to Step 2' : currentStep === 4 ? 'Back to Step 3' : currentStep === 5 ? 'Back to Step 4' : 'Back'}
           </button>
           
-          <button
-            onClick={nextStep}
-            disabled={!validateCurrentStep()}
-            className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
-              validateCurrentStep()
-                ? 'bg-blue-600 text-white hover:bg-blue-700'
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-            }`}
-          >
-            {currentStep < steps.length ? `Continue to Step ${currentStep + 1}` : 'Submit & Complete Onboarding'}
-            {currentStep < steps.length && (
+          {currentStep === steps.length ? (
+            <button
+              onClick={handleSubmit}
+              disabled={!validateCurrentStep() || loading}
+              className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
+                validateCurrentStep() && !loading
+                  ? 'bg-green-600 text-white hover:bg-green-700'
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              }`}
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  Submit & Complete Onboarding
+                  <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                </>
+              )}
+            </button>
+          ) : (
+            <button
+              onClick={nextStep}
+              disabled={!validateCurrentStep()}
+              className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
+                validateCurrentStep()
+                  ? 'bg-blue-600 text-white hover:bg-blue-700'
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              }`}
+            >
+              Continue to Step {currentStep + 1}
               <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
               </svg>
-            )}
-          </button>
+            </button>
+          )}
         </div>
       </div>
     </div>

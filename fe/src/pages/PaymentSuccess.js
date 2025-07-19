@@ -157,7 +157,7 @@ const PaymentSuccess = () => {
   };
   
   const handleNext = () => {
-    navigate('/diagnosis');
+    navigate('/dashboard');
   };
 
   const formatAmount = (amountCents, currency = 'AUD') => {

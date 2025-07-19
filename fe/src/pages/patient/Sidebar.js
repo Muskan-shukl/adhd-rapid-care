@@ -37,15 +37,15 @@ const Sidebar = ({ isOpen = false, toggle = () => {}, user = { name: '', profile
         </svg>
       ),
     },
-    {
-      label: 'Diagnosis',
-      path: '/diagnosis',
-      icon: (
-        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 10 12 10s-3.5-1.57-3.5-3.5S10.07 3 12 3zm0 14c-2.33 0-7 1.17-7 3.5V21h14v-.5c0-2.33-4.67-3.5-7-3.5z" />
-        </svg>
-      ),
-    },
+    // {
+    //   label: 'Diagnosis',
+    //   path: '/diagnosis',
+    //   icon: (
+    //     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+    //       <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 10 12 10s-3.5-1.57-3.5-3.5S10.07 3 12 3zm0 14c-2.33 0-7 1.17-7 3.5V21h14v-.5c0-2.33-4.67-3.5-7-3.5z" />
+    //     </svg>
+    //   ),
+    // },
     // {
     //   label: 'Appointments',
     //   path: '/appointments',
