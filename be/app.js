@@ -16,6 +16,7 @@ const referralRoutes = require('./routes/referralRoutes');
 const receiptRoutes = require('./routes/receiptRoutes');
 const officialReceiptRoutes = require('./routes/officialReceiptRoutes');
 const diagnosisHistoryRoutes = require('./routes/diagnosisHistoryRoutes.js');
+const nurseSessionRoutes = require('./routes/nurseSessionRoutes');
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use('/api', notificationRoutes);
 app.use('/api/referrals', referralRoutes);
 app.use('/api/receipts', receiptRoutes);
 app.use('/api/official-receipts', officialReceiptRoutes);
+app.use('/api/nurse-sessions', nurseSessionRoutes);
 app.use('/api/diagnosis-history', diagnosisHistoryRoutes);
 
 

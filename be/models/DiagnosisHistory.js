@@ -58,6 +58,25 @@ const DiagnosisHistorySchema = new mongoose.Schema({
   timestamps: true
 });
 
+// Post-save hook to update PatientProfile when DiagnosisHistory is saved
+DiagnosisHistorySchema.post('save', async function(doc) {
+  try {
+    console.log('🔄 DiagnosisHistory saved, updating PatientProfile...');
+    const PatientProfile = require('./PatientProfile');
+    
+    // Find the patient profile using the patient_id from DiagnosisHistory
+    const patientProfile = await PatientProfile.findById(doc.patient_id);
+    if (patientProfile) {
+      await patientProfile.updateCarePlanOnboardingStatus();
+      console.log('✅ PatientProfile updated after DiagnosisHistory save');
+    } else {
+      console.log('⚠️ PatientProfile not found for patient_id:', doc.patient_id);
+    }
+  } catch (error) {
+    console.error('❌ Error updating PatientProfile after DiagnosisHistory save:', error);
+  }
+});
+
 const DiagnosisHistory = mongoose.model('DiagnosisHistory', DiagnosisHistorySchema);
 
 module.exports = DiagnosisHistory;
