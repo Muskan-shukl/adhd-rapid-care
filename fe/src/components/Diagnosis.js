@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { patientAPI } from '../services/api';
 
-const Diagnosis = () => {
+const Diagnosis = ({ onUploadSuccess }) => {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     // Step 1: ADHD Diagnosis
@@ -45,7 +46,111 @@ const Diagnosis = () => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
+
+  // Get user ID from localStorage
+  const getUser = () => {
+    const userString = localStorage.getItem('user');
+    return userString ? JSON.parse(userString) : null;
+  };
+
+  // Transform form data to match backend model
+  const transformFormData = () => {
+    const user = getUser();
+    console.log('Current user:', user);
+    
+    if (!user || !user.id) {
+      throw new Error('User not found. Please log in again.');
+    }
+
+    // Convert slider values from 0-100 to 1-10 scale
+    const convertSliderValue = (value) => Math.max(1, Math.min(10, Math.round((value / 100) * 10)));
+
+    // Convert frequency values to match backend enum
+    const frequencyMap = {
+      'daily': 'Once daily',
+      'twice-daily': 'Twice daily',
+      'three-times-daily': 'Three times daily',
+      'as-needed': 'As needed',
+      'weekly': 'As needed',
+      'other': 'As needed'
+    };
+
+    // Convert ADHD type to lowercase to match backend enum
+    const adhdTypeMap = {
+      'Inattentive': 'inattentive',
+      'Hyperactive': 'hyperactive',
+      'Combined': 'combined',
+      'Unknown': 'unknown'
+    };
+
+    return {
+      patient_id: user.id,
+      diagnosis_date: formData.diagnosisDate,
+      diagnosing_doctor_name: formData.diagnosedBy,
+      diagnosing_clinic_name: formData.clinicName,
+      adhd_type: adhdTypeMap[formData.adhdType] || 'unknown',
+      diagnosis_document_url: formData.diagnosisDocument ? formData.diagnosisDocument.name : null,
+
+      // Medication Info
+      medication_name: formData.adhdMedicationName,
+      dosage: formData.dosage,
+      frequency: frequencyMap[formData.frequency] || 'Once daily',
+      prescribing_doctor_name: formData.prescribingDoctor,
+      prescribing_doctor_contact: formData.doctorContact,
+      last_prescription_date: formData.lastPrescriptionDate,
+      prescription_document_url: formData.prescriptionDocument ? formData.prescriptionDocument.name : null,
+      other_medications: formData.otherMedications ? formData.otherMedications.split('\n').filter(item => item.trim()) : [],
+      known_allergies: formData.allergies ? formData.allergies.split('\n').filter(item => item.trim()) : [],
+      medical_conditions: formData.otherConditions ? formData.otherConditions.split('\n').filter(item => item.trim()) : [],
+
+      // GP Info
+      gp_name: formData.gpFullName,
+      gp_clinic: formData.gpClinicName,
+      gp_phone: formData.gpPhoneNumber,
+      last_visit_date: formData.lastGpVisit,
+
+      // Functional Assessment (convert from 0-100 to 1-10 scale)
+      symptom_management: convertSliderValue(formData.adhdSymptomsManaged),
+      work_impact: convertSliderValue(formData.workPerformance),
+      study_impact: convertSliderValue(formData.dailyLearning),
+      sleep_quality: convertSliderValue(formData.sleepQuality),
+      mood: convertSliderValue(formData.overallMood),
+      lifestyle: convertSliderValue(formData.qualityOfLife),
+      help_needed: formData.areasNeedHelp,
+
+      // Preferences
+      session_preference: formData.sessionType,
+      preferred_appointment_times: formData.preferredTimes,
+      timezone: formData.timezone
+    };
+  };
+
+  // Handle file upload to server (placeholder - not implemented in backend)
+  const uploadFile = async (file, type) => {
+    if (!file) return null;
+    
+    // For now, just return the filename as a placeholder
+    // In a real implementation, you would upload to a file storage service
+    console.log(`File upload placeholder: ${file.name} (${type})`);
+    return `/uploads/${type}/${file.name}`;
+  };
+
+  // Check if user is authenticated
+  useEffect(() => {
+    const accessToken = localStorage.getItem('access_token');
+    if (!accessToken) {
+      navigate('/login');
+      return;
+    }
+    
+    const user = getUser();
+    if (!user || !user.id) {
+      navigate('/login');
+      return;
+    }
+  }, [navigate]);
 
   const steps = [
     { label: "ADHD Diagnosis", key: "diagnosis" },
@@ -144,17 +249,48 @@ const Diagnosis = () => {
       setError(null);
       
       try {
-        // Here you would typically send the form data to your backend
-        console.log('Form data to submit:', formData);
+        // Upload files first if they exist
+        let diagnosisDocumentUrl = null;
+        let prescriptionDocumentUrl = null;
         
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        if (formData.diagnosisDocument) {
+          diagnosisDocumentUrl = await uploadFile(formData.diagnosisDocument, 'diagnosis');
+        }
         
-        // Navigate to success page or dashboard
-        navigate('/patient/dashboard');
+        if (formData.prescriptionDocument) {
+          prescriptionDocumentUrl = await uploadFile(formData.prescriptionDocument, 'prescription');
+        }
+        
+        // Transform form data and include document URLs
+        const transformedData = transformFormData();
+        if (diagnosisDocumentUrl) {
+          transformedData.diagnosis_document_url = diagnosisDocumentUrl;
+        }
+        if (prescriptionDocumentUrl) {
+          transformedData.prescription_document_url = prescriptionDocumentUrl;
+        }
+        
+        console.log('Submitting diagnosis data:', transformedData);
+        
+        // Call the diagnosis history API
+        const result = await patientAPI.diagnosisHistory(transformedData);
+        console.log('Diagnosis submitted successfully:', result);
+
+        // Call the success callback if provided
+        if (onUploadSuccess) {
+          onUploadSuccess(result);
+        }
+
+        setSuccess(true);
+        setError(null);
+        
+        // Show success message for 2 seconds before navigating
+        setTimeout(() => {
+          navigate('/dashboard');
+        }, 2000);
       } catch (err) {
-        setError('Failed to submit form. Please try again.');
         console.error('Submit error:', err);
+        setError(err.response?.data?.error || err.message || 'Failed to submit form. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -928,7 +1064,7 @@ const Diagnosis = () => {
         </div>
 
         {/* Form Content */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+        <div className={`bg-white rounded-xl shadow-sm border border-gray-200 p-8 ${success ? 'opacity-50 pointer-events-none' : ''}`}>
           {renderStepContent()}
         </div>
 
@@ -944,13 +1080,25 @@ const Diagnosis = () => {
           </div>
         )}
 
+        {/* Success Message */}
+        {success && (
+          <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+            <div className="flex items-center">
+              <svg className="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+              </svg>
+              <span className="text-green-800">Diagnosis information submitted successfully! Redirecting to dashboard...</span>
+            </div>
+          </div>
+        )}
+
         {/* Navigation Buttons */}
-        <div className="flex justify-between mt-8">
+        <div className={`flex justify-between mt-8 ${success ? 'opacity-50 pointer-events-none' : ''}`}>
           <button
             onClick={prevStep}
-            disabled={currentStep === 1}
+            disabled={currentStep === 1 || success}
             className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
-              currentStep === 1
+              currentStep === 1 || success
                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
             }`}
@@ -964,9 +1112,9 @@ const Diagnosis = () => {
           {currentStep === steps.length ? (
             <button
               onClick={handleSubmit}
-              disabled={!validateCurrentStep() || loading}
+              disabled={!validateCurrentStep() || loading || success}
               className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
-                validateCurrentStep() && !loading
+                validateCurrentStep() && !loading && !success
                   ? 'bg-green-600 text-white hover:bg-green-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
@@ -991,9 +1139,9 @@ const Diagnosis = () => {
           ) : (
             <button
               onClick={nextStep}
-              disabled={!validateCurrentStep()}
+              disabled={!validateCurrentStep() || success}
               className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
-                validateCurrentStep()
+                validateCurrentStep() && !success
                   ? 'bg-blue-600 text-white hover:bg-blue-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
