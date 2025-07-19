@@ -16,8 +16,8 @@ const Diagnosis = ({ onUploadSuccess }) => {
     adhdMedicationName: '',
     dosage: '',
     frequency: '',
-    prescribingDoctor: 'Dr. Smith',
-    doctorContact: 'smithclinic@gmail.com',
+    prescribingDoctor: '',
+    doctorContact: '',
     lastPrescriptionDate: '',
     prescriptionDocument: null,
     otherMedications: '',
@@ -47,7 +47,14 @@ const Diagnosis = ({ onUploadSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [showSuccessTooltip, setShowSuccessTooltip] = useState(false);
   const navigate = useNavigate();
+
+  // Get today's date in YYYY-MM-DD format for max date restriction
+  const getTodayDate = () => {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  };
 
   // Get user ID from localStorage
   const getUser = () => {
@@ -276,6 +283,9 @@ const Diagnosis = ({ onUploadSuccess }) => {
         const result = await patientAPI.diagnosisHistory(transformedData);
         console.log('Diagnosis submitted successfully:', result);
 
+        // Show success tooltip
+        setShowSuccessTooltip(true);
+
         // Call the success callback if provided
         if (onUploadSuccess) {
           onUploadSuccess(result);
@@ -284,10 +294,12 @@ const Diagnosis = ({ onUploadSuccess }) => {
         setSuccess(true);
         setError(null);
         
-        // Show success message for 2 seconds before navigating
+        // Hide tooltip after 3 seconds and navigate to doctors page
         setTimeout(() => {
-          navigate('/dashboard');
-        }, 2000);
+          setShowSuccessTooltip(false);
+          // Navigate to doctors page for consultation booking
+          navigate('/nurses');
+        }, 3000);
       } catch (err) {
         console.error('Submit error:', err);
         setError(err.response?.data?.error || err.message || 'Failed to submit form. Please try again.');
@@ -318,6 +330,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
                   name="diagnosisDate"
                   value={formData.diagnosisDate}
                   onChange={handleInputChange}
+                  max={getTodayDate()}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
                   placeholder="YYYY / MM / DD"
                   onClick={(e) => e.target.showPicker && e.target.showPicker()}
@@ -530,6 +543,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
                     name="lastPrescriptionDate"
                     value={formData.lastPrescriptionDate}
                     onChange={handleInputChange}
+                    max={getTodayDate()}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
                     placeholder="Select date"
                     onClick={(e) => e.target.showPicker && e.target.showPicker()}
@@ -693,6 +707,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
                   name="lastGpVisit"
                   value={formData.lastGpVisit}
                   onChange={handleInputChange}
+                  max={getTodayDate()}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
                   placeholder="Select date"
                   onClick={(e) => e.target.showPicker && e.target.showPicker()}
@@ -992,7 +1007,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-gray-50 py-8 relative">
       <style jsx>{`
         .slider-thumb::-webkit-slider-thumb {
           -webkit-appearance: none;
@@ -1154,6 +1169,29 @@ const Diagnosis = ({ onUploadSuccess }) => {
           )}
         </div>
       </div>
+
+      {/* Success Tooltip */}
+      {showSuccessTooltip && (
+        <div className="fixed top-4 right-4 z-50 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg transform transition-all duration-300">
+          <div className="flex items-center space-x-2">
+            <svg 
+              className="w-5 h-5" 
+              fill="none" 
+              stroke="currentColor" 
+              viewBox="0 0 24 24"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={2} 
+                d="M5 13l4 4L19 7" 
+              />
+            </svg>
+            <span className="font-semibold">Diagnosis Completed Successfully!</span>
+          </div>
+          <p className="text-sm mt-1 opacity-90">Redirecting to doctors page...</p>
+        </div>
+      )}
     </div>
   );
 };

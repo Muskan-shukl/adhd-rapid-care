@@ -36,7 +36,7 @@ exports.createPatientProfile = async (req, res) => {
             existingProfile.medicalHistory = medicalHistory || existingProfile.medicalHistory;
 
             await existingProfile.save();
-            
+
             // Populate related fields before returning
             await existingProfile.populate('assignedPsychiatrist', 'name email role profileImage');
             await existingProfile.populate('assigned_nurse_id', 'name email role profileImage');
@@ -230,6 +230,9 @@ exports.getMyProfile = async (req, res) => {
     
     if (!profile) return res.status(404).json({ message: 'Patient profile not found' });
     
+    // Trigger care plan status update before returning profile
+    await profile.updateCarePlanOnboardingStatus();
+    
     // Ensure all new fields are included in the response
     const profileResponse = {
       _id: profile._id,
@@ -260,6 +263,34 @@ exports.getMyProfile = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// Update care plan onboarding status for a specific patient
+exports.updateCarePlanStatus = async (req, res) => {
+    try {
+        const { patientId } = req.params;
+        
+        const patientProfile = await PatientProfile.findById(patientId);
+        if (!patientProfile) {
+            return res.status(404).json({ message: "Patient profile not found" });
+        }
+
+        // Trigger the care plan status update
+        await patientProfile.updateCarePlanOnboardingStatus();
+        
+        // Get the updated profile
+        const updatedProfile = await PatientProfile.findById(patientId)
+            .populate('assignedPsychiatrist', 'name email role profileImage')
+            .populate('assigned_nurse_id', 'name email role profileImage');
+
+        res.status(200).json({
+            message: "Care plan status updated successfully",
+            patientProfile: updatedProfile
+        });
+    } catch (error) {
+        console.error("Update care plan status error:", error);
+        res.status(500).json({ message: "Server error" });
+    }
 };
 
 

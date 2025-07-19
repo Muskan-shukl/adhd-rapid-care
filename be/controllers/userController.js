@@ -967,9 +967,9 @@ exports.getDoctorById = async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (!id) {
-            return res.status(400).json({ message: "Doctor ID is required" });
-        }
+        // if (!id) {
+        //     return res.status(400).json({ message: "Doctor ID is required" });
+        // }
 
         // Find doctor by ID and ensure role is psychiatrist
         const doctor = await User.findOne({ 
@@ -1003,6 +1003,36 @@ exports.getDoctorById = async (req, res) => {
     }
 };
 
+exports.getNurseById = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const nurse = await User.findOne(
+            { _id: id, role: 'nurse' },
+            {
+                passwordHash: 0,
+                refreshToken: 0,
+                passwordResetToken: 0,
+                passwordResetExpires: 0
+            }
+        );
+
+        if (!nurse) {
+            return res.status(404).json({ message: "Nurse not found" });
+        }
+
+        res.json({
+            nurse,
+            message: "Nurse details retrieved successfully"
+        });
+    } catch (error) {
+        console.error("Get nurse by ID error:", error);
+        if (error.name === 'CastError') {
+            return res.status(400).json({ message: "Invalid nurse ID format" });
+        }
+        res.status(500).json({ message: "Server error" });
+    }
+};
 
 // Google OAuth Authentication
 exports.googleAuth = async (req, res) => {

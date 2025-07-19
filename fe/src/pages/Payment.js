@@ -98,7 +98,7 @@ const Payment = () => {
               }`}
             >
               {/* Best Value Badge or Selected Badge */}
-              <div className="absolute top-6 right-6">
+                <div className="absolute top-6 right-6">
                 {selectedPlan === plan.id ? (
                   <span className="bg-green-500 text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center">
                     <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -111,7 +111,7 @@ const Payment = () => {
                     BEST VALUE
                   </span>
                 ) : null}
-              </div>
+                </div>
 
               {/* Plan Title */}
               <h3 className="text-2xl font-bold text-gray-900 mb-2">

@@ -23,6 +23,8 @@ import NurseRoutes from './routes/NurseRoutes';
 import AdminRoutes from './routes/AdminRoutes';
 import DoctorList from './pages/DoctorList';
 import DoctorDetails from "./pages/DoctorDetails";
+import NurseList from './pages/NurseList';
+import NurseDetail from './pages/NurseDetail';
 
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
@@ -55,6 +57,8 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/nurses" element={<NurseList />} />
+          <Route path="/nurse/:id" element={<NurseDetail />} />
           <Route path="/doctors" element={<DoctorList />} />
           <Route path="/doctor/:id" element={<DoctorDetails />} />
           <Route path="/success" element={<SuccessPage />} /> {/* ✅ Success route */}

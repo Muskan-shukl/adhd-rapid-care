@@ -18,6 +18,7 @@ const {
     testEmail,
     googleAuth,
     updateUserProfile,
+    getNurseById
   
 } = require("../controllers/userController");
 const { protect, authorize } = require("../middlewares/authMiddleware");
@@ -54,7 +55,7 @@ router.post("/test-email", testEmail);
 // Public doctor routes for browsing (no protection needed)
 router.get("/doctors", getDoctorsList);
 router.get("/doctors/:id", getDoctorById);
-
+router.get("/nurse/:id", getNurseById); 
 // Protected user routes (require authentication)
 router.post("/logout", protect, logoutUser);
 

@@ -46,20 +46,32 @@ PatientProfileSchema.methods.updateCarePlanOnboardingStatus = async function() {
         const DiagnosisHistory = require('./DiagnosisHistory');
         const Payment = require('./Payment');
         
-        // Check if diagnosis history is completed for this patient
+        // Check if diagnosis history is completed for this patient (check both PatientProfile._id and user._id)
         const diagnosisCompleted = await DiagnosisHistory.findOne({ 
-            patient_id: this._id, // Use PatientProfile._id, not user._id
+            $or: [
+                { patient_id: this._id },
+                { patient_id: this.user }
+            ],
             completed_at: { $exists: true, $ne: null }
         });
         
-        // Check if payment is completed for this patient
+        // Check if payment is completed for this patient (check both PatientProfile._id and user._id)
         const paymentCompleted = await Payment.findOne({
-            patient: this._id,
+            $or: [
+                { patient: this._id },
+                { patient: this.user }
+            ],
             status: 'completed'
         });
         
         // Update care plan onboarding status
         const shouldBeCompleted = !!(diagnosisCompleted && paymentCompleted);
+        
+        console.log(`🔍 Care Plan Status Check for patient ${this._id}:`);
+        console.log(`  - Diagnosis completed: ${!!diagnosisCompleted}`);
+        console.log(`  - Payment completed: ${!!paymentCompleted}`);
+        console.log(`  - Should be completed: ${shouldBeCompleted}`);
+        console.log(`  - Current status: ${this.care_plan_onboarding_completed}`);
         
         if (this.care_plan_onboarding_completed !== shouldBeCompleted) {
             this.care_plan_onboarding_completed = shouldBeCompleted;

@@ -1037,15 +1037,15 @@ const PatientDashboard = () => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center py-10">
         <div className="w-full max-w-4xl">
-          <div className="mb-8 text-center">
+          <div className="mb-1 text-center">
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Welcome to Your ADHD Care Journey</h1>
             <p className="text-gray-600">Let's start by completing your diagnosis information to begin your assessment.</p>
           </div>
 
           {/* Progress Steps */}
-          <div className="flex items-center justify-center mb-8">
+          {/* <div className="flex items-center justify-center mb-8">
             <div className="flex items-center space-x-8">
-              {/* <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center">
                 <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">1</div>
                 <span className="text-xs font-semibold text-blue-700">Upload Referral</span>
               </div>
@@ -1054,7 +1054,7 @@ const PatientDashboard = () => {
                 <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">2</div>
                 <span className="text-xs font-semibold text-gray-400">Complete Assessment</span>
               </div>
-              <div className="w-8 h-0.5 bg-gray-300" /> */}
+              <div className="w-8 h-0.5 bg-gray-300" />
               <div className="flex flex-col items-center">
                 <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">1</div>
                 <span className="text-xs font-semibold text-blue-700">Diagnosis info</span>
@@ -1065,12 +1065,12 @@ const PatientDashboard = () => {
                 <span className="text-xs font-semibold text-gray-400">Book Consultation</span>
               </div>
             </div>
-          </div>
+          </div> */}
           {/* Diagnosis Component */}
           <Diagnosis
             onUploadSuccess={handleDiagnosisSuccess}
             showStatus={false} />
-          <div className="mt-8 text-center text-xs text-gray-400">
+          <div className="mt-3 text-center text-xs text-gray-400">
             <span>Need help? Contact our support team</span>
           </div>
         </div>

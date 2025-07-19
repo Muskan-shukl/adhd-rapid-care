@@ -183,6 +183,10 @@ export const userAPI = {
     const res = await axiosInstance.get(`/users/doctors/${id}`);
     return res.data;
   },
+  getNurseById: async (id) => {
+    const res = await axiosInstance.get(`/users/nurse/${id}`);
+    return res.data;
+  },
 };
 
 // ============================================================================
@@ -416,9 +420,15 @@ export const availabilityAPI = {
 
 export const bookingAPI = {
   // Book a slot (create a session)
+  // bookSlot: async (bookingData) => {
+  //   console.log('Booking slot with data:', bookingData);
+  //   const res = await axiosInstance.post('/availability/book', bookingData);
+  //   console.log('Booking response:', res.data);
+  //   return res.data;
+  // },
   bookSlot: async (bookingData) => {
     console.log('Booking slot with data:', bookingData);
-    const res = await axiosInstance.post('/availability/book', bookingData);
+    const res = await axiosInstance.post('/nurse-sessions', bookingData);
     console.log('Booking response:', res.data);
     return res.data;
   },
