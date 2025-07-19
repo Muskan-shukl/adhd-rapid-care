@@ -66,59 +66,59 @@ const ProgressBar = ({ status }) => {
 const YourJourney = () => (
   <div className="bg-white  rounded-2xl shadow-sm ">
     <div className="mb-6 md:mb-8">
-            <h1 className="text-xl md:text-2xl font-semibold text-gray-800"> Your Journey</h1>
-          <p className="text-gray-600 mt-2">
-  A quick look at your ADHD care progress.
-</p>
+      <h1 className="text-xl md:text-2xl font-semibold text-gray-800"> Your Journey</h1>
+      <p className="text-gray-600 mt-2">
+        A quick look at your ADHD care progress.
+      </p>
+    </div>
+
+    <div className="flex items-center justify-between p-4">
+      {/* Step 1 */}
+      <div className="flex flex-col items-center text-center w-full">
+        <div className="mb-2">
+          <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+            <CheckCircleIcon className="w-5 h-5 text-white" />
           </div>
-
-   <div className="flex items-center justify-between p-4">
-    {/* Step 1 */}
-    <div className="flex flex-col items-center text-center w-full">
-      <div className="mb-2">
-        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-          <CheckCircleIcon className="w-5 h-5 text-white" />
         </div>
+        <p className="text-xs font-medium text-gray-700">Paid Assessment</p>
       </div>
-      <p className="text-xs font-medium text-gray-700">Paid Assessment</p>
-    </div>
 
-    <div className="flex-1 h-0.5 bg-blue-600"></div>
+      <div className="flex-1 h-0.5 bg-blue-600"></div>
 
-    {/* Step 2 */}
-    <div className="flex flex-col items-center text-center w-full">
-      <div className="mb-2">
-        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-          <CheckCircleIcon className="w-5 h-5 text-white" />
+      {/* Step 2 */}
+      <div className="flex flex-col items-center text-center w-full">
+        <div className="mb-2">
+          <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+            <CheckCircleIcon className="w-5 h-5 text-white" />
+          </div>
         </div>
+        <p className="text-xs font-medium text-gray-700">Submitted Assessment</p>
       </div>
-      <p className="text-xs font-medium text-gray-700">Submitted Assessment</p>
-    </div>
 
-    <div className="flex-1 h-0.5 bg-blue-600"></div>
+      <div className="flex-1 h-0.5 bg-blue-600"></div>
 
-    {/* Step 3 (current step) */}
-    <div className="flex flex-col items-center text-center w-full">
-      <div className="mb-2">
-        <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold">
-          3
+      {/* Step 3 (current step) */}
+      <div className="flex flex-col items-center text-center w-full">
+        <div className="mb-2">
+          <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold">
+            3
+          </div>
         </div>
+        <p className="text-xs font-medium text-blue-600">Booked Consultation</p>
       </div>
-      <p className="text-xs font-medium text-blue-600">Booked Consultation</p>
-    </div>
 
-    <div className="flex-1 h-0.5 bg-gray-300"></div>
+      <div className="flex-1 h-0.5 bg-gray-300"></div>
 
-    {/* Step 4 */}
-    <div className="flex flex-col items-center text-center w-full">
-      <div className="mb-2">
-        <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center text-sm font-semibold">
-          4
+      {/* Step 4 */}
+      <div className="flex flex-col items-center text-center w-full">
+        <div className="mb-2">
+          <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center text-sm font-semibold">
+            4
+          </div>
         </div>
+        <p className="text-xs font-medium text-gray-500">Final Diagnosis</p>
       </div>
-      <p className="text-xs font-medium text-gray-500">Final Diagnosis</p>
     </div>
-  </div>
   </div>
 );
 
@@ -146,11 +146,11 @@ const NextAppointment = ({ session }) => {
   // Check if timing would allow joining (ignoring referral status)
   const isTimingCorrect = () => {
     if (!session?.date || !session?.startTime) return false;
-    
+
     const now = moment();
     const sessionStart = moment(`${session.date} ${session.startTime}`, ["YYYY-MM-DD HH:mm", "YYYY-MM-DD h:mm A"]);
     const sessionDate = moment(session.date);
-    
+
     if (sessionDate.isSame(now, 'day')) {
       const diffToStart = sessionStart.diff(now, 'minutes');
       return diffToStart <= 10; // Within 10 minutes of start time
@@ -162,7 +162,7 @@ const NextAppointment = ({ session }) => {
   const getStatusMessage = () => {
     const timingOk = isTimingCorrect();
     const canStart = session.canStartSession !== false;
-    
+
     if (!timingOk) {
       return "Join button will be available 10 minutes before your appointment time.";
     } else if (!canStart) {
@@ -241,7 +241,7 @@ const NextAppointment = ({ session }) => {
 
 const AssessmentStatus = ({ assessmentData }) => {
   const navigate = useNavigate();
-  
+
   const handleViewReport = () => {
     if (assessmentData && assessmentData._id) {
       navigate(`/assessment-results/${assessmentData._id}`);
@@ -259,8 +259,8 @@ const AssessmentStatus = ({ assessmentData }) => {
         </span>
       </div>
       <p className="text-gray-600">
-        {assessmentData 
-          ? "Your ADHD assessment has been submitted" 
+        {assessmentData
+          ? "Your ADHD assessment has been submitted"
           : "Complete your ADHD assessment to get started"
         }
       </p>
@@ -270,7 +270,7 @@ const AssessmentStatus = ({ assessmentData }) => {
           style={{ width: assessmentData ? "100%" : "0%" }}
         ></div>
       </div>
-      <button 
+      <button
         onClick={handleViewReport}
         className="text-sm font-medium text-blue-600 hover:underline cursor-pointer"
       >
@@ -405,9 +405,9 @@ const DoctorDetails = ({ doctor, navigate, canBookSession }) => {
         </div>
       </div>
       <div className="flex items-center space-x-3 mb-4">
-        <img 
-          src={doctor.profileImage ? `https://adhdrapidcare-be.algofolks.com${doctor.profileImage}` : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80"} 
-          alt={doctor.name} 
+        <img
+          src={doctor.profileImage ? `https://adhdrapidcare-be.algofolks.com${doctor.profileImage}` : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80"}
+          alt={doctor.name}
           className="w-12 h-12 rounded-full object-cover"
         />
         <div>
@@ -422,7 +422,7 @@ const DoctorDetails = ({ doctor, navigate, canBookSession }) => {
           <span>{about.experience}</span>
         </div>
       )}
-     
+
       {/* Areas of Expertise */}
       {about.areasOfExpertise && (
         <div className="mb-2">
@@ -531,14 +531,14 @@ const OfficialReceipts = ({ receipts }) => {
                   </p>
                   <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${
                     receipt.status === 'sent' 
-                      ? 'bg-green-100 text-green-800' 
+                      ? 'bg-green-100 text-green-800'
                       : 'bg-yellow-100 text-yellow-800'
-                  }`}>
+                    }`}>
                     {receipt.status === 'sent' ? 'Available' : 'Processing'}
                   </span>
                 </div>
               </div>
-              
+
               {receipt.rebateAmount && (
                 <div className="mb-3">
                   <p className="text-xs text-blue-600">
@@ -551,7 +551,7 @@ const OfficialReceipts = ({ receipts }) => {
                 <p className="text-xs text-gray-500">
                   Issue Date: {formatDate(receipt.issueDate)}
                 </p>
-                
+
                 {receipt.canDownload ? (
                   <button
                     onClick={() => handleDownload(receipt)}
@@ -732,6 +732,8 @@ const PatientDashboard = () => {
   const [referralStatus, setReferralStatus] = useState(null);
   const [showReferralSuccess, setShowReferralSuccess] = useState(false);
   const [officialReceipts, setOfficialReceipts] = useState([]);
+  const [patientProfile, setPatientProfile] = useState(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
 
   // Check for referral success message from location state
   useEffect(() => {
@@ -747,13 +749,25 @@ const PatientDashboard = () => {
   useEffect(() => {
     async function fetchStatus() {
       setLoading(true);
+      setLoadingProfile(true);
       try {
         // Get current user
         const currentUser = tokenManager.getUser();
         const userId = currentUser?._id || currentUser?.id;
         const userName = currentUser?.name;
 
-        // 0. Check Referral Status First
+        // 0. Fetch Patient Profile First
+        try {
+          const profileResponse = await patientAPI.getMyProfile();
+        
+          setPatientProfile(profileResponse);
+          console.log('Patient profile:', profileResponse);
+        } catch (e) {
+          console.log('Error fetching patient profile:', e);
+          setPatientProfile(null);
+        }
+
+        // 1. Check Referral Status
         let referralSubmitted = false;
         try {
           const referralResponse = await patientAPI.getReferralStatus();
@@ -856,12 +870,13 @@ const PatientDashboard = () => {
         setStatus({ paidAssessment: false, submittedAssessment: false, bookedConsultation: false, finalDiagnosis: false });
         setLatestPayment(null);
         setLoadingDoctor(false);
-      } finally {
-        setLoading(false);
+              } finally {
+          setLoading(false);
+          setLoadingProfile(false);
+        }
       }
-    }
-    fetchStatus();
-  }, []);
+      fetchStatus();
+    }, []);
 
   // Real-time updates for session status
   useEffect(() => {
@@ -873,21 +888,152 @@ const PatientDashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
-  if (loading) return <DashboardSkeleton />;
+  if (loading || loadingProfile) return <DashboardSkeleton />;
 
   // Handle referral success message and redirect to assessment
   const handleReferralSuccess = (uploadedReferral) => {
     console.log('Referral uploaded successfully:', uploadedReferral);
-    navigate('/assessment', { 
-      state: { 
+    navigate('/assessment', {
+      state: {
         referralSuccess: true,
-        message: 'Referral submitted successfully! Please complete your assessment below.' 
-      } 
+        message: 'Referral submitted successfully! Please complete your assessment below.'
+      }
     });
   };
-
+  const handleDiagnosisSuccess = (uploadedDiagnosis) => {
+    console.log('Diagnosis uploaded successfully:', uploadedDiagnosis);
+    navigate('/dashboard', {
+      state: {
+        referralSuccess: true,
+        message: 'Diagnosis submitted successfully!'
+      }
+    });
+  };
   // Show Diagnosis component if referral not submitted
-  if (!referralStatus || !referralStatus.hasReferral) {
+  //   if (!referralStatus || !referralStatus.hasReferral) {
+  //     return (
+  //       <div className="min-h-screen flex flex-col items-center justify-center py-10">
+  //         <div className="w-full max-w-4xl">
+  //           <div className="mb-8 text-center">
+  //             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Welcome to Your ADHD Care Journey</h1>
+  //             <p className="text-gray-600">Let's start by completing your diagnosis information to begin your assessment.</p>
+  //           </div>
+
+  //           {/* Progress Steps */}
+  //           <div className="flex items-center justify-center mb-8">
+  //             <div className="flex items-center space-x-8">
+  //               {/* <div className="flex flex-col items-center">
+  //                 <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">1</div>
+  //                 <span className="text-xs font-semibold text-blue-700">Upload Referral</span>
+  //               </div>
+  //               <div className="w-8 h-0.5 bg-gray-300" />
+  //               <div className="flex flex-col items-center">
+  //                 <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">2</div>
+  //                 <span className="text-xs font-semibold text-gray-400">Complete Assessment</span>
+  //               </div>
+  //               <div className="w-8 h-0.5 bg-gray-300" /> */}
+  //               <div className="flex flex-col items-center">
+  //                 <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">1</div>
+  //                 <span className="text-xs font-semibold text-blue-700">Diagnosis info</span>
+  //               </div>
+  //               <div className="w-8 h-0.5 bg-gray-300" />
+  //               <div className="flex flex-col items-center">
+  //                 <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">2</div>
+  //                 <span className="text-xs font-semibold text-gray-400">Book Consultation</span>
+  //               </div>
+  //             </div>
+  //           </div>
+
+  //           {/* Referral Upload Component */}
+  //           <ReferralUpload 
+  //             onUploadSuccess={handleReferralSuccess}
+  //             showStatus={false}
+  // />
+  //           <div className="mt-8 text-center text-xs text-gray-400">
+  //             <span>Need help? Contact our support team</span>
+  //           </div>
+  //         </div>
+  //       </div>
+  //     );
+  //   }
+
+  // Show assessment form if assessment not submitted
+  // if (!status.submittedAssessment) {
+  //   return (
+  //     <div className="min-h-screen flex flex-col items-center justify-center py-10">
+  //       {/* Success Message for Referral */}
+  //       {showReferralSuccess && (
+  //         <div className="fixed top-4 right-4 z-50">
+  //           <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded shadow-lg flex items-center">
+  //             <CheckCircleIcon className="w-5 h-5 mr-2" />
+  //             <span className="font-medium">Referral submitted successfully!</span>
+  //           </div>
+  //         </div>
+  //       )}
+
+  //       <div className="w-full max-w-xl bg-white rounded-2xl shadow-md p-8 mb-8">
+  //         <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 text-center">Complete Your ADHD Assessment</h1>
+  //         <div className="flex items-center justify-center mb-6">
+  //           <div className="flex items-center space-x-8">
+  //             <div className="flex flex-col items-center">
+  //               <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center mb-1">
+  //                 <CheckCircleIcon className="w-5 h-5" />
+  //               </div>
+  //               <span className="text-xs font-semibold text-green-700">Referral Uploaded</span>
+  //             </div>
+  //             <div className="w-8 h-0.5 bg-green-600" />
+  //             <div className="flex flex-col items-center">
+  //               <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">2</div>
+  //               <span className="text-xs font-semibold text-blue-700">Complete Assessment</span>
+  //             </div>
+  //             <div className="w-8 h-0.5 bg-gray-300" />
+  //             <div className="flex flex-col items-center">
+  //               <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">3</div>
+  //               <span className="text-xs font-semibold text-gray-400">Book Consultation</span>
+  //             </div>
+  //           </div>
+  //         </div>
+  //         <h2 className="text-lg font-semibold text-gray-800 text-center mb-2">Complete Your Assessment</h2>
+  //         <p className="text-gray-600 text-center mb-6">Now that your referral is submitted, let's complete your comprehensive ADHD assessment.</p>
+  //         <div className="flex flex-col items-center">
+  //           <button
+  //             onClick={() => navigate('/assessment')}
+  //             className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition mb-2"
+  //           >
+  //             Start Your ADHD Assessment
+  //           </button>
+  //           <div className="flex items-center justify-center mt-1">
+  //             <svg className="w-4 h-4 text-gray-400 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" /></svg>
+  //             <span className="text-xs text-gray-500">Your progress automatically saves</span>
+  //           </div>
+  //         </div>
+  //       </div>
+  //       <div className="w-full max-w-2xl bg-white rounded-2xl shadow p-6 flex flex-col md:flex-row items-center justify-between gap-4 opacity-70">
+  //         <div className="flex-1 flex flex-col items-center text-center">
+  //           <div className="text-3xl mb-2">👨‍⚕️</div>
+  //           <div className="font-semibold">Your Doctor</div>
+  //           <div className="text-xs text-gray-500">Available after assessment completion</div>
+  //         </div>
+  //         <div className="flex-1 flex flex-col items-center text-center">
+  //           <div className="text-3xl mb-2">🔔</div>
+  //           <div className="font-semibold">Recent Notifications</div>
+  //           <div className="text-xs text-gray-500">Available after assessment completion</div>
+  //         </div>
+  //         <div className="flex-1 flex flex-col items-center text-center">
+  //           <div className="text-3xl mb-2">🩺</div>
+  //           <div className="font-semibold">Treatment Journey</div>
+  //           <div className="text-xs text-gray-500">Available after assessment completion</div>
+  //         </div>
+  //       </div>
+  //       <div className="mt-8 text-center text-xs text-gray-400">
+  //         <span>Need help? Contact our support team</span>
+  //       </div>
+  //     </div>
+  //   );
+  // }
+
+  // Show Diagnosis component if care plan onboarding is not completed
+  if (patientProfile && patientProfile.care_plan_onboarding_completed === false) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center py-10">
         <div className="w-full max-w-4xl">
@@ -895,7 +1041,7 @@ const PatientDashboard = () => {
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Welcome to Your ADHD Care Journey</h1>
             <p className="text-gray-600">Let's start by completing your diagnosis information to begin your assessment.</p>
           </div>
-          
+
           {/* Progress Steps */}
           <div className="flex items-center justify-center mb-8">
             <div className="flex items-center space-x-8">
@@ -920,139 +1066,10 @@ const PatientDashboard = () => {
               </div>
             </div>
           </div>
-
-          {/* Referral Upload Component */}
-          {/* <ReferralUpload 
-            onUploadSuccess={handleReferralSuccess}
-            showStatus={false}
-/> */}
-{/* Diagnosis Component */}
-          <Diagnosis />
-          <div className="mt-8 text-center text-xs text-gray-400">
-            <span>Need help? Contact our support team</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Show assessment form if assessment not submitted
-  if (!status.submittedAssessment) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center py-10">
-        {/* Success Message for Referral */}
-        {showReferralSuccess && (
-          <div className="fixed top-4 right-4 z-50">
-            <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded shadow-lg flex items-center">
-              <CheckCircleIcon className="w-5 h-5 mr-2" />
-              <span className="font-medium">Referral submitted successfully!</span>
-            </div>
-          </div>
-        )}
-
-        <div className="w-full max-w-xl bg-white rounded-2xl shadow-md p-8 mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 text-center">Complete Your ADHD Assessment</h1>
-          <div className="flex items-center justify-center mb-6">
-            <div className="flex items-center space-x-8">
-              <div className="flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center mb-1">
-                  <CheckCircleIcon className="w-5 h-5" />
-                </div>
-                <span className="text-xs font-semibold text-green-700">Referral Uploaded</span>
-              </div>
-              <div className="w-8 h-0.5 bg-green-600" />
-              <div className="flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">2</div>
-                <span className="text-xs font-semibold text-blue-700">Complete Assessment</span>
-              </div>
-              <div className="w-8 h-0.5 bg-gray-300" />
-              <div className="flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">3</div>
-                <span className="text-xs font-semibold text-gray-400">Book Consultation</span>
-              </div>
-            </div>
-          </div>
-          <h2 className="text-lg font-semibold text-gray-800 text-center mb-2">Complete Your Assessment</h2>
-          <p className="text-gray-600 text-center mb-6">Now that your referral is submitted, let's complete your comprehensive ADHD assessment.</p>
-          <div className="flex flex-col items-center">
-            <button
-              onClick={() => navigate('/assessment')}
-              className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition mb-2"
-            >
-              Start Your ADHD Assessment
-            </button>
-            <div className="flex items-center justify-center mt-1">
-              <svg className="w-4 h-4 text-gray-400 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" /></svg>
-              <span className="text-xs text-gray-500">Your progress automatically saves</span>
-            </div>
-          </div>
-        </div>
-        <div className="w-full max-w-2xl bg-white rounded-2xl shadow p-6 flex flex-col md:flex-row items-center justify-between gap-4 opacity-70">
-          <div className="flex-1 flex flex-col items-center text-center">
-            <div className="text-3xl mb-2">👨‍⚕️</div>
-            <div className="font-semibold">Your Doctor</div>
-            <div className="text-xs text-gray-500">Available after assessment completion</div>
-          </div>
-          <div className="flex-1 flex flex-col items-center text-center">
-            <div className="text-3xl mb-2">🔔</div>
-            <div className="font-semibold">Recent Notifications</div>
-            <div className="text-xs text-gray-500">Available after assessment completion</div>
-          </div>
-          <div className="flex-1 flex flex-col items-center text-center">
-            <div className="text-3xl mb-2">🩺</div>
-            <div className="font-semibold">Treatment Journey</div>
-            <div className="text-xs text-gray-500">Available after assessment completion</div>
-          </div>
-        </div>
-        <div className="mt-8 text-center text-xs text-gray-400">
-          <span>Need help? Contact our support team</span>
-        </div>
-      </div>
-    );
-  }
-
-  // Show Diagnosis component if assessment is submitted but no consultation booked
-  if (status.submittedAssessment && !status.bookedConsultation) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center py-10">
-        <div className="w-full max-w-4xl">
-          <div className="mb-8 text-center">
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Complete Your Diagnosis Information</h1>
-            <p className="text-gray-600">Please provide your diagnosis details to help us better understand your ADHD care needs.</p>
-          </div>
-          
-          {/* Progress Steps */}
-          <div className="flex items-center justify-center mb-8">
-            <div className="flex items-center space-x-8">
-              {/* <div className="flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center font-bold mb-1">
-                  <CheckCircleIcon className="w-5 h-5" />
-                </div>
-                <span className="text-xs font-semibold text-green-700">Referral Uploaded</span>
-              </div>
-              <div className="w-8 h-0.5 bg-green-600" />
-              <div className="flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center font-bold mb-1">
-                  <CheckCircleIcon className="w-5 h-5" />
-                </div>
-                <span className="text-xs font-semibold text-green-700">Assessment Completed</span>
-              </div>
-              <div className="w-8 h-0.5 bg-blue-600" /> */}
-              <div className="flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold mb-1">1</div>
-                <span className="text-xs font-semibold text-blue-700">Diagnosis Info</span>
-              </div>
-              <div className="w-8 h-0.5 bg-gray-300" />
-              <div className="flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold mb-1">2</div>
-                <span className="text-xs font-semibold text-gray-400">Book Consultation</span>
-              </div>
-            </div>
-          </div>
-
           {/* Diagnosis Component */}
-          <Diagnosis />
-
+          <Diagnosis
+            onUploadSuccess={handleDiagnosisSuccess}
+            showStatus={false} />
           <div className="mt-8 text-center text-xs text-gray-400">
             <span>Need help? Contact our support team</span>
           </div>
@@ -1072,14 +1089,14 @@ const PatientDashboard = () => {
           <ProgressBar status={status} />
           <AssessmentStatus assessmentData={assessmentData} />
           {nextSession && <NextAppointment session={nextSession} />}
-         <OfficialReceipts receipts={officialReceipts} />
+          <OfficialReceipts receipts={officialReceipts} />
           {/* <NextStep /> */}
         </div>
         <div className="space-y-8">
           {/* <SubscriptionStatus /> */}
           <LatestPayment payment={latestPayment} />
           <DoctorDetails doctor={assignedDoctor} navigate={navigate} canBookSession={status.submittedAssessment && !nextSession} />
-          
+
           <RecentNotifications notifications={notifications} />
         </div>
       </div>

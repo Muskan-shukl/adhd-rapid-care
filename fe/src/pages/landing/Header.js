@@ -55,12 +55,12 @@ const Header = () => {
             >
               About
             </a>
-            <a
+            {/* <a
               href="#pricing"
               className="text-gray-800 hover:text-blue-600 text-lg font-medium transition-colors duration-200"
             >
               Pricing
-            </a>
+            </a> */}
             <a
               href="#contact"
               className="text-gray-800 hover:text-blue-600 text-lg font-medium transition-colors duration-200"

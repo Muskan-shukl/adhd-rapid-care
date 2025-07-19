@@ -302,7 +302,10 @@ export const patientAPI = {
     const res = await axiosInstance.get('/referrals/pending');
     return res.data;
   },
-
+  diagnosisHistory: async (diagnosisData) => {
+    const res = await axiosInstance.post('/diagnosis-history', diagnosisData);
+    return res.data;
+  },
   verifyReferral: async (referralId, notes) => {
     const res = await axiosInstance.post(`/referrals/verify/${referralId}`, { notes });
     return res.data;

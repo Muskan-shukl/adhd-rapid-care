@@ -127,7 +127,7 @@ const LandingPage = () => {
                 className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base"
                 onClick={handleBookNow}
               >
-                Book Your Assessment Today
+                Care plan
               </button>
               <button className="bg-white border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white font-semibold px-4 sm:px-6 py-3 rounded-lg shadow transition duration-200 text-sm sm:text-base">
                 Learn More
@@ -205,7 +205,7 @@ const LandingPage = () => {
             </div>
           </div>
         </section>
-        <section id="pricing" className="py-12 sm:py-16 md:py-20">
+        {/* <section id="pricing" className="py-12 sm:py-16 md:py-20">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900">
               Complete Package - $1,399
@@ -369,7 +369,7 @@ const LandingPage = () => {
               </div>
             </div>
           </div>
-        </section>
+        </section> */}
         <section id="about" className="py-12 sm:py-16 md:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 md:gap-16 items-center">
