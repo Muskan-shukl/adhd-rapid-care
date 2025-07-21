@@ -106,11 +106,11 @@ const NurseDashboard = () => {
           <div className="bg-white shadow rounded-lg p-5">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-semibold text-gray-800">Today's Sessions</h2>
-              <div className="flex space-x-3 text-sm">
+              {/* <div className="flex space-x-3 text-sm">
                 <button className="px-3 py-1 rounded-full bg-blue-100 text-blue-700 font-medium">Today</button>
                 <button className="px-3 py-1 rounded-full text-gray-500 hover:text-black">Upcoming</button>
                 <button className="px-3 py-1 rounded-full text-gray-500 hover:text-black">Completed</button>
-              </div>
+              </div> */}
             </div>
 
             {sessions.map((session, idx) => (
@@ -126,7 +126,7 @@ const NurseDashboard = () => {
                   <span className="text-xs text-green-600 bg-green-100 px-2 py-0.5 rounded-full font-medium">{session.status}</span>
                   <button className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium">
                     <Video className="w-4 h-4 text-white" />
-                    Join Call
+                 start session
                   </button>
                 </div>
               </div>
