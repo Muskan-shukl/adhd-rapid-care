@@ -19,12 +19,6 @@ router.get('/nurse/:nurseId', nurseSessionController.getNurseSchedule);
 router.get('/nurse/:nurseId/dashboard', nurseSessionController.getNurseDashboardStats);
 
 // GET /api/nurse-sessions/:sessionId - Get specific session details
-router.get('/:sessionId', nurseSessionController.getNurseSessionById);
-
-// PUT /api/nurse-sessions/:sessionId/complete - Complete a nurse session
-router.put('/:sessionId/complete', nurseSessionController.completeNurseSession);
-
-// PATCH /api/nurse-sessions/:sessionId/status - Update session status
-router.patch('/:sessionId/status', nurseSessionController.updateSessionStatus);
+router.get('/:id', nurseSessionController.getNurseSessionById);
 
 module.exports = router; 

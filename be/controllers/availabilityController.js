@@ -65,14 +65,14 @@ const getWeekdayFromDate = (dateString) => {
     return days[date.getDay()];
 };
 
-// Get available slots for a doctor on a specific date
+// Get available slots for a user on a specific date
 exports.getAvailableSlots = async (req, res) => {
     try {
-        const { doctorId, date } = req.query;
+        const { userId, date } = req.query;
 
-        if (!doctorId || !date) {
+        if (!userId || !date) {
             return res.status(400).json({ 
-                message: "doctorId and date query parameters are required. Format: ?doctorId=xxx&date=YYYY-MM-DD" 
+                message: "userId and date query parameters are required. Format: ?userId=xxx&date=YYYY-MM-DD" 
             });
         }
 
@@ -84,48 +84,89 @@ exports.getAvailableSlots = async (req, res) => {
             });
         }
 
-        // Get doctor's availability (using userId field as doctorId)
-        const doctor = await Availability.findOne({ userId: doctorId });
-        if (!doctor) {
-            return res.status(404).json({ message: "Doctor availability not found" });
+        // Get user's availability
+        const user = await Availability.findOne({ userId });
+        if (!user) {
+            return res.status(404).json({ message: "User availability not found" });
         }
 
         // Get weekday from date
         const weekday = getWeekdayFromDate(date);
-        const dayAvailability = doctor.availability[weekday];
+        const dayAvailability = user.availability[weekday];
 
-        // Check if doctor has availability for this day
+        // Check if user has availability for this day
         if (!dayAvailability || !dayAvailability.start || !dayAvailability.end) {
             return res.status(200).json({
-                message: "Doctor is not available on this day",
-                doctorId,
+                message: "User is not available on this day",
+                userId,
                 date,
                 weekday,
                 availableSlots: []
             });
         }
 
-        const slotDuration = doctor.slotDuration || 30;
-        const breakDuration = doctor.breakDuration || 10;
+        const slotDuration = user.slotDuration || 30;
+        const breakDuration = user.breakDuration || 10;
 
-        // Get booked sessions for this doctor on this date
-        const bookedSessions = await Session.find({ 
-            doctorId, 
-            date, 
-            status: "scheduled" 
-        });
-        const bookedTimes = bookedSessions.map(session => session.startTime);
+        // Get user role to determine which sessions to check
+        const userDoc = await User.findById(userId);
+        const isNurse = userDoc?.role === 'nurse';
+
+        // Get booked sessions for this user on this date
+        let bookedTimes = [];
+        if (isNurse) {
+            const NurseSession = require('../models/NurseSession');
+            // Get the date range for the query
+            const startOfDay = new Date(`${date}T00:00:00.000Z`);
+            const endOfDay = new Date(`${date}T23:59:59.999Z`);
+
+            const bookedSessions = await NurseSession.find({
+                nurseId: userId,
+                scheduledAt: {
+                    $gte: startOfDay,
+                    $lte: endOfDay
+                },
+                status: { $in: ['scheduled', 'in_progress'] }
+            });
+
+            // Convert scheduledAt to time string format
+            bookedTimes = bookedSessions.map(session => {
+                const scheduledTime = new Date(session.scheduledAt);
+                return scheduledTime.toLocaleTimeString('en-US', { 
+                    hour: 'numeric', 
+                    minute: '2-digit', 
+                    hour12: true,
+                    timeZone: 'UTC'
+                });
+            });
+            console.log('Booked nurse slots:', bookedTimes);
+        } else {
+            const bookedSessions = await Session.find({ 
+                doctorId: userId,
+                date, 
+                status: { $in: ['scheduled', 'in_progress'] }
+            });
+            bookedTimes = bookedSessions.map(session => session.startTime);
+        }
 
         // Generate available slots based on availability window
         const availableSlots = [];
-        let current = dayAvailability.start; // AM/PM format
+        let current = dayAvailability.start;
 
         while (isBefore(current, dayAvailability.end)) {
             const end = addMinutes(current, slotDuration);
             
             // Check if slot fits within availability window and is not booked
             if (isBefore(end, dayAvailability.end) || end === dayAvailability.end) {
-                if (!bookedTimes.includes(current)) {
+                // For nurse sessions, check if the current time slot is booked
+                const isBooked = bookedTimes.some(bookedTime => {
+                    // Convert both times to 24-hour format for comparison
+                    const currentTime24h = convertTo24Hour(current);
+                    const bookedTime24h = convertTo24Hour(bookedTime);
+                    return currentTime24h === bookedTime24h;
+                });
+
+                if (!isBooked) {
                     availableSlots.push({ 
                         start: current, 
                         end: end,
@@ -140,11 +181,12 @@ exports.getAvailableSlots = async (req, res) => {
 
         res.status(200).json({
             message: "Available slots generated successfully",
-            doctor: {
-                id: doctorId,
-                timezone: doctor.timezone,
+            user: {
+                id: userId,
+                timezone: user.timezone,
                 slotDuration,
-                breakDuration
+                breakDuration,
+                role: userDoc?.role
             },
             date,
             weekday,
@@ -159,7 +201,7 @@ exports.getAvailableSlots = async (req, res) => {
 
     } catch (error) {
         console.error("Get available slots error:", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(500).json({ message: "Server error", details: error.message });
     }
 };
 
@@ -592,9 +634,9 @@ exports.getAvailabilitiesByRole = async (req, res) => {
 // Add this controller for week-based slot availability
 exports.getAvailableSlotsForRange = async (req, res) => {
   try {
-    const { doctorId, dateFrom, dateTo } = req.query;
-    if (!doctorId || !dateFrom || !dateTo) {
-      return res.status(400).json({ message: "doctorId, dateFrom, and dateTo are required" });
+    const { userId, dateFrom, dateTo } = req.query;
+    if (!userId || !dateFrom || !dateTo) {
+      return res.status(400).json({ message: "userId, dateFrom, and dateTo are required" });
     }
     const start = new Date(dateFrom);
     const end = new Date(dateTo);
@@ -613,7 +655,7 @@ exports.getAvailableSlotsForRange = async (req, res) => {
         status: () => fakeRes,
         json: (data) => { slotData = data; return data; }
       };
-      await exports.getAvailableSlots({ query: { doctorId, date: dateStr } }, fakeRes);
+      await exports.getAvailableSlots({ query: { userId, date: dateStr } }, fakeRes);
       results[dateStr] = slotData && slotData.availableSlots ? slotData.availableSlots : [];
     }
     res.status(200).json({ slotsByDate: results });

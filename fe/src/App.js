@@ -6,13 +6,12 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
-import SuccessPage from './pages/Success'; // ✅ Corrected path
+import SuccessPage from './pages/Success';
 import LandingPage from './pages/landing/LandingPage';
 import Payment from "./pages/Payment";
 import Success from "./pages/Success";
 import Cancel from "./pages/Cancel";
 import PaymentSuccess from "./pages/PaymentSuccess";
-// Coming Soon Component
 import ComingSoon from './components/ComingSoon';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -28,8 +27,6 @@ import NurseDetail from './pages/NurseDetail';
 
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
-
-// Token debugger for development
 import './services/tokenDebugger';
 
 import './App.css';
@@ -51,24 +48,25 @@ function App() {
           theme="light"
         />
         <Routes>
-          {/* Auth Routes */}
+          {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/nurses" element={<NurseList />} />
-          <Route path="/nurse/:id" element={<NurseDetail />} />
+          <Route path="/nurses/list" element={<NurseList />} />
+          <Route path="/nurses/details/:id" element={<NurseDetail />} />
           <Route path="/doctors" element={<DoctorList />} />
           <Route path="/doctor/:id" element={<DoctorDetails />} />
-          <Route path="/success" element={<SuccessPage />} /> {/* ✅ Success route */}
+          <Route path="/success" element={<SuccessPage />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/payment/success" element={<Success />} />
           <Route path="/payment/cancel" element={<Cancel />} />
           <Route path="/payment-success" element={<PaymentSuccess />} />
-          {/* Protected role-based nested routes */}
+
+          {/* Protected Routes */}
           <Route
-            path="/*"
+            path="/dashboard/*"
             element={
               <ProtectedRoute allowedRoles={["patient"]}>
                 <PatientRoutes />
@@ -103,7 +101,7 @@ function App() {
           {/* Logout Route */}
           <Route path="/logout" element={<Navigate to="/login" replace />} />
 
-          {/* Catch-all route for any unmatched paths */}
+          {/* Catch-all route */}
           <Route
             path="*"
             element={

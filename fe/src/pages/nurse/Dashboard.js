@@ -1,8 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Video, CalendarDays, StickyNote, Users } from 'lucide-react';
+
 const NurseDashboard = () => {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(localStorage.getItem("user")) || { name: "User" };
   const today = new Date();
   const formattedDate = today.toLocaleDateString("en-GB", {
     weekday: "short",
@@ -11,11 +12,49 @@ const NurseDashboard = () => {
     year: "numeric"
   });
 
+  const stats = {
+    todaySessions: 6,
+    pendingSessions: 3,
+    assignedPatientsCount: 28
+  };
+
+  const sessions = [
+    {
+      time: "2:00 PM - 2:15 PM",
+      name: "Sarah Wilson, 24",
+      type: "Medication Check-in",
+      status: "scheduled"
+    },
+    {
+      time: "3:30 PM - 3:45 PM",
+      name: "Michael Brown, 31",
+      type: "Subscription Follow-up",
+      status: "scheduled"
+    }
+  ];
+
+  const patients = [
+    {
+      name: "Sarah Wilson",
+      diagnosis: "ADHD / Under Review",
+      status: "Active",
+      nextVisit: "22 June 2025 at 10:00 AM",
+      image: "/images/Akriti Mehta.png"
+    },
+    {
+      name: "Michael Brown",
+      diagnosis: "ADHD / Confirmed",
+      status: "Paused",
+      nextVisit: "25 June 2025 at 2:00 PM",
+      image: "/images/Akriti Mehta.png"
+    }
+  ];
+
   return (
     <div className=" ">
       {/* Top Stats */}
       <div className="mb-6 md:mb-8">
-        <h2 className="text-xl md:text-2xl font-semibold text-gray-800"> Welcome back, Nurse {user?.name }</h2>
+        <h2 className="text-xl md:text-2xl font-semibold text-gray-800">Welcome back, Nurse {user?.name}</h2>
         <p className="text-gray-600 mt-2">{formattedDate}</p>
       </div>
 
@@ -27,7 +66,7 @@ const NurseDashboard = () => {
               <CalendarDays className="w-5 h-5" />
             </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">6</p>
+          <p className="text-2xl font-bold text-gray-900">{stats.todaySessions}</p>
           <div className="flex items-center justify-between mt-1">
             <span className="text-sm text-gray-500">Sessions Today</span>
             <span className="text-sm text-green-600 font-medium">+2 from yesterday</span>
@@ -40,7 +79,7 @@ const NurseDashboard = () => {
               <StickyNote className="w-5 h-5" />
             </span>
           </div>
-          <span className="text-2xl font-bold text-gray-900">3</span>
+          <span className="text-2xl font-bold text-gray-900">{stats.pendingSessions}</span>
           <div className="flex items-center justify-between mt-1">
             <div className="text-sm text-gray-500">Notes Pending</div>
             <span className="text-sm text-yellow-600 font-medium">Action required</span>
@@ -53,7 +92,7 @@ const NurseDashboard = () => {
               <Users className="w-5 h-5" />
             </span>
           </div>
-          <span className="text-2xl font-bold text-gray-900">28</span>
+          <span className="text-2xl font-bold text-gray-900">{stats.assignedPatientsCount}</span>
           <div className="flex items-center justify-between mt-1">
             <div className="text-sm text-gray-500">Active Patients</div>
             <span className="text-sm text-purple-600 font-medium">All on track</span>
@@ -74,18 +113,7 @@ const NurseDashboard = () => {
               </div>
             </div>
 
-            {[
-              {
-                time: "2:00 PM - 2:15 PM",
-                name: "Sarah Wilson, 24",
-                type: "Medication Check-in"
-              },
-              {
-                time: "3:30 PM - 3:45 PM",
-                name: "Michael Brown, 31",
-                type: "Subscription Follow-up"
-              }
-            ].map((session, idx) => (
+            {sessions.map((session, idx) => (
               <div key={idx} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition mb-3">
                 <div>
                   <div className="flex items-center gap-2 text-gray-600 font-medium">
@@ -95,7 +123,7 @@ const NurseDashboard = () => {
                   <div className="text-sm text-gray-500">{session.type}</div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-green-600 bg-green-100 px-2 py-0.5 rounded-full font-medium">Scheduled</span>
+                  <span className="text-xs text-green-600 bg-green-100 px-2 py-0.5 rounded-full font-medium">{session.status}</span>
                   <button className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium">
                     <Video className="w-4 h-4 text-white" />
                     Join Call
@@ -121,22 +149,7 @@ const NurseDashboard = () => {
             </div>
 
             <div className="space-y-3 mt-2">
-              {[
-                {
-                  name: "Sarah Wilson",
-                  diagnosis: "ADHD / Under Review",
-                  status: "Active",
-                  nextVisit: "22 June 2025 at 10:00 AM",
-                  image: "/images/Akriti Mehta.png"
-                },
-                {
-                  name: "Michael Brown",
-                  diagnosis: "ADHD / Confirmed",
-                  status: "Paused",
-                  nextVisit: "25 June 2025 at 2:00 PM",
-                  image: "/images/Akriti Mehta.png"
-                }
-              ].map((p, idx) => (
+              {patients.map((p, idx) => (
                 <div key={idx} className="grid grid-cols-5 items-center px-4 py-3 border border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition">
                   <div className="flex items-center gap-2 text-sm text-gray-900 font-medium">
                     <img src={p.image} alt={p.name} className="w-8 h-8 rounded-full object-cover" />

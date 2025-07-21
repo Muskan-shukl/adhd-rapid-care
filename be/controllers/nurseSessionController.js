@@ -1,6 +1,26 @@
 const NurseSession = require('../models/NurseSession');
 const PatientProfile = require('../models/PatientProfile');
 const User = require('../models/user');
+const mongoose = require('mongoose');
+
+// Helper function to convert 12-hour time to 24-hour time
+const convertTo24Hour = (time) => {
+    try {
+        const [timePart, meridiem] = time.split(' ');
+        let [hours, minutes] = timePart.split(':').map(num => parseInt(num, 10));
+        
+        if (meridiem.toUpperCase() === 'PM' && hours !== 12) {
+            hours += 12;
+        } else if (meridiem.toUpperCase() === 'AM' && hours === 12) {
+            hours = 0;
+        }
+        
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+    } catch (error) {
+        console.error('Error converting time:', error);
+        throw new Error(`Invalid time format: ${time}. Expected format: "HH:MM AM/PM"`);
+    }
+};
 
 // Book a new nurse session
 exports.bookNurseSession = async (req, res) => {
@@ -8,23 +28,55 @@ exports.bookNurseSession = async (req, res) => {
         const {
             patientId,
             nurseId,
-            scheduledAt,
+            date,
+            startTime,
+            endTime,
             sessionType = 'monthly_checkin',
             sessionMode = 'video',
             durationMinutes = 30
         } = req.body;
 
+        console.log('Booking nurse session with data:', req.body);
+
         // Validate required fields
-        if (!patientId || !nurseId || !scheduledAt) {
+        if (!patientId || !nurseId || !date || !startTime || !endTime) {
             return res.status(400).json({
-                error: 'Patient ID, Nurse ID, and scheduled time are required'
+                error: 'Patient ID, Nurse ID, date, start time, and end time are required',
+                received: req.body
             });
         }
 
-        // Verify patient exists
-        const patient = await PatientProfile.findById(patientId);
+        // Validate date format
+        if (!date.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            return res.status(400).json({
+                error: 'Invalid date format. Expected: YYYY-MM-DD',
+                received: date
+            });
+        }
+
+        // First try to find patient profile by user ID
+        let patient = await PatientProfile.findOne({ user: patientId }).populate('user', 'name email');
+        
+        // If not found, try to find by direct profile ID
         if (!patient) {
-            return res.status(404).json({ error: 'Patient not found' });
+            patient = await PatientProfile.findById(patientId).populate('user', 'name email');
+            
+            // If still not found, try to create a new profile
+            if (!patient) {
+                const User = require('../models/user');
+                const user = await User.findById(patientId);
+                if (!user) {
+                    return res.status(404).json({ error: 'Patient not found' });
+                }
+                
+                // Create new patient profile
+                patient = await PatientProfile.create({
+                    user: user._id,
+                    name: user.name,
+                    email: user.email
+                });
+                await patient.populate('user', 'name email');
+            }
         }
 
         // Verify nurse exists and has nurse role
@@ -33,20 +85,63 @@ exports.bookNurseSession = async (req, res) => {
             return res.status(400).json({ error: 'Invalid nurse ID or user is not a nurse' });
         }
 
-        // Set session mode from patient's preferred session type if not provided
-        let finalSessionMode = sessionMode;
-        if (patient.preferred_session_type && !req.body.sessionMode) {
-            finalSessionMode = patient.preferred_session_type;
-            console.log(`📹 Using patient's preferred session type: ${finalSessionMode}`);
+        // Get nurse's availability for this date
+        const Availability = require('../models/Availability');
+        const nurseAvailability = await Availability.findOne({ userId: nurseId });
+        
+        if (!nurseAvailability) {
+            return res.status(400).json({ error: 'Nurse has not set their availability' });
+        }
+
+        // Get weekday from date
+        const weekday = new Date(date).toLocaleDateString('en-US', { weekday: 'long' });
+        const dayAvailability = nurseAvailability.availability[weekday];
+
+        // Check if nurse is available on this day
+        if (!dayAvailability || !dayAvailability.start || !dayAvailability.end) {
+            return res.status(400).json({ error: 'Nurse is not available on this day' });
+        }
+
+        // Convert times to 24-hour format for comparison
+        let slotStart24h, slotEnd24h;
+        try {
+            slotStart24h = convertTo24Hour(startTime);
+            slotEnd24h = convertTo24Hour(endTime);
+            const dayStart24h = convertTo24Hour(dayAvailability.start);
+            const dayEnd24h = convertTo24Hour(dayAvailability.end);
+
+            // Check if slot is within nurse's availability window
+            if (slotStart24h < dayStart24h || slotEnd24h > dayEnd24h) {
+                return res.status(400).json({ error: 'Selected time slot is outside nurse\'s availability window' });
+            }
+        } catch (error) {
+            return res.status(400).json({ error: error.message });
+        }
+
+        // Check if the slot is already booked
+        const startDateTime = new Date(`${date}T${slotStart24h}:00.000Z`);
+        const endDateTime = new Date(`${date}T${slotEnd24h}:00.000Z`);
+
+        const existingSession = await NurseSession.findOne({
+            nurseId,
+            scheduledAt: {
+                $lt: endDateTime,
+                $gt: startDateTime
+            },
+            status: { $in: ['scheduled', 'in_progress'] }
+        });
+
+        if (existingSession) {
+            return res.status(409).json({ error: 'This slot is already booked' });
         }
 
         // Create nurse session
         const nurseSession = new NurseSession({
-            patientId,
+            patientId: patient._id,
             nurseId,
-            scheduledAt: new Date(scheduledAt),
+            scheduledAt: startDateTime,
             sessionType,
-            sessionMode: finalSessionMode,
+            sessionMode,
             durationMinutes
         });
 
@@ -63,13 +158,41 @@ exports.bookNurseSession = async (req, res) => {
 
         // Populate the response
         await nurseSession.populate([
-            { path: 'patientId', select: 'name email' },
-            { path: 'nurseId', select: 'name email' }
+            { path: 'patientId', populate: { path: 'user', select: 'name email' } },
+            { path: 'nurseId', select: 'name email profileImage role' }
         ]);
+
+        const formattedSession = {
+            id: nurseSession._id,
+            doctor: {
+                id: nurseSession.nurseId._id,
+                name: nurseSession.nurseId.name,
+                email: nurseSession.nurseId.email,
+                profileImage: nurseSession.nurseId.profileImage,
+                role: 'nurse'
+            },
+            patient: {
+                id: patient.user._id,
+                name: patient.user.name,
+                email: patient.user.email
+            },
+            date,
+            startTime,
+            endTime,
+            status: nurseSession.status,
+            sessionType: nurseSession.sessionType,
+            sessionMode: nurseSession.sessionMode,
+            durationMinutes: nurseSession.durationMinutes,
+            createdAt: nurseSession.createdAt,
+            updatedAt: nurseSession.updatedAt,
+            scheduledAt: startDateTime
+        };
+
+        console.log('Created nurse session:', formattedSession);
 
         res.status(201).json({
             message: 'Nurse session booked successfully',
-            session: nurseSession
+            session: formattedSession
         });
 
     } catch (error) {
@@ -239,26 +362,72 @@ exports.updateSessionStatus = async (req, res) => {
     }
 };
 
-// Get session by ID
+
+// Get nurse session by ID - Simplified version
 exports.getNurseSessionById = async (req, res) => {
     try {
-        const { sessionId } = req.params;
+        const { id } = req.params;
+        console.log('Getting session by ID:', id);
 
-        const session = await NurseSession.findById(sessionId)
-            .populate('patientId', 'name email preferred_session_type preferred_appointment_times')
-            .populate('nurseId', 'name email');
-
-        if (!session) {
-            return res.status(404).json({ error: 'Nurse session not found' });
+        // Basic validation
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ 
+                error: 'Invalid session ID format'
+            });
         }
 
-        res.json({ session });
+        // Find session with populated fields
+        const session = await NurseSession.findById(id)
+            .populate('nurseId', 'name email profileImage role')
+            .populate({
+                path: 'patientId',
+                populate: {
+                    path: 'user',
+                    select: 'name email'
+                }
+            });
 
+        if (!session) {
+            return res.status(404).json({ 
+                error: 'Session not found' 
+            });
+        }
+
+        // Format response
+        const response = {
+            session: {
+                id: session._id,
+                doctor: {
+                    id: session.nurseId._id,
+                    name: session.nurseId.name,
+                    email: session.nurseId.email,
+                    profileImage: session.nurseId.profileImage,
+                    role: 'nurse'
+                },
+                patient: {
+                    id: session.patientId.user._id,
+                    name: session.patientId.user.name,
+                    email: session.patientId.user.email
+                },
+                date: session.scheduledAt.toISOString().split('T')[0],
+                startTime: session.scheduledAt.toLocaleTimeString(),
+                endTime: new Date(session.scheduledAt.getTime() + (session.durationMinutes * 60000)).toLocaleTimeString(),
+                status: session.status,
+                sessionType: session.sessionType,
+                sessionMode: session.sessionMode,
+                scheduledAt: session.scheduledAt
+            }
+        };
+
+        res.json(response);
     } catch (error) {
-        console.error('Error fetching nurse session:', error);
-        res.status(500).json({ error: 'Failed to fetch nurse session' });
+        console.error('Error fetching session:', error);
+        res.status(500).json({ 
+            error: 'Failed to fetch session details' 
+        });
     }
 };
+
 
 // Get dashboard stats for nurse
 exports.getNurseDashboardStats = async (req, res) => {

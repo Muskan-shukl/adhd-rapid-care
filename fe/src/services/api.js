@@ -363,14 +363,14 @@ export const patientAPI = {
 // ============================================================================
 
 export const availabilityAPI = {
-  getAvailableSlots: async (doctorId, date) => {
+  getAvailableSlots: async (userId, date) => {
     const res = await axiosInstance.get(
-      `/availability/slots?doctorId=${doctorId}`
+      `/availability/slots?userId=${userId}&date=${date}`
     );
     return res.data;
   },
 
-  // Get availability by user ID for doctor settings
+  // Get availability by user ID for doctor/nurse settings
   getAvailabilityByUserId: async (userId) => {
     const res = await axiosInstance.get(`/availability/user/${userId}`);
     return res.data;
@@ -388,27 +388,27 @@ export const availabilityAPI = {
     return res.data;
   },
 
-  // Get session preferences for a doctor
+  // Get session preferences for a doctor/nurse
   getSessionPreferences: async (userId) => {
     const res = await axiosInstance.get(`/availability/session-preferences/${userId}`);
     return res.data;
   },
 
-  // Save session preferences for a doctor
+  // Save session preferences for a doctor/nurse
   saveSessionPreferences: async (sessionPreferencesData) => {
     const res = await axiosInstance.post('/availability/session-preferences', sessionPreferencesData);
     return res.data;
   },
 
-  // Update session preferences for a doctor
+  // Update session preferences for a doctor/nurse
   updateSessionPreferences: async (userId, sessionPreferencesData) => {
     const res = await axiosInstance.put(`/availability/session-preferences/${userId}`, sessionPreferencesData);
     return res.data;
   },
 
-  getAvailableSlotsForRange: async (doctorId, dateFrom, dateTo) => {
+  getAvailableSlotsForRange: async (userId, dateFrom, dateTo) => {
     const res = await axiosInstance.get(
-      `/availability/slots/range?doctorId=${doctorId}&dateFrom=${dateFrom}&dateTo=${dateTo}`
+      `/availability/slots/range?userId=${userId}&dateFrom=${dateFrom}&dateTo=${dateTo}`
     );
     return res.data;
   },
@@ -420,32 +420,130 @@ export const availabilityAPI = {
 
 export const bookingAPI = {
   // Book a slot (create a session)
-  // bookSlot: async (bookingData) => {
-  //   console.log('Booking slot with data:', bookingData);
-  //   const res = await axiosInstance.post('/availability/book', bookingData);
-  //   console.log('Booking response:', res.data);
-  //   return res.data;
-  // },
   bookSlot: async (bookingData) => {
     console.log('Booking slot with data:', bookingData);
-    const res = await axiosInstance.post('/nurse-sessions', bookingData);
-    console.log('Booking response:', res.data);
-    return res.data;
+    
+    // Determine if this is a nurse or doctor session
+    const isNurseSession = bookingData.nurseId;
+    const endpoint = isNurseSession ? '/nurse-sessions' : '/availability/book';
+    
+    // Format the data consistently
+    const formattedData = {
+      ...bookingData,
+      // For nurse sessions, ensure we have the right field names
+      ...(isNurseSession && {
+        nurseId: bookingData.nurseId,
+        patientId: bookingData.patientId,
+        date: bookingData.date,
+        startTime: bookingData.startTime,
+        endTime: bookingData.endTime,
+        sessionType: bookingData.sessionType || 'monthly_checkin',
+        sessionMode: bookingData.sessionMode || 'video',
+        durationMinutes: bookingData.durationMinutes || 30
+      }),
+      // For doctor sessions, ensure we have the right field names
+      ...(!isNurseSession && {
+        doctorId: bookingData.doctorId,
+        patientId: bookingData.patientId,
+        date: bookingData.date,
+        startTime: bookingData.startTime,
+        endTime: bookingData.endTime
+      })
+    };
+
+    try {
+      const res = await axiosInstance.post(endpoint, formattedData);
+      console.log('Booking response:', res.data);
+      
+      // Ensure the response has the expected format
+      if (!res.data?.session?.id) {
+        console.error('Invalid booking response format:', res.data);
+        throw new Error('Invalid response format from server');
+      }
+      
+      return res.data;
+    } catch (error) {
+      console.error('Booking error:', error);
+      throw error;
+    }
   },
 
   // Fetch session details by session ID
   getSessionById: async (sessionId) => {
-    console.log('Fetching session by ID:', sessionId);
-    const res = await axiosInstance.get(`/admin/sessions/${sessionId}`);
-    console.log('Session response:', res.data);
+    try {
+      // Step 1: Validate the sessionId input
+      if (!sessionId || typeof sessionId !== 'string') {
+        throw new Error('Invalid session ID: must be a non-empty string');
+      }
 
-    // The backend returns { success: true, data: sessionObject }
-    // We need to map this to { session: sessionObject } for frontend compatibility
-    if (res.data.success && res.data.data) {
-      return { session: res.data.data };
+      // Step 2: Clean and validate sessionId
+      const cleanSessionId = sessionId.replace(/[^0-9a-fA-F]/g, '');
+      console.log('Original session ID:', sessionId);
+      console.log('Cleaned session ID:', cleanSessionId);
+
+      if (cleanSessionId.length !== 24) {
+        throw new Error('Invalid session ID format: must be 24 hex characters');
+      }
+
+      // Step 3: Call backend API
+      const res = await axiosInstance.get(`/nurse-sessions/${cleanSessionId}`);
+      console.log('Session response:', res.data);
+
+      // Step 4: Validate structure
+      if (!res.data || !res.data.session) {
+        throw new Error('Invalid response format from server');
+      }
+
+      const session = res.data.session;
+
+      // Step 5: Normalize the session object with defaults
+      return {
+        session: {
+          id: session.id || cleanSessionId,
+          doctor: {
+            id: session.doctor?.id || '',
+            name: session.doctor?.name || 'Unknown',
+            email: session.doctor?.email || '',
+            profileImage: session.doctor?.profileImage || '',
+            role: session.doctor?.role || 'nurse'
+          },
+          patient: {
+            id: session.patient?.id || '',
+            name: session.patient?.name || 'Unknown',
+            email: session.patient?.email || ''
+          },
+          date: session.date || new Date().toISOString().split('T')[0],
+          startTime: session.startTime || '9:00 AM',
+          endTime: session.endTime || '9:30 AM',
+          duration: session.duration || 30,
+          status: session.status || 'scheduled',
+          sessionType: session.sessionType || 'monthly_checkin',
+          sessionMode: session.sessionMode || 'video',
+          scheduledAt: session.scheduledAt || null
+        }
+      };
+    } catch (error) {
+      console.error('Error fetching session:', error);
+
+      // Handle HTTP status errors
+      if (error.response) {
+        const status = error.response.status;
+        const details = error.response?.data?.details || error.message;
+
+        if (status === 404) {
+          throw new Error('Session not found');
+        } else if (status === 400) {
+          throw new Error('Invalid session ID format');
+        } else if (status === 500) {
+          throw new Error('Server error: ' + details);
+        }
+      }
+
+      // Default fallback error
+      throw new Error('Failed to fetch session: ' + error.message);
     }
-    return res.data;
-  },
+  }
+
 };
 
 // ============================================================================
@@ -802,6 +900,33 @@ export const doctorAPI = {
   },
 };
 
+// ============================================================================
+// NURSE APIs
+// ============================================================================
+
+export const nurseAPI = {
+  // Get dashboard stats for nurse
+  getDashboardStats: async (nurseId) => {
+    const res = await axiosInstance.get(`/nurse-sessions/nurse/${nurseId}/dashboard`);
+    return res.data;
+  },
+
+  // Get nurse's schedule/sessions
+  getNurseSchedule: async (nurseId, { status, date } = {}) => {
+    const queryParams = new URLSearchParams();
+    if (status) queryParams.append('status', status);
+    if (date) queryParams.append('date', date);
+    
+    const res = await axiosInstance.get(`/nurse-sessions/nurse/${nurseId}?${queryParams.toString()}`);
+    return res.data;
+  },
+
+  // Get nurse profile
+  getNurseProfile: async (nurseId) => {
+    const res = await axiosInstance.get(`/users/nurse/${nurseId}`);
+    return res.data;
+  }
+};
 
 
 export const userProfileAPI = {

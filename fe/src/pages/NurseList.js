@@ -108,7 +108,7 @@ const DoctorList = () => {
   }, [currentPage]);
 
   const handleViewProfile = (nurseId) => {
-    navigate(`/nurse/${nurseId}`);
+    navigate(`/nurses/details/${nurseId}`);
   };
 
   const handleGoBack = () => {

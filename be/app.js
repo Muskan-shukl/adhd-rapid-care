@@ -39,15 +39,14 @@ app.use("/api/availability", availabilityRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/admin/sessions", sessionRoutes);
 app.use("/api/sessions", patientSessionRoutes);
-app.use("/api/assessment", assessment)
-app.use('/api/doctor', doctorRoutes);
+app.use("/api/assessment", assessment);
+app.use("/api/doctors", doctorRoutes);
 app.use('/api', notificationRoutes);
 app.use('/api/referrals', referralRoutes);
 app.use('/api/receipts', receiptRoutes);
 app.use('/api/official-receipts', officialReceiptRoutes);
-app.use('/api/nurse-sessions', nurseSessionRoutes);
 app.use('/api/diagnosis-history', diagnosisHistoryRoutes);
-
+app.use('/api/nurse-sessions', nurseSessionRoutes);
 
 // Serve static files from React build directory
 app.use(express.static(path.join(__dirname, '../fe/build')));
