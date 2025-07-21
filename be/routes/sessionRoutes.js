@@ -8,9 +8,11 @@ const {
     updateSessionStatus,
     getDoctorCalendarSessions,
     getSessionsByDoctorId,
-    completeConsultation
+    completeConsultation,
 } = require('../controllers/sessionController');
 const { protect } = require('../middlewares/authMiddleware');
+
+const { runMonthlyAssessment } = require('../cron/montlyAssessment');
 
 // Protected session routes (authentication required)
 // Specific routes must come before parameterized routes
@@ -24,5 +26,5 @@ router.get('/', protect, getSessions);
 router.get('/:id', protect, getSessionById);
 router.patch('/:id/status', protect, updateSessionStatus);
 router.post('/:sessionId/complete', protect, completeConsultation);
-
+router.post('/trigger-ai-cron', runMonthlyAssessment);        
 module.exports = router; 
