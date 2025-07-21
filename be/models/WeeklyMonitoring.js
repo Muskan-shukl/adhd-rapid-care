@@ -3,76 +3,97 @@ const mongoose = require('mongoose');
 const WeeklyMonitoringSchema = new mongoose.Schema({
   patientId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User', // or 'PatientProfile'
+    ref: 'User',
     required: true,
   },
-
   weekStartDate: {
     type: Date,
-    required: true,
+    required: true
   },
-
-  // 1–10 scale metrics
+  smsSentAt: {
+    type: Date,
+    required: true
+  },
+  completedAt: {
+    type: Date
+  },
+  responseTimeMinutes: {
+    type: Number
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'in_progress', 'completed', 'incomplete', 'error'],
+    default: 'pending'
+  },
+  flaggedForNurse: {
+    type: Boolean,
+    default: false
+  },
+  currentQuestion: {
+    type: String,
+    enum: ['start', 'symptom', 'mood', 'focus', 'sleep', 'appetite', 'productivity', 'adherence', 'sideEffects', 'concerns'],
+    default: 'start'
+  },
+  lastError: {
+    type: String
+  },
+  // Survey responses
   symptom: {
     type: Number,
     min: 1,
-    max: 10,
-    required: true,
+    max: 10
   },
   mood: {
     type: Number,
     min: 1,
-    max: 10,
-    required: true,
+    max: 10
   },
   focus: {
     type: Number,
     min: 1,
-    max: 10,
-    required: true,
+    max: 10
   },
   sleep: {
     type: Number,
     min: 1,
-    max: 10,
-    required: true,
+    max: 10
   },
   appetite: {
     type: Number,
     min: 1,
-    max: 10,
-    required: true,
+    max: 10
   },
   productivity: {
     type: Number,
     min: 1,
-    max: 10,
-    required: true,
+    max: 10
   },
-
-  // Medication tracking
   adherence: {
     type: String,
-    enum: ['yes', 'most_days', 'some_days', 'rarely', 'not_applicable'],
-    required: true,
+    enum: ['yes', 'most_days', 'some_days', 'rarely', 'not_applicable']
   },
   sideEffects: {
-    type: String, // Free-text
+    type: String
   },
   concerns: {
-    type: String, // Free-text
+    type: String
   },
+  // Reminder tracking
+  remindersSent: [{
+    sentAt: Date,
+    type: {
+      type: String,
+      enum: ['24h', '48h', '72h']
+    }
+  }]
+}, {
+  timestamps: true
+});
 
-  // Metadata
-  smsSentAt: {
-    type: Date,
-  },
-  completedAt: {
-    type: Date,
-  },
-  responseTimeMinutes: {
-    type: Number,
-  },
-}, { timestamps: true });
+// Indexes
+WeeklyMonitoringSchema.index({ patientId: 1, weekStartDate: 1 });
+WeeklyMonitoringSchema.index({ status: 1 });
+WeeklyMonitoringSchema.index({ flaggedForNurse: 1 });
+WeeklyMonitoringSchema.index({ createdAt: -1 });
 
 module.exports = mongoose.model('WeeklyMonitoring', WeeklyMonitoringSchema);

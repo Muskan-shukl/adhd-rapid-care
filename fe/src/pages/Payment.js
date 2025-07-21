@@ -7,6 +7,7 @@ const Payment = () => {
   const [loading, setLoading] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [error, setError] = useState('');
+  const [phone, setPhone] = useState('');
 
   const plans = [
     {
@@ -69,6 +70,32 @@ const Payment = () => {
     } catch (err) {
       setError(handleAPIError(err, 'Payment initialization failed. Please try again.'));
       setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:5000/api/payment/create-checkout-session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          priceId: selectedPlan ? plans.find(p => p.id === selectedPlan).priceId : null,
+          success_url: `${process.env.FRONTEND_URL || 'https://adhd.algofolks.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+          cancelUrl: `${window.location.origin}/payment/cancel`,
+          phone: phone, // Add phone to the request
+          metadata: {
+            phone: phone, // Add phone to metadata
+          }
+        }),
+      });
+
+      const { url } = await response.json();
+      window.location = url;
+    } catch (error) {
+      console.error('Error:', error);
     }
   };
 

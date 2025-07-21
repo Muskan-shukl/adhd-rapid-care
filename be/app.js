@@ -17,6 +17,8 @@ const receiptRoutes = require('./routes/receiptRoutes');
 const officialReceiptRoutes = require('./routes/officialReceiptRoutes');
 const diagnosisHistoryRoutes = require('./routes/diagnosisHistoryRoutes.js');
 const nurseSessionRoutes = require('./routes/nurseSessionRoutes');
+const weeklyMonitoringRoutes = require('./routes/weeklyMonitoringRoutes');
+const { scheduleCronJobs } = require('./utils/cronJobs');
 
 const app = express();
 
@@ -47,6 +49,10 @@ app.use('/api/receipts', receiptRoutes);
 app.use('/api/official-receipts', officialReceiptRoutes);
 app.use('/api/diagnosis-history', diagnosisHistoryRoutes);
 app.use('/api/nurse-sessions', nurseSessionRoutes);
+app.use('/api/weekly-monitoring', weeklyMonitoringRoutes);
+
+// Start cron jobs
+scheduleCronJobs();
 
 // Serve static files from React build directory
 app.use(express.static(path.join(__dirname, '../fe/build')));

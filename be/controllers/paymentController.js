@@ -24,6 +24,7 @@ exports.createCheckoutSession = async (req, res) => {
         let metadata = {
             priceId: priceId,
             sessionId: '',
+            phone: req.body.phone // Add phone to metadata
         };
         let patientProfile = null;
         if (bookingData) {
@@ -73,7 +74,10 @@ exports.createCheckoutSession = async (req, res) => {
             ],
             success_url: successUrl || `${process.env.FRONTEND_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: cancelUrl || `${process.env.FRONTEND_URL}/payment/cancel`,
-            metadata: metadata
+            metadata: metadata,
+            phone_number_collection: {
+                enabled: true
+            }
         };
 
         // For subscriptions, add additional configuration
@@ -146,8 +150,79 @@ exports.handleWebhook = async (req, res) => {
             case 'checkout.session.completed': {
                 const session = event.data.object;
                 console.log('✅ Webhook: Checkout session completed:', session.id);
-                console.log('Session mode:', session.mode);
-                console.log('Session data:', JSON.stringify(session, null, 2));
+                console.log('Full session data:', JSON.stringify(session, null, 2));
+
+                try {
+                    // Get phone from Stripe's built-in phone collection
+                    const phone = session.customer_details?.phone;
+                    console.log('Phone from Stripe:', phone);
+
+                    const email = session.customer_details?.email;
+                    const name = session.customer_details?.name || email?.split('@')[0];
+
+                    if (!phone) {
+                        console.error('❌ No phone number found in session data');
+                        return;
+                    }
+
+                    // Check if user exists
+                    let user = await User.findOne({ email });
+                    
+                    if (!user) {
+                        const hashedPassword = await bcrypt.hash('adhd2025', 10);
+                        
+                        user = await User.create({
+                            name,
+                            email,
+                            passwordHash: hashedPassword,
+                            role: 'patient',
+                            timezone: 'UTC',
+                            emailVerified: true,
+                            phone: phone // Phone is already in international format from Stripe
+                        });
+                        console.log('✅ User created with phone:', phone);
+
+                        // Create patient profile
+                        if (user.role === 'patient') {
+                            try {
+                                const patientProfile = await PatientProfile.create({
+                                    user: user._id,
+                                    name: user.name,
+                                    email: user.email,
+                                    dateOfBirth: null,
+                                    countryCode: null,
+                                    phone: phone, // Phone is already in international format from Stripe
+                                    emergencyContact: { name: null, phone: null },
+                                    medicalHistory: {},
+                                    intakeStatus: 'pending',
+                                    assignedPsychiatrist: null
+                                });
+                                console.log('✅ Patient profile created with phone:', patientProfile.phone);
+                            } catch (profileError) {
+                                console.error('❌ Failed to create patient profile:', profileError);
+                            }
+                        }
+                    } else {
+                        // Update existing user's phone
+                        user.phone = phone;
+                        await user.save();
+
+                        // Update patient profile phone
+                        const patientProfile = await PatientProfile.findOne({ user: user._id });
+                        if (patientProfile) {
+                            patientProfile.phone = phone;
+                            await patientProfile.save();
+                            console.log('✅ Updated patient profile phone:', patientProfile.phone);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error in webhook handler:', error);
+                    console.error('Error details:', {
+                        name: error.name,
+                        message: error.message,
+                        stack: error.stack
+                    });
+                }
 
                 // Handle different session modes
                 if (session.mode === 'subscription') {
@@ -208,7 +283,8 @@ exports.handleWebhook = async (req, res) => {
                                 passwordHash: hashedPassword,
                                 role: 'patient',
                                 timezone: 'UTC',
-                                emailVerified: true
+                                emailVerified: true,
+                                phone: session.metadata?.phone || session.custom_fields?.find(f => f.key === 'phone')?.text?.value
                             });
                             console.log('✅ User created successfully:', user._id);
 
@@ -221,7 +297,7 @@ exports.handleWebhook = async (req, res) => {
                                         email: user.email,
                                         dateOfBirth: null,
                                         countryCode: null,
-                                        phone: null,
+                                        phone: user.phone,
                                         emergencyContact: { name: null, phone: null },
                                         medicalHistory: {},
                                         intakeStatus: 'pending',
@@ -384,7 +460,8 @@ exports.handleWebhook = async (req, res) => {
                                 passwordHash: hashedPassword,
                                 role: 'patient',
                                 timezone: 'UTC',
-                                emailVerified: true
+                                emailVerified: true,
+                                phone: session.metadata?.phone || session.custom_fields?.find(f => f.key === 'phone')?.text?.value
                             });
                             console.log('✅ User created successfully:', user._id);
 
@@ -397,7 +474,7 @@ exports.handleWebhook = async (req, res) => {
                                         email: user.email,
                                         dateOfBirth: null,
                                         countryCode: null,
-                                        phone: null,
+                                        phone: user.phone,
                                         emergencyContact: { name: null, phone: null },
                                         medicalHistory: {},
                                         intakeStatus: 'pending',

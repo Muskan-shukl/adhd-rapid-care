@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 
 const UserSchema = new mongoose.Schema({
     name: { type: String, required: true }, 
@@ -13,6 +14,16 @@ const UserSchema = new mongoose.Schema({
         type: String,
         enum: ['patient', 'psychiatrist', 'nurse', 'admin', 'support'],
         default: 'patient',
+  },
+  phone: {
+    type: String,
+    validate: {
+      validator: function (v) {
+        // Allow international format: +1234567890 or local format: 1234567890
+        return /^\+?\d{10,14}$/.test(v);
+      },
+      message: props => `${props.value} is not a valid phone number!`
+    }
   },
  
     emailVerified: { type: Boolean, default: false },
