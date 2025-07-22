@@ -42,8 +42,14 @@ exports.createMonthlyAssessment = async (req, res) => {
             });
         }
 
-        // Find patient profile
-        const patient = await PatientProfile.findById(patientId);
+        // First try to find patient profile by user ID
+        let patient = await PatientProfile.findOne({ user: patientId });
+        
+        // If not found, try to find by patient profile ID directly
+        if (!patient) {
+            patient = await PatientProfile.findById(patientId);
+        }
+
         if (!patient) {
             return res.status(404).json({
                 success: false,

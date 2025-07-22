@@ -1,6 +1,7 @@
 const PatientProfile = require("../models/PatientProfile");
 const User = require("../models/user");
 const Session = require('../models/Session');
+const Assessment = require('../models/Assessment'); // Added missing import
 
 // Create or update patient profile
 exports.createPatientProfile = async (req, res) => {
@@ -373,6 +374,245 @@ exports.getAssignedNurse = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to fetch assigned nurse',
+      error: error.message
+    });
+  }
+};
+
+// Upload profile image
+exports.uploadProfileImage = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    // Check if user exists and is a patient
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (user.role !== 'patient') {
+      return res.status(403).json({ message: "Only patients can upload profile images" });
+    }
+
+    // Find patient profile
+    const patientProfile = await PatientProfile.findOne({ user: userId });
+    if (!patientProfile) {
+      return res.status(404).json({ message: "Patient profile not found" });
+    }
+
+    // Check if file was uploaded
+    if (!req.file) {
+      return res.status(400).json({ message: "No image file provided" });
+    }
+
+    // Update profile image path
+    const imagePath = `/uploads/images/${req.file.filename}`;
+    patientProfile.profileImage = imagePath;
+    await patientProfile.save();
+
+    // Update user's profile image as well
+    user.profileImage = imagePath;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Profile image uploaded successfully",
+      profileImage: imagePath
+    });
+
+  } catch (error) {
+    console.error("Profile image upload error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to upload profile image",
+      error: error.message
+    });
+  }
+};
+
+// Update patient profile
+exports.updateProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const updateData = req.body;
+
+    // Find patient profile
+    const patientProfile = await PatientProfile.findOne({ user: userId });
+    if (!patientProfile) {
+      return res.status(404).json({ message: "Patient profile not found" });
+    }
+
+    // Update allowed fields
+    const allowedFields = [
+      'name',
+      'email',
+      'phone',
+      'countryCode',
+      'dateOfBirth',
+      'address',
+      'emergencyContact'
+    ];
+
+    allowedFields.forEach(field => {
+      if (updateData[field] !== undefined) {
+        patientProfile[field] = updateData[field];
+      }
+    });
+
+    // Save the updated profile
+    await patientProfile.save();
+
+    // Update user name if it has changed
+    if (updateData.name) {
+      const user = await User.findById(userId);
+      if (user && user.name !== updateData.name) {
+        user.name = updateData.name;
+        await user.save();
+      }
+    }
+
+    // Populate related fields before returning
+    await patientProfile.populate('assignedPsychiatrist', 'name email role profileImage');
+    await patientProfile.populate('assigned_nurse_id', 'name email role profileImage');
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      patientProfile
+    });
+
+  } catch (error) {
+    console.error("Profile update error:", error);
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: "Validation error",
+        errors: Object.keys(error.errors).reduce((acc, key) => {
+          acc[key] = error.errors[key].message;
+          return acc;
+        }, {})
+      });
+    }
+    res.status(500).json({
+      success: false,
+      message: "Failed to update profile",
+      error: error.message
+    });
+  }
+};
+
+// Get patient notifications
+exports.getNotifications = async (req, res) => {
+  try {
+    const { patientId } = req.params;
+
+    // Find patient profile
+    const patientProfile = await PatientProfile.findOne({ user: patientId });
+    if (!patientProfile) {
+      return res.status(404).json({
+        success: false,
+        message: "Patient profile not found"
+      });
+    }
+
+    // Get notifications from various sources
+    const notifications = [];
+
+    // 1. Get upcoming sessions
+    const upcomingSessions = await Session.find({
+      patientId,
+      date: { $gte: new Date().toISOString().split('T')[0] },
+      status: 'scheduled'
+    }).sort({ date: 1, startTime: 1 });
+
+    upcomingSessions.forEach(session => {
+      notifications.push({
+        type: 'session',
+        title: 'Upcoming Session',
+        message: `You have a session scheduled on ${session.date} at ${session.startTime}`,
+        date: session.date,
+        time: session.startTime,
+        createdAt: session.createdAt
+      });
+    });
+
+    // 2. Get recent assessments
+    const recentAssessments = await Assessment.find({
+      patient: patientProfile._id
+    }).sort({ createdAt: -1 }).limit(5);
+
+    recentAssessments.forEach(assessment => {
+      notifications.push({
+        type: 'assessment',
+        title: 'Assessment Update',
+        message: `Your assessment status is ${assessment.status}`,
+        status: assessment.status,
+        createdAt: assessment.createdAt
+      });
+    });
+
+    // Sort notifications by date
+    notifications.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    res.json({
+      success: true,
+      notifications
+    });
+
+  } catch (error) {
+    console.error("Get notifications error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch notifications",
+      error: error.message
+    });
+  }
+};
+
+// Get patient sessions
+exports.getSessions = async (req, res) => {
+  try {
+    const { patientId } = req.params;
+
+    // Find patient profile
+    const patientProfile = await PatientProfile.findOne({ user: patientId });
+    if (!patientProfile) {
+      return res.status(404).json({
+        success: false,
+        message: "Patient profile not found"
+      });
+    }
+
+    // Get all sessions for this patient
+    const sessions = await Session.find({ patientId })
+      .populate('doctorId', 'name email profileImage')
+      .sort({ date: -1, startTime: -1 });
+
+    res.json({
+      success: true,
+      sessions: sessions.map(session => ({
+        id: session._id,
+        date: session.date,
+        startTime: session.startTime,
+        endTime: session.endTime,
+        status: session.status,
+        type: session.type,
+        doctor: {
+          id: session.doctorId._id,
+          name: session.doctorId.name,
+          email: session.doctorId.email,
+          profileImage: session.doctorId.profileImage
+        },
+        zoomJoinUrl: session.zoomJoinUrl,
+        zoomStartUrl: session.zoomStartUrl
+      }))
+    });
+
+  } catch (error) {
+    console.error("Get sessions error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch sessions",
       error: error.message
     });
   }
