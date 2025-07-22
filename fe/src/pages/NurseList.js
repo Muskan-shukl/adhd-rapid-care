@@ -121,11 +121,6 @@ const DoctorList = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Sticky Header */}
-      {/* <div className="sticky top-0 z-50 bg-white shadow">
-        <Header />
-      </div> */}
-
       {/* Main Content */}
       <main className="flex-grow py-12 container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-left mb-8">
@@ -175,7 +170,7 @@ const DoctorList = () => {
         )}
 
         {/* Doctor Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {loading ? (
             // Show skeleton loaders while loading
             Array.from({ length: 6 }).map((_, index) => (
@@ -186,7 +181,8 @@ const DoctorList = () => {
             doctors.map((doc, index) => (
               <div
                 key={doc.id}
-                className="bg-white rounded-xl shadow-md border border-gray-200 p-4 sm:p-6"
+                onClick={() => handleViewProfile(doc.id)}
+                className="bg-white rounded-xl shadow-md border border-gray-200 p-4 sm:p-6 cursor-pointer hover:shadow-lg transition-shadow"
               >
                 <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
                   <img
@@ -194,66 +190,17 @@ const DoctorList = () => {
                     alt={doc.name}
                     className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover flex-shrink-0 mb-4 sm:mb-0"
                   />
+                  </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-1">
                       {doc.name}
                     </h3>
-                    <p className="text-xs sm:text-sm font-medium text-blue-600 mb-3">
+                    {/* <p className="text-xs sm:text-sm font-medium text-blue-600 mb-3">
                       {doc.specialization}
-                    </p>
-                    {/* <div className="text-xs sm:text-sm text-gray-600 mb-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <img
-                          src="/images/SVG (17).svg"
-                          alt="Language"
-                          className="w-4 h-4 opacity-60"
-                        />
-                        <span>Speaks: {doc.languages}</span>
-                      </div>
-                      <div className="flex gap-4">
-                        <div className="flex items-center gap-2">
-                          <svg
-                            className="w-4 h-4 text-gray-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="2"
-                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                            />
-                          </svg>
-                          <span>{doc.gender}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <img
-                            src="/images/SVG (18).svg"
-                            alt="Experience"
-                            className="w-4 h-4 opacity-60"
-                          />
-                          <span>{doc.experience}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <p className="text-xs sm:text-sm font-semibold text-blue-600 mb-3">
-                      Available: {doc.availability}
-                    </p>
-                    <p className="text-xs sm:text-sm text-gray-500 mb-6 leading-relaxed line-clamp-2">
-                      {doc.description}
                     </p> */}
-                    <div className="flex items-center gap-4">
-                      <button
-                        onClick={() => handleViewProfile(doc.id)}
-                        className="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors w-full sm:w-auto"
-                      >
-                        View Profile
-                      </button>
-                    </div>
                   </div>
                 </div>
-              </div>
+             
             ))
           )}
         </div>

@@ -5,8 +5,17 @@ const Session = require('../models/Session');
 // Create or update patient profile
 exports.createPatientProfile = async (req, res) => {
     try {
-        const { name, email, phone, countryCode, dateOfBirth, emergencyContact, medicalHistory } = req.body;
-        const userId = req.user.id; // Get user ID from authenticated user
+        const { 
+            name, 
+            email, 
+            phone, 
+            countryCode, 
+            dateOfBirth, 
+            address,
+            emergencyContact 
+        } = req.body;
+        
+        const userId = req.user.id;
 
         if (!userId) {
             return res.status(400).json({ message: "User not authenticated" });
@@ -26,58 +35,111 @@ exports.createPatientProfile = async (req, res) => {
         let existingProfile = await PatientProfile.findOne({ user: userId });
         
         if (existingProfile) {
-            // Update existing profile
-            existingProfile.name = name || existingProfile.name || user.name;
-            existingProfile.email = email || existingProfile.email || user.email;
-            existingProfile.phone = phone || existingProfile.phone;
-            existingProfile.countryCode = countryCode || existingProfile.countryCode;
-            existingProfile.dateOfBirth = dateOfBirth || existingProfile.dateOfBirth;
-            existingProfile.emergencyContact = emergencyContact || existingProfile.emergencyContact;
-            existingProfile.medicalHistory = medicalHistory || existingProfile.medicalHistory;
+            // Update existing profile with provided fields
+            if (name) existingProfile.name = name;
+            if (email) existingProfile.email = email;
+            if (phone) existingProfile.phone = phone;
+            if (countryCode) existingProfile.countryCode = countryCode;
+            if (dateOfBirth) existingProfile.dateOfBirth = dateOfBirth;
+            
+            // Update address if provided
+            if (address) {
+                existingProfile.address = {
+                    ...existingProfile.address || {},
+                    ...address
+                };
+            }
+            
+            // Update emergency contact if provided
+            if (emergencyContact) {
+                existingProfile.emergencyContact = {
+                    ...existingProfile.emergencyContact || {},
+                    ...emergencyContact
+                };
+            }
 
-            await existingProfile.save();
+            try {
+                await existingProfile.save();
+                
+                // Update user name if it has changed
+                if (name && user.name !== name) {
+                    user.name = name;
+                    await user.save();
+                }
 
-            // Populate related fields before returning
-            await existingProfile.populate('assignedPsychiatrist', 'name email role profileImage');
-            await existingProfile.populate('assigned_nurse_id', 'name email role profileImage');
+                // Populate related fields before returning
+                await existingProfile.populate('assignedPsychiatrist', 'name email role profileImage');
+                await existingProfile.populate('assigned_nurse_id', 'name email role profileImage');
 
-            return res.status(200).json({
-                message: "Patient profile updated successfully",
-                patientProfile: existingProfile
-            });
-        } else {
-            // Create new patient profile with all fields properly initialized
+                return res.status(200).json({
+                    message: "Patient profile updated successfully",
+                    patientProfile: existingProfile,
+                    profile_completion: existingProfile.profile_completion
+                });
+            } catch (validationError) {
+                // Handle mongoose validation errors
+                if (validationError.name === 'ValidationError') {
+                    return res.status(400).json({
+                        message: "Validation error",
+                        errors: Object.keys(validationError.errors).reduce((acc, key) => {
+                            acc[key] = validationError.errors[key].message;
+                            return acc;
+                        }, {})
+                    });
+                }
+                throw validationError;
+            }
+        }
+
+        // Create new patient profile with minimal required fields
+        try {
             const patientProfile = await PatientProfile.create({
                 user: userId,
                 name: name || user.name,
                 email: email || user.email,
-                phone: phone || '',
-                countryCode: countryCode || '',
-                dateOfBirth: dateOfBirth || null,
+                phone,
+                countryCode: countryCode || '+61',
+                dateOfBirth,
+                address: address || {},
                 emergencyContact: emergencyContact || {},
-                medicalHistory: medicalHistory || {},
                 intakeStatus: 'pending',
-                
-                // Initialize new fields with defaults
                 care_plan_onboarding_completed: false,
                 subscription_status: 'active',
                 preferred_session_type: 'video',
-                preferred_appointment_times: [],
-                assigned_nurse_id: null
+                preferred_appointment_times: []
             });
-            
+
+            // Update user name if provided
+            if (name && user.name !== name) {
+                user.name = name;
+                await user.save();
+            }
+
             // Populate related fields before returning
             await patientProfile.populate('assignedPsychiatrist', 'name email role profileImage');
             await patientProfile.populate('assigned_nurse_id', 'name email role profileImage');
 
             res.status(201).json({
                 message: "Patient profile created successfully",
-                patientProfile
+                patientProfile,
+                profile_completion: patientProfile.profile_completion
             });
+        } catch (validationError) {
+            // Handle mongoose validation errors
+            if (validationError.name === 'ValidationError') {
+                return res.status(400).json({
+                    message: "Validation error",
+                    errors: Object.keys(validationError.errors).reduce((acc, key) => {
+                        acc[key] = validationError.errors[key].message;
+                        return acc;
+                    }, {})
+                });
+            }
+            throw validationError;
         }
     } catch (error) {
         console.error("Patient profile creation/update error:", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(500).json({ message: "Server error", error: error.message });
     }
 };
 
@@ -223,46 +285,23 @@ exports.assignPsychiatrist = async (req, res) => {
 };
 
 exports.getMyProfile = async (req, res) => {
-  try {
-    const profile = await PatientProfile.findOne({ user: req.user.id })
-      .populate('assignedPsychiatrist', 'name email role profileImage')
-      .populate('assigned_nurse_id', 'name email role profileImage');
-    
-    if (!profile) return res.status(404).json({ message: 'Patient profile not found' });
-    
-    // Trigger care plan status update before returning profile
-    await profile.updateCarePlanOnboardingStatus();
-    
-    // Ensure all new fields are included in the response
-    const profileResponse = {
-      _id: profile._id,
-      user: profile.user,
-      name: profile.name,
-      email: profile.email,
-      dateOfBirth: profile.dateOfBirth,
-      countryCode: profile.countryCode,
-      phone: profile.phone,
-      emergencyContact: profile.emergencyContact,
-      medicalHistory: profile.medicalHistory,
-      intakeStatus: profile.intakeStatus,
-      assignedPsychiatrist: profile.assignedPsychiatrist,
-      status: profile.status,
-      
-      // New fields that should be included
-      care_plan_onboarding_completed: profile.care_plan_onboarding_completed,
-      subscription_status: profile.subscription_status,
-      preferred_session_type: profile.preferred_session_type,
-      preferred_appointment_times: profile.preferred_appointment_times,
-      assigned_nurse_id: profile.assigned_nurse_id,
-      
-      createdAt: profile.createdAt,
-      updatedAt: profile.updatedAt
-    };
-    
-    res.json(profileResponse);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
+    try {
+        const profile = await PatientProfile.findOne({ user: req.user.id })
+            .populate('assignedPsychiatrist', 'name email role profileImage')
+            .populate('assigned_nurse_id', 'name email role profileImage');
+        
+        if (!profile) return res.status(404).json({ message: 'Patient profile not found' });
+        
+        // Trigger care plan status update before returning profile
+        await profile.updateCarePlanOnboardingStatus();
+        
+        res.json({
+            ...profile.toObject(),
+            profile_completion: profile.profile_completion
+        });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
 };
 
 // Update care plan onboarding status for a specific patient

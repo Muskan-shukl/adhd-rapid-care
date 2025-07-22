@@ -120,7 +120,7 @@ const NurseDetails = () => {
         endTime: end,
         sessionType: 'monthly_checkin',
         sessionMode: 'video',
-        durationMinutes: 30
+        durationMinutes: 10 // Changed from 30 to 10 minutes
       };
       const response = await bookingAPI.bookSlot(bookingData);
       setBookingLoading(null);

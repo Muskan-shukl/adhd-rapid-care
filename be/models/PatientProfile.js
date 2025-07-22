@@ -2,14 +2,108 @@ const mongoose = require('mongoose');
 
 const PatientProfileSchema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    name: { type: String, required: true },
-    email: { type: String, required: true },
-    dateOfBirth: Date,
-    countryCode: String,
-    phone: String,
+    name: { 
+        type: String, 
+        required: [true, 'Name is required'],
+        minlength: [2, 'Name must be at least 2 characters long']
+    },
+    email: { 
+        type: String, 
+        required: [true, 'Email is required'],
+        match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please enter a valid email address']
+    },
+    dateOfBirth: { 
+        type: Date,
+        validate: {
+            validator: function(value) {
+                if (!value) return true; // Allow null/undefined initially
+                const today = new Date();
+                const age = today.getFullYear() - value.getFullYear();
+                return age >= 18;
+            },
+            message: 'Patient must be at least 18 years old'
+        }
+    },
+    countryCode: { 
+        type: String,
+        default: '+61' // Default to Australia
+    },
+    phone: { 
+        type: String,
+        validate: {
+            validator: function(v) {
+                if (!v) return true; // Allow null/undefined initially
+                return /^[\d\s+()-]{8,}$/.test(v);
+            },
+            message: props => `${props.value} is not a valid phone number! Must be at least 8 digits.`
+        }
+    },
+    address: {
+        street: { 
+            type: String,
+            validate: {
+                validator: function(v) {
+                    if (!v) return true; // Allow null/undefined initially
+                    return v.length >= 5;
+                },
+                message: 'Street address must be at least 5 characters long'
+            }
+        },
+        city: { 
+            type: String
+        },
+        state: { 
+            type: String,
+            validate: {
+                validator: function(v) {
+                    if (!v) return true; // Allow null/undefined initially
+                    return ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT'].includes(v);
+                },
+                message: '{VALUE} is not a valid Australian state'
+            }
+        },
+        postcode: { 
+            type: String,
+            validate: {
+                validator: function(v) {
+                    if (!v) return true; // Allow null/undefined initially
+                    return /^\d{4}$/.test(v);
+                },
+                message: props => `${props.value} is not a valid Australian postcode`
+            }
+        }
+    },
     emergencyContact: {
-        name: String,
-        phone: String
+        name: { 
+            type: String,
+            validate: {
+                validator: function(v) {
+                    if (!v) return true; // Allow null/undefined initially
+                    return v.length >= 2;
+                },
+                message: 'Emergency contact name must be at least 2 characters long'
+            }
+        },
+        phone: { 
+            type: String,
+            validate: {
+                validator: function(v) {
+                    if (!v) return true; // Allow null/undefined initially
+                    return /^[\d\s+()-]{8,}$/.test(v);
+                },
+                message: props => `${props.value} is not a valid phone number! Must be at least 8 digits.`
+            }
+        },
+        relationship: {
+            type: String,
+            validate: {
+                validator: function(v) {
+                    if (!v) return true; // Allow null/undefined initially
+                    return ['Parent', 'Spouse', 'Sibling', 'Child', 'Friend', 'Other'].includes(v);
+                },
+                message: '{VALUE} is not a valid relationship type'
+            }
+        }
     },
     medicalHistory: mongoose.Schema.Types.Mixed,
     intakeStatus: {
@@ -37,8 +131,34 @@ const PatientProfileSchema = new mongoose.Schema({
     preferred_appointment_times: [String],
     
     // Care team assignment
-    assigned_nurse_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
+    assigned_nurse_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+
+    // Profile completion tracking
+    profile_completion: {
+        type: Number,
+        default: 0,
+        min: 0,
+        max: 100
+    }
 }, { timestamps: true });
+
+// Add a pre-save hook to calculate profile completion percentage
+PatientProfileSchema.pre('save', function(next) {
+    let completedFields = 0;
+    const totalFields = 8; // Total number of main profile fields
+
+    if (this.dateOfBirth) completedFields++;
+    if (this.phone) completedFields++;
+    if (this.address?.street) completedFields++;
+    if (this.address?.city) completedFields++;
+    if (this.address?.state) completedFields++;
+    if (this.address?.postcode) completedFields++;
+    if (this.emergencyContact?.name && this.emergencyContact?.phone) completedFields++;
+    if (this.emergencyContact?.relationship) completedFields++;
+
+    this.profile_completion = Math.round((completedFields / totalFields) * 100);
+    next();
+});
 
 // Instance method to update care plan onboarding status
 PatientProfileSchema.methods.updateCarePlanOnboardingStatus = async function() {

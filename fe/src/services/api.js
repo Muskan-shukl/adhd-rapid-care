@@ -283,6 +283,18 @@ export const patientAPI = {
     const res = await axiosInstance.get('/patients/my-profile');
     return res.data;
   },
+  updateProfile: async (profileData) => {
+    const res = await axiosInstance.put('/patients/my-profile', profileData);
+    return res.data;
+  },
+  uploadProfileImage: async (formData) => {
+    const res = await axiosInstance.post('/patients/upload-profile-image', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return res.data;
+  },
   getNotifications: async (userId) => {
     const res = await axiosInstance.get(`/patients/${userId}/notifications`);
     return res.data;
@@ -439,7 +451,7 @@ export const bookingAPI = {
         endTime: bookingData.endTime,
         sessionType: bookingData.sessionType || 'monthly_checkin',
         sessionMode: bookingData.sessionMode || 'video',
-        durationMinutes: bookingData.durationMinutes || 30
+        durationMinutes: bookingData.durationMinutes || 10 // Changed from 30 to 10 minutes
       }),
       // For doctor sessions, ensure we have the right field names
       ...(!isNurseSession && {

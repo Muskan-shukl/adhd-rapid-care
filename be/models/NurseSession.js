@@ -25,7 +25,7 @@ const NurseSessionSchema = new mongoose.Schema({
   },
   durationMinutes: {
     type: Number,
-    default: 30
+    default: 10 // Changed from 30 to 10 minutes
   },
 
   // AI Integration

@@ -39,16 +39,16 @@ const AvailabilitySchema = new mongoose.Schema({
   slotDuration: {
     type: Number,
     required: true,
-    min: 15, // Minimum 15 minutes
+    min: 10, // Changed from 15 to 10 minutes minimum
     max: 180, // Maximum 3 hours
-    default: 30 // Default 30 minutes
+    default: 10 // Changed from 30 to 10 minutes default
   },
   breakDuration: {
     type: Number,
     required: true,
     min: 0, // Can be 0 for no break
     max: 60, // Maximum 1 hour break
-    default: 10 // Default 10 minutes
+    default: 5 // Changed from 10 to 5 minutes default
   },
   availability: {
     type: WeeklyAvailabilitySchema,
