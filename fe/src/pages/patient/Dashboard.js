@@ -136,6 +136,14 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
           <p className="text-sm text-gray-600">{nurse.email}</p>
         </div>
       </div>
+      {canBookSession && (
+        <button
+          onClick={() => navigate('/monthly-assessment')}
+          className="w-full mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          Complete Monthly Check-in
+        </button>
+      )}
     </div>
   );
 };
@@ -338,13 +346,13 @@ const PatientDashboard = () => {
           }
 
           // Get assigned nurse
-          if (profileResponse.assigned_nurse_id) {
-            try {
-              const nurseResponse = await patientAPI.getAssignedNurse(userId);
+          try {
+            const nurseResponse = await patientAPI.getAssignedNurse(userId);
+            if (nurseResponse.success) {
               setAssignedNurse(nurseResponse.nurse);
-            } catch (e) {
-              console.error('Error fetching nurse details:', e);
             }
+          } catch (e) {
+            console.error('Error fetching nurse details:', e);
           }
 
         } catch (e) {
@@ -383,9 +391,10 @@ const PatientDashboard = () => {
         // Get notifications
         try {
           const notificationsResponse = await patientAPI.getNotifications(userId);
-          setNotifications(notificationsResponse);
+          setNotifications(notificationsResponse?.notifications || []);
         } catch (e) {
           console.error('Error fetching notifications:', e);
+          setNotifications([]);
         }
 
         // Get official receipts
