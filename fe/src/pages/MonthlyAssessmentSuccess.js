@@ -30,12 +30,12 @@ const MonthlyAssessmentSuccess = () => {
           >
             Go to Dashboard
           </button>
-          <button
+          {/* <button
             onClick={() => navigate('/appointments')}
             className="w-full px-6 py-3 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 font-medium transition-colors"
           >
             View Appointments
-          </button>
+          </button> */}
         </div>
 
         {/* Additional Info */}

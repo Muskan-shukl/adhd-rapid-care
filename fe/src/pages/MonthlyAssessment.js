@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { monthlyAssessmentAPI } from '../services/api';
 import { toast } from 'react-toastify';
+import { patientAPI } from '../services/api';
 
 const MonthlyAssessment = () => {
   const navigate = useNavigate();
@@ -9,6 +10,7 @@ const MonthlyAssessment = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [patientProfile, setPatientProfile] = useState(null);
 
   useEffect(() => {
     // Validate patient ID format
@@ -17,7 +19,21 @@ const MonthlyAssessment = () => {
       setLoading(false);
       return;
     }
-    setLoading(false);
+
+    // Fetch patient profile
+    const fetchPatientProfile = async () => {
+      try {
+        const response = await patientAPI.getMyProfile();
+        setPatientProfile(response.patientProfile);
+      } catch (error) {
+        console.error('Error fetching patient profile:', error);
+        toast.error('Failed to fetch patient profile');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPatientProfile();
   }, [patientId]);
 
   const [formData, setFormData] = useState({
@@ -117,8 +133,8 @@ const MonthlyAssessment = () => {
       return;
     }
 
-    if (!patientId || !/^[0-9a-fA-F]{24}$/.test(patientId)) {
-      toast.error('Invalid patient ID format. Please check your link.');
+    if (!patientProfile) {
+      toast.error('Patient profile not found. Please try again.');
       return;
     }
 
@@ -127,7 +143,7 @@ const MonthlyAssessment = () => {
 
       // Transform form data to match API schema
       const assessmentData = {
-        patientId: patientId,  // This should be the patient profile ID
+        patientId: patientProfile._id, // Use patient profile ID instead of user ID
         symptomManagement: formData.coreHealthMetrics.adhdSymptoms / 10,
         mood: formData.coreHealthMetrics.mood / 10,
         focus: formData.coreHealthMetrics.focus / 10,
@@ -156,7 +172,6 @@ const MonthlyAssessment = () => {
       
       if (response.success) {
         toast.success('Monthly assessment submitted successfully!');
-        // Navigate to success page
         navigate(`/monthly-assessment-success`);
       } else {
         throw new Error(response.message || 'Failed to submit assessment');
