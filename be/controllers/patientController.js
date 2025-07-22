@@ -615,7 +615,7 @@ exports.getSessions = async (req, res) => {
       message: "Failed to fetch sessions",
       error: error.message
     });
-  }
+    }
 };
 
 

@@ -116,13 +116,12 @@ const Calendar = () => {
     }
   ], [weekDates]);
 
-  // Generate time slots for the day
+  // Generate time slots for the day (10-minute intervals)
   const generateTimeSlots = () => {
     const slots = [];
     for (let hour = 8; hour <= 18; hour++) {
-      slots.push(`${hour.toString().padStart(2, '0')}:00`);
-      if (hour < 18) {
-        slots.push(`${hour.toString().padStart(2, '0')}:30`);
+      for (let minute = 0; minute < 60; minute += 10) {
+        slots.push(`${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`);
       }
     }
     return slots;

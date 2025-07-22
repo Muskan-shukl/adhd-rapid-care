@@ -1,6 +1,7 @@
 // src/services/api.js
 import axiosInstance from './axiosInstance';
 import { tokenManager } from './tokenManager'; 
+import moment from 'moment'; // Added for moment.js
 
 // ============================================================================
 // AUTHENTICATION & NAVIGATION HELPERS
@@ -453,16 +454,16 @@ export const bookingAPI = {
     // Format the data consistently
     const formattedData = {
       ...bookingData,
-      // For nurse sessions, ensure we have the right field names
+      // For nurse sessions, ensure we have the right field names and enforce 10-minute duration
       ...(isNurseSession && {
         nurseId: bookingData.nurseId,
         patientId: bookingData.patientId,
         date: bookingData.date,
         startTime: bookingData.startTime,
-        endTime: bookingData.endTime,
+        endTime: moment(bookingData.startTime, 'h:mm A').add(10, 'minutes').format('h:mm A'),
         sessionType: bookingData.sessionType || 'monthly_checkin',
         sessionMode: bookingData.sessionMode || 'video',
-        durationMinutes: bookingData.durationMinutes || 10 // Changed from 30 to 10 minutes
+        durationMinutes: 10 // Always 10 minutes for nurse sessions
       }),
       // For doctor sessions, ensure we have the right field names
       ...(!isNurseSession && {

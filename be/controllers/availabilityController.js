@@ -84,8 +84,10 @@ exports.getAvailableSlots = async (req, res) => {
             });
         }
 
-        // Get user's availability
+        // Get user's availability and role
         const user = await Availability.findOne({ userId });
+        const userDoc = await User.findById(userId);
+        
         if (!user) {
             return res.status(404).json({ message: "User availability not found" });
         }
@@ -105,12 +107,10 @@ exports.getAvailableSlots = async (req, res) => {
             });
         }
 
-        const slotDuration = user.slotDuration || 30;
-        const breakDuration = user.breakDuration || 10;
-
-        // Get user role to determine which sessions to check
-        const userDoc = await User.findById(userId);
+        // Set slot duration based on role
         const isNurse = userDoc?.role === 'nurse';
+        const slotDuration = isNurse ? 10 : (user.slotDuration || 30); // Force 10 minutes for nurses
+        const breakDuration = isNurse ? 0 : (user.breakDuration || 10); // No break for nurses
 
         // Get booked sessions for this user on this date
         let bookedTimes = [];

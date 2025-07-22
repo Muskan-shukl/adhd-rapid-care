@@ -831,88 +831,65 @@ const Settings = () => {
         </div>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-        {/* Header */}
-        <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-          Session Preferences
-        </h2>
-
-        {/* Dropdown */}
-        <div className="mb-6">
-          <label className="block text-sm text-gray-700 mb-1">
-            Default Session Duration
-          </label>
-          <div className="relative">
-            <select
-              value={sessionDuration}
-              onChange={(e) => setSessionDuration(e.target.value)}
-              className="appearance-none w-full border border-gray-300  bg-white rounded-md px-4 py-2 text-sm  pr-10 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            >
-              <option value="15 minutes">15 minutes</option>
-              <option value="30 minutes">30 minutes</option>
-              <option value="45 minutes">45 minutes</option>
-              <option value="60 minutes">60 minutes</option>
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-              <svg
-                className="w-4 h-4 text-black"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </div>
+      {/* Session Preferences */}
+      <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+        <h2 className="text-xl font-semibold mb-6">Session Preferences</h2>
+        <div className="space-y-6">
+          {/* Auto Join */}
+          <div>
+            <label className="flex items-center space-x-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoJoin}
+                onChange={(e) => setAutoJoin(e.target.checked)}
+                className="form-checkbox h-5 w-5 text-blue-600 rounded focus:ring-blue-500"
+              />
+              <span className="text-gray-700">Auto-join sessions when they start</span>
+            </label>
           </div>
-        </div>
 
-        {/* Toggles */}
-        <div className="space-y-4">
-          {/* Toggle Row */}
-          {[
-            {
-              label: "Auto-join patient at start",
-              sub: "Automatically join video calls when session starts",
-              value: autoJoin,
-              set: setAutoJoin,
-            },
-            {
-              label: "Enable session notes popup",
-              sub: "Show notes popup after each session",
-              value: notesPopup,
-              set: setNotesPopup,
-            },
-            {
-              label: "Require manual note approval",
-              sub: "Review and approve notes before sending to patient",
-              value: manualApproval,
-              set: setManualApproval,
-            },
-          ].map((item, i) => (
-            <div key={i} className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-800">{item.label}</p>
-                <p className="text-xs text-gray-500">{item.sub}</p>
-              </div>
-              <button
-                onClick={() => item.set(!item.value)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
-                  item.value ? "bg-blue-500" : "bg-gray-300"
-                }`}
-              >
-                <span
-                  className={`inline-block h-5 w-5 transform bg-white rounded-full transition-transform duration-200 ${
-                    item.value ? "translate-x-5" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
-          ))}
+          {/* Notes Popup */}
+          <div>
+            <label className="flex items-center space-x-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={notesPopup}
+                onChange={(e) => setNotesPopup(e.target.checked)}
+                className="form-checkbox h-5 w-5 text-blue-600 rounded focus:ring-blue-500"
+              />
+              <span className="text-gray-700">Show notes popup after each session</span>
+            </label>
+          </div>
+
+          {/* Manual Approval */}
+          <div>
+            <label className="flex items-center space-x-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={manualApproval}
+                onChange={(e) => setManualApproval(e.target.checked)}
+                className="form-checkbox h-5 w-5 text-blue-600 rounded focus:ring-blue-500"
+              />
+              <span className="text-gray-700">Require manual approval for session bookings</span>
+            </label>
+          </div>
+
+          {/* Buffer Time */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Buffer Time Between Sessions
+            </label>
+            <select
+              value={bufferTime}
+              onChange={(e) => setBufferTime(e.target.value)}
+              className="appearance-none w-full border border-gray-300 bg-white rounded-md px-4 py-2 text-sm pr-10 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="5">5 minutes</option>
+              <option value="10">10 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="20">20 minutes</option>
+            </select>
+          </div>
         </div>
       </div>
 

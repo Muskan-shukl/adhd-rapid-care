@@ -172,35 +172,33 @@ const DoctorList = () => {
         {/* Doctor Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {loading ? (
-            // Show skeleton loaders while loading
             Array.from({ length: 6 }).map((_, index) => (
               <DoctorCardSkeleton key={index} />
             ))
           ) : (
-            // Show actual doctor cards when loaded
             doctors.map((doc, index) => (
               <div
                 key={doc.id}
                 onClick={() => handleViewProfile(doc.id)}
-                className="bg-white rounded-xl shadow-md border border-gray-200 p-4 sm:p-6 cursor-pointer hover:shadow-lg transition-shadow"
+                className="bg-white rounded-xl shadow-md border border-gray-200 p-6 cursor-pointer hover:shadow-lg transition-shadow text-center"
               >
-                <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
-                  <img
-                    src={doc.image}
-                    alt={doc.name}
-                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover flex-shrink-0 mb-4 sm:mb-0"
-                  />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-1">
-                      {doc.name}
-                    </h3>
-                    {/* <p className="text-xs sm:text-sm font-medium text-blue-600 mb-3">
-                      {doc.specialization}
-                    </p> */}
-                  </div>
+                {/* Image */}
+                <img
+                  src={doc.image}
+                  alt={doc.name}
+                  className="w-24 h-24 mx-auto rounded-full object-cover mb-4"
+                />
+
+                {/* Name */}
+                <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-2">
+                  {doc.name}
+                </h3>
+
+                {/* Blue Chip */}
+                <div className="inline-block px-3 py-1 text-sm font-medium bg-blue-100 text-blue-600 rounded-full">
+                  ADHD Qualified
                 </div>
-             
+              </div>
             ))
           )}
         </div>

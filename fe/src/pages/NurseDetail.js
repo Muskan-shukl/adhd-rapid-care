@@ -135,15 +135,20 @@ const NurseDetails = () => {
         throw new Error('Selected time slot not found');
       }
 
+      // Enforce 10-minute duration
+      const startMoment = moment(slot.start, 'h:mm A');
+      const endMoment = moment(startMoment).add(10, 'minutes');
+      const endTime = endMoment.format('h:mm A');
+
       const bookingData = {
         nurseId: id,
         patientId: user.id || user._id,
         date,
-        startTime: slot.start,  // Use exact slot start time
-        endTime: slot.end,      // Use exact slot end time
+        startTime: slot.start,
+        endTime: endTime,
         sessionType: 'monthly_checkin',
         sessionMode: 'video',
-        durationMinutes: 10
+        durationMinutes: 10 // Enforce 10-minute duration
       };
 
       const response = await bookingAPI.bookSlot(bookingData);

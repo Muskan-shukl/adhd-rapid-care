@@ -49,15 +49,15 @@ const Profile = () => {
         toast.error('Image size must be less than 5MB');
         return;
       }
-      
+
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result);
       };
       reader.readAsDataURL(file);
-      
+
       setFormData(prev => ({
-        ...prev,
+          ...prev,
         profileImage: file
       }));
     }
@@ -117,11 +117,11 @@ const Profile = () => {
               <div className="relative">
                 <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center border border-gray-200">
                   {imagePreview || formData?.profileImage ? (
-                    <img
+                  <img 
                       src={imagePreview || formData?.profileImage}
-                      alt="Profile"
-                      className="w-full h-full object-cover"
-                    />
+                    alt="Profile" 
+                    className="w-full h-full object-cover"
+                  />
                   ) : (
                     <div className="bg-blue-100 w-full h-full flex items-center justify-center">
                       <svg className="w-16 h-16 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -134,9 +134,9 @@ const Profile = () => {
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
                   </svg>
-                  <input
-                    type="file"
-                    className="hidden"
+                  <input 
+                    type="file" 
+                    className="hidden" 
                     accept="image/*"
                     onChange={handleImageUpload}
                   />

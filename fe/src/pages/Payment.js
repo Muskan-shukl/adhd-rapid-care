@@ -33,10 +33,10 @@ const Payment = () => {
       period: '/week',
       description: 'Short-term, flexible support.',
       features: [
-        '1 Nurse session per billing cycle',
+        '1 ADHD nurse session per billing cycle',
         'Weekly SMS check-ins',
         'Monthly AI analysis',
-        'Secure nurse consultation',
+        'Video or phone nurse consultation',
         'Personalized insights dashboard'
       ],
       priceId: 'price_1RnJRDFRtxUdrNGCKCvbUIug'
@@ -88,13 +88,18 @@ const Payment = () => {
 
             {/* Title */}
             <h3 className="text-2xl font-bold text-gray-900 mb-2 text-center">
-              ADHD Care Plans
+              Your ADHD Care Plan
             </h3>
 
             {/* Shared Description */}
-            <p className="text-gray-600 mb-4 text-center">
-              All plans include access to nurse sessions, AI analysis, and personalized support.
+            <p className="text-gray-600 mb-1 text-center">
+              Select weekly or monthly payment and start your personalized care today
             </p>
+
+            <p className="text-gray-600 text-center mb-3">
+              All plans include access to nurse sessions, SMS tracking, AI analysis and personalized support
+            </p>
+
 
             {/* Features */}
             <ul className="space-y-3 mb-8">
