@@ -79,7 +79,7 @@ const Payment = () => {
 
         {/* Plan Card */}
         <div className="grid md:grid-cols-1 gap-8 mb-8">
-          <div className="relative bg-white rounded-xl border-2 p-8 shadow-lg transition-all duration-300 hover:shadow-xl transform hover:scale-105">
+          <div className="relative bg-white rounded-xl border-2 p-8 shadow-lg">
             <div className="absolute top-6 right-6">
               <span className="bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
                 BEST VALUE
@@ -118,46 +118,53 @@ const Payment = () => {
               ))}
             </ul>
 
-            {/* Buttons */}
-            <div className="grid sm:grid-cols-2 gap-4">
-              <button
-                onMouseEnter={() => setHoveredPlan('monthly')}
-                onMouseLeave={() => setHoveredPlan(null)}
-                onClick={() => handlePlanSelection('monthly')}
-                disabled={loading === 'monthly'}
-                className={`w-full py-4 px-6 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center ${loading === 'monthly'
-                    ? 'bg-blue-400 text-white cursor-not-allowed'
-                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+            {/* Buttons Container with Fixed Height */}
+            <div className="space-y-6">
+              {/* Buttons Grid */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <button
+                  onMouseEnter={() => setHoveredPlan('monthly')}
+                  onMouseLeave={() => setHoveredPlan(null)}
+                  onClick={() => handlePlanSelection('monthly')}
+                  disabled={loading === 'monthly'}
+                  className={`w-full py-4 px-6 rounded-lg font-semibold text-white ${
+                    loading === 'monthly'
+                      ? 'bg-blue-400 cursor-not-allowed'
+                      : 'bg-blue-600 hover:bg-blue-700 transition-colors duration-150'
                   }`}
-              >
-                {loading === 'monthly' ? 'Processing...' : 'Choose $79/month'}
-              </button>
+                >
+                  {loading === 'monthly' ? 'Processing...' : 'Choose $79/month'}
+                </button>
 
-              <button
-                onMouseEnter={() => setHoveredPlan('weekly')}
-                onMouseLeave={() => setHoveredPlan(null)}
-                onClick={() => handlePlanSelection('weekly')}
-                disabled={loading === 'weekly'}
-                className={`w-full py-4 px-6 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center ${loading === 'weekly'
-                    ? 'bg-indigo-400 text-white cursor-not-allowed'
-                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                <button
+                  onMouseEnter={() => setHoveredPlan('weekly')}
+                  onMouseLeave={() => setHoveredPlan(null)}
+                  onClick={() => handlePlanSelection('weekly')}
+                  disabled={loading === 'weekly'}
+                  className={`w-full py-4 px-6 rounded-lg font-semibold text-white ${
+                    loading === 'weekly'
+                      ? 'bg-indigo-400 cursor-not-allowed'
+                      : 'bg-indigo-600 hover:bg-indigo-700 transition-colors duration-150'
                   }`}
-              >
-                {loading === 'weekly' ? 'Processing...' : 'Choose $20/week'}
-              </button>
+                >
+                  {loading === 'weekly' ? 'Processing...' : 'Choose $20/week'}
+                </button>
+              </div>
+
+              {/* Fixed Height Message Container */}
+              <div className="h-8 text-center">
+                {hoveredPlan === 'monthly' && (
+                  <p className="text-green-700 font-medium animate-fade-in">
+                    Your card will be charged $79 every month.
+                  </p>
+                )}
+                {hoveredPlan === 'weekly' && (
+                  <p className="text-green-700 font-medium animate-fade-in">
+                    Your card will be charged $20 each week.
+                  </p>
+                )}
+              </div>
             </div>
-
-            {/* Hover Message */}
-            {hoveredPlan === 'monthly' && (
-              <p className="text-center text-green-700 font-medium mt-4">
-                 Your card will be charged $79 every month.
-              </p>
-            )}
-            {hoveredPlan === 'weekly' && (
-              <p className="text-center text-green-700 font-medium mt-4">
-                 Your card will be charged $20 each week.
-              </p>
-            )}
           </div>
         </div>
 
