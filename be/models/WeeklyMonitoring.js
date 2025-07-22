@@ -12,7 +12,7 @@ const WeeklyMonitoringSchema = new mongoose.Schema({
   },
   smsSentAt: {
     type: Date,
-    required: true
+    // required: true
   },
   completedAt: {
     type: Date

@@ -23,6 +23,10 @@ const { scheduleCronJobs } = require('./utils/cronJobs');
 const cron = require('node-cron');
 const { runMonthlyAssessment } = require('./cron/montlyAssessment');
 
+const smsWebhook = require('./routes/smsWebhook');
+const sendWeeklyQuestions = require('./cron/sendQuestionSMS');
+const { router: smsWebhookRouter } = require('./routes/smsWebhook');
+
 const app = express();
 
 // Middleware
@@ -55,7 +59,19 @@ app.use('/api/nurse-sessions', nurseSessionRoutes);
 app.use('/api/weekly-monitoring', weeklyMonitoringRoutes);
 app.use('/api/monthly-assessments', monthlyAssessmentRoutes);
 
+app.use('/api/sms-webhook', smsWebhookRouter);
+
 // cron.schedule('0 2 * * *', runMonthlyAssessment);
+
+// cron.schedule('0 9 * * MON', async () => {
+//     console.log(':outbox_tray: Sending weekly ADHD check-in questions...');
+//     await sendWeeklyQuestions(); // This should be an exported function
+//   });
+
+// cron.schedule('* * * * *', async () => {
+//   console.log(':outbox_tray: Sending weekly ADHD check-in questions...');
+//   await sendWeeklyQuestions();
+// });
 
 // Start cron jobs
 scheduleCronJobs();
