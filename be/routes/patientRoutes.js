@@ -1,29 +1,25 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const { 
-    createPatientProfile,
-    getPatientProfile,
-    getAllPatientProfiles,
-    getPatientAssignedPsychiatrist,
-    assignPsychiatrist,
-    getMyProfile,
-    updateCarePlanStatus
-} = require("../controllers/patientController");
-const { protect } = require("../middlewares/authMiddleware");
-const { getSessionsByPatientId } = require('../controllers/sessionController');
+const { protect } = require('../middlewares/authMiddleware');
+const {
+  createPatientProfile,
+  getMyProfile,
+  updateProfile,
+  uploadProfileImage,
+  getNotifications,
+  getSessions,
+  getAssignedPsychiatrist,
+  getAssignedNurse
+} = require('../controllers/patientController');
 
-// Protected patient profile routes (authentication required)
-router.post("/profile", protect, createPatientProfile);
-router.put("/my-profile", protect, createPatientProfile); // Use same controller for update
-router.get("/profile/:userId", protect, getPatientProfile);
-router.get("/profiles", protect, getAllPatientProfiles);
-router.get("/my-profile", protect, getMyProfile);
-router.post("/:patientId/update-care-plan-status", protect, updateCarePlanStatus);
-
-// Protected psychiatrist assignment routes (medical staff only)
-router.get("/:patientId/assigned-psychiatrist", protect, getPatientAssignedPsychiatrist); // Get patient's assigned psychiatrist
-router.put("/:patientId/assign-psychiatrist", protect, assignPsychiatrist); // Assign psychiatrist to patient (admin/nurse only)
-
-router.get('/:patientId/sessions', protect, getSessionsByPatientId);
+// Protected routes
+router.post('/profile', protect, createPatientProfile);
+router.get('/my-profile', protect, getMyProfile);
+router.put('/my-profile', protect, updateProfile);
+router.post('/upload-profile-image', protect, uploadProfileImage);
+router.get('/:patientId/notifications', protect, getNotifications);
+router.get('/:patientId/sessions', protect, getSessions);
+router.get('/:patientId/assigned-psychiatrist', protect, getAssignedPsychiatrist);
+router.get('/:patientId/assigned-nurse', protect, getAssignedNurse);
 
 module.exports = router;

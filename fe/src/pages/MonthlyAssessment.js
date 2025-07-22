@@ -1,1076 +1,603 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { patientAPI } from '../services/api';
+import { useNavigate, useParams } from 'react-router-dom';
+import { monthlyAssessmentAPI } from '../services/api';
+import { toast } from 'react-toastify';
 
-const MonthlyAssessment = ({ onUploadSuccess }) => {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState({
-    // Step 1: ADHD Diagnosis
-    diagnosisDate: '',
-    diagnosedBy: '',
-    clinicName: '',
-    adhdType: '',
-    diagnosisDocument: null,
-    
-    // Step 2: Current Medications
-    adhdMedicationName: '',
-    dosage: '',
-    frequency: '',
-    prescribingDoctor: '',
-    doctorContact: '',
-    lastPrescriptionDate: '',
-    prescriptionDocument: null,
-    otherMedications: '',
-    allergies: '',
-    otherConditions: '',
-    
-    // Step 3: GP Info
-    gpFullName: '',
-    gpClinicName: '',
-    gpPhoneNumber: '',
-    lastGpVisit: '',
-    
-    // Step 4: Assessment
-    adhdSymptomsManaged: 50,
-    workPerformance: 50,
-    dailyLearning: 50,
-    sleepQuality: 50,
-    overallMood: 50,
-    qualityOfLife: 50,
-    areasNeedHelp: '',
-    
-    // Step 5: Preferences
-    sessionType: 'video',
-    preferredTimes: [],
-    timezone: 'Australia/Sydney'
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(false);
-  const [showSuccessTooltip, setShowSuccessTooltip] = useState(false);
+const MonthlyAssessment = () => {
   const navigate = useNavigate();
+  const { patientId } = useParams();
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  // Get today's date in YYYY-MM-DD format for max date restriction
-  const getTodayDate = () => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  };
-
-  // Get user ID from localStorage
-  const getUser = () => {
-    const userString = localStorage.getItem('user');
-    return userString ? JSON.parse(userString) : null;
-  };
-
-  // Transform form data to match backend model
-  const transformFormData = () => {
-    const user = getUser();
-    console.log('Current user:', user);
-    
-    if (!user || !user.id) {
-      throw new Error('User not found. Please log in again.');
-    }
-
-    // Convert slider values from 0-100 to 1-10 scale
-    const convertSliderValue = (value) => Math.max(1, Math.min(10, Math.round((value / 100) * 10)));
-
-    // Convert frequency values to match backend enum
-    const frequencyMap = {
-      'daily': 'Once daily',
-      'twice-daily': 'Twice daily',
-      'three-times-daily': 'Three times daily',
-      'as-needed': 'As needed',
-      'weekly': 'As needed',
-      'other': 'As needed'
-    };
-
-    // Convert ADHD type to lowercase to match backend enum
-    const adhdTypeMap = {
-      'Inattentive': 'inattentive',
-      'Hyperactive': 'hyperactive',
-      'Combined': 'combined',
-      'Unknown': 'unknown'
-    };
-
-    return {
-      patient_id: user.id,
-      diagnosis_date: formData.diagnosisDate,
-      diagnosing_doctor_name: formData.diagnosedBy,
-      diagnosing_clinic_name: formData.clinicName,
-      adhd_type: adhdTypeMap[formData.adhdType] || 'unknown',
-      diagnosis_document_url: formData.diagnosisDocument ? formData.diagnosisDocument.name : null,
-
-      // Medication Info
-      medication_name: formData.adhdMedicationName,
-      dosage: formData.dosage,
-      frequency: frequencyMap[formData.frequency] || 'Once daily',
-      prescribing_doctor_name: formData.prescribingDoctor,
-      prescribing_doctor_contact: formData.doctorContact,
-      last_prescription_date: formData.lastPrescriptionDate,
-      prescription_document_url: formData.prescriptionDocument ? formData.prescriptionDocument.name : null,
-      other_medications: formData.otherMedications ? formData.otherMedications.split('\n').filter(item => item.trim()) : [],
-      known_allergies: formData.allergies ? formData.allergies.split('\n').filter(item => item.trim()) : [],
-      medical_conditions: formData.otherConditions ? formData.otherConditions.split('\n').filter(item => item.trim()) : [],
-
-      // GP Info
-      gp_name: formData.gpFullName,
-      gp_clinic: formData.gpClinicName,
-      gp_phone: formData.gpPhoneNumber,
-      last_visit_date: formData.lastGpVisit,
-
-      // Functional Assessment (convert from 0-100 to 1-10 scale)
-      symptom_management: convertSliderValue(formData.adhdSymptomsManaged),
-      work_impact: convertSliderValue(formData.workPerformance),
-      study_impact: convertSliderValue(formData.dailyLearning),
-      sleep_quality: convertSliderValue(formData.sleepQuality),
-      mood: convertSliderValue(formData.overallMood),
-      lifestyle: convertSliderValue(formData.qualityOfLife),
-      help_needed: formData.areasNeedHelp,
-
-      // Preferences
-      session_preference: formData.sessionType,
-      preferred_appointment_times: formData.preferredTimes,
-      timezone: formData.timezone
-    };
-  };
-
-  // Handle file upload to server (placeholder - not implemented in backend)
-  const uploadFile = async (file, type) => {
-    if (!file) return null;
-    
-    // For now, just return the filename as a placeholder
-    // In a real implementation, you would upload to a file storage service
-    console.log(`File upload placeholder: ${file.name} (${type})`);
-    return `/uploads/${type}/${file.name}`;
-  };
-
-  // Check if user is authenticated
   useEffect(() => {
-    const accessToken = localStorage.getItem('access_token');
-    if (!accessToken) {
-      navigate('/login');
+    // Validate patient ID format
+    if (!patientId || !/^[0-9a-fA-F]{24}$/.test(patientId)) {
+      toast.error('Invalid patient ID format. Please check your link.');
+      setLoading(false);
       return;
     }
-    
-    const user = getUser();
-    if (!user || !user.id) {
-      navigate('/login');
-      return;
+    setLoading(false);
+  }, [patientId]);
+
+  const [formData, setFormData] = useState({
+    // Step 1: Core Health Metrics
+    coreHealthMetrics: {
+      adhdSymptoms: 50,
+      mood: 50,
+      focus: 50,
+      sleepQuality: 50,
+      appetite: 50,
+      productivity: 50,
+      energy: 50,
+      stress: 50
+    },
+
+    // Step 2: Medication Review
+    medicationReview: {
+      takingAsPrescibed: '',
+      missedDoses: 0,
+      sideEffectsSeverity: 50,
+      sideEffectsDescription: '',
+      medicationEffectiveness: 50
+    },
+
+    // Step 3: Life Impact
+    lifeImpact: {
+      workImpact: 50,
+      relationships: 50,
+      dailyActivities: 50
+    },
+
+    // Step 4: Additional Information
+    additionalInfo: {
+      biggestChallenges: '',
+      helpfulStrategies: '',
+      goals: '',
+      questions: ''
     }
-  }, [navigate]);
+  });
 
   const steps = [
-    { label: "Health Metrics", key: "healthMetrics" },
+    { label: "Health Metrics", key: "coreHealthMetrics" },
     { label: "Medication Review", key: "medicationReview" },
     { label: "Life Impact", key: "lifeImpact" },
-    { label: "Additional Information", key: "additionalInformation" }, 
+    { label: "Additional Information", key: "additionalInfo" }
   ];
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+    const [section, field] = name.split('.');
+    
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [section]: {
+        ...prev[section],
+        [field]: value
+      }
     }));
   };
 
   const handleSliderChange = (e) => {
     const { name, value } = e.target;
+    const [section, field] = name.split('.');
+    
     setFormData(prev => ({
       ...prev,
-      [name]: parseInt(value)
+      [section]: {
+        ...prev[section],
+        [field]: parseInt(value)
+      }
     }));
   };
 
-  const handleFileUpload = (e, fieldName) => {
-    const file = e.target.files[0];
-    if (file) {
-      setFormData(prev => ({
-        ...prev,
-        [fieldName]: file
-      }));
-    }
-  };
-
-  const handleDragOver = (e) => {
-    e.preventDefault();
-  };
-
-  const handleDrop = (e, fieldName) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file && (file.type === 'application/pdf' || file.type.startsWith('image/'))) {
-      setFormData(prev => ({
-        ...prev,
-        [fieldName]: file
-      }));
-    }
-  };
-
-  const handleCheckboxChange = (e) => {
-    const { name, value, checked } = e.target;
-    if (name === 'preferredTimes') {
-      setFormData(prev => ({
-        ...prev,
-        preferredTimes: checked 
-          ? [...prev.preferredTimes, value]
-          : prev.preferredTimes.filter(time => time !== value)
-      }));
-    }
-  };
-
-  const validateCurrentStep = () => {
-    switch (currentStep) {
-      case 1:
-        return formData.diagnosisDate && formData.diagnosedBy && formData.adhdType;
-      case 2:
-        return formData.adhdMedicationName && formData.dosage && formData.frequency && 
-               formData.prescribingDoctor && formData.doctorContact && formData.lastPrescriptionDate;
-      case 3:
-        return formData.gpFullName && formData.gpClinicName && formData.gpPhoneNumber && formData.lastGpVisit;
-      case 4:
-        return formData.adhdSymptomsManaged !== undefined && formData.workPerformance !== undefined && 
-               formData.dailyLearning !== undefined && formData.sleepQuality !== undefined && 
-               formData.overallMood !== undefined && formData.qualityOfLife !== undefined;
-      case 5:
-        return formData.sessionType && formData.timezone;
-      default:
-        return true;
-    }
-  };
-
-  const nextStep = () => {
-    if (validateCurrentStep()) {
+  const handleNext = (e) => {
+    // Prevent any form submission
+    if (e) e.preventDefault();
+    
+    if (currentStep < steps.length) {
       setCurrentStep(prev => prev + 1);
     }
   };
 
-  const prevStep = () => {
-    setCurrentStep(prev => prev - 1);
-  };
-
-  const handleSubmit = async () => {
-    if (validateCurrentStep()) {
-      setLoading(true);
-      setError(null);
-      
-      try {
-        // Upload files first if they exist
-        let diagnosisDocumentUrl = null;
-        let prescriptionDocumentUrl = null;
-        
-        if (formData.diagnosisDocument) {
-          diagnosisDocumentUrl = await uploadFile(formData.diagnosisDocument, 'diagnosis');
-        }
-        
-        if (formData.prescriptionDocument) {
-          prescriptionDocumentUrl = await uploadFile(formData.prescriptionDocument, 'prescription');
-        }
-        
-        // Transform form data and include document URLs
-        const transformedData = transformFormData();
-        if (diagnosisDocumentUrl) {
-          transformedData.diagnosis_document_url = diagnosisDocumentUrl;
-        }
-        if (prescriptionDocumentUrl) {
-          transformedData.prescription_document_url = prescriptionDocumentUrl;
-        }
-        
-        console.log('Submitting diagnosis data:', transformedData);
-        
-        // Call the diagnosis history API
-        const result = await patientAPI.diagnosisHistory(transformedData);
-        console.log('Diagnosis submitted successfully:', result);
-
-        // Show success tooltip
-        setShowSuccessTooltip(true);
-
-        // Call the success callback if provided
-        if (onUploadSuccess) {
-          onUploadSuccess(result);
-        }
-
-        setSuccess(true);
-        setError(null);
-        
-        // Hide tooltip after 3 seconds and navigate to doctors page
-        setTimeout(() => {
-          setShowSuccessTooltip(false);
-          // Navigate to doctors page for consultation booking
-          navigate('/nurses');
-        }, 3000);
-      } catch (err) {
-        console.error('Submit error:', err);
-        setError(err.response?.data?.error || err.message || 'Failed to submit form. Please try again.');
-      } finally {
-        setLoading(false);
-      }
+  const handlePrev = (e) => {
+    // Prevent any form submission
+    if (e) e.preventDefault();
+    
+    if (currentStep > 1) {
+      setCurrentStep(prev => prev - 1);
     }
   };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    // Only allow submission on the last step
+    if (currentStep !== steps.length) {
+      return;
+    }
+
+    if (!patientId || !/^[0-9a-fA-F]{24}$/.test(patientId)) {
+      toast.error('Invalid patient ID format. Please check your link.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      // Transform form data to match API schema
+      const assessmentData = {
+        patientId: patientId,  // This should be the patient profile ID
+        symptomManagement: formData.coreHealthMetrics.adhdSymptoms / 10,
+        mood: formData.coreHealthMetrics.mood / 10,
+        focus: formData.coreHealthMetrics.focus / 10,
+        sleep: formData.coreHealthMetrics.sleepQuality / 10,
+        appetite: formData.coreHealthMetrics.appetite / 10,
+        productivity: formData.coreHealthMetrics.productivity / 10,
+        energy: formData.coreHealthMetrics.energy / 10,
+        stress: formData.coreHealthMetrics.stress / 10,
+        medicationAdherence: formData.medicationReview.takingAsPrescibed === 'Yes' ? 'yes' : 
+                           formData.medicationReview.takingAsPrescibed === 'Sometimes' ? 'sometimes' : 'no',
+        missedDosesPerWeek: parseInt(formData.medicationReview.missedDoses),
+        sideEffectsSeverity: formData.medicationReview.sideEffectsSeverity / 10,
+        sideEffectsDescription: formData.medicationReview.sideEffectsDescription,
+        medicationEffectiveness: formData.medicationReview.medicationEffectiveness / 10,
+        workPerformance: formData.lifeImpact.workImpact / 10,
+        relationshipImpact: formData.lifeImpact.relationships / 10,
+        dailyActivities: formData.lifeImpact.dailyActivities / 10,
+        biggestChallenges: formData.additionalInfo.biggestChallenges,
+        whatHelpsMost: formData.additionalInfo.helpfulStrategies,
+        goalsNextMonth: formData.additionalInfo.goals,
+        questionsForNurse: formData.additionalInfo.questions
+      };
+
+      // Submit assessment
+      const response = await monthlyAssessmentAPI.createMonthlyAssessment(assessmentData);
+      
+      if (response.success) {
+        toast.success('Monthly assessment submitted successfully!');
+        // Navigate to success page
+        navigate(`/monthly-assessment-success`);
+      } else {
+        throw new Error(response.message || 'Failed to submit assessment');
+      }
+    } catch (error) {
+      console.error('Error submitting assessment:', error);
+      toast.error(error.response?.data?.message || error.message || 'Failed to submit assessment. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const renderCoreHealthMetrics = () => (
+          <div className="space-y-6">
+      <h2 className="text-xl font-bold mb-4">Core Health Metrics</h2>
+      
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            How well have you managed your ADHD symptoms this month?
+              </label>
+                <input
+            type="range"
+            name="coreHealthMetrics.adhdSymptoms"
+            value={formData.coreHealthMetrics.adhdSymptoms}
+            onChange={handleSliderChange}
+            min="0"
+            max="100"
+            className="w-full"
+          />
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Very poorly</span>
+            <span>Very well</span>
+              </div>
+            </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            How would you rate your mood over the past month?
+              </label>
+              <input
+            type="range"
+            name="coreHealthMetrics.mood"
+            value={formData.coreHealthMetrics.mood}
+            onChange={handleSliderChange}
+            min="0"
+            max="100"
+            className="w-full"
+          />
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Very low</span>
+            <span>Very positive</span>
+            </div>
+            </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            How focused and concentrated have you felt?
+              </label>
+                    <input
+            type="range"
+            name="coreHealthMetrics.focus"
+            value={formData.coreHealthMetrics.focus}
+            onChange={handleSliderChange}
+            min="0"
+            max="100"
+            className="w-full"
+          />
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Very distracted</span>
+            <span>Very focused</span>
+              </div>
+            </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            How would you rate your sleep quality?
+              </label>
+                    <input
+            type="range"
+            name="coreHealthMetrics.sleepQuality"
+            value={formData.coreHealthMetrics.sleepQuality}
+            onChange={handleSliderChange}
+            min="0"
+            max="100"
+            className="w-full"
+          />
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Very poor</span>
+            <span>Excellent</span>
+                </div>
+            </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            How has your appetite been?
+                </label>
+                <input
+            type="range"
+            name="coreHealthMetrics.appetite"
+            value={formData.coreHealthMetrics.appetite}
+            onChange={handleSliderChange}
+            min="0"
+            max="100"
+            className="w-full"
+          />
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Very poor</span>
+            <span>Normal/healthy</span>
+              </div>
+              </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            How productive have you been overall?
+                  </label>
+                  <input
+            type="range"
+            name="coreHealthMetrics.productivity"
+            value={formData.coreHealthMetrics.productivity}
+            onChange={handleSliderChange}
+            min="0"
+            max="100"
+            className="w-full"
+          />
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Not productive</span>
+            <span>Very productive</span>
+                </div>
+              </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            How much energy have you had?
+                </label>
+                  <input
+            type="range"
+            name="coreHealthMetrics.energy"
+            value={formData.coreHealthMetrics.energy}
+            onChange={handleSliderChange}
+            min="0"
+            max="100"
+            className="w-full"
+          />
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Very low energy</span>
+            <span>Very high energy</span>
+                </div>
+              </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            How stressed have you felt overall?
+                </label>
+                      <input
+            type="range"
+            name="coreHealthMetrics.stress"
+            value={formData.coreHealthMetrics.stress}
+            onChange={handleSliderChange}
+            min="0"
+            max="100"
+            className="w-full"
+          />
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Very low stress</span>
+            <span>Very high stress</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+  );
+
+  const renderMedicationReview = () => (
+    <div className="space-y-6 bg-white p-6 rounded-md shadow-md">
+      <h2 className="text-xl font-bold mb-4">Medication Review</h2>
+
+      {/* Question: Taken as prescribed */}
+      <div>
+        <p className="font-medium mb-2">Have you taken your medication as prescribed?</p>
+        <div className="flex space-x-6">
+          {['Yes', 'Sometimes', 'No'].map(option => (
+            <label key={option} className="inline-flex items-center space-x-2">
+              <input
+                type="radio"
+                name="medicationReview.takingAsPrescibed"
+                value={option}
+                checked={formData.medicationReview.takingAsPrescibed === option}
+                onChange={handleInputChange}
+                className="form-radio text-blue-600"
+              />
+              <span>{option}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Question: Missed doses */}
+      <div>
+        <p className="font-medium mb-2">On average, how many doses have you missed per week?</p>
+        <select
+          name="medicationReview.missedDoses"
+          value={formData.medicationReview.missedDoses}
+          onChange={handleInputChange}
+          className="w-full p-2 border rounded-md"
+        >
+          {Array.from({ length: 8 }, (_, i) => (
+            <option key={i} value={i}>{i}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Question: Side effects severity */}
+      <div>
+        <p className="font-medium mb-2">How severe have your medication side effects been?</p>
+        <input
+          type="range"
+          name="medicationReview.sideEffectsSeverity"
+          value={formData.medicationReview.sideEffectsSeverity}
+          onChange={handleSliderChange}
+          min="0"
+          max="100"
+          className="w-full"
+        />
+        <div className="flex justify-between text-sm text-gray-500">
+          <span>None</span>
+          <span>Very severe</span>
+        </div>
+      </div>
+
+      {/* Question: Side effects description */}
+      <div>
+        <p className="font-medium mb-2">Please describe any side effects you experienced.</p>
+        <textarea
+          name="medicationReview.sideEffectsDescription"
+          value={formData.medicationReview.sideEffectsDescription}
+          onChange={handleInputChange}
+          rows="3"
+          className="w-full p-2 border rounded-md"
+          placeholder="Describe any side effects you’ve experienced..."
+        />
+      </div>
+
+      {/* Question: Medication effectiveness */}
+      <div>
+        <p className="font-medium mb-2">How effective has your medication been overall?</p>
+        <input
+          type="range"
+          name="medicationReview.medicationEffectiveness"
+          value={formData.medicationReview.medicationEffectiveness}
+          onChange={handleSliderChange}
+          min="0"
+          max="100"
+          className="w-full"
+        />
+        <div className="flex justify-between text-sm text-gray-500">
+          <span>Not effective</span>
+          <span>Very effective</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderLifeImpact = () => (
+    <div className="space-y-6">
+      <h2 className="text-xl font-bold mb-4">Life Impact</h2>
+      
+      <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+          How has ADHD affected your work or career performance?
+                </label>
+                  <input
+                    type="range"
+          name="lifeImpact.workImpact"
+          value={formData.lifeImpact.workImpact}
+          onChange={handleSliderChange}
+                    min="0"
+                    max="100"
+          className="w-full"
+        />
+        <div className="flex justify-between text-sm text-gray-600">
+          <span>Very negatively</span>
+          <span>Not at all</span>
+                </div>
+              </div>
+
+      <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+          How has ADHD impacted your relationships?
+                </label>
+                  <input
+                    type="range"
+          name="lifeImpact.relationships"
+          value={formData.lifeImpact.relationships}
+          onChange={handleSliderChange}
+                    min="0"
+                    max="100"
+          className="w-full"
+        />
+        <div className="flex justify-between text-sm text-gray-600">
+          <span>Very negatively</span>
+          <span>Positively</span>
+                </div>
+              </div>
+
+      <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+          How well have you managed your day-to-day activities?
+                </label>
+                  <input
+                    type="range"
+          name="lifeImpact.dailyActivities"
+          value={formData.lifeImpact.dailyActivities}
+          onChange={handleSliderChange}
+                    min="0"
+                    max="100"
+          className="w-full"
+        />
+        <div className="flex justify-between text-sm text-gray-600">
+          <span>Very poorly</span>
+          <span>Very well</span>
+                  </div>
+                </div>
+              </div>
+  );
+
+  const renderAdditionalInfo = () => (
+    <div className="space-y-6">
+      <h2 className="text-xl font-bold mb-4">Additional Information</h2>
+      
+      <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+          What have been your biggest challenges this month?
+              </label>
+              <textarea
+          name="additionalInfo.biggestChallenges"
+          value={formData.additionalInfo.biggestChallenges}
+                onChange={handleInputChange}
+          rows="3"
+          className="w-full p-2 border rounded-md"
+          placeholder="Describe your biggest challenges..."
+              />
+            </div>
+
+      <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+          What strategies or treatments helped you most?
+              </label>
+        <textarea
+          name="additionalInfo.helpfulStrategies"
+          value={formData.additionalInfo.helpfulStrategies}
+                    onChange={handleInputChange}
+          rows="3"
+          className="w-full p-2 border rounded-md"
+          placeholder="Share what worked for you..."
+        />
+            </div>
+
+      <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+          What are your goals for the upcoming month?
+              </label>
+        <textarea
+          name="additionalInfo.goals"
+          value={formData.additionalInfo.goals}
+          onChange={handleInputChange}
+          rows="3"
+          className="w-full p-2 border rounded-md"
+          placeholder="Set your goals..."
+        />
+            </div>
+
+      <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+          Do you have any questions you'd like to ask your nurse?
+              </label>
+        <textarea
+          name="additionalInfo.questions"
+          value={formData.additionalInfo.questions}
+                  onChange={handleInputChange}
+          rows="3"
+          className="w-full p-2 border rounded-md"
+          placeholder="Ask your questions..."
+        />
+            </div>
+          </div>
+        );
 
   const renderStepContent = () => {
     switch (currentStep) {
       case 1:
-        return (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">ADHD Diagnosis History</h2>
-              <p className="text-gray-600">Please provide information about your ADHD diagnosis</p>
-            </div>
-
-            {/* Diagnosis Date */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                When were you officially diagnosed with ADHD? <span className="text-red-500">*</span>
-              </label>
-              <div className="relative">
-                <input
-                  type="date"
-                  name="diagnosisDate"
-                  value={formData.diagnosisDate}
-                  onChange={handleInputChange}
-                  max={getTodayDate()}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
-                  placeholder="YYYY / MM / DD"
-                  onClick={(e) => e.target.showPicker && e.target.showPicker()}
-                />
-              </div>
-              <p className="text-xs text-gray-500 mt-1">Click the input field to open the calendar</p>
-            </div>
-
-            {/* Diagnosed By */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Who diagnosed you? <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                name="diagnosedBy"
-                value={formData.diagnosedBy}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Dr. Smith"
-              />
-            </div>
-
-            {/* Clinic Name */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Clinic name <span className="text-gray-500">(optional)</span>
-              </label>
-              <input
-                type="text"
-                name="clinicName"
-                value={formData.clinicName}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Melbourne Medical Centre"
-              />
-            </div>
-
-            {/* ADHD Type */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                What type of ADHD were you diagnosed with? <span className="text-red-500">*</span>
-              </label>
-              <div className="space-y-3">
-                {['Inattentive', 'Hyperactive', 'Combined', 'Unknown'].map((type) => (
-                  <label key={type} className="flex items-center space-x-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="adhdType"
-                      value={type}
-                      checked={formData.adhdType === type}
-                      onChange={handleInputChange}
-                      className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
-                    />
-                    <span className="text-gray-700">{type}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Document Upload */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                Upload your diagnosis document <span className="text-gray-500">(optional)</span>
-              </label>
-              <div
-                className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-                  formData.diagnosisDocument 
-                    ? 'border-blue-500 bg-blue-50' 
-                    : 'border-gray-300 hover:border-gray-400'
-                }`}
-                onDragOver={handleDragOver}
-                onDrop={(e) => handleDrop(e, 'diagnosisDocument')}
-              >
-                <div className="flex flex-col items-center space-y-4">
-                  <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                  </svg>
-                  <div>
-                    <p className="text-gray-600">Drag and drop PDF, JPG, or PNG to upload</p>
-                    <p className="text-gray-500 text-sm mt-1">or</p>
-                  </div>
-                  <label className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer">
-                    Browse files
-                    <input
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      onChange={(e) => handleFileUpload(e, 'diagnosisDocument')}
-                      className="hidden"
-                    />
-                  </label>
-                  {formData.diagnosisDocument && (
-                    <p className="text-sm text-blue-600 mt-2">
-                      ✓ {formData.diagnosisDocument.name}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        );
+        return renderCoreHealthMetrics();
       case 2:
-        return (
-          <div className="space-y-8">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Current Medications</h2>
-              <p className="text-gray-600">Step 2 of 5</p>
-            </div>
-
-            {/* Current ADHD Medication Section */}
-            <div className="space-y-6">
-              <h3 className="text-lg font-semibold text-gray-900">Current ADHD Medication</h3>
-              
-              {/* ADHD Medication Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  ADHD Medication Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="adhdMedicationName"
-                  value={formData.adhdMedicationName}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Ritalin, Concerta, Vyvanse, etc."
-                />
-              </div>
-
-              {/* Dosage */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Dosage <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="dosage"
-                  value={formData.dosage}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="e.g., 20mg"
-                />
-              </div>
-
-              {/* Frequency */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  How often do you take it <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <select
-                    name="frequency"
-                    value={formData.frequency}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none"
-                  >
-                    <option value="">Select frequency</option>
-                    <option value="daily">Daily</option>
-                    <option value="twice-daily">Twice daily</option>
-                    <option value="three-times-daily">Three times daily</option>
-                    <option value="as-needed">As needed</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="other">Other</option>
-                  </select>
-                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              {/* Doctor Information - Two Column Layout */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Prescribing/Doctor Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="prescribingDoctor"
-                    value={formData.prescribingDoctor}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Dr. Smith"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Doctor Contact (Phone or Email) <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="doctorContact"
-                    value={formData.doctorContact}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="smithclinic@gmail.com"
-                  />
-                </div>
-              </div>
-
-              {/* Last Prescription Date */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  When was your last prescription <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type="date"
-                    name="lastPrescriptionDate"
-                    value={formData.lastPrescriptionDate}
-                    onChange={handleInputChange}
-                    max={getTodayDate()}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
-                    placeholder="Select date"
-                    onClick={(e) => e.target.showPicker && e.target.showPicker()}
-                  />
-                </div>
-              </div>
-
-              {/* Prescription Upload */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
-                  Upload your last prescription <span className="text-gray-500">(optional)</span>
-                </label>
-                <div
-                  className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-                    formData.prescriptionDocument 
-                      ? 'border-blue-500 bg-blue-50' 
-                      : 'border-gray-300 hover:border-gray-400'
-                  }`}
-                  onDragOver={handleDragOver}
-                  onDrop={(e) => handleDrop(e, 'prescriptionDocument')}
-                >
-                  <div className="flex flex-col items-center space-y-4">
-                    <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                    </svg>
-                    <div>
-                      <p className="text-gray-600">Drag and drop your prescription here, or click to browse</p>
-                      <p className="text-gray-500 text-sm mt-1">Supported formats: PDF, JPG, PNG (Max size: 2MB)</p>
-                    </div>
-                    <label className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer">
-                      Browse files
-                      <input
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        onChange={(e) => handleFileUpload(e, 'prescriptionDocument')}
-                        className="hidden"
-                      />
-                    </label>
-                    {formData.prescriptionDocument && (
-                      <p className="text-sm text-blue-600 mt-2">
-                        ✓ {formData.prescriptionDocument.name}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Other Medical Information Section */}
-            <div className="space-y-6">
-              <h3 className="text-lg font-semibold text-gray-900">Other Medical Information</h3>
-              
-              {/* Other Medications */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Other medications you're taking <span className="text-gray-500">(optional)</span>
-                </label>
-                <textarea
-                  name="otherMedications"
-                  value={formData.otherMedications}
-                  onChange={handleInputChange}
-                  rows="3"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="List any other medications..."
-                />
-              </div>
-
-              {/* Allergies */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Do you have any known allergies? <span className="text-gray-500">(optional)</span>
-                </label>
-                <textarea
-                  name="allergies"
-                  value={formData.allergies}
-                  onChange={handleInputChange}
-                  rows="3"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="List any allergies..."
-                />
-              </div>
-
-              {/* Other Conditions */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Other diagnoses/conditions <span className="text-gray-500">(optional)</span>
-                </label>
-                <textarea
-                  name="otherConditions"
-                  value={formData.otherConditions}
-                  onChange={handleInputChange}
-                  rows="3"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="e.g., diabetes, anxiety..."
-                />
-              </div>
-            </div>
-          </div>
-        );
+        return renderMedicationReview();
       case 3:
-        return (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Your GP Details</h2>
-              <p className="text-gray-600">Please provide information about your regular General Practitioner</p>
-            </div>
-
-            {/* GP Full Name */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                GP Full Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                name="gpFullName"
-                value={formData.gpFullName}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Dr. Emily Brown"
-              />
-            </div>
-
-            {/* GP Clinic Name */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                GP Clinic Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                name="gpClinicName"
-                value={formData.gpClinicName}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="City Health Clinic"
-              />
-            </div>
-
-            {/* GP Phone Number */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                GP Phone Number <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="tel"
-                name="gpPhoneNumber"
-                value={formData.gpPhoneNumber}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="0412 345 678"
-              />
-            </div>
-
-            {/* Last GP Visit */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                When did you last visit your GP? <span className="text-red-500">*</span>
-              </label>
-              <div className="relative">
-                <input
-                  type="date"
-                  name="lastGpVisit"
-                  value={formData.lastGpVisit}
-                  onChange={handleInputChange}
-                  max={getTodayDate()}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
-                  placeholder="Select date"
-                  onClick={(e) => e.target.showPicker && e.target.showPicker()}
-                />
-              </div>
-            </div>
-          </div>
-        );
+        return renderLifeImpact();
       case 4:
-        return (
-          <div className="space-y-8">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">How Are You Doing Lately?</h2>
-              <p className="text-gray-600">Please rate your current status in those key areas</p>
-            </div>
-
-            {/* Assessment Sliders */}
-            <div className="space-y-8">
-              {/* ADHD Symptoms Management */}
-              <div className="space-y-4">
-                <label className="block text-sm font-medium text-gray-700">
-                  How well are your ADHD symptoms currently managed? <span className="text-red-500">*</span>
-                </label>
-                <div className="space-y-2">
-                  <input
-                    type="range"
-                    name="adhdSymptomsManaged"
-                    min="0"
-                    max="100"
-                    value={formData.adhdSymptomsManaged}
-                    onChange={handleSliderChange}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
-                    style={{
-                      background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${formData.adhdSymptomsManaged}%, #e5e7eb ${formData.adhdSymptomsManaged}%, #e5e7eb 100%)`
-                    }}
-                  />
-                  <div className="flex justify-between text-sm text-gray-500">
-                    <span>Poor</span>
-                    <span>Excellent</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Work Performance */}
-              <div className="space-y-4">
-                <label className="block text-sm font-medium text-gray-700">
-                  How much do ADHD symptoms affect your work performance? <span className="text-red-500">*</span>
-                </label>
-                <div className="space-y-2">
-                  <input
-                    type="range"
-                    name="workPerformance"
-                    min="0"
-                    max="100"
-                    value={formData.workPerformance}
-                    onChange={handleSliderChange}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
-                    style={{
-                      background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${formData.workPerformance}%, #e5e7eb ${formData.workPerformance}%, #e5e7eb 100%)`
-                    }}
-                  />
-                  <div className="flex justify-between text-sm text-gray-500">
-                    <span>Poor</span>
-                    <span>Excellent</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Daily Learning */}
-              <div className="space-y-4">
-                <label className="block text-sm font-medium text-gray-700">
-                  How much do symptoms impact your daily or learning? <span className="text-red-500">*</span>
-                </label>
-                <div className="space-y-2">
-                  <input
-                    type="range"
-                    name="dailyLearning"
-                    min="0"
-                    max="100"
-                    value={formData.dailyLearning}
-                    onChange={handleSliderChange}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
-                    style={{
-                      background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${formData.dailyLearning}%, #e5e7eb ${formData.dailyLearning}%, #e5e7eb 100%)`
-                    }}
-                  />
-                  <div className="flex justify-between text-sm text-gray-500">
-                    <span>Poor</span>
-                    <span>Excellent</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sleep Quality */}
-              <div className="space-y-4">
-                <label className="block text-sm font-medium text-gray-700">
-                  How would you rate your sleep quality? <span className="text-red-500">*</span>
-                </label>
-                <div className="space-y-2">
-                  <input
-                    type="range"
-                    name="sleepQuality"
-                    min="0"
-                    max="100"
-                    value={formData.sleepQuality}
-                    onChange={handleSliderChange}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
-                    style={{
-                      background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${formData.sleepQuality}%, #e5e7eb ${formData.sleepQuality}%, #e5e7eb 100%)`
-                    }}
-                  />
-                  <div className="flex justify-between text-sm text-gray-500">
-                    <span>Poor</span>
-                    <span>Excellent</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Overall Mood */}
-              <div className="space-y-4">
-                <label className="block text-sm font-medium text-gray-700">
-                  How would you rate your overall mood? <span className="text-red-500">*</span>
-                </label>
-                <div className="space-y-2">
-                  <input
-                    type="range"
-                    name="overallMood"
-                    min="0"
-                    max="100"
-                    value={formData.overallMood}
-                    onChange={handleSliderChange}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
-                    style={{
-                      background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${formData.overallMood}%, #e5e7eb ${formData.overallMood}%, #e5e7eb 100%)`
-                    }}
-                  />
-                  <div className="flex justify-between text-sm text-gray-500">
-                    <span>Poor</span>
-                    <span>Excellent</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quality of Life */}
-              <div className="space-y-4">
-                <label className="block text-sm font-medium text-gray-700">
-                  How would you rate your overall quality of life? <span className="text-red-500">*</span>
-                </label>
-                <div className="space-y-2">
-                  <input
-                    type="range"
-                    name="qualityOfLife"
-                    min="0"
-                    max="100"
-                    value={formData.qualityOfLife}
-                    onChange={handleSliderChange}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
-                    style={{
-                      background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${formData.qualityOfLife}%, #e5e7eb ${formData.qualityOfLife}%, #e5e7eb 100%)`
-                    }}
-                  />
-                  <div className="flex justify-between text-sm text-gray-500">
-                    <span>Poor</span>
-                    <span>Excellent</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Areas Need Help */}
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-gray-700">
-                What areas do you need help with?
-              </label>
-              <textarea
-                name="areasNeedHelp"
-                value={formData.areasNeedHelp}
-                onChange={handleInputChange}
-                rows="4"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="I want help managing focus and sleep..."
-              />
-            </div>
-          </div>
-        );
-      case 5:
-        return (
-          <div className="space-y-8">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Your Preferences for Ongoing Sessions</h2>
-              <p className="text-gray-600">Please set your preferences for monthly sessions</p>
-            </div>
-
-            {/* Session Type */}
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-gray-700">
-                How would you like to attend your monthly sessions?
-              </label>
-              <div className="space-y-3">
-                <label className="flex items-center space-x-3 cursor-pointer p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
-                  <input
-                    type="radio"
-                    name="sessionType"
-                    value="video"
-                    checked={formData.sessionType === 'video'}
-                    onChange={handleInputChange}
-                    className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
-                  />
-                  <div className="flex items-center space-x-3">
-                    <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    <span className="text-gray-700">Video call</span>
-                  </div>
-                </label>
-                <label className="flex items-center space-x-3 cursor-pointer p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
-                  <input
-                    type="radio"
-                    name="sessionType"
-                    value="phone"
-                    checked={formData.sessionType === 'phone'}
-                    onChange={handleInputChange}
-                    className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
-                  />
-                  <div className="flex items-center space-x-3">
-                    <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
-                    <span className="text-gray-700">Phone call</span>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            {/* Preferred Times */}
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-gray-700">
-                What times generally work best for you?
-              </label>
-              <div className="space-y-3">
-                {[
-                  { value: 'morning', label: 'Morning (8:00-12:00)' },
-                  { value: 'afternoon', label: 'Afternoon (12:00-17:00)' },
-                  { value: 'evening', label: 'Evening (17:00-20:00)' }
-                ].map((time) => (
-                  <label key={time.value} className="flex items-center space-x-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      name="preferredTimes"
-                      value={time.value}
-                      checked={formData.preferredTimes.includes(time.value)}
-                      onChange={handleCheckboxChange}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-gray-700">{time.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Timezone */}
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-gray-700">
-                Please confirm your time zone
-              </label>
-              <div className="relative">
-                <select
-                  name="timezone"
-                  value={formData.timezone}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none"
-                >
-                  <option value="Australia/Sydney">Australia/Sydney</option>
-                  <option value="Australia/Melbourne">Australia/Melbourne</option>
-                  <option value="Australia/Brisbane">Australia/Brisbane</option>
-                  <option value="Australia/Perth">Australia/Perth</option>
-                  <option value="Australia/Adelaide">Australia/Adelaide</option>
-                  <option value="Australia/Darwin">Australia/Darwin</option>
-                  <option value="Australia/Hobart">Australia/Hobart</option>
-                  <option value="Pacific/Auckland">New Zealand (Auckland)</option>
-                  <option value="Asia/Singapore">Singapore</option>
-                  <option value="Asia/Tokyo">Japan (Tokyo)</option>
-                  <option value="Europe/London">UK (London)</option>
-                  <option value="America/New_York">US (New York)</option>
-                  <option value="America/Los_Angeles">US (Los Angeles)</option>
-                </select>
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 2.25A9.75 9.75 0 002.25 12c0 5.385 4.365 9.75 9.75 9.75 5.385 0 9.75-4.365 9.75-9.75 0-5.385-4.365-9.75-9.75-9.75zM12 6a6 6 0 016 6c0 3.314-2.686 6-6 6s-6-2.686-6-6c0-3.314 2.686-6 6-6z" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
+        return renderAdditionalInfo();
+      default:
+        return null;
     }
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50 py-8 relative">
-      <style jsx>{`
-        .slider-thumb::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 20px;
-          height: 20px;
-          background: #3b82f6;
-          border-radius: 50%;
-          cursor: pointer;
-          border: 2px solid white;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-        .slider-thumb::-moz-range-thumb {
-          width: 20px;
-          height: 20px;
-          background: #3b82f6;
-          border-radius: 50%;
-          cursor: pointer;
-          border: 2px solid white;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-      `}</style>
-      <div className="max-w-full w-full mx-auto px-2 sm:px-4 py-8">
-        {/* Progress Bar */}
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header Section */}
+        <div className="mb-8 text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Monthly Assessment Form</h1>
+          <p className="text-gray-600">Please complete this form 24 hours before your regular monthly check-in</p>
+          <p className="text-gray-600">Your responses help us provide better personalized care</p>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-sm p-8">
+          {/* Progress Steps */}
         <div className="mb-8">
           <div className="flex items-center justify-between">
             {steps.map((step, index) => (
               <React.Fragment key={step.key}>
                 <div className="flex flex-col items-center">
-                  <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-colors ${
-                      index + 1 === currentStep
-                        ? 'bg-blue-600 text-white'
-                        : index + 1 < currentStep
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 text-gray-500'
-                    }`}
-                  >
-                    {index + 1 < currentStep ? (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                      </svg>
-                    ) : (
-                      index + 1
-                    )}
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                      index + 1 === currentStep ? 'bg-blue-600 text-white' : 
+                      index + 1 < currentStep ? 'bg-green-500 text-white' : 'bg-gray-200'
+                    }`}>
+                      {index + 1 < currentStep ? '✓' : index + 1}
                   </div>
-                  <span
-                    className={`text-xs mt-2 font-medium ${
-                      index + 1 === currentStep
-                        ? 'text-blue-600'
-                        : index + 1 < currentStep
-                        ? 'text-blue-600'
-                        : 'text-gray-500'
-                    }`}
-                  >
-                    {step.label}
-                  </span>
+                    <span className="text-xs mt-2">{step.label}</span>
                 </div>
                 {index < steps.length - 1 && (
-                  <div
-                    className={`flex-1 h-1 mx-4 transition-colors ${
-                      index < currentStep - 1 ? 'bg-blue-600' : 'bg-gray-300'
-                    }`}
-                  />
+                    <div className="flex-1 h-1 mx-2 bg-gray-200">
+                      <div className={`h-full bg-blue-600 transition-all ${
+                        index + 1 < currentStep ? 'w-full' : 'w-0'
+                      }`} />
+                    </div>
                 )}
               </React.Fragment>
             ))}
@@ -1078,119 +605,59 @@ const MonthlyAssessment = ({ onUploadSuccess }) => {
         </div>
 
         {/* Form Content */}
-        <div className={`bg-white rounded-xl shadow-sm border border-gray-200 p-8 ${success ? 'opacity-50 pointer-events-none' : ''}`}>
+          <form onSubmit={handleSubmit} className="space-y-8">
           {renderStepContent()}
-        </div>
-
-        {/* Error Message */}
-        {error && (
-          <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-            <div className="flex items-center">
-              <svg className="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span className="text-red-800">{error}</span>
-            </div>
-          </div>
-        )}
-
-        {/* Success Message */}
-        {success && (
-          <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <div className="flex items-center">
-              <svg className="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-              </svg>
-              <span className="text-green-800">Diagnosis information submitted successfully! Redirecting to dashboard...</span>
-            </div>
-          </div>
-        )}
 
         {/* Navigation Buttons */}
-        <div className={`flex justify-between mt-8 ${success ? 'opacity-50 pointer-events-none' : ''}`}>
-          <button
-            onClick={prevStep}
-            disabled={currentStep === 1 || success}
-            className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
-              currentStep === 1 || success
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-            }`}
-          >
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-            </svg>
-            {currentStep === 2 ? 'Back to Step 1' : currentStep === 3 ? 'Back to Step 2' : currentStep === 4 ? 'Back to Step 3' : currentStep === 5 ? 'Back to Step 4' : 'Back'}
-          </button>
-          
-          {currentStep === steps.length ? (
-            <button
-              onClick={handleSubmit}
-              disabled={!validateCurrentStep() || loading || success}
-              className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
-                validateCurrentStep() && !loading && !success
-                  ? 'bg-green-600 text-white hover:bg-green-700'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
-            >
-              {loading ? (
-                <>
-                  <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Submitting...
-                </>
+            <div className="mt-8 pt-6 border-t border-gray-200 flex justify-between items-center">
+              {currentStep > 1 ? (
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="px-6 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 font-medium"
+                >
+                  Previous
+                </button>
               ) : (
-                <>
-                  Submit & Complete Onboarding
-                  <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                  </svg>
-                </>
+                <div /> // Keeps spacing when no Previous button
               )}
-            </button>
-          ) : (
-            <button
-              onClick={nextStep}
-              disabled={!validateCurrentStep() || success}
-              className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
-                validateCurrentStep() && !success
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
-            >
-              Continue to Step {currentStep + 1}
-              <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          )}
-        </div>
-      </div>
 
-      {/* Success Tooltip */}
-      {showSuccessTooltip && (
-        <div className="fixed top-4 right-4 z-50 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg transform transition-all duration-300">
-          <div className="flex items-center space-x-2">
-            <svg 
-              className="w-5 h-5" 
-              fill="none" 
-              stroke="currentColor" 
-              viewBox="0 0 24 24"
-            >
-              <path 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-                strokeWidth={2} 
-                d="M5 13l4 4L19 7" 
-              />
-            </svg>
-            <span className="font-semibold">Diagnosis Completed Successfully!</span>
+              {currentStep < steps.length ? (
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium"
+                >
+                  Next
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`px-6 py-2 ${
+                    isSubmitting 
+                      ? 'bg-green-600 hover:bg-green-700' 
+                      : 'bg-green-600 hover:bg-green-700'
+                  } text-white rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed`}
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center">
+                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Submitting...
+                    </span>
+                  ) : 'Submit Assessment'}
+                </button>
+              )}
+            </div>
+
+
+       
+          </form>
+      </div>
           </div>
-          <p className="text-sm mt-1 opacity-90">Redirecting to doctors page...</p>
-        </div>
-      )}
     </div>
   );
 };

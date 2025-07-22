@@ -18,6 +18,7 @@ const officialReceiptRoutes = require('./routes/officialReceiptRoutes');
 const diagnosisHistoryRoutes = require('./routes/diagnosisHistoryRoutes.js');
 const nurseSessionRoutes = require('./routes/nurseSessionRoutes');
 const weeklyMonitoringRoutes = require('./routes/weeklyMonitoringRoutes');
+const monthlyAssessmentRoutes = require('./routes/monthlyAssessmentRoutes');
 const { scheduleCronJobs } = require('./utils/cronJobs');
 const cron = require('node-cron');
 const { runMonthlyAssessment } = require('./cron/montlyAssessment');
@@ -52,6 +53,7 @@ app.use('/api/official-receipts', officialReceiptRoutes);
 app.use('/api/diagnosis-history', diagnosisHistoryRoutes);
 app.use('/api/nurse-sessions', nurseSessionRoutes);
 app.use('/api/weekly-monitoring', weeklyMonitoringRoutes);
+app.use('/api/monthly-assessments', monthlyAssessmentRoutes);
 
 // cron.schedule('0 2 * * *', runMonthlyAssessment);
 

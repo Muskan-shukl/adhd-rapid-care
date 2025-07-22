@@ -1,6 +1,9 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Video, CalendarDays, StickyNote, Users } from 'lucide-react';
+import { nurseAPI } from '../../services/api';
+import { tokenManager } from '../../services/tokenManager';
+import { toast } from 'react-toastify';
 
 const NurseDashboard = () => {
   const user = JSON.parse(localStorage.getItem("user")) || { name: "User" };
@@ -12,26 +15,53 @@ const NurseDashboard = () => {
     year: "numeric"
   });
 
+  const [loading, setLoading] = useState(true);
+  const [todaySessions, setTodaySessions] = useState([]);
+
+  useEffect(() => {
+    const fetchTodaySessions = async () => {
+      try {
+        const user = tokenManager.getUser();
+        if (!user || !user.id) {
+          toast.error('User information not found');
+          return;
+        }
+
+        // Get today's date in YYYY-MM-DD format
+        const today = new Date().toISOString().split('T')[0];
+
+        // Fetch today's sessions
+        const response = await nurseAPI.getNurseSchedule(user.id, {
+          date: today
+        });
+
+        // Validate and format sessions data
+        const validSessions = response.sessions.map(session => ({
+          _id: session._id,
+          startTime: session.startTime || 'N/A',
+          endTime: session.endTime || 'N/A',
+          patientName: session.patientId?.name || 'Unknown Patient',
+          sessionType: session.sessionType || 'Regular Session',
+          status: session.status || 'scheduled'
+        }));
+
+        setTodaySessions(validSessions);
+      } catch (error) {
+        console.error('Error fetching today\'s sessions:', error);
+        toast.error('Failed to load today\'s sessions');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTodaySessions();
+  }, []);
+
   const stats = {
     todaySessions: 6,
     pendingSessions: 3,
     assignedPatientsCount: 28
   };
-
-  const sessions = [
-    {
-      time: "2:00 PM - 2:15 PM",
-      name: "Sarah Wilson, 24",
-      type: "Medication Check-in",
-      status: "scheduled"
-    },
-    {
-      time: "3:30 PM - 3:45 PM",
-      name: "Michael Brown, 31",
-      type: "Subscription Follow-up",
-      status: "scheduled"
-    }
-  ];
 
   const patients = [
     {
@@ -49,6 +79,18 @@ const NurseDashboard = () => {
       image: "/images/Akriti Mehta.png"
     }
   ];
+
+  const handleStartSession = (sessionId) => {
+    // TODO: Implement session start functionality
+    console.log('Starting session:', sessionId);
+  };
+
+  const formatSessionType = (type) => {
+    if (!type) return 'Regular Session';
+    return type.split('_').map(word => 
+      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    ).join(' ');
+  };
 
   return (
     <div className=" ">
@@ -106,31 +148,52 @@ const NurseDashboard = () => {
           <div className="bg-white shadow rounded-lg p-5">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-semibold text-gray-800">Today's Sessions</h2>
-              {/* <div className="flex space-x-3 text-sm">
-                <button className="px-3 py-1 rounded-full bg-blue-100 text-blue-700 font-medium">Today</button>
-                <button className="px-3 py-1 rounded-full text-gray-500 hover:text-black">Upcoming</button>
-                <button className="px-3 py-1 rounded-full text-gray-500 hover:text-black">Completed</button>
-              </div> */}
             </div>
 
-            {sessions.map((session, idx) => (
-              <div key={idx} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition mb-3">
-                <div>
-                  <div className="flex items-center gap-2 text-gray-600 font-medium">
-                    <span>{session.time}</span>
+            <div className="space-y-3">
+              {loading ? (
+                <div className="text-center py-4">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                </div>
+              ) : todaySessions.length > 0 ? (
+                todaySessions.map((session) => (
+                  <div key={session._id} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition mb-3">
+                    <div>
+                      <div className="flex items-center gap-2 text-gray-600 font-medium">
+                        <span>{session.startTime} - {session.endTime}</span>
+                      </div>
+                      <div className="text-sm font-semibold text-gray-900 mt-1">
+                        {session.patientName}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        {formatSessionType(session.sessionType)}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                        session.status === 'completed' ? 'bg-green-100 text-green-600' :
+                        session.status === 'in_progress' ? 'bg-blue-100 text-blue-600' :
+                        session.status === 'cancelled' ? 'bg-red-100 text-red-600' :
+                        'bg-green-100 text-green-600'
+                      }`}>
+                        {session.status === 'scheduled' ? 'scheduled' : session.status}
+                      </span>
+                      <button 
+                        onClick={() => handleStartSession(session._id)}
+                        className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
+                      >
+                        <Video className="w-4 h-4 text-white" />
+                        start session
+                      </button>
+                    </div>
                   </div>
-                  <div className="text-sm font-semibold text-gray-900 mt-1">{session.name}</div>
-                  <div className="text-sm text-gray-500">{session.type}</div>
+                ))
+              ) : (
+                <div className="text-center text-gray-500 py-4">
+                  No sessions scheduled for today
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-green-600 bg-green-100 px-2 py-0.5 rounded-full font-medium">{session.status}</span>
-                  <button className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium">
-                    <Video className="w-4 h-4 text-white" />
-                 start session
-                  </button>
-                </div>
-              </div>
-            ))}
+              )}
+            </div>
           </div>
 
           {/* Assigned Patients */}

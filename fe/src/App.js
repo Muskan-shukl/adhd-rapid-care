@@ -25,6 +25,7 @@ import DoctorDetails from "./pages/DoctorDetails";
 import NurseList from './pages/NurseList';
 import NurseDetail from './pages/NurseDetail';
 import MonthlyAssessment from './pages/MonthlyAssessment';
+import MonthlyAssessmentSuccess from './pages/MonthlyAssessmentSuccess';
 
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
@@ -66,6 +67,7 @@ function App() {
           <Route path="/payment/cancel" element={<Cancel /> } />
           <Route path="/payment-success" element={<PaymentSuccess />} />
           <Route path="/monthly-assessment/:patientId" element={<MonthlyAssessment />} />
+          <Route path="/monthly-assessment-success" element={<MonthlyAssessmentSuccess />} />
 
           {/* Protected Routes */}
           <Route

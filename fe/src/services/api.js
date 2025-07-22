@@ -368,6 +368,17 @@ export const patientAPI = {
     
     return res.data;
   },
+
+  // Get assigned nurse details
+  getAssignedNurse: async (patientId) => {
+    try {
+      const res = await axiosInstance.get(`/patients/${patientId}/assigned-nurse`);
+      return res.data;
+    } catch (error) {
+      console.error('Error fetching assigned nurse:', error);
+      throw error;
+    }
+  },
 };
 
 // ============================================================================
@@ -917,26 +928,75 @@ export const doctorAPI = {
 // ============================================================================
 
 export const nurseAPI = {
-  // Get dashboard stats for nurse
-  getDashboardStats: async (nurseId) => {
-    const res = await axiosInstance.get(`/nurse-sessions/nurse/${nurseId}/dashboard`);
+  // Get nurse schedule
+  getNurseSchedule: async (nurseId, params = {}) => {
+    try {
+      const queryParams = new URLSearchParams();
+      
+      // Add filter parameters
+      Object.keys(params).forEach(key => {
+        if (params[key] !== undefined && params[key] !== null && params[key] !== '') {
+          // Handle date range parameters
+          if (key === 'dateFrom' || key === 'dateTo') {
+            queryParams.append(key, params[key]);
+          } else {
+            queryParams.append(key, params[key]);
+          }
+        }
+      });
+
+      const url = `/nurse-sessions/nurse/${nurseId}?${queryParams.toString()}`;
+      const res = await axiosInstance.get(url);
     return res.data;
+    } catch (error) {
+      console.error('Error fetching nurse schedule:', error);
+      throw error;
+    }
   },
 
-  // Get nurse's schedule/sessions
-  getNurseSchedule: async (nurseId, { status, date } = {}) => {
-    const queryParams = new URLSearchParams();
-    if (status) queryParams.append('status', status);
-    if (date) queryParams.append('date', date);
-    
-    const res = await axiosInstance.get(`/nurse-sessions/nurse/${nurseId}?${queryParams.toString()}`);
-    return res.data;
+  // Get today's sessions for a nurse
+  getTodaySessions: async (nurseId) => {
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      const res = await axiosInstance.get(`/nurse-sessions/nurse/${nurseId}?dateFrom=${today}&dateTo=${today}`);
+      return res.data;
+    } catch (error) {
+      console.error('Error fetching today\'s sessions:', error);
+      throw error;
+    }
   },
 
-  // Get nurse profile
-  getNurseProfile: async (nurseId) => {
-    const res = await axiosInstance.get(`/users/nurse/${nurseId}`);
+  // Update nurse session status
+  updateSessionStatus: async (sessionId, status) => {
+    try {
+      const res = await axiosInstance.patch(`/nurse-sessions/${sessionId}/status`, { status });
     return res.data;
+    } catch (error) {
+      console.error('Error updating session status:', error);
+      throw error;
+    }
+  },
+
+  // Complete nurse session
+  completeSession: async (sessionId, sessionData) => {
+    try {
+      const res = await axiosInstance.post(`/nurse-sessions/${sessionId}/complete`, sessionData);
+    return res.data;
+    } catch (error) {
+      console.error('Error completing session:', error);
+      throw error;
+    }
+  },
+
+  // Get nurse session by ID
+  getSessionById: async (sessionId) => {
+    try {
+      const res = await axiosInstance.get(`/nurse-sessions/${sessionId}`);
+      return res.data;
+    } catch (error) {
+      console.error('Error fetching session:', error);
+      throw error;
+    }
   }
 };
 
@@ -1105,4 +1165,40 @@ export const assessmentAPI = {
   },
 
       
+};
+
+// Monthly Assessment APIs
+export const monthlyAssessmentAPI = {
+  // Create monthly assessment
+  createMonthlyAssessment: async (assessmentData) => {
+    try {
+    const res = await axiosInstance.post(`/monthly-assessments/${assessmentData.patientId}`, assessmentData);
+    return res.data;
+    } catch (error) {
+      console.error('Error creating monthly assessment:', error);
+      throw error;
+    }
+  },
+
+  // Get monthly assessment by ID
+  getMonthlyAssessmentById: async (assessmentId) => {
+    try {
+      const res = await axiosInstance.get(`/monthly-assessments/${assessmentId}`);
+    return res.data;
+    } catch (error) {
+      console.error('Error fetching monthly assessment:', error);
+      throw error;
+    }
+  },
+
+  // Get patient's monthly assessments
+  getPatientMonthlyAssessments: async (patientId) => {
+    try {
+      const res = await axiosInstance.get(`/monthly-assessments/patient/${patientId}`);
+    return res.data;
+    } catch (error) {
+      console.error('Error fetching patient monthly assessments:', error);
+      throw error;
+    }
+  }
 };

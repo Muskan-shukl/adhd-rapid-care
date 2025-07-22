@@ -296,8 +296,10 @@ exports.getMyProfile = async (req, res) => {
         await profile.updateCarePlanOnboardingStatus();
         
         res.json({
-            ...profile.toObject(),
-            profile_completion: profile.profile_completion
+            patientProfile: {
+                ...profile.toObject(),
+                profile_completion: profile.profile_completion
+            }
         });
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -330,6 +332,50 @@ exports.updateCarePlanStatus = async (req, res) => {
         console.error("Update care plan status error:", error);
         res.status(500).json({ message: "Server error" });
     }
+};
+
+// Get assigned nurse details
+exports.getAssignedNurse = async (req, res) => {
+  try {
+    const { patientId } = req.params;
+
+    // Find patient profile
+    const patientProfile = await PatientProfile.findOne({ user: patientId })
+      .populate('assigned_nurse_id', 'name email profileImage role');
+
+    if (!patientProfile) {
+      return res.status(404).json({
+        success: false,
+        message: 'Patient profile not found'
+      });
+    }
+
+    if (!patientProfile.assigned_nurse_id) {
+      return res.status(404).json({
+        success: false,
+        message: 'No nurse assigned to this patient'
+      });
+    }
+
+    res.json({
+      success: true,
+      nurse: {
+        id: patientProfile.assigned_nurse_id._id,
+        name: patientProfile.assigned_nurse_id.name,
+        email: patientProfile.assigned_nurse_id.email,
+        profileImage: patientProfile.assigned_nurse_id.profileImage,
+        role: patientProfile.assigned_nurse_id.role
+      }
+    });
+
+  } catch (error) {
+    console.error('Error fetching assigned nurse:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch assigned nurse',
+      error: error.message
+    });
+  }
 };
 
 

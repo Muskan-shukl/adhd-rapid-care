@@ -478,3 +478,49 @@ exports.getNurseDashboardStats = async (req, res) => {
         res.status(500).json({ error: 'Failed to fetch dashboard stats' });
     }
 }; 
+
+// Get recent nurse sessions with limit
+exports.getRecentNurseSessions = async (req, res) => {
+    try {
+        const { nurseId } = req.params;
+        const { limit = 3 } = req.query;
+
+        // Get recent sessions
+        const sessions = await NurseSession.find({ nurseId })
+            .populate({
+                path: 'patientId',
+                populate: {
+                    path: 'user',
+                    select: 'name email'
+                }
+            })
+            .sort({ scheduledAt: -1 })
+            .limit(parseInt(limit));
+
+        // Format the sessions
+        const formattedSessions = sessions.map(session => ({
+            id: session._id,
+            patientName: session.patientId.user.name,
+            patientEmail: session.patientId.user.email,
+            date: session.date.toISOString().split('T')[0],
+            startTime: session.startTime,
+            endTime: session.endTime,
+            status: session.status,
+            sessionType: session.sessionType,
+            sessionMode: session.sessionMode
+        }));
+
+        // Get total sessions count for "View All" button
+        const totalSessions = await NurseSession.countDocuments({ nurseId });
+
+        res.json({
+            sessions: formattedSessions,
+            total: totalSessions,
+            hasMore: totalSessions > limit
+        });
+
+    } catch (error) {
+        console.error('Error fetching recent nurse sessions:', error);
+        res.status(500).json({ error: 'Failed to fetch recent sessions' });
+    }
+}; 

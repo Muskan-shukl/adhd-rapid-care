@@ -1,24 +1,39 @@
 const express = require('express');
 const router = express.Router();
-const nurseSessionController = require('../controllers/nurseSessionController');
 const { protect } = require('../middlewares/authMiddleware');
+const {
+    bookNurseSession,
+    getPatientNurseSessions,
+    getNurseSchedule,
+    completeNurseSession,
+    updateSessionStatus,
+    getNurseSessionById,
+    getNurseDashboardStats,
+    getRecentNurseSessions
+} = require('../controllers/nurseSessionController');
 
-// All routes require authentication
-router.use(protect);
+// Book a new nurse session
+router.post('/', protect, bookNurseSession);
 
-// POST /api/nurse-sessions - Book a new nurse session
-router.post('/', nurseSessionController.bookNurseSession);
+// Get nurse sessions for a patient
+router.get('/patient/:patientId', protect, getPatientNurseSessions);
 
-// GET /api/nurse-sessions/patient/:patientId - Get sessions for a patient
-router.get('/patient/:patientId', nurseSessionController.getPatientNurseSessions);
+// Get nurse's schedule
+router.get('/nurse/:nurseId', protect, getNurseSchedule);
 
-// GET /api/nurse-sessions/nurse/:nurseId - Get schedule for a nurse
-router.get('/nurse/:nurseId', nurseSessionController.getNurseSchedule);
+// Get recent nurse sessions with limit
+router.get('/nurse/:nurseId/recent', protect, getRecentNurseSessions);
 
-// GET /api/nurse-sessions/nurse/:nurseId/dashboard - Get dashboard stats for nurse
-router.get('/nurse/:nurseId/dashboard', nurseSessionController.getNurseDashboardStats);
+// Get nurse dashboard stats
+router.get('/nurse/:nurseId/dashboard', protect, getNurseDashboardStats);
 
-// GET /api/nurse-sessions/:sessionId - Get specific session details
-router.get('/:id', nurseSessionController.getNurseSessionById);
+// Get session by ID
+router.get('/:id', protect, getNurseSessionById);
+
+// Complete a nurse session
+router.post('/:sessionId/complete', protect, completeNurseSession);
+
+// Update session status
+router.patch('/:sessionId/status', protect, updateSessionStatus);
 
 module.exports = router; 
