@@ -201,7 +201,7 @@ const DoctorList = () => {
                     <p className="text-xs sm:text-sm font-medium text-blue-600 mb-3">
                       {doc.specialization}
                     </p>
-                    <div className="text-xs sm:text-sm text-gray-600 mb-4">
+                    {/* <div className="text-xs sm:text-sm text-gray-600 mb-4">
                       <div className="flex items-center gap-2 mb-2">
                         <img
                           src="/images/SVG (17).svg"
@@ -242,7 +242,7 @@ const DoctorList = () => {
                     </p>
                     <p className="text-xs sm:text-sm text-gray-500 mb-6 leading-relaxed line-clamp-2">
                       {doc.description}
-                    </p>
+                    </p> */}
                     <div className="flex items-center gap-4">
                       <button
                         onClick={() => handleViewProfile(doc.id)}

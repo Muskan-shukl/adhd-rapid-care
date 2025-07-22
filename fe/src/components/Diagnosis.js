@@ -228,7 +228,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
         return formData.adhdMedicationName && formData.dosage && formData.frequency && 
                formData.prescribingDoctor && formData.doctorContact && formData.lastPrescriptionDate;
       case 3:
-        return formData.gpFullName && formData.gpClinicName && formData.gpPhoneNumber && formData.lastGpVisit;
+        return formData.gpFullName && formData.gpClinicName && formData.gpPhoneNumber ;
       case 4:
         return formData.adhdSymptomsManaged !== undefined && formData.workPerformance !== undefined && 
                formData.dailyLearning !== undefined && formData.sleepQuality !== undefined && 
@@ -297,8 +297,8 @@ const Diagnosis = ({ onUploadSuccess }) => {
         // Hide tooltip after 3 seconds and navigate to doctors page
         setTimeout(() => {
           setShowSuccessTooltip(false);
-          // Navigate to doctors page for consultation booking
-          navigate('/nurses');
+          // Navigate to nurses list for consultation booking
+          navigate('/nurses/list');
         }, 3000);
       } catch (err) {
         console.error('Submit error:', err);
@@ -699,7 +699,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
             {/* Last GP Visit */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                When did you last visit your GP? <span className="text-red-500">*</span>
+                When did you last visit your GP? <span className="text-gray-400">(optional)</span>
               </label>
               <div className="relative">
                 <input
@@ -714,6 +714,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
                 />
               </div>
             </div>
+
           </div>
         );
       case 4:
@@ -1030,14 +1031,20 @@ const Diagnosis = ({ onUploadSuccess }) => {
           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
       `}</style>
-      <div className="max-w-full w-full mx-auto px-2 sm:px-4 py-8">
-        {/* Progress Bar */}
+      <div className="max-w-3xl w-full mx-auto px-4">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Welcome to Your ADHD Care Journey</h1>
+          <p className="text-gray-600">Let's start by completing your diagnosis information to begin your assessment.</p>
+        </div>
+
+        {/* Progress Steps */}
         <div className="mb-8">
           <div className="flex items-center justify-between">
             {steps.map((step, index) => (
               <React.Fragment key={step.key}>
                 <div className="flex flex-col items-center">
-                  <div
+                  <div 
                     className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-colors ${
                       index + 1 === currentStep
                         ? 'bg-blue-600 text-white'
@@ -1069,7 +1076,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
                 {index < steps.length - 1 && (
                   <div
                     className={`flex-1 h-1 mx-4 transition-colors ${
-                      index < currentStep - 1 ? 'bg-blue-600' : 'bg-gray-300'
+                      index + 1 < currentStep ? 'bg-blue-600' : 'bg-gray-200'
                     }`}
                   />
                 )}
@@ -1108,54 +1115,23 @@ const Diagnosis = ({ onUploadSuccess }) => {
         )}
 
         {/* Navigation Buttons */}
-        <div className={`flex justify-between mt-8 ${success ? 'opacity-50 pointer-events-none' : ''}`}>
-          <button
-            onClick={prevStep}
-            disabled={currentStep === 1 || success}
-            className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
-              currentStep === 1 || success
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-            }`}
-          >
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-            </svg>
-            {currentStep === 2 ? 'Back to Step 1' : currentStep === 3 ? 'Back to Step 2' : currentStep === 4 ? 'Back to Step 3' : currentStep === 5 ? 'Back to Step 4' : 'Back'}
-          </button>
-          
-          {currentStep === steps.length ? (
+        <div className="flex justify-between mt-6">
+          {currentStep > 1 && (
             <button
-              onClick={handleSubmit}
-              disabled={!validateCurrentStep() || loading || success}
-              className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
-                validateCurrentStep() && !loading && !success
-                  ? 'bg-green-600 text-white hover:bg-green-700'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
+              onClick={prevStep}
+              className="px-6 py-3 rounded-lg font-medium text-gray-600 hover:text-gray-900 transition-colors flex items-center"
             >
-              {loading ? (
-                <>
-                  <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Submitting...
-                </>
-              ) : (
-                <>
-                  Submit & Complete Onboarding
-                  <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                  </svg>
-                </>
-              )}
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              Back to Step {currentStep - 1}
             </button>
-          ) : (
+          )}
+          {currentStep < steps.length ? (
             <button
               onClick={nextStep}
               disabled={!validateCurrentStep() || success}
-              className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
+              className={`ml-auto px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
                 validateCurrentStep() && !success
                   ? 'bg-blue-600 text-white hover:bg-blue-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
@@ -1165,6 +1141,25 @@ const Diagnosis = ({ onUploadSuccess }) => {
               <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
               </svg>
+            </button>
+          ) : (
+            <button
+              onClick={handleSubmit}
+              disabled={!validateCurrentStep() || loading || success}
+              className={`ml-auto px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
+                validateCurrentStep() && !loading && !success
+                  ? 'bg-blue-600 text-white hover:bg-blue-700'
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              }`}
+            >
+              {loading ? (
+                <>
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  Submitting...
+                </>
+              ) : (
+                'Submit Diagnosis'
+              )}
             </button>
           )}
         </div>
@@ -1189,7 +1184,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
             </svg>
             <span className="font-semibold">Diagnosis Completed Successfully!</span>
           </div>
-          <p className="text-sm mt-1 opacity-90">Redirecting to doctors page...</p>
+          <p className="text-sm mt-1 opacity-90">Redirecting to nurses list...</p>
         </div>
       )}
     </div>

@@ -242,7 +242,7 @@ const SuccessPage = () => {
   const importantInfo = [
     "You'll receive a reminder 15 minutes before your session",
     'Please complete your assessment beforehand',
-    'Need help? Contact support at support@adhdrapidcare.com',
+    'Need help? Contact support at admin@adhdrapidcare.com',
   ];
 
   return (

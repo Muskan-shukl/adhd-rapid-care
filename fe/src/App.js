@@ -14,7 +14,7 @@ import Cancel from "./pages/Cancel";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import ComingSoon from './components/ComingSoon';
 import ProtectedRoute from './components/ProtectedRoute';
-
+import Diagnosis from './components/Diagnosis';
 // Route Components for other roles
 import PatientRoutes from './routes/PatientRoutes';
 import PsychiatristRoutes from './routes/PsychiatristRoutes';
@@ -55,6 +55,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/diagnosis" element={<Diagnosis />} />
           <Route path="/nurses/list" element={<NurseList />} />
           <Route path="/nurses/details/:id" element={<NurseDetail />} />
           <Route path="/doctors" element={<DoctorList />} />
@@ -68,7 +69,7 @@ function App() {
 
           {/* Protected Routes */}
           <Route
-            path="/dashboard/*"
+            path="/*"
             element={
               <ProtectedRoute allowedRoles={["patient"]}>
                 <PatientRoutes />

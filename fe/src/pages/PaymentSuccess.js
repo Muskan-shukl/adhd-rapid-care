@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { authAPI, handleAuthSuccess } from '../services/api';
+import { authAPI, handleAuthSuccess, patientAPI } from '../services/api';
 import { tokenManager } from '../services/tokenManager';
 
 const PaymentSuccess = () => {
@@ -10,6 +10,7 @@ const PaymentSuccess = () => {
   const [error, setError] = useState('');
   const [paymentData, setPaymentData] = useState(null);
   const [userData, setUserData] = useState(null);
+  const [buttonLoading, setButtonLoading] = useState(false);
 
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
@@ -38,8 +39,20 @@ const PaymentSuccess = () => {
     processPaymentSuccess();
   }, [searchParams]);
 
-  const handleNext = () => {
-    navigate('/dashboard'); // or '/assessment' if preferred
+  const handleNext = async () => {
+    try {
+      setButtonLoading(true);
+      const profileResponse = await patientAPI.getMyProfile();
+      if (profileResponse && profileResponse.care_plan_onboarding_completed) {
+        navigate('/nurses/list');
+      } else {
+        navigate('/diagnosis');
+      }
+    } catch (error) {
+      console.error('Error checking patient profile:', error);
+      // If there's an error, default to diagnosis page
+      navigate('/diagnosis');
+    }
   };
 
   const formatAmount = (amountCents, currency = 'AUD') => {
@@ -80,7 +93,7 @@ const PaymentSuccess = () => {
           <p className="text-gray-600 mb-6">{error}</p>
           <button
             onClick={() => navigate('/')}
-            className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition-colors"
+            className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition duration-150 ease-in-out"
           >
             Go Home
           </button>
@@ -150,10 +163,17 @@ const PaymentSuccess = () => {
         <div className="flex flex-col gap-4 mt-6">
           <button
             onClick={handleNext}
-            className="bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
+            disabled={buttonLoading}
+            className="bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition duration-150 ease-in-out flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <span className="mr-2">🩺</span>
-            Start Onboarding Questionnaire
+            {buttonLoading ? (
+              <>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                Please wait...
+              </>
+            ) : (
+              'Start Onboarding Questionnaire'
+            )}
           </button>
           <p className="text-center text-xs text-gray-500">
             Start Step 1 and personalize your care
