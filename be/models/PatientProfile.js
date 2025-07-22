@@ -166,28 +166,22 @@ PatientProfileSchema.methods.updateCarePlanOnboardingStatus = async function() {
         const DiagnosisHistory = require('./DiagnosisHistory');
         const Payment = require('./Payment');
         
-        // Check if diagnosis history is completed for this patient (check both PatientProfile._id and user._id)
+        // Check if diagnosis history exists for this user
         const diagnosisCompleted = await DiagnosisHistory.findOne({ 
-            $or: [
-                { patient_id: this._id },
-                { patient_id: this.user }
-            ],
+            patient_id: this.user,  // Use the user ID
             completed_at: { $exists: true, $ne: null }
         });
         
-        // Check if payment is completed for this patient (check both PatientProfile._id and user._id)
+        // Check if payment is completed for this user
         const paymentCompleted = await Payment.findOne({
-            $or: [
-                { patient: this._id },
-                { patient: this.user }
-            ],
+            patient: this.user,  // Use the user ID
             status: 'completed'
         });
         
         // Update care plan onboarding status
         const shouldBeCompleted = !!(diagnosisCompleted && paymentCompleted);
         
-        console.log(`🔍 Care Plan Status Check for patient ${this._id}:`);
+        console.log(`🔍 Care Plan Status Check for patient ${this.user}:`);
         console.log(`  - Diagnosis completed: ${!!diagnosisCompleted}`);
         console.log(`  - Payment completed: ${!!paymentCompleted}`);
         console.log(`  - Should be completed: ${shouldBeCompleted}`);
@@ -195,14 +189,14 @@ PatientProfileSchema.methods.updateCarePlanOnboardingStatus = async function() {
         
         if (this.care_plan_onboarding_completed !== shouldBeCompleted) {
             this.care_plan_onboarding_completed = shouldBeCompleted;
-            console.log(`📋 Updated care plan onboarding for patient ${this._id}: ${shouldBeCompleted}`);
+            console.log(`📋 Updated care plan onboarding for patient ${this.user}: ${shouldBeCompleted}`);
         }
         
         // Update preferred session type from diagnosis history
         if (diagnosisCompleted && diagnosisCompleted.session_preference) {
             if (this.preferred_session_type !== diagnosisCompleted.session_preference) {
                 this.preferred_session_type = diagnosisCompleted.session_preference;
-                console.log(`📹 Updated preferred session type for patient ${this._id}: ${diagnosisCompleted.session_preference}`);
+                console.log(`📹 Updated preferred session type for patient ${this.user}: ${diagnosisCompleted.session_preference}`);
             }
         }
         
@@ -210,7 +204,7 @@ PatientProfileSchema.methods.updateCarePlanOnboardingStatus = async function() {
         if (diagnosisCompleted && diagnosisCompleted.preferred_appointment_times && 
             diagnosisCompleted.preferred_appointment_times.length > 0) {
             this.preferred_appointment_times = diagnosisCompleted.preferred_appointment_times;
-            console.log(`⏰ Updated preferred appointment times for patient ${this._id}`);
+            console.log(`⏰ Updated preferred appointment times for patient ${this.user}`);
         }
         
         return this.save();
