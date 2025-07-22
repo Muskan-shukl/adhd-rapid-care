@@ -139,6 +139,9 @@ exports.bookNurseSession = async (req, res) => {
         const nurseSession = new NurseSession({
             patientId: patient._id,
             nurseId,
+            date: new Date(date),
+            startTime,
+            endTime,
             scheduledAt: startDateTime,
             sessionType,
             sessionMode,
@@ -393,7 +396,7 @@ exports.getNurseSessionById = async (req, res) => {
             });
         }
 
-        // Format response
+        // Format response using the stored start and end times
         const response = {
             session: {
                 id: session._id,
@@ -409,9 +412,9 @@ exports.getNurseSessionById = async (req, res) => {
                     name: session.patientId.user.name,
                     email: session.patientId.user.email
                 },
-                date: session.scheduledAt.toISOString().split('T')[0],
-                startTime: session.scheduledAt.toLocaleTimeString(),
-                endTime: new Date(session.scheduledAt.getTime() + (session.durationMinutes * 60000)).toLocaleTimeString(),
+                date: session.date.toISOString().split('T')[0],
+                startTime: session.startTime,
+                endTime: session.endTime,
                 status: session.status,
                 sessionType: session.sessionType,
                 sessionMode: session.sessionMode,

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import moment from "moment";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { FaChevronLeft, FaChevronRight, FaArrowLeft } from "react-icons/fa";
 import { availabilityAPI, bookingAPI } from "../services/api";
 import { tokenManager } from "../services/tokenManager";
 
@@ -88,21 +88,37 @@ const NurseDetails = () => {
   const buildWeekSlotsGrid = (days, slotsByDate) => {
     const allTimes = new Set();
     const filteredSlotsByDate = {};
+    const now = moment();
+    
     days.forEach(day => {
       const dateStr = day.format('YYYY-MM-DD');
-      if (!isDateBeforeToday(day)) {
-        filteredSlotsByDate[dateStr] = slotsByDate[dateStr] || [];
-        (slotsByDate[dateStr] || []).forEach(slot => {
+      
+      if (!day.isBefore(now, 'day')) {
+        const daySlots = slotsByDate[dateStr] || [];
+        // Keep original slot times
+        filteredSlotsByDate[dateStr] = daySlots;
+        daySlots.forEach(slot => {
           allTimes.add(slot.start);
         });
       } else {
         filteredSlotsByDate[dateStr] = [];
       }
     });
-    const sortedTimes = Array.from(allTimes).sort((a, b) =>
-      moment(a, 'HH:mm').diff(moment(b, 'HH:mm'))
-    );
-    return { sortedTimes, slotsByDate: filteredSlotsByDate };
+
+    // Sort times and split into AM/PM
+    const sortedTimes = Array.from(allTimes).sort((a, b) => {
+      const timeA = moment(a, 'h:mm A');
+      const timeB = moment(b, 'h:mm A');
+      return timeA.diff(timeB);
+    });
+
+    const amTimes = sortedTimes.filter(time => moment(time, 'h:mm A').hour() < 12);
+    const pmTimes = sortedTimes.filter(time => moment(time, 'h:mm A').hour() >= 12);
+
+    return { 
+      sortedTimes: [...amTimes, ...pmTimes], 
+      slotsByDate: filteredSlotsByDate 
+    };
   };
 
   const handleTimeSelect = async (date, start, end) => {
@@ -112,21 +128,29 @@ const NurseDetails = () => {
 
     try {
       setBookingLoading(date + start);
+      
+      // Get the exact slot times
+      const slot = weekSlots[date].find(s => s.start === start);
+      if (!slot) {
+        throw new Error('Selected time slot not found');
+      }
+
       const bookingData = {
         nurseId: id,
         patientId: user.id || user._id,
         date,
-        startTime: start,
-        endTime: end,
+        startTime: slot.start,  // Use exact slot start time
+        endTime: slot.end,      // Use exact slot end time
         sessionType: 'monthly_checkin',
         sessionMode: 'video',
-        durationMinutes: 10 // Changed from 30 to 10 minutes
+        durationMinutes: 10
       };
+
       const response = await bookingAPI.bookSlot(bookingData);
       setBookingLoading(null);
       if (response?.session?.id) {
         const updatedSlots = { ...availableSlots };
-        updatedSlots[date] = updatedSlots[date].filter(slot => slot.start !== start);
+        updatedSlots[date] = updatedSlots[date].filter(s => s.start !== start);
         setAvailableSlots(updatedSlots);
         navigate(`/success?session_id=${response.session.id}`);
       } else {
@@ -139,15 +163,46 @@ const NurseDetails = () => {
     }
   };
 
+  const isTimeSlotPast = (dateStr, timeStr) => {
+    const now = moment();
+    const today = moment().format('YYYY-MM-DD');
+    const isToday = dateStr === today;
+    
+    // Only check time if it's today
+    if (isToday) {
+      const slotTime = moment(timeStr, 'h:mm A');
+      const currentTime = moment();
+      return slotTime.isBefore(currentTime, 'minute');
+    }
+    
+    return false;
+  };
+
+  const formatDisplayTime = (time) => {
+    // Keep the original time format from the API
+    return time;
+  };
+
   const { sortedTimes, slotsByDate: weekSlots } = buildWeekSlotsGrid(days, availableSlots);
 
   return (
-    <div className="bg-gray-50 overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="bg-white p-6 rounded-lg shadow-sm">
-          <h2 className="text-xl font-bold text-gray-900 mb-6">Book a Session</h2>
+    <div className="h-screen bg-gray-50 overflow-hidden">
+      <div className="h-full container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="h-full bg-white p-6 rounded-lg shadow-sm flex flex-col">
+          {/* Header */}
+          <div className="flex items-center mb-4 gap-5">
+            <button
+              onClick={() => navigate(-1)}
+              className="flex items-center text-gray-600 hover:text-gray-900"
+            >
+              <FaArrowLeft className="mr-2" />
+              <span></span>
+            </button>
+            <h2 className="text-xl font-bold text-gray-900">Book a Session</h2>
+          </div>
 
-          <div className="flex items-center justify-between mb-6">
+          {/* Week Navigation */}
+          <div className="flex items-center justify-between mb-4">
             <button
               onClick={handlePrevWeek}
               className="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 hover:bg-gray-50"
@@ -166,53 +221,63 @@ const NurseDetails = () => {
             </button>
           </div>
 
+          {/* Calendar Content */}
           {slotsLoading ? (
             <SlotsSkeleton />
           ) : slotsError ? (
             <div className="text-center text-red-600 py-4">{slotsError}</div>
           ) : (
-            <div className="max-h-96 overflow-y-auto">
-              <table className="min-w-full border-collapse">
-                <thead>
-                  <tr>
-                    {days.map((day) => (
-                      <th key={day.format("YYYY-MM-DD")} className="px-2 py-2 text-center text-gray-800">
-                        <div className="text-sm font-medium">{day.format("ddd")}</div>
-                        <div className="text-lg font-semibold">{day.format("D")}</div>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedTimes.map((time) => (
-                    <tr key={time}>
-                      {days.map((day) => {
-                        const dateStr = day.format("YYYY-MM-DD");
-                        const isPast = isDateBeforeToday(day);
-                        const slots = weekSlots[dateStr] || [];
-                        const slot = slots.find((s) => s.start === time);
-                        const isLoading = bookingLoading === dateStr + time;
-                        return (
-                          <td key={dateStr} className="px-2 py-2 text-center">
-                            {!isPast && slot && (
-                              <button
-                                onClick={() => handleTimeSelect(dateStr, slot.start, slot.end)}
-                                disabled={isLoading}
-                                className={`w-full py-1 px-2 text-sm rounded ${isLoading
-                                    ? "bg-gray-100 text-gray-400"
-                                    : "bg-blue-100 text-blue-700 hover:bg-blue-200"
-                                  }`}
-                              >
-                                {isLoading ? "Booking..." : time}
-                              </button>
-                            )}
-                          </td>
-                        );
-                      })}
+            <div className="flex-1 min-h-0">
+              <div className="h-full overflow-y-auto">
+                <table className="min-w-full border-collapse">
+                  <thead className="sticky top-0 bg-white z-10">
+                    <tr>
+                      {days.map((day) => (
+                        <th key={day.format("YYYY-MM-DD")} className="px-2 py-2 text-center text-gray-800 bg-white">
+                          <div className="text-sm font-medium">{day.format("ddd")}</div>
+                          <div className="text-lg font-semibold">{day.format("D")}</div>
+                        </th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {sortedTimes.map((time) => {
+                      const isAM = moment(time, 'h:mm A').hour() < 12;
+                      return (
+                        <tr key={time} className={isAM ? 'bg-gray-50' : 'bg-white'}>
+                          {days.map((day) => {
+                            const dateStr = day.format("YYYY-MM-DD");
+                            const isPastTime = isTimeSlotPast(dateStr, time);
+                            const slots = weekSlots[dateStr] || [];
+                            const slot = slots.find((s) => s.start === time);
+                            const isLoading = bookingLoading === dateStr + time;
+                            
+                            return (
+                              <td key={dateStr} className="px-2 py-2 text-center">
+                                {slot && (
+                                  <button
+                                    onClick={() => handleTimeSelect(dateStr, slot.start, slot.end)}
+                                    disabled={isLoading || isPastTime}
+                                    className={`w-full py-1 px-2 text-sm rounded touch-none select-none ${
+                                      isLoading
+                                        ? "bg-gray-100 text-gray-400"
+                                        : isPastTime
+                                        ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                                        : "bg-blue-100 text-blue-700 hover:bg-blue-200 active:bg-blue-300"
+                                    }`}
+                                  >
+                                    {isLoading ? "Booking..." : formatDisplayTime(time)}
+                                  </button>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

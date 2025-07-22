@@ -13,6 +13,20 @@ const NurseSessionSchema = new mongoose.Schema({
   },
   
   // Session scheduling
+  date: {
+    type: Date,
+    required: true
+  },
+  startTime: {
+    type: String,
+    required: true,
+    // Format: "h:mm A" (e.g., "9:30 AM")
+  },
+  endTime: {
+    type: String,
+    required: true,
+    // Format: "h:mm A" (e.g., "9:40 AM")
+  },
   scheduledAt: Date,
   sessionType: { 
     type: String, 

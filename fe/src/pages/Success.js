@@ -9,6 +9,7 @@ import {
   sessionAPI
 } from '../services/api';
 import { tokenManager } from '../services/tokenManager';
+import moment from 'moment';
 
 const SuccessPage = () => {
   const navigate = useNavigate();
@@ -38,6 +39,7 @@ const SuccessPage = () => {
 
         if (response && response.session) {
           const session = response.session;
+          // Store the complete session data including exact times
           setSessionData(session);
 
           // Extract booking data from session
@@ -85,15 +87,15 @@ const SuccessPage = () => {
       month: 'long',
       day: 'numeric'
     }),
-    time: `${bookingData?.startTime || sessionData?.startTime} – ${bookingData?.endTime || sessionData?.endTime}`,
+    // Use the exact session times from the API response
+    time: sessionData ? `${sessionData.startTime} - ${sessionData.endTime}` : '',
     location: 'Online Session (Zoom)',
-    duration: sessionData?.duration
-      ? `${sessionData.duration} minutes`
-      : 'N/A',
+    duration: '10 minutes',
     sessionId: sessionData?.id,
     isNurseSession: sessionData?.doctor?.role === 'nurse'
   };
 
+  // Update the Google Calendar link generation to use exact times
   const generateGoogleCalendarLink = () => {
     if (!appointmentDetails) return '#';
 
@@ -102,32 +104,22 @@ const SuccessPage = () => {
     const details = encodeURIComponent("Please complete the assessment before your session.");
 
     // Defensive: check for valid date/time values
-    if (!appointmentDetails.date || !appointmentDetails.time) {
+    if (!appointmentDetails.date || !bookingData?.startTime || !bookingData?.endTime) {
       alert('Invalid session date/time. Cannot generate calendar link.');
       return '#';
     }
 
-    // Extract start and end times from the time string (format: "HH:MM AM – HH:MM PM")
-    const timeMatch = appointmentDetails.time.match(/(\d{1,2}:\d{2}\s*[AP]M)\s*–\s*(\d{1,2}:\d{2}\s*[AP]M)/);
-    if (!timeMatch) {
-      alert('Invalid time format. Cannot generate calendar link.');
-      return '#';
-    }
-
-    const startTime = timeMatch[1].trim();
-    const endTime = timeMatch[2].trim();
-
-    // Convert date and time to ISO format
-    const dateTime = new Date(`${appointmentDetails.date}T${startTime}`);
-    const endDateTime = new Date(`${appointmentDetails.date}T${endTime}`);
+    // Use exact start and end times
+    const startDateTime = moment(`${appointmentDetails.date} ${bookingData.startTime}`, 'YYYY-MM-DD h:mm A');
+    const endDateTime = moment(`${appointmentDetails.date} ${bookingData.endTime}`, 'YYYY-MM-DD h:mm A');
 
     // Defensive: check for valid Date objects
-    if (isNaN(dateTime.getTime()) || isNaN(endDateTime.getTime())) {
+    if (!startDateTime.isValid() || !endDateTime.isValid()) {
       alert('Invalid session date/time. Cannot generate calendar link.');
       return '#';
     }
 
-    const start = dateTime.toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
+    const start = startDateTime.toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
     const end = endDateTime.toISOString().replace(/[-:]/g, "").replace(".000Z", "Z");
 
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&location=${location}&sf=true&output=xml`;
@@ -240,7 +232,7 @@ const SuccessPage = () => {
   }
 
   const importantInfo = [
-    "You'll receive a reminder 15 minutes before your session",
+    "You'll receive a reminder 10 minutes before your session",
    
     'Need help? Contact support at admin@adhdrapidcare.com',
   ];
@@ -288,7 +280,7 @@ const SuccessPage = () => {
               Join {appointmentDetails.isNurseSession ? 'Video Call' : 'Zoom Meeting'}
             </button>
             <p className="text-center text-xs text-gray-400 mb-5">
-              Link will be available 24 hours before session
+              Link will be available 10 minutes before session
             </p>
 
             {/* Calendar + Dashboard Buttons */}

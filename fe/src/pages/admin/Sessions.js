@@ -17,32 +17,32 @@ const TableSkeleton = () => (
     
     {/* Desktop Table Rows Skeleton */}
     <div className="hidden md:block">
-      {[...Array(8)].map((_, idx) => (
-        <div
-          key={idx}
+    {[...Array(8)].map((_, idx) => (
+      <div
+        key={idx}
           className="grid grid-cols-5 gap-4 items-center border rounded-xl px-4 py-4 my-2 bg-white shadow-sm border-gray-200"
-        >
-          {/* Patient Name */}
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
-            <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
-          </div>
-          {/* Doctor Name */}
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
-            <div className="h-4 bg-gray-200 rounded w-28 animate-pulse"></div>
-          </div>
-          {/* Session Type */}
-          <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
-          {/* Date & Time */}
-          <div className="space-y-1">
-            <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
-            <div className="h-3 bg-gray-200 rounded w-20 animate-pulse"></div>
-          </div>
-          {/* Status */}
-          <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
+      >
+        {/* Patient Name */}
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
         </div>
-      ))}
+        {/* Doctor Name */}
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-28 animate-pulse"></div>
+        </div>
+        {/* Session Type */}
+        <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
+        {/* Date & Time */}
+        <div className="space-y-1">
+          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+          <div className="h-3 bg-gray-200 rounded w-20 animate-pulse"></div>
+        </div>
+        {/* Status */}
+        <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
+      </div>
+    ))}
     </div>
 
     {/* Mobile Card Skeleton */}
@@ -136,13 +136,13 @@ const Session = () => {
   const [sessions, setSessions] = useState([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
   const [pagination, setPagination] = useState({
-    currentPage: 1,
-    totalPages: 1,
-    totalSessions: 0,
-    hasNextPage: false,
+      currentPage: 1,
+      totalPages: 1,
+      totalSessions: 0,
+      hasNextPage: false,
     hasPrevPage: false,
     limit: 9,
-  });
+    });
   
   // New state for statistics and today's schedule
   const [sessionStats, setSessionStats] = useState({
@@ -272,9 +272,9 @@ useEffect(() => {
 }, [filters, pagination.currentPage]);
 
 const applyFilters = async (page) => {
-  try {
-    setLoadingSessions(true);
-
+      try {
+        setLoadingSessions(true);
+        
     const hasFilters =
       filters.searchText.trim() ||
       filters.status ||
@@ -284,10 +284,10 @@ const applyFilters = async (page) => {
       filters.endDate;
 
     let response;
-
-    if (!hasFilters) {
+        
+        if (!hasFilters) {
       response = await sessionAPI.getAdminSessions(page, pagination.limit);
-    } else {
+        } else {
       const apiFilters = {};
       if (filters.searchText.trim()) apiFilters.patient = filters.searchText.trim();
       if (filters.status) apiFilters.status = filters.status;
@@ -326,15 +326,15 @@ const applyFilters = async (page) => {
     // Ignore outdated calls
     if (latestPageRef.current !== page) return;
 
-    if (response.success) {
-      setSessions(response.data.sessions);
-      if (response.data.pagination) {
+          if (response.success) {
+            setSessions(response.data.sessions);
+            if (response.data.pagination) {
         setPagination((prev) => ({
           ...prev,
           currentPage: page,
-          totalPages: response.data.pagination.totalPages || 1,
-          totalSessions: response.data.pagination.totalSessions || 0,
-          hasNextPage: response.data.pagination.hasNextPage || false,
+                totalPages: response.data.pagination.totalPages || 1,
+                totalSessions: response.data.pagination.totalSessions || 0,
+                hasNextPage: response.data.pagination.hasNextPage || false,
           hasPrevPage: response.data.pagination.hasPrevPage || false,
         }));
       } else {
@@ -357,9 +357,9 @@ const applyFilters = async (page) => {
         hasNextPage: false,
         hasPrevPage: false,
       }));
-    }
-  } catch (error) {
-    console.error("Error applying filters:", error);
+        }
+      } catch (error) {
+        console.error("Error applying filters:", error);
     setSessions([]);
     setPagination((prev) => ({
       ...prev,
@@ -369,10 +369,10 @@ const applyFilters = async (page) => {
       hasNextPage: false,
       hasPrevPage: false,
     }));
-  } finally {
-    setLoadingSessions(false);
-  }
-};
+      } finally {
+        setLoadingSessions(false);
+      }
+    };
 
   // Handle page change
   const handlePageChange = (page) => {
@@ -680,9 +680,9 @@ const applyFilters = async (page) => {
 
               {/* Mobile Card Layout */}
               <div className="md:hidden space-y-3">
-                {sessions.map((item, idx) => (
-                  <div
-                    key={idx}
+              {sessions.map((item, idx) => (
+                <div
+                  key={idx}
                     className="bg-white border rounded-xl p-4 shadow-sm hover:bg-blue-50 transition border-gray-200 hover:border-blue-300"
                   >
                     <div className="flex items-center justify-between mb-3">
@@ -822,9 +822,9 @@ const applyFilters = async (page) => {
                           }
 
                           const dateString = dateObj.toLocaleDateString("en-GB", {
-                            day: "2-digit",
-                            month: "long",
-                            year: "numeric",
+                              day: "2-digit",
+                              month: "long",
+                              year: "numeric",
                           });
 
                           let hours = dateObj.getHours();
@@ -914,7 +914,7 @@ const applyFilters = async (page) => {
           )}
           
           {/* Pagination */}
-          {sessions.length > 0 && pagination.totalPages > 1 && (
+            {sessions.length > 0 && pagination.totalPages > 1 && (
           <div className="bg-white border-t border-gray-200 px-3 sm:px-4 py-3 flex items-center justify-between mt-4">
             <div className="flex-1 flex justify-between sm:hidden">
               <button
@@ -940,7 +940,7 @@ const applyFilters = async (page) => {
                 </p>
               </div>
               <div>
-              <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
                   <button
                     onClick={() => handlePageChange(pagination.currentPage - 1)}
                     disabled={!pagination.hasPrevPage || pagination.currentPage <= 1}
@@ -1061,11 +1061,11 @@ const applyFilters = async (page) => {
               <div className="flex gap-2">
                 {todaySchedule.length > 3 && !showAllTodaySchedule && (
                   <button
-                    className="text-xs text-blue-500 hover:underline"
+                  className="text-xs text-blue-500 hover:underline"
                     onClick={() => setShowAllTodaySchedule(true)}
-                  >
-                    See All
-                  </button>
+                >
+                  See All
+                </button>
                 )}
                 {showAllTodaySchedule && todaySchedule.length > 3 && (
                   <button

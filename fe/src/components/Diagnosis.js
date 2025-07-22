@@ -2,6 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { patientAPI } from '../services/api';
 
+// Add validation helper functions
+const isValidEmail = (email) => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
+const isValidPhoneNumber = (phone) => {
+  // Accept any 10-digit number
+  const phoneRegex = /^\d{10}$/;
+  return phoneRegex.test(phone.replace(/[\s-]/g, ''));
+};
+
 const Diagnosis = ({ onUploadSuccess }) => {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -49,6 +61,10 @@ const Diagnosis = ({ onUploadSuccess }) => {
   const [success, setSuccess] = useState(false);
   const [showSuccessTooltip, setShowSuccessTooltip] = useState(false);
   const navigate = useNavigate();
+  const [validationErrors, setValidationErrors] = useState({
+    doctorContact: '',
+    gpPhoneNumber: ''
+  });
 
   // Get today's date in YYYY-MM-DD format for max date restriction
   const getTodayDate = () => {
@@ -173,6 +189,34 @@ const Diagnosis = ({ onUploadSuccess }) => {
       ...prev,
       [name]: value
     }));
+
+    // Clear validation errors when user starts typing
+    if (name === 'doctorContact' || name === 'gpPhoneNumber') {
+      setValidationErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+
+    // Validate doctor contact (email or phone)
+    if (name === 'doctorContact') {
+      if (value && !isValidEmail(value) && !isValidPhoneNumber(value)) {
+        setValidationErrors(prev => ({
+          ...prev,
+          doctorContact: 'Please enter a valid email or phone number'
+        }));
+      }
+    }
+
+    // Validate GP phone number
+    if (name === 'gpPhoneNumber') {
+      if (value && !isValidPhoneNumber(value)) {
+        setValidationErrors(prev => ({
+          ...prev,
+          gpPhoneNumber: 'Please enter a valid  phone number'
+        }));
+      }
+    }
   };
 
   const handleSliderChange = (e) => {
@@ -226,9 +270,11 @@ const Diagnosis = ({ onUploadSuccess }) => {
         return formData.diagnosisDate && formData.diagnosedBy && formData.adhdType;
       case 2:
         return formData.adhdMedicationName && formData.dosage && formData.frequency && 
-               formData.prescribingDoctor && formData.doctorContact && formData.lastPrescriptionDate;
+               formData.prescribingDoctor && formData.doctorContact && formData.lastPrescriptionDate &&
+               !validationErrors.doctorContact; // Add validation check
       case 3:
-        return formData.gpFullName && formData.gpClinicName && formData.gpPhoneNumber ;
+        return formData.gpFullName && formData.gpClinicName && formData.gpPhoneNumber &&
+               !validationErrors.gpPhoneNumber; // Add validation check
       case 4:
         return formData.adhdSymptomsManaged !== undefined && formData.workPerformance !== undefined && 
                formData.dailyLearning !== undefined && formData.sleepQuality !== undefined && 
@@ -526,9 +572,18 @@ const Diagnosis = ({ onUploadSuccess }) => {
                     name="doctorContact"
                     value={formData.doctorContact}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="smithclinic@gmail.com"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                      validationErrors.doctorContact ? 'border-red-500' : 'border-gray-300'
+                    }`}
+                    placeholder="Enter email or phone number"
                   />
+                  {validationErrors.doctorContact ? (
+                    <p className="mt-1 text-sm text-red-600">{validationErrors.doctorContact}</p>
+                  ) : (
+                    <p className="mt-1 text-sm text-gray-500">
+                      Enter either a valid email (e.g., doctor@clinic.com) or 10-digit phone number (e.g., 1234567890)
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -691,9 +746,18 @@ const Diagnosis = ({ onUploadSuccess }) => {
                 name="gpPhoneNumber"
                 value={formData.gpPhoneNumber}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="0412 345 678"
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                  validationErrors.gpPhoneNumber ? 'border-red-500' : 'border-gray-300'
+                }`}
+                placeholder="1234567890"
               />
+              {validationErrors.gpPhoneNumber ? (
+                <p className="mt-1 text-sm text-red-600">{validationErrors.gpPhoneNumber}</p>
+              ) : (
+                <p className="mt-1 text-sm text-gray-500">
+                  Enter a 10-digit phone number (e.g., 1234567890)
+                </p>
+              )}
             </div>
 
             {/* Last GP Visit */}
