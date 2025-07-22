@@ -5,19 +5,15 @@ import { toast } from 'react-toastify';
 const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [profileData, setProfileData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    dateOfBirth: "",
-    address: "",
-    profileImage: "",
-    emergencyContact: {
-      name: "",
-      phone: ""
-    }
-  });
   const [imagePreview, setImagePreview] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    dateOfBirth: '',
+    address: '',
+    profileImage: null
+  });
 
   useEffect(() => {
     fetchProfile();
@@ -27,18 +23,16 @@ const Profile = () => {
     try {
       setLoading(true);
       const response = await patientAPI.getMyProfile();
-      setProfileData({
-        ...response,
-        dateOfBirth: response.dateOfBirth ? new Date(response.dateOfBirth).toISOString().split('T')[0] : '',
-        address: response.address || '',
-        profileImage: response.profileImage || '',
-        emergencyContact: response.emergencyContact || {
-          name: "",
-          phone: ""
-        }
-      });
-      if (response.profileImage) {
-        setImagePreview(response.profileImage);
+      if (response?.patientProfile) {
+        const profile = response.patientProfile;
+        setFormData({
+          name: profile.name || '',
+          email: profile.email || '',
+          phone: profile.phone || '',
+          dateOfBirth: profile.dateOfBirth ? new Date(profile.dateOfBirth).toISOString().split('T')[0] : '',
+          address: profile.address || '',
+          profileImage: profile.profileImage || null
+        });
       }
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -48,90 +42,58 @@ const Profile = () => {
     }
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    
-    // Handle nested objects (emergencyContact)
-    if (name.includes('.')) {
-      const [parent, field] = name.split('.');
-      setProfileData(prev => ({
-        ...prev,
-        [parent]: {
-          ...prev[parent],
-          [field]: value
-        }
-      }));
-    } else {
-      setProfileData(prev => ({
-        ...prev,
-        [name]: value
-      }));
-    }
-  };
-
-  const handleImageChange = async (e) => {
+  const handleImageUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) { // 5MB limit
-        toast.error('Image size should be less than 5MB');
+      if (file.size > 5 * 1024 * 1024) { // 5MB
+        toast.error('Image size must be less than 5MB');
         return;
       }
-
-      const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-      if (!validTypes.includes(file.type)) {
-        toast.error('Please upload a valid image file (JPG, JPEG, or PNG)');
-        return;
-      }
-
-      // Create preview
+      
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result);
       };
       reader.readAsDataURL(file);
-
-      // Create form data for upload
-      const formData = new FormData();
-      formData.append('profileImage', file);
-
-      try {
-        const response = await patientAPI.uploadProfileImage(formData);
-        setProfileData(prev => ({
-          ...prev,
-          profileImage: response.imageUrl
-        }));
-        toast.success('Profile image updated successfully');
-      } catch (error) {
-        console.error('Error uploading image:', error);
-        toast.error('Failed to upload profile image');
-      }
+      
+      setFormData(prev => ({
+        ...prev,
+        profileImage: file
+      }));
     }
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      // Prepare the data to send to the API
-      const updateData = {
-        name: profileData.name,
-        email: profileData.email,
-        phone: profileData.phone,
-        dateOfBirth: profileData.dateOfBirth,
-        address: profileData.address,
-        emergencyContact: {
-          name: profileData.emergencyContact.name || '',
-          phone: profileData.emergencyContact.phone || ''
+      setLoading(true);
+      
+      // Create FormData for multipart/form-data
+      const formDataToSend = new FormData();
+      Object.keys(formData).forEach(key => {
+        if (formData[key] !== null) {
+          formDataToSend.append(key, formData[key]);
         }
-      };
+      });
 
-      await patientAPI.updateProfile(updateData);
+      await patientAPI.updateProfile(formDataToSend);
       toast.success('Profile updated successfully');
+      await fetchProfile(); // Refresh profile data
     } catch (error) {
       console.error('Error updating profile:', error);
-      toast.error(error.response?.data?.message || 'Failed to update profile');
+      toast.error('Failed to update profile');
     } finally {
       setSaving(false);
+      setLoading(false);
     }
   };
 
@@ -144,31 +106,39 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-white py-8">
       <div className="max-w-3xl mx-auto px-4">
+        <h1 className="text-3xl font-bold text-gray-900 mb-8">Profile Settings</h1>
         <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Profile Image */}
+          {/* Profile Picture Section */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Profile Picture</h2>
             <div className="flex items-center space-x-8">
               <div className="relative">
-                <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-100">
-                  <img 
-                    src={imagePreview || profileData.profileImage || 'https://via.placeholder.com/128'} 
-                    alt="Profile" 
-                    className="w-full h-full object-cover"
-                  />
+                <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center border border-gray-200">
+                  {imagePreview || formData?.profileImage ? (
+                    <img
+                      src={imagePreview || formData?.profileImage}
+                      alt="Profile"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="bg-blue-100 w-full h-full flex items-center justify-center">
+                      <svg className="w-16 h-16 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    </div>
+                  )}
                 </div>
                 <label className="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full cursor-pointer hover:bg-blue-700 transition">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
                   </svg>
-                  <input 
-                    type="file" 
-                    className="hidden" 
+                  <input
+                    type="file"
+                    className="hidden"
                     accept="image/*"
-                    onChange={handleImageChange}
+                    onChange={handleImageUpload}
                   />
                 </label>
               </div>
@@ -189,7 +159,6 @@ const Profile = () => {
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Basic Information</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Full Name */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Full Name <span className="text-red-500">*</span>
@@ -197,15 +166,13 @@ const Profile = () => {
                 <input
                   type="text"
                   name="name"
-                  value={profileData.name}
+                  value={formData.name}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="John Doe"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter your full name"
                   required
                 />
               </div>
-
-              {/* Email */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Email <span className="text-red-500">*</span>
@@ -213,15 +180,12 @@ const Profile = () => {
                 <input
                   type="email"
                   name="email"
-                  value={profileData.email}
-                  readOnly
-                  className="w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 text-gray-500"
-                  placeholder="john@example.com"
+                  value={formData.email}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 cursor-not-allowed"
+                  disabled
                 />
-                <p className="mt-1 text-xs text-gray-500">Email cannot be changed</p>
+                <p className="text-xs text-gray-500 mt-1">Email cannot be changed</p>
               </div>
-
-              {/* Phone Number */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Phone Number <span className="text-red-500">*</span>
@@ -229,15 +193,13 @@ const Profile = () => {
                 <input
                   type="tel"
                   name="phone"
-                  value={profileData.phone}
+                  value={formData.phone}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="0412 345 678"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter your phone number"
                   required
                 />
               </div>
-
-              {/* Date of Birth */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Date of Birth <span className="text-red-500">*</span>
@@ -245,26 +207,9 @@ const Profile = () => {
                 <input
                   type="date"
                   name="dateOfBirth"
-                  value={profileData.dateOfBirth}
+                  value={formData.dateOfBirth}
                   onChange={handleInputChange}
-                  max={new Date().toISOString().split('T')[0]}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  required
-                />
-              </div>
-
-              {/* Address */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Address <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  name="address"
-                  value={profileData.address}
-                  onChange={handleInputChange}
-                  rows="3"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter your full address"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   required
                 />
               </div>
@@ -284,7 +229,7 @@ const Profile = () => {
                 <input
                   type="text"
                   name="emergencyContact.name"
-                  value={profileData.emergencyContact.name}
+                  value={formData.emergencyContact?.name || ''}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Jane Doe"
@@ -300,7 +245,7 @@ const Profile = () => {
                 <input
                   type="tel"
                   name="emergencyContact.phone"
-                  value={profileData.emergencyContact.phone}
+                  value={formData.emergencyContact?.phone || ''}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="0412 345 678"

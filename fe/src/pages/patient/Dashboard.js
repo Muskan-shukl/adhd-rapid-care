@@ -127,9 +127,13 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
       </div>
       <div className="flex items-center space-x-3 mb-4">
         <img
-          src={nurse.profileImage ? `https://adhdrapidcare-be.algofolks.com${nurse.profileImage}` : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80"}
+          src={nurse.profileImage || "/images/default-avatar.png"}
           alt={nurse.name}
-          className="w-12 h-12 rounded-full object-cover"
+          className="w-12 h-12 rounded-full object-cover bg-gray-100"
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = "/images/default-avatar.png";
+          }}
         />
         <div>
           <p className="font-medium text-gray-900">{nurse.name}</p>

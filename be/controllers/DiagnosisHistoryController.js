@@ -7,13 +7,30 @@ const createDiagnosisHistory = async (req, res) => {
     if (!patient_id) {
       return res.status(400).json({ error: 'patient_id is required' });
     }
+
+    // Create diagnosis with completed_at timestamp
     const diagnosis = new DiagnosisHistory({
       ...req.body,
-      patient_id
+      patient_id,
+      completed_at: new Date() // Set completion timestamp
     });
+
     await diagnosis.save();
+
+    // Find and update patient profile directly
+    const PatientProfile = require('../models/PatientProfile');
+    const patientProfile = await PatientProfile.findOne({ user: patient_id });
+    
+    if (patientProfile) {
+      await patientProfile.updateCarePlanOnboardingStatus();
+      console.log('✅ PatientProfile updated after diagnosis creation');
+    } else {
+      console.log('⚠️ PatientProfile not found for user:', patient_id);
+    }
+
     res.status(201).json(diagnosis);
   } catch (error) {
+    console.error('Error creating diagnosis:', error);
     res.status(400).json({ error: error.message });
   }
 };

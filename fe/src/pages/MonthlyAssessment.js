@@ -601,7 +601,7 @@ const MonthlyAssessment = () => {
                 <div className="flex flex-col items-center">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
                       index + 1 === currentStep ? 'bg-blue-600 text-white' : 
-                      index + 1 < currentStep ? 'bg-green-500 text-white' : 'bg-gray-200'
+                    index + 1 < currentStep ? 'bg-blue-500 text-white' : 'bg-gray-200'
                     }`}>
                       {index + 1 < currentStep ? '✓' : index + 1}
                   </div>
