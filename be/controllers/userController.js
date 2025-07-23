@@ -230,7 +230,7 @@ exports.registerUser = async (req, res) => {
                     email: user.email,
                     dateOfBirth: null,
                     countryCode: null,
-                    phone: null,
+                    phone: user.phone,
                     emergencyContact: {
                         name: null,
                         phone: null
@@ -1085,7 +1085,7 @@ exports.googleAuth = async (req, res) => {
                         email: user.email,
                         dateOfBirth: null,
                         countryCode: null,
-                        phone: null,
+                        phone: user.phone,
                         emergencyContact: {
                             name: null,
                             phone: null
@@ -1146,7 +1146,7 @@ exports.googleAuth = async (req, res) => {
                         email: user.email,
                         dateOfBirth: null,
                         countryCode: null,
-                        phone: null,
+                        phone: user.phone,
                         emergencyContact: {
                             name: null,
                             phone: null
