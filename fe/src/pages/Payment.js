@@ -23,7 +23,7 @@ const Payment = () => {
         'Personalised insights dashboard'
       ],
       priceId: 'price_1RmE7QFRtxUdrNGCJ44NM9fJ',
-      isBestValue: false
+      isBestValue: true
     },
     {
       id: 'weekly',
@@ -39,7 +39,7 @@ const Payment = () => {
         'Personalised insights dashboard'
       ],
       priceId: 'price_1RnJRDFRtxUdrNGCKCvbUIug',
-      isBestValue: true
+      isBestValue: false
     }
   ];
 
@@ -71,7 +71,7 @@ const Payment = () => {
             Choose Your ADHD Care Plan
           </h1>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Select a subscription that fits your needs and start personalized care today.
+            Select a subscription that fits your needs and start personalised  care today.
           </p>
         </div>
 
@@ -85,11 +85,11 @@ const Payment = () => {
 
             {/* Shared Description */}
             <p className="text-gray-600 mb-1 text-center">
-              Select weekly or monthly payment and start your personalized care today
+              Select weekly or monthly payment and start your personalised  care today
             </p>
 
             <p className="text-gray-600 text-center mb-3">
-              All plans include access to nurse sessions, SMS tracking, AI analysis and personalized support
+              All plans include access to nurse sessions, SMS tracking, AI analysis and personalised  support
             </p>
 
             {/* Features */}
@@ -127,11 +127,11 @@ const Payment = () => {
                       `}
                     >
                       {plan.isBestValue && (
-                        <span className={`absolute -top-3 left-1/2 transform -translate-x-1/2 text-xs px-3 py-1 rounded-full bg-white border ${loading === plan.id ? 'text-indigo-400 border-indigo-400' : 'text-indigo-600 border-indigo-600'}`}>
+                        <span className={`absolute -top-3 left-1/2 transform -translate-x-1/2 text-xs px-3 py-1 rounded-full bg-white border ${loading === plan.id ? 'text-blue-400 border-blue-400' : 'text-blue-600 border-blue-600'}`}>
                           BEST VALUE
                         </span>
                       )}
-                      {loading === plan.id ? 'Processing...' : `Pay ${plan.price}${plan.period}`}
+                      {loading === plan.id ? 'Processing...' : `Pay Now ${plan.price}${plan.period}`}
                     </button>
                     <p className="text-sm text-gray-600 text-center">
                       Your card will be charged {plan.price} every {plan.id === 'monthly' ? 'month' : 'week'}
