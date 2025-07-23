@@ -38,6 +38,10 @@ const PatientProfileSchema = new mongoose.Schema({
             message: props => `${props.value} is not a valid phone number! Must be at least 8 digits.`
         }
     },
+    profileImage: {
+        type: String,
+        default: null
+    },
     address: {
         street: { 
             type: String,
@@ -196,7 +200,7 @@ PatientProfileSchema.methods.updateCarePlanOnboardingStatus = async function() {
         if (diagnosisCompleted && diagnosisCompleted.session_preference) {
             if (this.preferred_session_type !== diagnosisCompleted.session_preference) {
                 this.preferred_session_type = diagnosisCompleted.session_preference;
-                console.log(`📹 Updated preferred session type for patient ${this.user}: ${diagnosisCompleted.session_preference}`);
+                console.log(`🎥 Updated preferred session type for patient ${this.user}: ${diagnosisCompleted.session_preference}`);
             }
         }
         

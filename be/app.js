@@ -22,6 +22,8 @@ const monthlyAssessmentRoutes = require('./routes/monthlyAssessmentRoutes');
 const { scheduleCronJobs } = require('./utils/cronJobs');
 const cron = require('node-cron');
 const { runMonthlyAssessment } = require('./cron/montlyAssessment');
+const multer = require('multer');
+const fs = require('fs');
 
 const smsWebhook = require('./routes/smsWebhook');
 const sendWeeklyQuestions = require('./cron/sendQuestionSMS');
@@ -39,6 +41,38 @@ app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 // Body parsing middleware for all other routes
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); 
+
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    const uploadPath = 'uploads/images/';
+    if (!fs.existsSync(uploadPath)) {
+      fs.mkdirSync(uploadPath, { recursive: true });
+    }
+    cb(null, uploadPath);
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const fileFilter = (req, file, cb) => {
+  // Accept only images
+  if (file.mimetype.startsWith('image/')) {
+    cb(null, true);
+  } else {
+    cb(new Error('Only image files are allowed!'), false);
+  }
+};
+
+const upload = multer({ 
+  storage: storage,
+  fileFilter: fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024 // 5MB limit
+  }
+});
 
 // Routes
 app.use("/api/users", userRoutes);
@@ -81,6 +115,9 @@ app.use(express.static(path.join(__dirname, '../fe/build')));
 
 // Serve uploaded images from public/images directory
 app.use('/images', express.static(path.join(__dirname, '../fe/public/images')));
+
+// Serve static files
+app.use('/uploads', express.static('uploads'));
 
 // Error handler
 app.use(errorHandler);

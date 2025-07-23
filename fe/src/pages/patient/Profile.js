@@ -12,8 +12,27 @@ const Profile = () => {
     phone: '',
     dateOfBirth: '',
     address: '',
-    profileImage: null
+    profileImage: null,
+     emergencyContact: {
+      name: '',
+      phone: ''
+    }
   });
+
+  // Helper function to get correct image URL
+  const getProfileImageUrl = (imagePath) => {
+    if (!imagePath || typeof imagePath !== 'string') {
+      return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+    }
+    if (imagePath.startsWith('https')) {
+      return imagePath;
+    }
+    const baseUrl = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5000';
+    if (imagePath.startsWith('/')) {
+      return `${baseUrl}${imagePath}`;
+    }
+    return `${baseUrl}/${imagePath}`;
+  };
 
   useEffect(() => {
     fetchProfile();
@@ -31,7 +50,11 @@ const Profile = () => {
           phone: profile.phone || '',
           dateOfBirth: profile.dateOfBirth ? new Date(profile.dateOfBirth).toISOString().split('T')[0] : '',
           address: profile.address || '',
-          profileImage: profile.profileImage || null
+          profileImage: profile.profileImage || null,
+          emergencyContact: {
+            name: profile.emergencyContact?.name || '',
+            phone: profile.emergencyContact?.phone || ''
+          }
         });
       }
     } catch (error) {
@@ -65,11 +88,24 @@ const Profile = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+
+    if (name.startsWith('emergencyContact.')) {
+      const field = name.split('.')[1];
+      setFormData((prev) => ({
+        ...prev,
+        emergencyContact: {
+          ...prev.emergencyContact,
+          [field]: value
+        }
+      }));
+    } else {
+    setFormData((prev) => ({
       ...prev,
       [name]: value
     }));
+    }
   };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -77,20 +113,64 @@ const Profile = () => {
     try {
       setLoading(true);
       
-      // Create FormData for multipart/form-data
-      const formDataToSend = new FormData();
-      Object.keys(formData).forEach(key => {
-        if (formData[key] !== null) {
-          formDataToSend.append(key, formData[key]);
-        }
-      });
+      // Validate emergency contact
+      if (!formData.emergencyContact?.name || !formData.emergencyContact?.phone) {
+        toast.error('Emergency contact name and phone are required');
+        setSaving(false);
+        setLoading(false);
+        return;
+      }
 
-      await patientAPI.updateProfile(formDataToSend);
-      toast.success('Profile updated successfully');
-      await fetchProfile(); // Refresh profile data
+      // Create regular object for profile data
+      const profileDataToSend = {
+        name: formData.name,
+        phone: formData.phone,
+        dateOfBirth: formData.dateOfBirth,
+        emergencyContact: {
+          name: formData.emergencyContact.name,
+          phone: formData.emergencyContact.phone
+        }
+      };
+
+      // Log the data being sent
+      console.log('Sending profile data:', profileDataToSend);
+
+      // First update the profile data
+      const response = await patientAPI.updateProfile(profileDataToSend);
+      console.log('Profile update response:', response);
+
+      // If there's a new profile image (File object, not URL string), upload it separately
+      if (formData.profileImage && formData.profileImage instanceof File) {
+        console.log('Uploading new profile image...');
+        const imageFormData = new FormData();
+        imageFormData.append('profileImage', formData.profileImage);
+        try {
+          const imageResponse = await patientAPI.uploadProfileImage(imageFormData);
+          console.log('Profile image uploaded successfully:', imageResponse);
+          
+          // Update localStorage with new user data
+          if (imageResponse.user) {
+            localStorage.setItem('user', JSON.stringify(imageResponse.user));
+          }
+          
+          // Trigger header update
+          window.dispatchEvent(new Event('userUpdated'));
+        } catch (imageError) {
+          console.error('Error uploading profile image:', imageError);
+          toast.error('Profile updated but failed to upload image');
+        }
+      }
+
+      if (response?.patientProfile) {
+        toast.success('Profile updated successfully');
+        await fetchProfile(); // Refresh profile data
+      } else {
+        throw new Error('Invalid response from server');
+      }
     } catch (error) {
       console.error('Error updating profile:', error);
-      toast.error('Failed to update profile');
+      const errorMessage = error.response?.data?.message || error.response?.data?.errors?.emergencyContact || 'Failed to update profile';
+      toast.error(errorMessage);
     } finally {
       setSaving(false);
       setLoading(false);
@@ -116,12 +196,15 @@ const Profile = () => {
             <div className="flex items-center space-x-8">
               <div className="relative">
                 <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center border border-gray-200">
-                  {imagePreview || formData?.profileImage ? (
-                  <img 
-                      src={imagePreview || formData?.profileImage}
-                    alt="Profile" 
-                    className="w-full h-full object-cover"
-                  />
+                  {imagePreview || (formData?.profileImage && typeof formData.profileImage === 'string') ? (
+                    <img 
+                      src={imagePreview || getProfileImageUrl(formData.profileImage)}
+                      alt="Profile" 
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+                      }}
+                    />
                   ) : (
                     <div className="bg-blue-100 w-full h-full flex items-center justify-center">
                       <svg className="w-16 h-16 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

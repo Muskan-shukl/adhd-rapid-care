@@ -32,6 +32,16 @@ exports.createPatientProfile = async (req, res) => {
             return res.status(403).json({ message: "Only patients can create patient profiles" });
         }
 
+        // Validate emergencyContact
+        if (emergencyContact && (typeof emergencyContact !== 'object' || !emergencyContact.name || !emergencyContact.phone)) {
+            return res.status(400).json({
+                message: "Validation error",
+                errors: {
+                    emergencyContact: "Emergency contact must have name and phone fields"
+                }
+            });
+        }
+
         // Check if patient profile already exists
         let existingProfile = await PatientProfile.findOne({ user: userId });
         
@@ -381,53 +391,56 @@ exports.getAssignedNurse = async (req, res) => {
 
 // Upload profile image
 exports.uploadProfileImage = async (req, res) => {
-  try {
-    const userId = req.user.id;
+    try {
+        if (!req.file) {
+            return res.status(400).json({ message: "No image file provided" });
+        }
 
-    // Check if user exists and is a patient
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+        const userId = req.user.id;
+
+        // Find both user and patient profile
+        const [user, patientProfile] = await Promise.all([
+            User.findById(userId),
+            PatientProfile.findOne({ user: userId })
+        ]);
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        if (!patientProfile) {
+            return res.status(404).json({ message: "Patient profile not found" });
+        }
+
+        // Generate image URL
+        const imageUrl = `/uploads/images/${req.file.filename}`;
+
+        // Update both user and patient profile
+        user.profileImage = imageUrl;
+        patientProfile.profileImage = imageUrl;
+
+        // Save both documents
+        await Promise.all([
+            user.save(),
+            patientProfile.save()
+        ]);
+
+        // Update user data in localStorage through response
+        res.json({
+            message: "Profile image uploaded successfully",
+            profileImage: imageUrl,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                profileImage: imageUrl
+            }
+        });
+    } catch (error) {
+        console.error("Error uploading profile image:", error);
+        res.status(500).json({ message: "Failed to upload profile image" });
     }
-
-    if (user.role !== 'patient') {
-      return res.status(403).json({ message: "Only patients can upload profile images" });
-    }
-
-    // Find patient profile
-    const patientProfile = await PatientProfile.findOne({ user: userId });
-    if (!patientProfile) {
-      return res.status(404).json({ message: "Patient profile not found" });
-    }
-
-    // Check if file was uploaded
-    if (!req.file) {
-      return res.status(400).json({ message: "No image file provided" });
-    }
-
-    // Update profile image path
-    const imagePath = `/uploads/images/${req.file.filename}`;
-    patientProfile.profileImage = imagePath;
-    await patientProfile.save();
-
-    // Update user's profile image as well
-    user.profileImage = imagePath;
-    await user.save();
-
-    res.status(200).json({
-      success: true,
-      message: "Profile image uploaded successfully",
-      profileImage: imagePath
-    });
-
-  } catch (error) {
-    console.error("Profile image upload error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to upload profile image",
-      error: error.message
-    });
-  }
 };
 
 // Update patient profile

@@ -285,7 +285,11 @@ export const patientAPI = {
     return res.data;
   },
   updateProfile: async (profileData) => {
-    const res = await axiosInstance.put('/patients/my-profile', profileData);
+    const res = await axiosInstance.put('/patients/my-profile', profileData, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
     return res.data;
   },
   uploadProfileImage: async (formData) => {
