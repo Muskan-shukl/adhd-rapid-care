@@ -93,7 +93,7 @@ const DiagnosisStatus = ({ diagnosisData }) => {
 const NurseDetails = ({ nurse, navigate, canBookSession }) => {
   if (!nurse) {
     return (
-      <div className="bg-white p-6 rounded-2xl shadow-xl">
+      <div className="bg-white rounded-lg p-6 shadow-lg">
         <div className="flex items-center mb-4">
           <div className="bg-gray-100 p-2 rounded-lg mr-3">
             <svg className="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,7 +113,7 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
   }
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm">
+    <div className="bg-white rounded-lg p-6 shadow-lg">
       <div className="flex items-center mb-4">
         <div className="bg-blue-100 p-2 rounded-lg mr-3">
           <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -152,17 +152,47 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
   );
 };
 
-const NextAppointment = ({ session }) => {
+const NextAppointment = () => {
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-md">
-      <h2 className="text-lg font-semibold text-gray-800 mb-4">Next Appointment</h2>
-      <div className="flex items-center space-x-4">
-        <div className="bg-blue-100 p-3 rounded-lg">
-          <CalendarIcon className="w-6 h-6 text-blue-600" />
+    <div className="bg-white rounded-lg p-5 shadow-lg">
+      <h2 className="text-lg font-medium text-gray-900 mb-4">Your Next Appointment</h2>
+      <div className="space-y-2.5">
+        {/* Date and Time */}
+        <div className="flex items-center text-gray-600">
+          <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span className="text-sm">Wednesday, July 24 at 2:00 PM</span>
         </div>
-        <div>
-          <p className="font-medium text-gray-900">{session.date}</p>
-          <p className="text-sm text-gray-600">{session.startTime} - {session.endTime}</p>
+
+        {/* Nurse Name */}
+        <div className="flex items-center text-gray-600">
+          <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span className="text-sm">with Nurse Sarah</span>
+        </div>
+
+        {/* Session Status */}
+        <div className="text-sm text-blue-600">
+          Session starts in 2 hrs
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex gap-3 mt-4">
+          <button 
+            className="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700 transition-colors"
+          >
+            Join Session
+          </button>
+          <button className="text-gray-600 hover:text-gray-700 px-4 py-2 text-sm font-medium">
+            Reschedule
+          </button>
+          <button className="text-gray-600 hover:text-gray-700 px-4 py-2 text-sm font-medium">
+            Cancel
+          </button>
         </div>
       </div>
     </div>
@@ -282,6 +312,257 @@ const LatestPayment = ({ payment }) => {
   );
 };
 
+const SubscriptionCard = ({ payment, loading }) => {
+  if (loading) {
+    return (
+      <div className="bg-white rounded-lg p-6 shadow-lg animate-pulse">
+        <div className="h-5 w-24 bg-gray-200 rounded mb-6"></div>
+        <div className="space-y-4">
+          <div>
+            <div className="h-4 w-16 bg-gray-200 rounded mb-2"></div>
+            <div className="h-5 w-48 bg-gray-200 rounded"></div>
+          </div>
+          <div>
+            <div className="h-4 w-16 bg-gray-200 rounded mb-2"></div>
+            <div className="h-6 w-16 bg-gray-200 rounded"></div>
+          </div>
+          <div>
+            <div className="h-4 w-24 bg-gray-200 rounded mb-2"></div>
+            <div className="h-5 w-32 bg-gray-200 rounded"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Calculate next billing date based on subscription type and last payment
+  const getNextBillingDate = () => {
+    if (!payment?.completedAt) return 'Not available';
+
+    const lastPaymentDate = new Date(payment.completedAt);
+    const today = new Date();
+    const interval = payment.interval || 'month';
+
+    // Calculate next billing date based on interval
+    let nextBillingDate = new Date(lastPaymentDate);
+    
+    if (interval === 'week') {
+      // For weekly subscription
+      while (nextBillingDate <= today) {
+        nextBillingDate.setDate(nextBillingDate.getDate() + 7);
+      }
+    } else {
+      // For monthly subscription
+      while (nextBillingDate <= today) {
+        nextBillingDate.setMonth(nextBillingDate.getMonth() + 1);
+      }
+    }
+
+    // Format the date
+    const formattedDate = nextBillingDate.toLocaleString('default', { 
+      month: 'long',
+      day: 'numeric'
+    });
+
+    // Calculate days remaining
+    const daysRemaining = Math.ceil((nextBillingDate - today) / (1000 * 60 * 60 * 24));
+    
+    // Return different messages based on days remaining
+    if (daysRemaining === 0) {
+      return 'Renews today';
+    } else if (daysRemaining === 1) {
+      return 'Renews tomorrow';
+    } else if (daysRemaining <= 3) {
+      return `Renews in ${daysRemaining} days`;
+    } else {
+      return `Renews ${formattedDate}`;
+    }
+  };
+
+  // Format the amount with currency
+  const formatAmount = (amountCents) => {
+    if (!amountCents) return '$0';
+    return `$${(amountCents / 100).toFixed(2)}`;
+  };
+
+  const getPlanDetails = () => {
+    if (!payment) return 'No active plan';
+    const amount = formatAmount(payment.amountCents);
+    const interval = payment.interval || 'month';
+    return `ADHD Care Plan - ${amount}/${interval}`;
+  };
+
+  // Get subscription status with expiry warning
+  const getSubscriptionStatus = () => {
+    if (!payment?.status) return { text: 'Inactive', style: 'bg-yellow-100 text-yellow-800' };
+
+    if (payment.status === 'active') {
+      const nextBilling = new Date(payment.createdAt);
+      const today = new Date();
+      const interval = payment.interval || 'month';
+      
+      if (interval === 'week') {
+        nextBilling.setDate(nextBilling.getDate() + 7);
+      } else {
+        nextBilling.setMonth(nextBilling.getMonth() + 1);
+      }
+
+      // If within 3 days of expiry
+      if (nextBilling <= new Date(today.getTime() + (3 * 24 * 60 * 60 * 1000))) {
+        return { text: 'Renewing Soon', style: 'bg-yellow-100 text-yellow-800' };
+      }
+      return { text: 'Active', style: 'bg-green-100 text-green-800' };
+    }
+
+    return { text: payment.status.charAt(0).toUpperCase() + payment.status.slice(1), 
+             style: 'bg-yellow-100 text-yellow-800' };
+  };
+
+  const status = getSubscriptionStatus();
+
+  return (
+    <div className="bg-white rounded-lg p-6 shadow-lg">
+      <h2 className="text-lg font-semibold text-gray-900 mb-6">Subscription</h2>
+      <div className="space-y-4">
+        {/* Plan */}
+        <div>
+          <p className="text-sm text-gray-500 mb-1">Plan</p>
+          <p className="text-gray-900 font-medium">{getPlanDetails()}</p>
+        </div>
+
+        {/* Status */}
+        <div>
+          <p className="text-sm text-gray-500 mb-1">Status</p>
+          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${status.style}`}>
+            {status.text}
+          </span>
+        </div>
+
+        {/* Next billing date */}
+        <div>
+          <p className="text-sm text-gray-500 mb-1">Next billing date</p>
+          <p className="text-gray-900">{getNextBillingDate()}</p>
+        </div>
+
+        {/* Manage Subscription Link */}
+        <div className="pt-2">
+          <button 
+            onClick={() => window.location.href = '/settings/subscription'}
+            className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+          >
+            Manage Subscription
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const WeeklyCheckIn = () => {
+  return (
+    <div className="bg-white rounded-lg p-5 shadow-lg">
+      <h2 className="text-lg font-medium text-gray-900 mb-4">Weekly Check-in</h2>
+      <div className="space-y-4">
+        {/* Progress */}
+        <div>
+          <div className="flex justify-between text-sm text-gray-600 mb-2">
+            <span>Progress</span>
+            <span>4/7 completed</span>
+          </div>
+          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-blue-600 rounded-full" 
+              style={{ width: '57%' }} // 4/7 ≈ 57%
+            />
+          </div>
+        </div>
+
+        {/* Action Button */}
+        <button className="w-full bg-blue-600 text-white py-2 px-4 rounded text-sm font-medium hover:bg-blue-700 transition-colors">
+          Complete This Week's Check-in
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const CheckInHistory = () => {
+  const weeks = [
+    { week: 1, status: 'Completed', score: '8/10' },
+    { week: 2, status: 'Completed', score: '8/10' },
+    { week: 3, status: 'Completed', score: '8/10' },
+    { week: 4, status: 'Completed', score: '8/10' },
+    { week: 5, status: 'Completed', score: '8/10' },
+    { week: 6, status: 'Completed', score: '8/10' },
+    { week: 7, status: 'Pending', score: '-' },
+    { week: 8, status: 'Pending', score: '-' }
+  ];
+
+  return (
+    <div className="bg-white rounded-lg p-6 shadow-lg">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-lg font-medium text-gray-900">Check-in History</h2>
+        <span className="text-sm text-gray-500">6 of 8 weeks completed</span>
+      </div>
+
+      <div className="space-y-4">
+        {weeks.map((week) => (
+          <div key={week.week} className="flex items-center justify-between">
+            <div className="flex items-center">
+              {week.status === 'Completed' ? (
+                <svg className="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                  <circle cx="10" cy="10" r="10" />
+                  <path fill="white" d="M14.293 6.293a1 1 0 0 1 1.414 1.414l-6 6a1 1 0 0 1-1.414 0l-3-3a1 1 0 1 1 1.414-1.414L8 10.586l5.293-4.293z" />
+                </svg>
+              ) : (
+                <div className="w-5 h-5 rounded-full border-2 border-gray-200 mr-3"></div>
+              )}
+              <span className="text-sm text-gray-700">
+                Week {week.week} - {week.status}
+              </span>
+            </div>
+            <span className="text-sm text-gray-500">
+              {week.status === 'Completed' ? `Score: ${week.score}` : ''}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const MonthlyAssessmentAlert = () => {
+  return (
+    <div className="bg-yellow-50 border border-yellow-100 rounded-lg p-4 mt-6">
+      <div className="flex items-start space-x-3">
+        {/* Warning Icon */}
+        <div className="flex-shrink-0 mt-0.5">
+          <svg className="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+
+        <div className="flex-1">
+          {/* Title */}
+          <p className="text-sm font-medium text-yellow-600 mb-1">
+            Your monthly assessment is ready
+          </p>
+          {/* Description */}
+          <p className="text-sm text-yellow-600">
+            Please complete it before your nurse session. Takes ~15 minutes. Saves automatically.
+          </p>
+
+          {/* Button */}
+          <button className="mt-3 bg-yellow-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-amber-300 transition-colors">
+            Start Assessment
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const DashboardSkeleton = () => (
   <div>
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -308,6 +589,15 @@ const DashboardSkeleton = () => (
         </div>
       </div>
     </div>
+  </div>
+);
+
+const StepIcon = ({ isActive, icon, label }) => (
+  <div className="flex flex-col items-center">
+    <div className={`w-10 h-10 rounded-full ${isActive ? 'bg-blue-500' : 'bg-gray-100'} flex items-center justify-center mb-2`}>
+      {icon}
+    </div>
+    <span className={`text-xs ${isActive ? 'text-blue-500' : 'text-gray-400'} text-center`}>{label}</span>
   </div>
 );
 
@@ -425,31 +715,97 @@ const PatientDashboard = () => {
     fetchStatus();
   }, []);
 
+  const steps = [
+    {
+      label: "Subscribed",
+      icon: (
+        <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+      isActive: true
+    },
+    {
+      label: "Onboarding Completed",
+      icon: (
+        <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+      ),
+      isActive: false
+    },
+    {
+      label: "First Nurse Session",
+      icon: (
+        <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+      ),
+      isActive: false
+    },
+    {
+      label: "Active Monitoring",
+      icon: (
+        <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+      isActive: false
+    }
+  ];
+
   if (loading || loadingProfile) return <DashboardSkeleton />;
 
   return (
-    <div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          <div className="bg-white rounded-2xl shadow-sm p-6">
-            <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Your Journey</h1>
-            <p className="text-gray-600 mt-2">Track your ADHD care progress.</p>
+    <div className="p-6">
+      {/* Welcome Header */}
+      <div className="mb-8">
+        <h1 className="text-2xl text-gray-800 font-medium mb-1">
+          Welcome back, {patientProfile?.name || 'Patient'}
+        </h1>
+        <p className="text-gray-600 text-sm">
+          Here's your care overview
+        </p>
+        <div className="h-px bg-gray-200 mt-4"></div>
+      </div>
+
+      {/* Top Navigation Steps */}
+      <div className="flex justify-between items-center mb-8">
+        {steps.map((step, index) => (
+          <div key={index} className="flex items-center">
+            <StepIcon
+              isActive={step.isActive}
+              icon={step.icon}
+              label={step.label}
+            />
+            {index < steps.length - 1 && (
+              <div className="h-[2px] w-24 mx-6 bg-gray-100" />
+            )}
           </div>
-          <ProgressBar status={status} />
-          <DiagnosisStatus diagnosisData={diagnosisData} />
-          {nextSession && <NextAppointment session={nextSession} />}
+        ))}
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-6">
+        <div className="lg:col-span-2 space-y-6">
+          <NextAppointment />
+          <CheckInHistory />
           <OfficialReceipts receipts={officialReceipts} />
         </div>
-        <div className="space-y-8">
-          <LatestPayment payment={latestPayment} />
+        
+        <div className="space-y-6">
+          <SubscriptionCard payment={latestPayment} loading={loading} />
           <NurseDetails 
             nurse={assignedNurse} 
             navigate={navigate} 
             canBookSession={status.diagnosisSubmitted} 
           />
-          <RecentNotifications notifications={notifications} />
+          <WeeklyCheckIn />
         </div>
       </div>
+
+      {/* Full Width Alert at Bottom */}
+      <MonthlyAssessmentAlert />
     </div>
   );
 };
