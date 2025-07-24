@@ -43,7 +43,8 @@ const PaymentSuccess = () => {
     try {
       setButtonLoading(true);
       const profileResponse = await patientAPI.getMyProfile();
-      if (profileResponse && profileResponse.care_plan_onboarding_completed) {
+      
+      if (profileResponse && profileResponse.patientProfile.care_plan_onboarding_completed) {
         navigate('/nurses/list');
       } else {
         navigate('/diagnosis');
