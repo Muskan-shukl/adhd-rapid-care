@@ -37,23 +37,25 @@ const Sessions = () => {
       // Calculate date range based on active filter
       let dateFrom, dateTo;
       const today = new Date();
+      // Ensure we're working with dates in local timezone
       today.setHours(0, 0, 0, 0);
 
       if (active === 'Today') {
-        dateFrom = today.toISOString().split('T')[0];
+        // Format date in YYYY-MM-DD format using local timezone
+        dateFrom = today.toLocaleDateString('en-CA'); // en-CA gives YYYY-MM-DD format
         dateTo = dateFrom;
       } else if (active === 'This Week') {
         const firstDay = new Date(today);
-        firstDay.setDate(today.getDate() - today.getDay());
+        firstDay.setDate(today.getDate() - today.getDay()); // Get Sunday
         const lastDay = new Date(firstDay);
-        lastDay.setDate(firstDay.getDate() + 6);
-        dateFrom = firstDay.toISOString().split('T')[0];
-        dateTo = lastDay.toISOString().split('T')[0];
+        lastDay.setDate(firstDay.getDate() + 6); // Get Saturday
+        dateFrom = firstDay.toLocaleDateString('en-CA');
+        dateTo = lastDay.toLocaleDateString('en-CA');
       } else if (active === 'This Month') {
         const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
         const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-        dateFrom = firstDay.toISOString().split('T')[0];
-        dateTo = lastDay.toISOString().split('T')[0];
+        dateFrom = firstDay.toLocaleDateString('en-CA');
+        dateTo = lastDay.toLocaleDateString('en-CA');
       }
 
       const params = {

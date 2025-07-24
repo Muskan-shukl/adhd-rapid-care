@@ -243,24 +243,80 @@ exports.getPatientNurseSessions = async (req, res) => {
 exports.getNurseSchedule = async (req, res) => {
     try {
         const { nurseId } = req.params;
-        const { status, date, limit = 20, page = 1 } = req.query;
+        const { status, date, dateFrom, dateTo, patientName, sortBy = 'upcoming', limit = 20, page = 1 } = req.query;
 
         const query = { nurseId };
-        if (status) query.status = status;
+        if (status && status !== 'all status') {
+            query.status = status.toLowerCase();
+        }
         
-        // Filter by specific date if provided
+        // Handle date filtering (both single date and date range)
         if (date) {
+            // Single date query
             const startDate = new Date(date);
+            startDate.setUTCHours(0, 0, 0, 0);
+            
             const endDate = new Date(date);
-            endDate.setDate(endDate.getDate() + 1);
-            query.scheduledAt = { $gte: startDate, $lt: endDate };
+            endDate.setUTCHours(23, 59, 59, 999);
+            
+            query.date = { 
+                $gte: startDate,
+                $lte: endDate
+            };
+        } else if (dateFrom && dateTo) {
+            // Date range query
+            const startDate = new Date(dateFrom);
+            startDate.setUTCHours(0, 0, 0, 0);
+            
+            const endDate = new Date(dateTo);
+            endDate.setUTCHours(23, 59, 59, 999);
+            
+            query.date = { 
+                $gte: startDate,
+                $lte: endDate
+            };
         }
 
-        const sessions = await NurseSession.find(query)
+        // Handle patient name search
+        if (patientName) {
+            const patientProfiles = await PatientProfile.find({
+                'name': { $regex: patientName, $options: 'i' }
+            });
+            const patientIds = patientProfiles.map(profile => profile._id);
+            query.patientId = { $in: patientIds };
+        }
+
+        // Determine sort order
+        let sortOptions = {};
+        switch(sortBy.toLowerCase()) {
+            case 'upcoming':
+                sortOptions = { date: 1, startTime: 1 };
+                break;
+            case 'recent':
+                sortOptions = { date: -1, startTime: -1 };
+                break;
+            case 'patient name':
+                // We'll sort after populating patient data
+                sortOptions = { date: 1, startTime: 1 };
+                break;
+            default:
+                sortOptions = { date: 1, startTime: 1 };
+        }
+
+        let sessions = await NurseSession.find(query)
             .populate('patientId', 'name email preferred_session_type')
-            .sort({ scheduledAt: 1 })
+            .sort(sortOptions)
             .limit(limit * 1)
             .skip((page - 1) * limit);
+
+        // Handle patient name sorting if needed
+        if (sortBy.toLowerCase() === 'patient name') {
+            sessions = sessions.sort((a, b) => {
+                const nameA = a.patientId?.name || '';
+                const nameB = b.patientId?.name || '';
+                return nameA.localeCompare(nameB);
+            });
+        }
 
         const total = await NurseSession.countDocuments(query);
 
@@ -278,6 +334,7 @@ exports.getNurseSchedule = async (req, res) => {
         res.status(500).json({ error: 'Failed to fetch nurse schedule' });
     }
 };
+
 
 // Complete a nurse session
 exports.completeNurseSession = async (req, res) => {
