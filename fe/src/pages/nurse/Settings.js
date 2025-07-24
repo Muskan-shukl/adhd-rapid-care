@@ -740,7 +740,7 @@ const Settings = () => {
             <hr className="my-6" />
 
             {/* Session Buffer Time */}
-            <div className="space-y-2">
+            {/* <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <svg
                   className="w-4 h-4 text-blue-500"
@@ -773,21 +773,17 @@ const Settings = () => {
                 <option value={15}>15 minutes</option>
                 <option value={30}>30 minutes</option>
               </select>
-            </div>
+            </div> */}
           </>
         )}
       </div>
 
       {/* Zoom + Session + Notification */}
-      <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-        {/* Section Title */}
+      {/* <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
         <h2 className="text-lg font-semibold text-gray-800 mb-4">
           Zoom Integration
         </h2>
-
-        {/* Zoom Integration Card */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 py-4">
-          {/* Left: Zoom Info + Button */}
           <div>
             <div className="flex items-center gap-3 mb-2">
               <img
@@ -810,7 +806,6 @@ const Settings = () => {
             </button>
           </div>
 
-          {/* Right: Status */}
           <div className="flex items-center gap-2 mb-10 ">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -831,11 +826,10 @@ const Settings = () => {
         </div>
       </div>
 
-      {/* Session Preferences */}
       <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
         <h2 className="text-xl font-semibold mb-6">Session Preferences</h2>
         <div className="space-y-6">
-          {/* Auto Join */}
+
           <div>
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
@@ -848,7 +842,6 @@ const Settings = () => {
             </label>
           </div>
 
-          {/* Notes Popup */}
           <div>
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
@@ -861,7 +854,6 @@ const Settings = () => {
             </label>
           </div>
 
-          {/* Manual Approval */}
           <div>
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
@@ -874,7 +866,6 @@ const Settings = () => {
             </label>
           </div>
 
-          {/* Buffer Time */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Buffer Time Between Sessions
@@ -898,7 +889,6 @@ const Settings = () => {
           Notifications
         </h2>
 
-        {/* Email Reminder Toggle */}
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="text-sm font-medium text-gray-800">
@@ -922,7 +912,6 @@ const Settings = () => {
           </button>
         </div>
 
-        {/* Post-Session Summary Toggle */}
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-gray-800">
@@ -945,7 +934,7 @@ const Settings = () => {
             />
           </button>
         </div>
-      </div>
+      </div> */}
       
       {/* Save Button */}
       <div className="flex flex-col gap-4 mt-6">
