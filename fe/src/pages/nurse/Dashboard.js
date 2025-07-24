@@ -148,6 +148,14 @@ const NurseDashboard = () => {
           <div className="bg-white shadow rounded-lg p-5">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-semibold text-gray-800">Today's Sessions</h2>
+              {todaySessions.length > 3 && (
+                <Link 
+                  to="/nurse/sessions"
+                  className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                >
+                  View All
+                </Link>
+              )}
             </div>
 
             <div className="space-y-3">
@@ -156,7 +164,7 @@ const NurseDashboard = () => {
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
                 </div>
               ) : todaySessions.length > 0 ? (
-                todaySessions.map((session) => (
+                todaySessions.slice(0, 3).map((session) => (
                   <div key={session._id} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition mb-3">
                     <div>
                       <div className="flex items-center gap-2 text-gray-600 font-medium">
