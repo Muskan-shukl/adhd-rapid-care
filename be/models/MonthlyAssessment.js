@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const MonthlyAssessmentSchema = new mongoose.Schema({
   patientId: { type: mongoose.Schema.Types.ObjectId, ref: 'PatientProfile', required: true },
+  sessionId: { type: mongoose.Schema.Types.ObjectId, ref: 'NurseSession', required: true },
   completedAt: { type: Date, default: Date.now },
 
   // Metrics (1–10)
@@ -42,7 +43,8 @@ const MonthlyAssessmentSchema = new mongoose.Schema({
   // Review tracking
   reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   reviewedAt: Date,
-  reviewNotes: String
+  reviewNotes: String,
+  aiAnalysisChecked: { type: Boolean, default: false }
 }, { timestamps: true });
 
 // Create index for faster queries

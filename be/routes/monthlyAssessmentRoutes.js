@@ -8,7 +8,7 @@ const {
 } = require('../controllers/monthlyAssessmentController');
 
 // Create monthly assessment
-router.post('/:patientId', createMonthlyAssessment);
+router.post('/:sessionId', createMonthlyAssessment);
 
 // Get monthly assessment by ID
 router.get('/:id', protect, getMonthlyAssessmentById);

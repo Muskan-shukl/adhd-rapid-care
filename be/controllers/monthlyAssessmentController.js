@@ -1,5 +1,6 @@
 const MonthlyAssessment = require('../models/MonthlyAssessment');
 const PatientProfile = require('../models/PatientProfile');
+const NurseSession = require('../models/NurseSession')
 const mongoose = require('mongoose');
 
 /**
@@ -32,24 +33,26 @@ exports.createMonthlyAssessment = async (req, res) => {
             questionsForNurse
         } = req.body;
 
-        const { patientId } = req.params;
+        const { sessionId } = req.params;
 
         // Validate patientId format
-        if (!mongoose.Types.ObjectId.isValid(patientId)) {
+        if (!mongoose.Types.ObjectId.isValid(sessionId)) {
             return res.status(400).json({
                 success: false,
                 message: 'Invalid patient ID format'
             });
         }
 
+        console.log("sessionId", sessionId)
+
+        let session = await NurseSession.findById(sessionId);
+
+        console.log("session", session)
+
         // First try to find patient profile by user ID
-        let patient = await PatientProfile.findOne({ user: patientId });
+        let patient = await PatientProfile.findById(session.patientId);
         
         // If not found, try to find by patient profile ID directly
-        if (!patient) {
-            patient = await PatientProfile.findById(patientId);
-        }
-
         if (!patient) {
             return res.status(404).json({
                 success: false,
@@ -60,6 +63,7 @@ exports.createMonthlyAssessment = async (req, res) => {
         // Create monthly assessment
         const assessment = await MonthlyAssessment.create({
             patientId: patient._id,
+            sessionId: sessionId,
             symptomManagement,
             mood,
             focus,

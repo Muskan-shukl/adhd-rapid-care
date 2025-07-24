@@ -10,13 +10,13 @@ module.exports = async function sendWeeklyQuestions() {
 
   for (const patient of patients) {
     const newEntry = await WeeklyMonitoring.create({
-      patientId: patient.user,
+      patientId: patient._id,
       // weekStartDate: getMonday(new Date()),
       weekStartDate: new Date(),
     });
 
     await SMSFlowTracker.create({
-      patientId: patient.user,
+      patientId: patient._id,
       weeklyMonitoringId: newEntry._id,
       currentStep: 1,
     });

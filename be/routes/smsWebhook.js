@@ -25,7 +25,7 @@ router.post('/reply', async (req, res) => {
   const patient = await PatientProfile.findOne({ phone: from });
   if (!patient) return res.send('<Response><Message>Patient not found.</Message></Response>');
 
-  const tracker = await SMSFlowTracker.findOne({ patientId: patient.user });
+  const tracker = await SMSFlowTracker.findOne({ patientId: patient._id });
   if (!tracker) return res.send('<Response><Message>No active session found.</Message></Response>');
 
   const step = tracker.currentStep;

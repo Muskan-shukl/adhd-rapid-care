@@ -28,6 +28,7 @@ const fs = require('fs');
 const smsWebhook = require('./routes/smsWebhook');
 const sendWeeklyQuestions = require('./cron/sendQuestionSMS');
 const { router: smsWebhookRouter } = require('./routes/smsWebhook');
+const { runAIAnalysis } = require('./controllers/aiAnalysisController.js')
 
 const app = express();
 
@@ -95,12 +96,18 @@ app.use('/api/monthly-assessments', monthlyAssessmentRoutes);
 
 app.use('/api/sms-webhook', smsWebhookRouter);
 
-// cron.schedule('0 2 * * *', runMonthlyAssessment);
+// cron.schedule('0 0 * * *', runMonthlyAssessment);   //for 12:00 AM Daily
 
 // cron.schedule('0 9 * * MON', async () => {
 //     console.log(':outbox_tray: Sending weekly ADHD check-in questions...');
 //     await sendWeeklyQuestions(); // This should be an exported function
 //   });
+
+// run cron in every minute
+
+// cron.schedule('* * * * *', runMonthlyAssessment); // runs every 1 minute
+
+// cron.schedule('* * * * *', runAIAnalysis); // runs every 1 minute
 
 // cron.schedule('* * * * *', async () => {
 //   console.log(':outbox_tray: Sending weekly ADHD check-in questions...');
