@@ -153,7 +153,30 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
 };
 
 const NextAppointment = ({ nextSession }) => {
-  if (!nextSession) {
+  // Check if session exists and is not in the past
+  const isValidSession = () => {
+    if (!nextSession) return false;
+    
+    // Parse the date and time
+    const [time, period] = nextSession.startTime.split(' ');
+    const [hours, minutes] = time.split(':');
+    let sessionHours = parseInt(hours);
+    
+    // Convert 12-hour format to 24-hour format
+    if (period === 'PM' && sessionHours !== 12) {
+      sessionHours += 12;
+    } else if (period === 'AM' && sessionHours === 12) {
+      sessionHours = 0;
+    }
+
+    // Create date object for session time
+    const sessionDate = new Date(nextSession.date);
+    sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
+    
+    return sessionDate > new Date();
+  };
+
+  if (!nextSession || !isValidSession()) {
     return (
       <div className="bg-white rounded-lg p-5 shadow-lg">
         <h2 className="text-lg font-medium text-gray-900 mb-4">Your Next Appointment</h2>
@@ -166,7 +189,7 @@ const NextAppointment = ({ nextSession }) => {
 
   // Calculate time until session
   const getTimeUntilSession = () => {
-    // Parse the date and time correctly
+    // Parse the date and time
     const [time, period] = nextSession.startTime.split(' ');
     const [hours, minutes] = time.split(':');
     let sessionHours = parseInt(hours);
@@ -184,17 +207,33 @@ const NextAppointment = ({ nextSession }) => {
 
     const now = new Date();
     const diffMs = sessionDate.getTime() - now.getTime();
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    
+    // Calculate total hours and minutes
+    const totalMinutes = Math.ceil(diffMs / (1000 * 60)); // Round up to nearest minute
+    const totalHours = Math.floor(totalMinutes / 60);
+    const remainingMinutes = totalMinutes % 60;
 
-    if (diffHours < 1) {
-      return `Session starts in ${diffMinutes} minutes`;
-    } else if (diffHours < 24) {
-      return `Session starts in ${diffHours} hrs ${diffMinutes} mins`;
+    if (totalHours < 0 || (totalHours === 0 && remainingMinutes < 0)) {
+      return "Session has started";
+    }
+
+    // If more than 24 hours away, show in days
+    if (totalHours >= 24) {
+      const days = Math.floor(totalHours / 24);
+      return `Session in ${days} day${days !== 1 ? 's' : ''}`;
+    }
+    
+    // If less than 24 hours away
+    if (totalHours === 0) {
+      if (remainingMinutes === 0) {
+        return "Session is starting now";
+      }
+      return `Session starts in ${remainingMinutes} min${remainingMinutes !== 1 ? 's' : ''}`;
     } else {
-      const days = Math.floor(diffHours / 24);
-      const remainingHours = diffHours % 24;
-      return `Session in ${days} days ${remainingHours} hrs`;
+      if (remainingMinutes === 0) {
+        return `Session starts in ${totalHours} hr${totalHours !== 1 ? 's' : ''}`;
+      }
+      return `Session starts in ${totalHours} hr${totalHours !== 1 ? 's' : ''} ${remainingMinutes} min${remainingMinutes !== 1 ? 's' : ''}`;
     }
   };
 
@@ -539,7 +578,7 @@ const SubscriptionCard = ({ payment, loading }) => {
         {/* Manage Subscription Link */}
         <div className="pt-2">
           <button 
-            onClick={() => window.location.href = '/settings/subscription'}
+            // onClick={() => window.location.href = '/settings/subscription'}
             className="text-blue-600 hover:text-blue-800 text-sm font-medium"
           >
             Manage Subscription
@@ -725,7 +764,7 @@ const PatientDashboard = () => {
         try {
           const profileResponse = await patientAPI.getMyProfile();
           setPatientProfile(profileResponse);
-          patientId = profileResponse.patientProfile._id; // Store patientId for later use
+          patientId = profileResponse.patientProfile._id;
 
           if (profileResponse.diagnosisHistory) {
             setDiagnosisData(profileResponse.diagnosisHistory);
@@ -752,17 +791,38 @@ const PatientDashboard = () => {
             throw new Error('Patient ID not available');
           }
           const response = await nurseAPI.getPatientNurseSessions(patientId);
-          // Check if response has sessions array
-          const nurseSessions = response?.sessions || [];
           
-          if (Array.isArray(nurseSessions)) {
-            // Filter future sessions and sort by date
-            const futureNurseSessions = nurseSessions
-              .filter(session => new Date(session.scheduledAt) > new Date())
-              .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
+          if (response?.sessions && Array.isArray(response.sessions)) {
+            const now = new Date();
             
+            // Filter and sort future sessions
+            const futureSessions = response.sessions
+              .filter(session => {
+                // Create date object for session time
+                const [time, period] = session.startTime.split(' ');
+                const [hours, minutes] = time.split(':');
+                let sessionHours = parseInt(hours);
+                
+                // Convert 12-hour format to 24-hour format
+                if (period === 'PM' && sessionHours !== 12) {
+                  sessionHours += 12;
+                } else if (period === 'AM' && sessionHours === 12) {
+                  sessionHours = 0;
+                }
+
+                const sessionDate = new Date(session.date);
+                sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
+                
+                return sessionDate > now;
+              })
+              .sort((a, b) => {
+                const dateA = new Date(a.scheduledAt);
+                const dateB = new Date(b.scheduledAt);
+                return dateA - dateB;
+              });
+
             // Set the next upcoming session
-            setNextSession(futureNurseSessions[0] || null);
+            setNextSession(futureSessions[0] || null);
           }
         } catch (e) {
           console.error('Error fetching nurse sessions:', e);
