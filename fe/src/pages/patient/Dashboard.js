@@ -440,12 +440,13 @@ const SubscriptionCard = ({ payment, loading }) => {
 
     const lastPaymentDate = new Date(payment.completedAt);
     const today = new Date();
-    const interval = payment.interval || 'month';
+    const subscriptionType = payment.metadata?.subscriptionType || 'monthly_subscription';
+    const isWeekly = subscriptionType === 'weekly_subscription';
 
-    // Calculate next billing date based on interval
+    // Calculate next billing date based on subscription type
     let nextBillingDate = new Date(lastPaymentDate);
     
-    if (interval === 'week') {
+    if (isWeekly) {
       // For weekly subscription
       while (nextBillingDate <= today) {
         nextBillingDate.setDate(nextBillingDate.getDate() + 7);
@@ -459,8 +460,8 @@ const SubscriptionCard = ({ payment, loading }) => {
 
     // Format the date
     const formattedDate = nextBillingDate.toLocaleString('default', { 
-      month: 'long',
-      day: 'numeric'
+      day: 'numeric',
+      month: 'long'
     });
 
     // Calculate days remaining
@@ -471,8 +472,6 @@ const SubscriptionCard = ({ payment, loading }) => {
       return 'Renews today';
     } else if (daysRemaining === 1) {
       return 'Renews tomorrow';
-    } else if (daysRemaining <= 3) {
-      return `Renews in ${daysRemaining} days`;
     } else {
       return `Renews ${formattedDate}`;
     }
@@ -487,34 +486,28 @@ const SubscriptionCard = ({ payment, loading }) => {
   const getPlanDetails = () => {
     if (!payment) return 'No active plan';
     const amount = formatAmount(payment.amountCents);
-    const interval = payment.interval || 'month';
+    const subscriptionType = payment.metadata?.subscriptionType || 'monthly_subscription';
+    const interval = subscriptionType === 'weekly_subscription' ? 'week' : 'month';
     return `ADHD Care Plan - ${amount}/${interval}`;
   };
 
-  // Get subscription status with expiry warning
+  // Get subscription status
   const getSubscriptionStatus = () => {
     if (!payment?.status) return { text: 'Inactive', style: 'bg-yellow-100 text-yellow-800' };
 
-    if (payment.status === 'active') {
-      const nextBilling = new Date(payment.createdAt);
-      const today = new Date();
-      const interval = payment.interval || 'month';
-      
-      if (interval === 'week') {
-        nextBilling.setDate(nextBilling.getDate() + 7);
-      } else {
-        nextBilling.setMonth(nextBilling.getMonth() + 1);
-      }
-
-      // If within 3 days of expiry
-      if (nextBilling <= new Date(today.getTime() + (3 * 24 * 60 * 60 * 1000))) {
-        return { text: 'Renewing Soon', style: 'bg-yellow-100 text-yellow-800' };
-      }
-      return { text: 'Active', style: 'bg-green-100 text-green-800' };
+    switch (payment.status.toLowerCase()) {
+      case 'completed':
+        return { text: 'Active', style: 'bg-green-100 text-green-800' };
+      case 'pending':
+        return { text: 'Pending', style: 'bg-yellow-100 text-yellow-800' };
+      case 'failed':
+        return { text: 'Failed', style: 'bg-red-100 text-red-800' };
+      case 'cancelled':
+        return { text: 'Cancelled', style: 'bg-gray-100 text-gray-800' };
+      default:
+        return { text: payment.status.charAt(0).toUpperCase() + payment.status.slice(1), 
+                 style: 'bg-gray-100 text-gray-800' };
     }
-
-    return { text: payment.status.charAt(0).toUpperCase() + payment.status.slice(1), 
-             style: 'bg-yellow-100 text-yellow-800' };
   };
 
   const status = getSubscriptionStatus();
