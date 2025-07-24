@@ -1171,8 +1171,10 @@ export const monthlyAssessmentAPI = {
   // Create monthly assessment
   createMonthlyAssessment: async (assessmentData) => {
     try {
-    const res = await axiosInstance.post(`/monthly-assessments/${assessmentData.patientId}`, assessmentData);
-    return res.data;
+      // Get session ID from URL
+      const sessionId = window.location.pathname.split('/').pop();
+      const res = await axiosInstance.post(`/monthly-assessments/${sessionId}`, assessmentData);
+      return res.data;
     } catch (error) {
       console.error('Error creating monthly assessment:', error);
       throw error;
@@ -1183,7 +1185,7 @@ export const monthlyAssessmentAPI = {
   getMonthlyAssessmentById: async (assessmentId) => {
     try {
       const res = await axiosInstance.get(`/monthly-assessments/${assessmentId}`);
-    return res.data;
+      return res.data;
     } catch (error) {
       console.error('Error fetching monthly assessment:', error);
       throw error;
@@ -1194,7 +1196,7 @@ export const monthlyAssessmentAPI = {
   getPatientMonthlyAssessments: async (patientId) => {
     try {
       const res = await axiosInstance.get(`/monthly-assessments/patient/${patientId}`);
-    return res.data;
+      return res.data;
     } catch (error) {
       console.error('Error fetching patient monthly assessments:', error);
       throw error;
