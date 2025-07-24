@@ -938,68 +938,62 @@ export const nurseAPI = {
     try {
       const queryParams = new URLSearchParams();
       
-      // Add filter parameters
+      // Add any query parameters
       Object.keys(params).forEach(key => {
         if (params[key] !== undefined && params[key] !== null && params[key] !== '') {
-          // Handle date range parameters
-          if (key === 'dateFrom' || key === 'dateTo') {
-            queryParams.append(key, params[key]);
-          } else {
-            queryParams.append(key, params[key]);
-          }
+          queryParams.append(key, params[key]);
         }
       });
 
       const url = `/nurse-sessions/nurse/${nurseId}?${queryParams.toString()}`;
       const res = await axiosInstance.get(url);
-    return res.data;
+      return res.data;
     } catch (error) {
       console.error('Error fetching nurse schedule:', error);
       throw error;
     }
   },
 
-  // Get today's sessions for a nurse
-  getTodaySessions: async (nurseId) => {
+  // Get nurse sessions for a patient
+  getPatientNurseSessions: async (patientId) => {
     try {
-      const today = new Date().toISOString().split('T')[0];
-      const res = await axiosInstance.get(`/nurse-sessions/nurse/${nurseId}?dateFrom=${today}&dateTo=${today}`);
+      const res = await axiosInstance.get(`/nurse-sessions/patient/${patientId}`);
       return res.data;
     } catch (error) {
-      console.error('Error fetching today\'s sessions:', error);
+      console.error('Error fetching patient nurse sessions:', error);
+      throw error;
+    }
+  },
+
+  // Get a specific nurse session
+  getNurseSession: async (sessionId) => {
+    try {
+      const res = await axiosInstance.get(`/nurse-sessions/${sessionId}`);
+      return res.data;
+    } catch (error) {
+      console.error('Error fetching nurse session:', error);
       throw error;
     }
   },
 
   // Update nurse session status
-  updateSessionStatus: async (sessionId, status) => {
+  updateNurseSessionStatus: async (sessionId, status) => {
     try {
       const res = await axiosInstance.patch(`/nurse-sessions/${sessionId}/status`, { status });
-    return res.data;
-    } catch (error) {
-      console.error('Error updating session status:', error);
-      throw error;
-    }
-  },
-
-  // Complete nurse session
-  completeSession: async (sessionId, sessionData) => {
-    try {
-      const res = await axiosInstance.post(`/nurse-sessions/${sessionId}/complete`, sessionData);
-    return res.data;
-    } catch (error) {
-      console.error('Error completing session:', error);
-      throw error;
-    }
-  },
-
-  // Get nurse session by ID
-  getSessionById: async (sessionId) => {
-    try {
-      const res = await axiosInstance.get(`/nurse-sessions/${sessionId}`);
       return res.data;
     } catch (error) {
-      console.error('Error fetching session:', error);
+      console.error('Error updating nurse session status:', error);
+      throw error;
+    }
+  },
+
+  // Complete nurse session with notes
+  completeNurseSession: async (sessionId, completionData) => {
+    try {
+      const res = await axiosInstance.post(`/nurse-sessions/${sessionId}/complete`, completionData);
+      return res.data;
+    } catch (error) {
+      console.error('Error completing nurse session:', error);
       throw error;
     }
   }
