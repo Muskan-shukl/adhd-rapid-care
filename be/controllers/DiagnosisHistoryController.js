@@ -1,4 +1,5 @@
 const DiagnosisHistory = require('../models/DiagnosisHistory');
+const PatientProfile = require('../models/PatientProfile');
 
 // CREATE
 const createDiagnosisHistory = async (req, res) => {
@@ -8,29 +9,28 @@ const createDiagnosisHistory = async (req, res) => {
       return res.status(400).json({ error: 'patient_id is required' });
     }
 
+    // First find the patient profile
+    const patientProfile = await PatientProfile.findById(patient_id);
+    if (!patientProfile) {
+      return res.status(404).json({ error: 'Patient profile not found' });
+    }
+
     // Create diagnosis with completed_at timestamp
     const diagnosis = new DiagnosisHistory({
       ...req.body,
-      patient_id,
+      patient_id, // This is now the patient profile ID
       completed_at: new Date() // Set completion timestamp
     });
 
     await diagnosis.save();
 
-    // Find and update patient profile directly
-    const PatientProfile = require('../models/PatientProfile');
-    const patientProfile = await PatientProfile.findOne({ user: patient_id });
-    
-    if (patientProfile) {
-      await patientProfile.updateCarePlanOnboardingStatus();
-      console.log('✅ PatientProfile updated after diagnosis creation');
-    } else {
-      console.log('⚠️ PatientProfile not found for user:', patient_id);
-    }
+    // Update patient profile's care plan status
+    await patientProfile.updateCarePlanOnboardingStatus();
+    console.log('✅ PatientProfile updated after diagnosis creation');
 
     res.status(201).json(diagnosis);
   } catch (error) {
-    console.error('Error creating diagnosis:', error);
+    console.error('Error creating diagnosis history:', error);
     res.status(400).json({ error: error.message });
   }
 };

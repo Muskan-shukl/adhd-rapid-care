@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const DiagnosisHistorySchema = new mongoose.Schema({
   // ADHD Diagnosis
-  patient_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  patient_id: { type: mongoose.Schema.Types.ObjectId, ref: 'PatientProfile', required: true },
   diagnosis_date: { type: Date, required: true },
   diagnosing_doctor_name: { type: String, required: true },
   diagnosing_clinic_name: { type: String },
@@ -63,15 +63,45 @@ DiagnosisHistorySchema.post('save', async function(doc) {
   try {
     console.log('🔄 DiagnosisHistory saved, updating PatientProfile...');
     const PatientProfile = require('./PatientProfile');
+    const User = require('./user');
     
-    // Find the patient profile using the user ID (patient_id)
-    const patientProfile = await PatientProfile.findOne({ user: doc.patient_id });
-    if (patientProfile) {
-      await patientProfile.updateCarePlanOnboardingStatus();
-      console.log('✅ PatientProfile updated after DiagnosisHistory save');
-    } else {
-      console.log('⚠️ PatientProfile not found for user_id:', doc.patient_id);
+    // First try to find the patient profile
+    let patientProfile = await PatientProfile.findById(doc.patient_id);
+    
+    if (!patientProfile) {
+      console.log('⚠️ PatientProfile not found, trying to find by user ID...');
+      // Try to find the user associated with this diagnosis
+      const user = await User.findById(doc.patient_id);
+      if (user) {
+        console.log('✅ Found user, creating patient profile...');
+        // Create a new patient profile
+        patientProfile = await PatientProfile.create({
+          user: user._id,
+          name: user.name,
+          email: user.email,
+          dateOfBirth: null,
+          countryCode: null,
+          phone: user.phone,
+          emergencyContact: { name: null, phone: null },
+          medicalHistory: {},
+          intakeStatus: 'pending',
+          assignedPsychiatrist: null,
+          care_plan_onboarding_completed: false,
+          subscription_status: 'active',
+          preferred_session_type: doc.session_preference || 'video',
+          preferred_appointment_times: doc.preferred_appointment_times || []
+        });
+        console.log('✅ Created new patient profile:', patientProfile._id);
+      } else {
+        console.log('❌ No user found for ID:', doc.patient_id);
+        return;
+      }
     }
+
+    // Update the care plan status
+    await patientProfile.updateCarePlanOnboardingStatus();
+    console.log('✅ PatientProfile updated after DiagnosisHistory save');
+
   } catch (error) {
     console.error('❌ Error updating PatientProfile after DiagnosisHistory save:', error);
   }

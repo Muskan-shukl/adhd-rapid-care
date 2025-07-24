@@ -65,6 +65,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
     doctorContact: '',
     gpPhoneNumber: ''
   });
+  const [patientProfileId, setPatientProfileId] = useState(null);
 
   // Get today's date in YYYY-MM-DD format for max date restriction
   const getTodayDate = () => {
@@ -78,6 +79,26 @@ const Diagnosis = ({ onUploadSuccess }) => {
     return userString ? JSON.parse(userString) : null;
   };
 
+  // Fetch patient profile when component mounts
+  useEffect(() => {
+    const fetchPatientProfile = async () => {
+      try {
+        const response = await patientAPI.getMyProfile();
+        if (response.patientProfile) {
+          setPatientProfileId(response.patientProfile._id);
+        }
+      } catch (error) {
+        console.error('Error fetching patient profile:', error);
+        setError('Failed to fetch patient profile. Please try again.');
+      }
+    };
+
+    const user = getUser();
+    if (user && user.id) {
+      fetchPatientProfile();
+    }
+  }, []);
+
   // Transform form data to match backend model
   const transformFormData = () => {
     const user = getUser();
@@ -86,6 +107,10 @@ const Diagnosis = ({ onUploadSuccess }) => {
     if (!user || !user.id) {
       throw new Error('User not found. Please log in again.');
     }
+
+    // If we have a patient profile ID, use it, otherwise use the user ID
+    const patient_id = patientProfileId || user.id;
+    console.log('Using ID for diagnosis:', patient_id);
 
     // Convert slider values from 0-100 to 1-10 scale
     const convertSliderValue = (value) => Math.max(1, Math.min(10, Math.round((value / 100) * 10)));
@@ -109,7 +134,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
     };
 
     return {
-      patient_id: user.id,
+      patient_id,
       diagnosis_date: formData.diagnosisDate,
       diagnosing_doctor_name: formData.diagnosedBy,
       diagnosing_clinic_name: formData.clinicName,
