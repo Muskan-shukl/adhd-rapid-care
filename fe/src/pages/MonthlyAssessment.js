@@ -1,21 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { monthlyAssessmentAPI } from '../services/api';
 import { toast } from 'react-toastify';
 import { patientAPI } from '../services/api';
 
 const MonthlyAssessment = () => {
   const navigate = useNavigate();
-  const { patientId } = useParams();
+  const location = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [patientProfile, setPatientProfile] = useState(null);
 
+  // Get sessionId from URL
+  const sessionId = location.pathname.split('/').pop();
+
   useEffect(() => {
-    // Validate patient ID format
-    if (!patientId || !/^[0-9a-fA-F]{24}$/.test(patientId)) {
-      toast.error('Invalid patient ID format. Please check your link.');
+    // Validate session ID format
+    if (!sessionId || !/^[0-9a-fA-F]{24}$/.test(sessionId)) {
+      toast.error('Invalid session ID format. Please check your link.');
       setLoading(false);
       return;
     }
@@ -34,7 +37,7 @@ const MonthlyAssessment = () => {
     };
 
     fetchPatientProfile();
-  }, [patientId]);
+  }, [sessionId]);
 
   const [formData, setFormData] = useState({
     // Step 1: Core Health Metrics
@@ -143,7 +146,7 @@ const MonthlyAssessment = () => {
 
       // Transform form data to match API schema
       const assessmentData = {
-        patientId: patientProfile._id, // Use patient profile ID instead of user ID
+        patientId: patientProfile._id,
         symptomManagement: formData.coreHealthMetrics.adhdSymptoms / 10,
         mood: formData.coreHealthMetrics.mood / 10,
         focus: formData.coreHealthMetrics.focus / 10,
@@ -167,7 +170,7 @@ const MonthlyAssessment = () => {
         questionsForNurse: formData.additionalInfo.questions
       };
 
-      // Submit assessment
+      // Submit assessment with patientId from URL
       const response = await monthlyAssessmentAPI.createMonthlyAssessment(assessmentData);
       
       if (response.success) {

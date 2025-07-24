@@ -67,7 +67,7 @@ function App() {
           <Route path="/payment/success" element={<Success />} />
           <Route path="/payment/cancel" element={<Cancel /> } />
           <Route path="/payment-success" element={<PaymentSuccess />} />
-          <Route path="/monthly-assessment/:patientId" element={<MonthlyAssessment />} />
+          <Route path="/monthly-assessment/:sessionId" element={<MonthlyAssessment />} />
           <Route path="/monthly-assessment-success" element={<MonthlyAssessmentSuccess />} />
           <Route path="/monthly-assessment-result" element={<MonthlyAssessmentResults />} />
           {/* Protected Routes */}
