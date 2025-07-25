@@ -1,6 +1,8 @@
 const Session = require('../models/Session');
 const User = require('../models/user');
 const { Types } = require('mongoose');
+const AiAnalysis = require('../models/AIAnalysis');
+const NurseSession = require('../models/NurseSession');
 
 // Get all sessions with filtering
 exports.getSessions = async (req, res) => {
@@ -914,6 +916,40 @@ exports.completeConsultation = async (req, res) => {
             success: true,
             message: 'Consultation completed successfully. Medicare receipt generation initiated.',
             data: formattedSession
+        });
+
+    } catch (error) {
+        console.error('Complete consultation error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to complete consultation',
+            error: error.message
+        });
+    }
+};
+
+exports.getAiAnalysis = async (req, res) => {
+    try {
+        const { sessionId } = req.params;
+
+        const aiResponse = await AiAnalysis.findOne({ sessionId: sessionId });
+
+        const patient = await NurseSession.findById(sessionId).populate('patientId');
+
+        if (!aiResponse) {
+            return res.status(404).json({
+                success: false,
+                message: 'AI analysis not found'
+            });
+        }
+        
+        res.json({
+            success: true,
+            message: 'AI analysis fetched successfully.',
+            data: {
+                aiResponse,
+                patient
+            }
         });
 
     } catch (error) {

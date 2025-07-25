@@ -11,7 +11,9 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-
+import { sessionAPI } from "../services/api";
+import { useParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 // Register ChartJS components
 ChartJS.register(
   CategoryScale,
@@ -25,6 +27,22 @@ ChartJS.register(
 );
 
 const MonthlyAssessmentResults = () => {
+
+  const [aiAnalysis, setAIAnalysis] = useState(null);
+  const [patient, setPatient] = useState(null);
+  const { sessionId } = useParams();
+
+  useEffect(() => {
+    const fetchAIAnalysis = async () => {
+      const response = await sessionAPI.getAIAnalysis(sessionId);
+      setAIAnalysis(response.data.aiResponse); 
+      setPatient(response.data.patient);
+      console.log('Fetched Patient:', patient);
+    };
+    fetchAIAnalysis();
+  }, [sessionId]);
+
+  const capitalize = (str) => str?.charAt(0).toUpperCase() + str?.slice(1);
   // Hardcoded data based on the image
   const patientData = {
     name: "Sarah Johnson",
@@ -55,7 +73,7 @@ const MonthlyAssessmentResults = () => {
     labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
     datasets: [{
       label: 'Mood Score',
-      data: [8, 7.5, 7, 6.8],
+      data: aiAnalysis?.trendAnalysis?.metrics?.mood,
       borderColor: 'rgb(75, 192, 192)',
       tension: 0.4,
       fill: false
@@ -67,7 +85,7 @@ const MonthlyAssessmentResults = () => {
     labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
     datasets: [{
       label: 'Hours of Sleep',
-      data: [8, 7.8, 7.5, 7.2],
+      data: aiAnalysis?.trendAnalysis?.metrics?.sleep,
       borderColor: 'rgb(54, 162, 235)',
       tension: 0.4,
       fill: false
@@ -79,7 +97,7 @@ const MonthlyAssessmentResults = () => {
     labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
     datasets: [{
       label: 'Productivity Score',
-      data: [7.5, 7, 6.8, 6.5],
+      data: aiAnalysis?.trendAnalysis?.metrics?.productivity,
       borderColor: 'rgb(153, 102, 255)',
       tension: 0.4,
       fill: false
@@ -90,8 +108,8 @@ const MonthlyAssessmentResults = () => {
   const medicationAdherenceData = {
     labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
     datasets: [{
-      label: 'Adherence Rate',
-      data: [95, 90, 88, 85, 83, 80],
+      label: 'Focus Rate',
+      data: aiAnalysis?.trendAnalysis?.metrics?.focus,
       backgroundColor: 'rgb(54, 162, 235)',
     }]
   };
@@ -124,19 +142,17 @@ const MonthlyAssessmentResults = () => {
           <div className="flex items-start gap-3">
             {/* Profile Image */}
             <img 
-              src={patientData.profileImage} 
-              alt={patientData.name}
+              src={patient?.patientId?.profileImage} 
+              alt={patient?.patientId?.name}
               className="w-10 h-10 rounded-full object-cover"
             />
             
             {/* Patient Info */}
             <div className="flex flex-col">
-              <h1 className="text-base font-semibold mb-0.5">{patientData.name}</h1>
-              <div className="text-xs text-gray-500">{patientData.patientId}</div>
+              <h1 className="text-base font-semibold mb-0.5">{patient?.patientId?.name}</h1>
+              <div className="text-xs text-gray-500">{patient?.patientId?._id}</div>
               <div className="flex items-center text-xs text-gray-500 mt-0.5">
-                <span>{patientData.age}</span>
-                <span className="mx-2">•</span>
-                <span>{patientData.gender}</span>
+                <span>{patient?.patientId?.email}</span>
               </div>
             </div>
           </div>
@@ -199,19 +215,19 @@ const MonthlyAssessmentResults = () => {
                   fill="none"
                   stroke="#FF4D4F"
                   strokeWidth="2"
-                  strokeDasharray="283"
-                  strokeDashoffset="60"
+                  strokeDasharray="20"
+                  strokeDashoffset="100"
                   className="opacity-100"
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-4xl font-bold text-[#FF4D4F]">78</span>
+                <span className="text-4xl font-bold text-[#FF4D4F]">{aiAnalysis?.riskAssessment?.score}</span>
                 <span className="text-sm text-gray-500">Risk Score</span>
               </div>
             </div>
             <div className="text-center">
-              <div className="text-[#FF4D4F] font-medium text-sm">High Risk</div>
-              <div className="text-xs text-gray-500">94% Confidence</div>
+              <div className="text-[#FF4D4F] font-medium text-sm">{capitalize(aiAnalysis?.riskAssessment?.level)} Risk</div>
+              <div className="text-xs text-gray-500">{aiAnalysis?.confidenceScore} Confidence</div>
             </div>
           </div>
         </div>
@@ -220,30 +236,15 @@ const MonthlyAssessmentResults = () => {
         <div className="bg-white rounded-lg p-6 shadow">
           <h2 className="text-base font-semibold mb-6">Risk Factors</h2>
           <div className="space-y-4">
+
+            {aiAnalysis?.riskAssessment?.riskFactors?.map((factor) => (
             <div className="flex items-center gap-3">
               <svg className="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-              <span className="text-sm text-gray-600">Sleep Disruption (Severe)</span>
+              <span className="text-sm text-gray-600">{factor}</span>
             </div>
-            <div className="flex items-center gap-3">
-              <svg className="w-5 h-5 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              <span className="text-sm text-gray-600">Mood Fluctuation (Moderate)</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <svg className="w-5 h-5 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              <span className="text-sm text-gray-600">Medication Adherence Issues</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <svg className="w-5 h-5 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              <span className="text-sm text-gray-600">Social Withdrawal</span>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -255,16 +256,16 @@ const MonthlyAssessmentResults = () => {
               <div className="w-full bg-gray-100 rounded-full h-2">
                 <div 
                   className="bg-blue-500 h-2 rounded-full" 
-                  style={{ width: '80%' }}
+                  style={{ width: `${aiAnalysis?.dataCompleteness?.percentage}%` }}
                 ></div>
               </div>
-              <div className="mt-2 text-sm text-gray-600">80% Complete</div>
+              <div className="mt-2 text-sm text-gray-600">{aiAnalysis?.dataCompleteness?.percentage}% Complete</div>
             </div>
             <div className="flex items-center text-sm text-green-600">
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
               </svg>
-              Data Quality: Good
+              Data Quality: {aiAnalysis?.dataCompleteness?.quality}
             </div>
             <div className="text-sm text-gray-500">
               Last Updated: 2 hours ago
@@ -291,13 +292,13 @@ const MonthlyAssessmentResults = () => {
 
         {/* Focus & Productivity */}
         <div className="bg-white rounded-lg p-6 shadow">
-          <h2 className="text-lg font-semibold mb-4">Focus & Productivity</h2>
+          <h2 className="text-lg font-semibold mb-4">Productivity</h2>
           <Line data={focusProductivityData} options={chartOptions} />
         </div>
 
         {/* Medication Adherence */}
         <div className="bg-white rounded-lg p-6 shadow">
-          <h2 className="text-lg font-semibold mb-4">Medication Adherence</h2>
+          <h2 className="text-lg font-semibold mb-4">Focus</h2>
           <Bar data={medicationAdherenceData} options={chartOptions} />
         </div>
       </div>
@@ -308,30 +309,14 @@ const MonthlyAssessmentResults = () => {
         <div className="bg-white rounded-lg p-6 shadow">
           <h2 className="text-base font-semibold mb-4">Priority Topics</h2>
           <div className="space-y-3">
+            {aiAnalysis?.sessionPreparation?.priorityDiscussionTopics?.map((topic) => (
             <div className="flex items-center gap-2 text-blue-600 cursor-pointer">
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
               </svg>
-              <span className="text-sm">Sleep Pattern Changes</span>
+              <span className="text-sm">{topic}</span>
             </div>
-            <div className="flex items-center gap-2 text-blue-600 cursor-pointer">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-              </svg>
-              <span className="text-sm">Medication Side Effects</span>
-            </div>
-            <div className="flex items-center gap-2 text-blue-600 cursor-pointer">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-              </svg>
-              <span className="text-sm">Social Support Network</span>
-            </div>
-            <div className="flex items-center gap-2 text-blue-600 cursor-pointer">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-              </svg>
-              <span className="text-sm">Coping Mechanisms</span>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -339,18 +324,12 @@ const MonthlyAssessmentResults = () => {
         <div className="bg-white rounded-lg p-6 shadow">
           <h2 className="text-base font-semibold mb-4">Suggested Questions</h2>
           <div className="space-y-4">
+            {aiAnalysis?.sessionPreparation?.suggestedQuestions?.map((question, index) => (
             <div className="flex gap-3">
-              <span className="text-blue-600 font-medium">1.</span>
-              <p className="text-sm text-gray-600">How has your sleep pattern changed since our last session?</p>
+              <span className="text-blue-600 font-medium">{index + 1}.</span>
+              <p className="text-sm text-gray-600">{question}</p>
             </div>
-            <div className="flex gap-3">
-              <span className="text-blue-600 font-medium">2.</span>
-              <p className="text-sm text-gray-600">What challenges are you facing with medication adherence?</p>
-            </div>
-            <div className="flex gap-3">
-              <span className="text-blue-600 font-medium">3.</span>
-              <p className="text-sm text-gray-600">Tell me about your support system at home</p>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -358,39 +337,63 @@ const MonthlyAssessmentResults = () => {
         <div className="bg-white rounded-lg p-6 shadow">
           <h2 className="text-base font-semibold mb-4">Recommended Actions</h2>
           <div className="space-y-3">
+            {aiAnalysis?.sessionPreparation?.recommendedActions?.map((action, index) => (
             <div className="flex items-start gap-2">
-              <input type="checkbox" className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-              <span className="text-sm text-gray-600">Review medication schedule</span>
+              <span className="text-blue-600 font-medium">{index + 1}.</span>
+              <span className="text-sm text-gray-600">{action}</span>
             </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg p-6 shadow">
+          <h2 className="text-base font-semibold mb-4">Patterns Insights</h2>
+          <div className="space-y-3">
+            {aiAnalysis?.trendAnalysis?.patternInsights?.map((insight, index) => (
             <div className="flex items-start gap-2">
-              <input type="checkbox" className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-              <span className="text-sm text-gray-600">Assess sleep hygiene routine</span>
+              <span className="text-blue-600 font-medium">{index + 1}.</span>
+              <span className="text-sm text-gray-600">{insight}</span>
             </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg p-6 shadow">
+          <h2 className="text-base font-semibold mb-4">Concerning Patterns</h2>
+          <div className="space-y-3">
+            {aiAnalysis?.trendAnalysis?.concerningPatterns?.map((pattern, index) => (
             <div className="flex items-start gap-2">
-              <input type="checkbox" className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-              <span className="text-sm text-gray-600">Evaluate support network</span>
+              <span className="text-blue-600 font-medium">{index + 1}.</span>
+              <span className="text-sm text-gray-600">{pattern}</span>
             </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg p-6 shadow">
+          <h2 className="text-base font-semibold mb-4">Positive Patterns</h2>
+          <div className="space-y-3">
+            {aiAnalysis?.trendAnalysis?.positivePatterns?.map((pattern, index) => (
             <div className="flex items-start gap-2">
-              <input type="checkbox" className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-              <span className="text-sm text-gray-600">Consider psychiatrist referral</span>
+              <span className="text-blue-600 font-medium">{index + 1}.</span>
+              <span className="text-sm text-gray-600">{pattern}</span>
             </div>
+            ))}
           </div>
         </div>
       </div>
+
+     
 
       {/* AI Summary Section */}
       <div className="mt-6 bg-gray-50 rounded-lg ">
         <div className='bg-gray-100 p-5 rounded-lg'>
         <h2 className="text-base font-semibold mb-3">AI Summary</h2>
         <p className="text-sm text-gray-600 mb-4">
-          Patient shows increasing risk patterns over the past 4 weeks, primarily driven by deteriorating sleep quality and medication adherence issues. Recent social withdrawal indicates...
+          {aiAnalysis?.analysisSummary}
           </p>
         </div>
-        <div className="flex justify-center mt-5">
-          <button className="bg-blue-600 text-white px-6 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition-colors">
-            Start Session
-          </button>
-        </div>
+        
       </div>
     </div>
   );

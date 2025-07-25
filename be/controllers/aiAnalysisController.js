@@ -204,6 +204,7 @@ exports.runAIAnalysis = async function runAIAnalysis() {
   4. Risk level (low/medium/high)
   5. Confidence score from 0 to 1
   6. Data completeness %
+  7. Data completeness quality (Low/Medium/Good)
   
   Please analyze this patient data and reply ONLY in this format:
   
@@ -211,7 +212,10 @@ exports.runAIAnalysis = async function runAIAnalysis() {
     "analysisSummary": "...",
     "riskLevel": "...",
     "confidenceScore": 0.87,
-    "dataCompleteness": 90,
+    "dataCompleteness": {
+      "percentage": 90,
+      "quality": "Good"
+    },
     "suggestedQuestions": ["...", "..."],
     "recommendedActions": ["...", "..."]
   }
@@ -246,13 +250,13 @@ exports.runAIAnalysis = async function runAIAnalysis() {
 
         trendAnalysis: {
           metrics: {
-            symptom: avgSymptom,
-            mood: avgMood,
-            focus: avgFocus,
-            sleep: avgSleep,
-            appetite: avgAppetite,
-            productivity: avgProductivity,
-            adherence: adherence,
+            symptom: symptomScores,
+            mood: moodScores,
+            focus: focusScores,
+            sleep: sleepScores,
+            appetite: appetiteScores,
+            productivity: productivityScores,
+            adherence: adherenceRates,
           },
           patternInsights,
           concerningPatterns,

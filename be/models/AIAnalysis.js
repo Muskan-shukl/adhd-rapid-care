@@ -42,9 +42,15 @@ const AIAnalysisSchema = new mongoose.Schema({
     },
 
     confidenceScore: Number, // optional if generated via GPT
-    dataCompleteness: Number, // 0–1 or %
+    dataCompleteness: {
+        percentage: Number,
+        quality: {
+            type: String,
+            enum: ['Low', 'Medium', 'Good'],
+            required: true,
+        },
+    },
     analysisSummary: String,
-
     createdAt: {
         type: Date,
         default: Date.now,

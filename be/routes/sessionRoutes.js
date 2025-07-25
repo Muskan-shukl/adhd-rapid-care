@@ -9,6 +9,7 @@ const {
     getDoctorCalendarSessions,
     getSessionsByDoctorId,
     completeConsultation,
+    getAiAnalysis,
 } = require('../controllers/sessionController');
 const { protect } = require('../middlewares/authMiddleware');
 
@@ -26,5 +27,6 @@ router.get('/', protect, getSessions);
 router.get('/:id', protect, getSessionById);
 router.patch('/:id/status', protect, updateSessionStatus);
 router.post('/:sessionId/complete', protect, completeConsultation);
+router.get('/:sessionId/ai-analysis', getAiAnalysis);
 router.post('/trigger-ai-cron', runMonthlyAssessment);        
 module.exports = router; 

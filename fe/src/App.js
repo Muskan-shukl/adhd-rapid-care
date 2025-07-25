@@ -71,7 +71,7 @@ function App() {
           <Route path="/reschedule/payment/success" element={<ReschedulePaymentSuccess />} />
           <Route path="/monthly-assessment/:sessionId" element={<MonthlyAssessment />} />
           <Route path="/monthly-assessment-success" element={<MonthlyAssessmentSuccess />} />
-          <Route path="/monthly-assessment-result" element={<MonthlyAssessmentResults />} />
+          <Route path="/monthly-assessment-result/:sessionId" element={<MonthlyAssessmentResults />} />
           {/* Protected Routes */}
           <Route
             path="/*"

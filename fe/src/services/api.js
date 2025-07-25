@@ -327,29 +327,6 @@ export const patientAPI = {
     const res = await axiosInstance.post('/diagnosis-history', diagnosisData);
     return res.data;
   },
-  getDiagnosisHistories: async (patientId) => {
-    
-    try {
-      const res = await axiosInstance.get(`/diagnosis-history/patient/${patientId}`);
-      console.log('Raw API response:', res);
-      
-      // Ensure we have valid data
-      if (res.data && typeof res.data === 'object' && res.data._id) {
-        console.log('Valid diagnosis data found:', res.data);
-        return res.data;
-      } else {
-        console.log('Invalid or missing diagnosis data:', res.data);
-        return null;
-      }
-    } catch (error) {
-      console.error('Error in getDiagnosisHistories:', error);
-      if (error.response?.status === 404) {
-        console.log('No diagnosis found (404)');
-        return null;
-      }
-      throw error;
-    }
-  },
   verifyReferral: async (referralId, notes) => {
     const res = await axiosInstance.post(`/referrals/verify/${referralId}`, { notes });
     return res.data;
@@ -802,6 +779,11 @@ export const sessionAPI = {
     const res = await axiosInstance.post(`/admin/sessions/${sessionId}/complete`, formData);
     return res.data;
   },
+
+  getAIAnalysis: async (sessionId) => {
+    const res = await axiosInstance.get(`/admin/sessions/${sessionId}/ai-analysis`);
+    return res.data;
+  },
 };
 
 // ============================================================================
@@ -1246,21 +1228,6 @@ export const monthlyAssessmentAPI = {
       return res.data;
     } catch (error) {
       console.error('Error fetching monthly assessment:', error);
-      throw error;
-    }
-  },
-
-  // Get monthly assessment by session ID
-  getMonthlyAssessmentBySessionId: async (sessionId) => {
-    try {
-      const res = await axiosInstance.get(`/monthly-assessments/session/${sessionId}`);
-      return res.data;
-    } catch (error) {
-      // If 404, it means no assessment exists for this session yet
-      if (error.response?.status === 404) {
-        return { success: false, assessment: null };
-      }
-      console.error('Error fetching monthly assessment by session:', error);
       throw error;
     }
   },
