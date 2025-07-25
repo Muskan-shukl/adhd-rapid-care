@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { monthlyAssessmentAPI } from '../services/api';
 import { toast } from 'react-toastify';
 import { patientAPI } from '../services/api';
+import { tokenManager } from '../services/tokenManager';
 
 const MonthlyAssessment = () => {
   const navigate = useNavigate();
@@ -23,14 +24,17 @@ const MonthlyAssessment = () => {
       return;
     }
 
-    // Fetch patient profile
+    // Only fetch patient profile if user is logged in
     const fetchPatientProfile = async () => {
       try {
-        const response = await patientAPI.getMyProfile();
-        setPatientProfile(response.patientProfile);
+        const token = tokenManager.getAccessToken();
+        if (token) {
+          const response = await patientAPI.getMyProfile();
+          setPatientProfile(response.patientProfile);
+        }
       } catch (error) {
         console.error('Error fetching patient profile:', error);
-        toast.error('Failed to fetch patient profile');
+        // Don't show error toast since profile fetch is optional
       } finally {
         setLoading(false);
       }
@@ -136,17 +140,13 @@ const MonthlyAssessment = () => {
       return;
     }
 
-    if (!patientProfile) {
-      toast.error('Patient profile not found. Please try again.');
-      return;
-    }
-
     try {
       setIsSubmitting(true);
 
       // Transform form data to match API schema
       const assessmentData = {
-        patientId: patientProfile._id,
+        sessionId: sessionId, // Add sessionId to the assessment data
+        patientId: patientProfile?._id, // Make patientId optional
         symptomManagement: formData.coreHealthMetrics.adhdSymptoms / 10,
         mood: formData.coreHealthMetrics.mood / 10,
         focus: formData.coreHealthMetrics.focus / 10,
@@ -170,7 +170,7 @@ const MonthlyAssessment = () => {
         questionsForNurse: formData.additionalInfo.questions
       };
 
-      // Submit assessment with patientId from URL
+      // Submit assessment with sessionId
       const response = await monthlyAssessmentAPI.createMonthlyAssessment(assessmentData);
       
       if (response.success) {

@@ -1235,7 +1235,7 @@ const PatientDashboard = () => {
       </div>
 
       {/* Full Width Alert at Bottom */}
-      <MonthlyAssessmentAlert />
+      {/* <MonthlyAssessmentAlert /> */}
     </div>
   );
 };

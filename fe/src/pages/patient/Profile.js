@@ -19,6 +19,20 @@ const Profile = () => {
     }
   });
 
+  // Function to validate age
+  const validateAge = (dateString) => {
+    const today = new Date();
+    const birthDate = new Date(dateString);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    
+    return age >= 18;
+  };
+
   // Helper function to get correct image URL
   const getProfileImageUrl = (imagePath) => {
     if (!imagePath || typeof imagePath !== 'string') {
@@ -89,6 +103,13 @@ const Profile = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
 
+    if (name === 'dateOfBirth') {
+      if (!validateAge(value)) {
+        toast.error('You must be at least 18 years old to use this service');
+        return;
+      }
+    }
+
     if (name.startsWith('emergencyContact.')) {
       const field = name.split('.')[1];
       setFormData((prev) => ({
@@ -109,6 +130,13 @@ const Profile = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Validate age before submitting
+    if (!validateAge(formData.dateOfBirth)) {
+      toast.error('You must be at least 18 years old to use this service');
+      return;
+    }
+
     setSaving(true);
     try {
       setLoading(true);
@@ -294,7 +322,9 @@ const Profile = () => {
                   onChange={handleInputChange}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   required
+                  max={new Date(new Date().setFullYear(new Date().getFullYear() - 18)).toISOString().split('T')[0]}
                 />
+                <p className="text-xs text-gray-500 mt-1">You must be at least 18 years old</p>
               </div>
             </div>
           </div>
