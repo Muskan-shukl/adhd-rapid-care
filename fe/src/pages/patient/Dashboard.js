@@ -5,6 +5,168 @@ import { tokenManager } from '../../services/tokenManager';
 import { CheckCircleIcon, ExclamationCircleIcon, CreditCardIcon } from '@heroicons/react/24/solid';
 import { CalendarIcon } from '@heroicons/react/24/outline';
 
+// Define SessionCard component before PatientDashboard
+const SessionCard = ({ session, totalSessions }) => {
+  const [isSessionExpired, setIsSessionExpired] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const checkSessionExpiry = () => {
+      const sessionDate = new Date(session.date);
+      const [time, period] = session.startTime.split(' ');
+      const [hours, minutes] = time.split(':');
+      let sessionHours = parseInt(hours);
+      
+      if (period === 'PM' && sessionHours !== 12) {
+        sessionHours += 12;
+      } else if (period === 'AM' && sessionHours === 12) {
+        sessionHours = 0;
+      }
+      
+      sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
+      const now = new Date();
+      
+      setIsSessionExpired(now > sessionDate);
+    };
+
+    checkSessionExpiry();
+    const interval = setInterval(checkSessionExpiry, 60000);
+    return () => clearInterval(interval);
+  }, [session]);
+
+  const formatDate = () => {
+    const date = new Date(session.date);
+    return date.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric'
+    }) + ` at ${session.startTime}`;
+  };
+
+  const getSessionTypeDisplay = () => {
+    const types = {
+      'monthly_checkin': 'Monthly Check-in',
+      'initial_assessment': 'Initial Assessment',
+      'follow_up': 'Follow-up Session',
+      'weekly_checkin':'Weekly Check-in'
+    };
+    return types[session.sessionType] || session.sessionType;
+  };
+
+  const handleReschedule = () => {
+    navigate('/patient/sessions/reschedule/' + session._id);
+  };
+
+  const isJoinButtonActive = () => {
+    if (totalSessions === 1) return !isSessionExpired;
+    return session.monthlyAssessmentCompleted && !isSessionExpired;
+  };
+
+  const handleMonthlyAssessment = () => {
+    navigate(`/monthly-assessment/${session._id}`, { 
+      state: { 
+        sessionId: session._id,
+        sessionDate: session.date,
+        sessionTime: session.startTime,
+        nurseId: session.nurseId._id,
+        nurseName: session.nurseId.name
+      } 
+    });
+  };
+
+  return (
+    <div className="bg-white rounded-lg p-5 shadow-lg mb-4">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-lg font-medium text-gray-900">Your Next Appointment</h2>
+        <span className="text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+          {getSessionTypeDisplay()}
+        </span>
+      </div>
+
+      <div className="space-y-3">
+        {/* Date and Time */}
+        <div className="flex items-center text-gray-600">
+          <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span className="text-sm">{formatDate()}</span>
+        </div>
+
+        {/* Duration */}
+        <div className="flex items-center text-gray-600">
+          <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span className="text-sm">{session.durationMinutes} minutes</span>
+        </div>
+
+        {/* Care Provider */}
+        <div className="flex items-center text-gray-600">
+          <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span className="text-sm">with {session.nurseId?.name}</span>
+        </div>
+
+        {/* Session Mode */}
+        <div className="flex items-center text-gray-600">
+          <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span className="text-sm">{session.sessionMode} Session</span>
+        </div>
+
+        {/* Monthly Assessment Warning */}
+        {totalSessions > 1 && !session.monthlyAssessmentCompleted && !isSessionExpired && (
+          <div className="mt-2">
+            <div className="text-sm text-red-600 mb-2">
+              * Monthly assessment must be completed before joining the session
+            </div>
+            <button
+              onClick={handleMonthlyAssessment}
+              className="w-full bg-blue-100 text-blue-600 py-2 px-4 rounded text-sm font-medium hover:bg-blue-200"
+            >
+              Complete Monthly Assessment
+            </button>
+          </div>
+        )}
+
+        {/* Session Expired Message */}
+        {isSessionExpired && (
+          <div className="mt-2 text-sm text-red-600">
+            * This session has expired
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="flex gap-3 mt-4">
+          <button
+            // onClick={() => navigate('/patient/sessions')}
+            disabled={!isJoinButtonActive()}
+            className={`py-2 px-4 rounded text-sm font-medium ${
+              isJoinButtonActive()
+                ? 'bg-blue-600 text-white hover:bg-blue-700'
+                : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+            }`}
+          >
+            Join {session.sessionMode} Session
+          </button>
+          <button 
+            // onClick={handleReschedule}
+            className="text-gray-600 hover:text-gray-700 px-4 py-2 text-sm font-medium"
+          >
+            Reschedule
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const ProgressBar = ({ status }) => {
   const steps = [
     { label: "Paid Assessment" },
@@ -153,30 +315,66 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
 };
 
 const NextAppointment = ({ nextSession }) => {
-  // Check if session exists and is not in the past
-  const isValidSession = () => {
-    if (!nextSession) return false;
-    
-    // Parse the date and time
-    const [time, period] = nextSession.startTime.split(' ');
-    const [hours, minutes] = time.split(':');
-    let sessionHours = parseInt(hours);
-    
-    // Convert 12-hour format to 24-hour format
-    if (period === 'PM' && sessionHours !== 12) {
-      sessionHours += 12;
-    } else if (period === 'AM' && sessionHours === 12) {
-      sessionHours = 0;
-    }
+  const [isSessionExpired, setIsSessionExpired] = useState(false);
+  const [totalSessions, setTotalSessions] = useState(0);
+  const [monthlyAssessmentCompleted, setMonthlyAssessmentCompleted] = useState(false);
+  const navigate = useNavigate();
 
-    // Create date object for session time
-    const sessionDate = new Date(nextSession.date);
-    sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
-    
-    return sessionDate > new Date();
-  };
+  useEffect(() => {
+    const checkSessionExpiry = () => {
+      if (!nextSession) return;
+      
+      const sessionDate = new Date(nextSession.date);
+      const [time, period] = nextSession.startTime.split(' ');
+      const [hours, minutes] = time.split(':');
+      let sessionHours = parseInt(hours);
+      
+      if (period === 'PM' && sessionHours !== 12) {
+        sessionHours += 12;
+      } else if (period === 'AM' && sessionHours === 12) {
+        sessionHours = 0;
+      }
+      
+      sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
+      const now = new Date();
+      
+      setIsSessionExpired(now > sessionDate);
+    };
 
-  if (!nextSession || !isValidSession()) {
+    checkSessionExpiry();
+    const interval = setInterval(checkSessionExpiry, 60000);
+    return () => clearInterval(interval);
+  }, [nextSession]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const currentUser = tokenManager.getUser();
+        const userId = currentUser?._id || currentUser?.id;
+
+        // First get patient profile to get patientId
+        const profileResponse = await patientAPI.getMyProfile();
+        const patientId = profileResponse?.patientProfile?._id;
+        const hasCompletedAssessment = profileResponse?.monthlyAssessment?.isCompleted || false;
+        setMonthlyAssessmentCompleted(hasCompletedAssessment);
+
+        // Then get nurse sessions using patientId
+        if (patientId) {
+          const sessionsResponse = await nurseAPI.getPatientNurseSessions(patientId);
+          if (sessionsResponse?.sessions?.length) {
+            setTotalSessions(sessionsResponse.sessions.length);
+          }
+        }
+
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (!nextSession) {
     return (
       <div className="bg-white rounded-lg p-5 shadow-lg">
         <h2 className="text-lg font-medium text-gray-900 mb-4">Your Next Appointment</h2>
@@ -187,67 +385,15 @@ const NextAppointment = ({ nextSession }) => {
     );
   }
 
-  // Calculate time until session
-  const getTimeUntilSession = () => {
-    // Parse the date and time
-    const [time, period] = nextSession.startTime.split(' ');
-    const [hours, minutes] = time.split(':');
-    let sessionHours = parseInt(hours);
-    
-    // Convert 12-hour format to 24-hour format
-    if (period === 'PM' && sessionHours !== 12) {
-      sessionHours += 12;
-    } else if (period === 'AM' && sessionHours === 12) {
-      sessionHours = 0;
-    }
-
-    // Create date object for session time
-    const sessionDate = new Date(nextSession.date);
-    sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
-
-    const now = new Date();
-    const diffMs = sessionDate.getTime() - now.getTime();
-    
-    // Calculate total hours and minutes
-    const totalMinutes = Math.ceil(diffMs / (1000 * 60)); // Round up to nearest minute
-    const totalHours = Math.floor(totalMinutes / 60);
-    const remainingMinutes = totalMinutes % 60;
-
-    if (totalHours < 0 || (totalHours === 0 && remainingMinutes < 0)) {
-      return "Session has started";
-    }
-
-    // If more than 24 hours away, show in days
-    if (totalHours >= 24) {
-      const days = Math.floor(totalHours / 24);
-      return `Session in ${days} day${days !== 1 ? 's' : ''}`;
-    }
-    
-    // If less than 24 hours away
-    if (totalHours === 0) {
-      if (remainingMinutes === 0) {
-        return "Session is starting now";
-      }
-      return `Session starts in ${remainingMinutes} min${remainingMinutes !== 1 ? 's' : ''}`;
-    } else {
-      if (remainingMinutes === 0) {
-        return `Session starts in ${totalHours} hr${totalHours !== 1 ? 's' : ''}`;
-      }
-      return `Session starts in ${totalHours} hr${totalHours !== 1 ? 's' : ''} ${remainingMinutes} min${remainingMinutes !== 1 ? 's' : ''}`;
-    }
-  };
-
-  // Format date
   const formatDate = () => {
     const date = new Date(nextSession.date);
-    return date.toLocaleDateString('en-US', { 
+    return date.toLocaleDateString('en-US', {
       weekday: 'long',
       month: 'long',
       day: 'numeric'
     }) + ` at ${nextSession.startTime}`;
   };
 
-  // Get session type display
   const getSessionTypeDisplay = () => {
     const types = {
       'monthly_checkin': 'Monthly Check-in',
@@ -255,6 +401,15 @@ const NextAppointment = ({ nextSession }) => {
       'follow_up': 'Follow-up Session'
     };
     return types[nextSession.sessionType] || nextSession.sessionType;
+  };
+
+  const isJoinButtonActive = () => {
+    if (totalSessions === 1) return !isSessionExpired;
+    return monthlyAssessmentCompleted && !isSessionExpired;
+  };
+
+  const handleReschedule = () => {
+    navigate('/patient/sessions/reschedule/' + nextSession._id);
   };
 
   return (
@@ -265,7 +420,8 @@ const NextAppointment = ({ nextSession }) => {
           {getSessionTypeDisplay()}
         </span>
       </div>
-      <div className="space-y-2.5">
+
+      <div className="space-y-3">
         {/* Date and Time */}
         <div className="flex items-center text-gray-600">
           <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -290,7 +446,7 @@ const NextAppointment = ({ nextSession }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
               d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
-          <span className="text-sm">with {nextSession.nurseId?.name || 'Your Care Provider'}</span>
+          <span className="text-sm">with {nextSession.nurseId?.name}</span>
         </div>
 
         {/* Session Mode */}
@@ -299,33 +455,42 @@ const NextAppointment = ({ nextSession }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
               d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
-          <span className="text-sm capitalize">{nextSession.sessionMode} Session</span>
+          <span className="text-sm">{nextSession.sessionMode} Session</span>
         </div>
 
-        {/* Session Status */}
-        <div className="text-sm text-blue-600 font-medium mt-2">
-          {getTimeUntilSession()}
-        </div>
+        {/* Monthly Assessment Warning */}
+        {totalSessions > 1 && !monthlyAssessmentCompleted && !isSessionExpired && (
+          <div className="mt-2 text-sm text-red-600">
+            * Monthly assessment must be completed before joining the session
+          </div>
+        )}
+
+        {/* Session Expired Message */}
+        {isSessionExpired && (
+          <div className="mt-2 text-sm text-red-600">
+            * This session has expired
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="flex gap-3 mt-4">
-          {nextSession.status === 'scheduled' && (
-            <>
-              <button 
-                className="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700 transition-colors"
-              
-              >
-                Join {nextSession.sessionMode} Session
-              </button>
-              <button 
-                className="text-gray-600 hover:text-gray-700 px-4 py-2 text-sm font-medium"
-               
-              >
-                Reschedule
-              </button>
-             
-            </>
-          )}
+          <button
+            onClick={() => navigate('/patient/sessions')}
+            disabled={!isJoinButtonActive()}
+            className={`py-2 px-4 rounded text-sm font-medium ${
+              isJoinButtonActive()
+                ? 'bg-blue-600 text-white hover:bg-blue-700'
+                : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+            }`}
+          >
+            Join {nextSession.sessionMode} Session
+          </button>
+          <button 
+            onClick={handleReschedule}
+            className="text-gray-600 hover:text-gray-700 px-4 py-2 text-sm font-medium"
+          >
+            Reschedule
+          </button>
         </div>
       </div>
     </div>
@@ -738,6 +903,7 @@ const PatientDashboard = () => {
   const [officialReceipts, setOfficialReceipts] = useState([]);
   const [latestPayment, setLatestPayment] = useState(null);
   const [payment, setPayment] = useState(null);
+  const [sessions, setSessions] = useState([]);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -747,11 +913,10 @@ const PatientDashboard = () => {
         const userId = currentUser?._id || currentUser?.id;
 
         // Fetch patient profile
-        let patientId;
         try {
           const profileResponse = await patientAPI.getMyProfile();
           setPatientProfile(profileResponse);
-          patientId = profileResponse.patientProfile._id;
+          const patientId = profileResponse.patientProfile._id;
 
           if (profileResponse.diagnosisHistory) {
             setDiagnosisData(profileResponse.diagnosisHistory);
@@ -768,52 +933,42 @@ const PatientDashboard = () => {
             console.error('Error fetching nurse details:', e);
           }
 
-        } catch (e) {
-          console.error('Error fetching patient profile:', e);
-        }
-
-        // Fetch nurse sessions using patientId
-        try {
-          if (!patientId) {
-            throw new Error('Patient ID not available');
-          }
-          const response = await nurseAPI.getPatientNurseSessions(patientId);
-          
-          if (response?.sessions && Array.isArray(response.sessions)) {
-            const now = new Date();
+          // Fetch nurse sessions using patientId
+          try {
+            const response = await nurseAPI.getPatientNurseSessions(patientId);
+            console.log('Sessions response:', response);
             
-            // Filter and sort future sessions
-            const futureSessions = response.sessions
-              .filter(session => {
-                // Create date object for session time
-                const [time, period] = session.startTime.split(' ');
-                const [hours, minutes] = time.split(':');
-                let sessionHours = parseInt(hours);
-                
-                // Convert 12-hour format to 24-hour format
-                if (period === 'PM' && sessionHours !== 12) {
-                  sessionHours += 12;
-                } else if (period === 'AM' && sessionHours === 12) {
-                  sessionHours = 0;
-                }
+            if (response?.sessions && Array.isArray(response.sessions)) {
+              // Sort sessions by date and time
+              const sortedSessions = response.sessions.sort((a, b) => {
+                const dateA = new Date(a.date);
+                const timeA = a.startTime.split(' ')[0].split(':');
+                const periodA = a.startTime.split(' ')[1];
+                let hoursA = parseInt(timeA[0]);
+                if (periodA === 'PM' && hoursA !== 12) hoursA += 12;
+                else if (periodA === 'AM' && hoursA === 12) hoursA = 0;
+                dateA.setHours(hoursA, parseInt(timeA[1]), 0, 0);
 
-                const sessionDate = new Date(session.date);
-                sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
-                
-                return sessionDate > now;
-              })
-              .sort((a, b) => {
-                const dateA = new Date(a.scheduledAt);
-                const dateB = new Date(b.scheduledAt);
+                const dateB = new Date(b.date);
+                const timeB = b.startTime.split(' ')[0].split(':');
+                const periodB = b.startTime.split(' ')[1];
+                let hoursB = parseInt(timeB[0]);
+                if (periodB === 'PM' && hoursB !== 12) hoursB += 12;
+                else if (periodB === 'AM' && hoursB === 12) hoursB = 0;
+                dateB.setHours(hoursB, parseInt(timeB[1]), 0, 0);
+
                 return dateA - dateB;
               });
 
-            // Set the next upcoming session
-            setNextSession(futureSessions[0] || null);
+              setSessions(sortedSessions);
+            }
+          } catch (e) {
+            console.error('Error fetching nurse sessions:', e);
+            setSessions([]);
           }
+
         } catch (e) {
-          console.error('Error fetching nurse sessions:', e);
-          setNextSession(null);
+          console.error('Error fetching patient profile:', e);
         }
 
         // Check payment status
@@ -874,7 +1029,7 @@ const PatientDashboard = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
         </svg>
       ),
-      isActive: ('assigned_nurse_id' in profile) && (profile.assigned_nurse_id !== null)
+      isActive: profile && 'assigned_nurse_id' in profile && profile.assigned_nurse_id !== null
     },
     {
       label: "Active Monitoring",
@@ -1048,7 +1203,22 @@ const PatientDashboard = () => {
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-6">
         <div className="lg:col-span-2 space-y-6">
-          <NextAppointment nextSession={nextSession} />
+          {sessions.length > 0 ? (
+            sessions.map(session => (
+              <SessionCard 
+                key={session._id} 
+                session={session} 
+                totalSessions={sessions.length}
+              />
+            ))
+          ) : (
+            <div className="bg-white rounded-lg p-5 shadow-lg">
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Your Next Appointment</h2>
+              <div className="text-center text-gray-500 py-4">
+                No upcoming appointments scheduled
+              </div>
+            </div>
+          )}
           <CheckInHistory />
           <OfficialReceipts receipts={officialReceipts} />
         </div>

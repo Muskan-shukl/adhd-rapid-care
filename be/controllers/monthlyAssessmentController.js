@@ -3,11 +3,20 @@ const PatientProfile = require('../models/PatientProfile');
 const NurseSession = require('../models/NurseSession')
 const mongoose = require('mongoose');
 
-/**
- * Create a new monthly assessment
- * @route POST /api/monthly-assessments/:patientId
- * @access Public - Accessible via SMS link
- */
+// Helper function to update nurse session monthly assessment status
+const updateNurseSessionAssessmentStatus = async (sessionId, assessmentId) => {
+  try {
+    const session = await NurseSession.findById(sessionId);
+    if (session) {
+      session.monthlyAssessmentCompleted = true;
+      session.monthlyAssessmentId = assessmentId;
+      await session.save();
+    }
+  } catch (error) {
+    console.error('Error updating nurse session assessment status:', error);
+  }
+};
+
 exports.createMonthlyAssessment = async (req, res) => {
     try {
         const {
@@ -87,8 +96,8 @@ exports.createMonthlyAssessment = async (req, res) => {
             status: 'submitted'
         });
 
-        // Populate patient info
-        await assessment.populate('patientId', 'name email');
+        // Update nurse session assessment status
+    await updateNurseSessionAssessmentStatus(sessionId, assessment._id);
 
         res.status(201).json({
             success: true,
@@ -106,11 +115,6 @@ exports.createMonthlyAssessment = async (req, res) => {
     }
 };
 
-/**
- * Get monthly assessment by ID
- * @route GET /api/monthly-assessments/:id
- * @access Private
- */
 exports.getMonthlyAssessmentById = async (req, res) => {
     try {
         const { id } = req.params;
@@ -148,11 +152,6 @@ exports.getMonthlyAssessmentById = async (req, res) => {
     }
 };
 
-/**
- * Get patient's monthly assessments
- * @route GET /api/monthly-assessments/patient/:patientId
- * @access Private
- */
 exports.getPatientMonthlyAssessments = async (req, res) => {
     try {
         const { patientId } = req.params;

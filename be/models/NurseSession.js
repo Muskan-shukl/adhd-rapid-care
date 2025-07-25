@@ -42,6 +42,16 @@ const NurseSessionSchema = new mongoose.Schema({
     default: 10 // Changed from 30 to 10 minutes
   },
 
+  // Monthly Assessment Status
+  monthlyAssessmentCompleted: {
+    type: Boolean,
+    default: false
+  },
+  monthlyAssessmentId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'MonthlyAssessment'
+  },
+
   // AI Integration
   aiAnalysisId: { 
     type: mongoose.Schema.Types.ObjectId, 
@@ -80,6 +90,7 @@ const NurseSessionSchema = new mongoose.Schema({
 NurseSessionSchema.index({ patientId: 1, scheduledAt: 1 });
 NurseSessionSchema.index({ nurseId: 1, status: 1 });
 NurseSessionSchema.index({ status: 1, scheduledAt: 1 });
+NurseSessionSchema.index({ monthlyAssessmentId: 1 }); // Add index for monthly assessment
 
 // Static method to find sessions by patient
 NurseSessionSchema.statics.findByPatient = function(patientId) {

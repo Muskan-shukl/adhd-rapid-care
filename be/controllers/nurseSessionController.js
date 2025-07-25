@@ -33,7 +33,7 @@ exports.bookNurseSession = async (req, res) => {
             endTime,
             sessionType = 'monthly_checkin',
             sessionMode = 'video',
-            durationMinutes = 30
+            durationMinutes = 10
         } = req.body;
 
         console.log('Booking nurse session with data:', req.body);
