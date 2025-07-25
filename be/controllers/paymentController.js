@@ -146,6 +146,11 @@ exports.createRescheduleSession = async (req, res) => {
       return res.status(404).json({ error: 'Session not found' });
     }
 
+    // Get patient details for email
+    const patientProfile = await PatientProfile.findById(session.patientId);
+    const user = patientProfile ? await User.findById(patientProfile.user) : null;
+    const email = user?.email;
+
     // Create Stripe checkout session
     const stripeSession = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
@@ -161,7 +166,8 @@ exports.createRescheduleSession = async (req, res) => {
       metadata: {
         sessionId,
         type: 'reschedule_payment'
-      }
+      },
+      customer_email: email // Add this line to autofill email
     });
 
     // Create payment record
