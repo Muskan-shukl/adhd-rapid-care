@@ -81,7 +81,11 @@ const NurseSessionSchema = new mongoose.Schema({
     enum: ['scheduled', 'in_progress', 'completed', 'cancelled'],
     default: 'scheduled'
   },
-  completedAt: Date
+  completedAt: Date,
+  sendMail: {
+    type: Boolean,
+    default: false
+  }
 }, { 
   timestamps: true 
 });

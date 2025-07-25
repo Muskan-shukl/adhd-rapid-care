@@ -29,6 +29,8 @@ exports.runMonthlyAssessment = async () => {
                 'Kindly Fill Your Monthly Assessment',
                 `Dear ${patient.name || 'Patient'},\n\nHere is your monthly assessment link please click on it and fill the assessment.\nHere is link ${process.env.FRONTEND_URL}/monthly-assessment/${session._id}\n\nBest regards,\nYour Clinic`,
               );
+              session.sendMail = true;
+              await session.save();
 
             }
         }
