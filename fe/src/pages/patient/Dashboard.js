@@ -4,10 +4,12 @@ import { patientAPI, paymentAPI, nurseAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import { CheckCircleIcon, ExclamationCircleIcon, CreditCardIcon } from '@heroicons/react/24/solid';
 import { CalendarIcon } from '@heroicons/react/24/outline';
+import { toast } from 'react-toastify';
 
 // Define SessionCard component before PatientDashboard
 const SessionCard = ({ session, totalSessions }) => {
   const [isSessionExpired, setIsSessionExpired] = useState(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -53,8 +55,27 @@ const SessionCard = ({ session, totalSessions }) => {
     return types[session.sessionType] || session.sessionType;
   };
 
-  const handleReschedule = () => {
-    navigate('/patient/sessions/reschedule/' + session._id);
+  const handleReschedule = async () => {
+    try {
+      setIsProcessingPayment(true);
+      const response = await paymentAPI.createReschedulePayment({
+        sessionId: session._id,
+        priceId: 'price_1RogckFRtxUdrNGCh7YjtRWn',
+        amount: 1000 // $10 in cents
+      });
+
+      if (response?.url) {
+        // Redirect to Stripe checkout
+        window.location.href = response.url;
+      } else {
+        throw new Error('Failed to create payment session');
+      }
+    } catch (error) {
+      console.error('Error creating payment:', error);
+      toast.error('Failed to process payment. Please try again.');
+    } finally {
+      setIsProcessingPayment(false);
+    }
   };
 
   const isJoinButtonActive = () => {
@@ -138,7 +159,7 @@ const SessionCard = ({ session, totalSessions }) => {
         {/* Session Expired Message */}
         {isSessionExpired && (
           <div className="mt-2 text-sm text-red-600">
-            * This session has expired
+            * This session has expired. Please pay $10 to reschedule.
           </div>
         )}
 
@@ -156,10 +177,21 @@ const SessionCard = ({ session, totalSessions }) => {
             Join {session.sessionMode} Session
           </button>
           <button 
-            // onClick={handleReschedule}
-            className="text-gray-600 hover:text-gray-700 px-4 py-2 text-sm font-medium"
+            onClick={handleReschedule}
+            disabled={isProcessingPayment}
+            className={`text-gray-600 hover:text-gray-700 px-4 py-2 text-sm font-medium flex items-center ${
+              isProcessingPayment ? 'opacity-50 cursor-not-allowed' : ''
+            }`}
           >
-            Reschedule
+            {isProcessingPayment ? (
+              <>
+                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Processing...
+              </>
+            ) : 'Reschedule ($10)'}
           </button>
         </div>
       </div>

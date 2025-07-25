@@ -12,4 +12,10 @@ router.get('/session-user/:sessionId', paymentController.getUserBySessionId);
 // GET /api/payments/patient/:userId/latest
 router.get('/patient/:userId/latest', paymentController.getLatestPaymentForPatient);
 
+// POST /api/payments/create-reschedule-session
+router.post('/create-reschedule-session', paymentController.createRescheduleSession);
+
+// GET /api/payments/session/:sessionId
+router.get('/session/:sessionId', paymentController.getPaymentBySessionId);
+
 module.exports = router;

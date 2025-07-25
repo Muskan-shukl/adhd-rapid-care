@@ -592,6 +592,19 @@ export const paymentAPI = {
     const res = await axiosInstance.get(`/payments/patient/${userId}/latest`);
     return res.data;
   },
+  createReschedulePayment: async ({ sessionId, priceId, amount }) => {
+    const res = await axiosInstance.post('/payments/create-reschedule-session', {
+      sessionId,
+      priceId,
+      amount,
+      cancelUrl: `${window.location.origin}/dashboard`
+    });
+    return res.data;
+  },
+  getPaymentBySessionId: async (sessionId) => {
+    const res = await axiosInstance.get(`/payments/session/${sessionId}`);
+    return res.data;
+  }
 };
 
 // ============================================================================
@@ -996,7 +1009,29 @@ export const nurseAPI = {
       console.error('Error completing nurse session:', error);
       throw error;
     }
-  }
+  },
+
+  // Update nurse session
+  updateNurseSession: async (sessionId, updateData) => {
+    try {
+      const res = await axiosInstance.put(`/nurse-sessions/${sessionId}`, updateData);
+      return res.data;
+    } catch (error) {
+      console.error('Error updating nurse session:', error);
+      throw error;
+    }
+  },
+
+  // Update nurse session time slot
+  updateSessionTimeSlot: async (sessionId, updateData) => {
+    try {
+      const res = await axiosInstance.put(`/nurse-sessions/${sessionId}/time-slot`, updateData);
+      return res.data;
+    } catch (error) {
+      console.error('Error updating session time slot:', error);
+      throw error;
+    }
+  },
 };
 
 

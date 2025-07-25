@@ -6,7 +6,7 @@ const PaymentSchema = new mongoose.Schema({
   currency: { type: String, default: 'AUD' },
   type: {
     type: String,
-    enum: ['monthly_subscription', 'weekly_subscription', 'custom_price']
+    enum: ['monthly_subscription', 'weekly_subscription', 'custom_price', 'reschedule_payment']
   },
   stripePaymentIntentId: String,
   stripeSubscriptionId: String, // For subscription payments

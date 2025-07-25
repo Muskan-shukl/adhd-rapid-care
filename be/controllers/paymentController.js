@@ -131,6 +131,68 @@ exports.createCheckoutSession = async (req, res) => {
     }
 };
 
+exports.createRescheduleSession = async (req, res) => {
+  try {
+    const { sessionId, priceId, amount, successUrl, cancelUrl } = req.body;
+
+    if (!sessionId || !priceId || !amount) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    // Get the nurse session to get patient ID
+    const NurseSession = require('../models/NurseSession');
+    const session = await NurseSession.findById(sessionId);
+    if (!session) {
+      return res.status(404).json({ error: 'Session not found' });
+    }
+
+    // Create Stripe checkout session
+    const stripeSession = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      mode: 'payment',
+      line_items: [
+        {
+          price: priceId,
+          quantity: 1
+        }
+      ],
+      success_url: `${process.env.FRONTEND_URL}/reschedule/payment/success?session_id={CHECKOUT_SESSION_ID}&nurse_session_id=${sessionId}`,
+      cancel_url: cancelUrl || `${process.env.FRONTEND_URL}/dashboard`,
+      metadata: {
+        sessionId,
+        type: 'reschedule_payment'
+      }
+    });
+
+    // Create payment record
+    await Payment.create({
+      patient: session.patientId,
+      amountCents: amount,
+      currency: 'AUD',
+      type: 'reschedule_payment',
+      stripePaymentIntentId: stripeSession.id,
+      status: 'pending',
+      metadata: {
+        sessionId,
+        priceId,
+        type: 'reschedule_payment'
+      }
+    });
+
+    return res.json({
+      url: stripeSession.url,
+      sessionId: stripeSession.id
+    });
+
+  } catch (err) {
+    console.error('Error creating reschedule payment session:', err);
+    res.status(500).json({ 
+      error: 'Failed to create reschedule payment session',
+      details: process.env.NODE_ENV === 'development' ? err.message : undefined
+    });
+  }
+};
+
 // Add webhook handler for payment completion
 exports.handleWebhook = async (req, res) => {
     const sig = req.headers['stripe-signature'];
@@ -160,6 +222,30 @@ exports.handleWebhook = async (req, res) => {
                     const email = session.customer_details?.email;
                     const name = session.customer_details?.name || email?.split('@')[0];
 
+                    // Check if this is a reschedule payment
+                    if (session.metadata?.type === 'reschedule_payment') {
+                      console.log('🔄 Processing reschedule payment');
+                      
+                      // Update payment status
+                      const payment = await Payment.findOneAndUpdate(
+                        { stripePaymentIntentId: session.id },
+                        {
+                          status: 'completed',
+                          completedAt: new Date()
+                        },
+                        { new: true }
+                      );
+
+                      if (!payment) {
+                        console.error('❌ Payment not found for reschedule session:', session.id);
+                        return;
+                      }
+
+                      console.log('✅ Reschedule payment completed:', payment._id);
+                      return;
+                    }
+
+                    // Rest of the existing webhook code for other payment types
                     if (!phone) {
                         console.error('❌ No phone number found in session data');
                         return;
@@ -868,6 +954,35 @@ exports.getUserBySessionId = async (req, res) => {
         console.error('getUserBySessionId error:', err);
         res.status(500).json({ error: 'Failed to get user by session ID' });
     }
+};
+
+exports.getPaymentBySessionId = async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    if (!sessionId) {
+      return res.status(400).json({ error: 'Session ID is required' });
+    }
+
+    // Find payment by session ID
+    const payment = await Payment.findOne({ stripePaymentIntentId: sessionId });
+    if (!payment) {
+      return res.status(404).json({ error: 'Payment not found' });
+    }
+
+    // If this is a reschedule payment, get the nurse session to get nurse ID
+    if (payment.type === 'reschedule_payment' && payment.metadata?.sessionId) {
+      const NurseSession = require('../models/NurseSession');
+      const session = await NurseSession.findById(payment.metadata.sessionId);
+      if (session) {
+        payment.metadata.nurseId = session.nurseId;
+      }
+    }
+
+    res.json(payment);
+  } catch (err) {
+    console.error('Error fetching payment by session ID:', err);
+    res.status(500).json({ error: 'Failed to fetch payment' });
+  }
 };
 
 exports.getLatestPaymentForPatient = async (req, res) => {

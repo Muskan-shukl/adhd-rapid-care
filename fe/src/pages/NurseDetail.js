@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import moment from "moment";
 import { FaChevronLeft, FaChevronRight, FaArrowLeft } from "react-icons/fa";
-import { availabilityAPI, bookingAPI } from "../services/api";
+import { availabilityAPI, bookingAPI, nurseAPI } from "../services/api";
 import { tokenManager } from "../services/tokenManager";
+import { toast } from 'react-toastify';
 
 function SlotsSkeleton() {
   return (
@@ -38,12 +39,24 @@ function SlotsSkeleton() {
 const NurseDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const location = useLocation();
   const [days, setDays] = useState([]);
   const [currentWeek, setCurrentWeek] = useState(moment().startOf("week"));
   const [availableSlots, setAvailableSlots] = useState({});
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(null);
+
+  // Get rescheduling data from location state
+  const isRescheduling = location.state?.isRescheduling;
+  const sessionToReschedule = location.state?.sessionToReschedule;
+
+  // If rescheduling, set initial week to the session's week
+  useEffect(() => {
+    if (isRescheduling && sessionToReschedule?.date) {
+      setCurrentWeek(moment(sessionToReschedule.date).startOf("week"));
+    }
+  }, [isRescheduling, sessionToReschedule]);
 
   useEffect(() => {
     const weekStart = currentWeek;
@@ -140,31 +153,49 @@ const NurseDetails = () => {
       const endMoment = moment(startMoment).add(10, 'minutes');
       const endTime = endMoment.format('h:mm A');
 
-      const bookingData = {
-        nurseId: id,
-        patientId: user.id || user._id,
-        date,
-        startTime: slot.start,
-        endTime: endTime,
-        sessionType: 'monthly_checkin',
-        sessionMode: 'video',
-        durationMinutes: 10 // Enforce 10-minute duration
-      };
+      if (isRescheduling && sessionToReschedule) {
+        // Update existing session with new time slot
+        try {
+          await nurseAPI.updateSessionTimeSlot(sessionToReschedule.id, {
+            startTime: slot.start,
+            endTime: endTime,
+            date: date
+          });
 
-      const response = await bookingAPI.bookSlot(bookingData);
-      setBookingLoading(null);
-      if (response?.session?.id) {
-        const updatedSlots = { ...availableSlots };
-        updatedSlots[date] = updatedSlots[date].filter(s => s.start !== start);
-        setAvailableSlots(updatedSlots);
-        navigate(`/success?session_id=${response.session.id}`);
+          toast.success('Session rescheduled successfully');
+          navigate('/dashboard');
+        } catch (error) {
+          console.error('Error rescheduling session:', error);
+          toast.error(error.response?.data?.error || 'Failed to reschedule session');
+        }
       } else {
-        alert('Booking failed: Invalid response from server');
+        // Regular booking flow
+        const bookingData = {
+          nurseId: id,
+          patientId: user.id || user._id,
+          date,
+          startTime: slot.start,
+          endTime: endTime,
+          sessionType: 'monthly_checkin',
+          sessionMode: 'video',
+          durationMinutes: 10
+        };
+
+        const response = await bookingAPI.bookSlot(bookingData);
+        if (response?.session?.id) {
+          const updatedSlots = { ...availableSlots };
+          updatedSlots[date] = updatedSlots[date].filter(s => s.start !== start);
+          setAvailableSlots(updatedSlots);
+          navigate(`/success?session_id=${response.session.id}`);
+        } else {
+          toast.error('Booking failed: Invalid response from server');
+        }
       }
     } catch (err) {
       console.error(err);
+      toast.error('Failed to process your request. Please try again.');
+    } finally {
       setBookingLoading(null);
-      alert('Booking failed. Please try again.');
     }
   };
 
@@ -203,8 +234,21 @@ const NurseDetails = () => {
               <FaArrowLeft className="mr-2" />
               <span></span>
             </button>
-            <h2 className="text-xl font-bold text-gray-900">Book a Session</h2>
+            <h2 className="text-xl font-bold text-gray-900">
+              {isRescheduling ? 'Reschedule Session' : 'Book a Session'}
+            </h2>
           </div>
+
+          {isRescheduling && sessionToReschedule && (
+            <div className="mb-4 p-4 bg-blue-50 rounded-lg">
+              <p className="text-blue-700">
+                Current session time: {sessionToReschedule.currentStartTime} - {sessionToReschedule.currentEndTime}
+              </p>
+              <p className="text-sm text-blue-600">
+                Please select a new time slot below
+              </p>
+            </div>
+          )}
 
           {/* Week Navigation */}
           <div className="flex items-center justify-between mb-4">

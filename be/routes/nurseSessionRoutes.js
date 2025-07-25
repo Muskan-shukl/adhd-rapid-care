@@ -9,7 +9,8 @@ const {
     updateSessionStatus,
     getNurseSessionById,
     getNurseDashboardStats,
-    getRecentNurseSessions
+    getRecentNurseSessions,
+    updateSessionTimeSlot
 } = require('../controllers/nurseSessionController');
 
 // Book a new nurse session
@@ -35,5 +36,8 @@ router.post('/:sessionId/complete', protect, completeNurseSession);
 
 // Update session status
 router.patch('/:sessionId/status', protect, updateSessionStatus);
+
+// Update session time slot
+router.put('/:sessionId/time-slot', protect, updateSessionTimeSlot);
 
 module.exports = router; 

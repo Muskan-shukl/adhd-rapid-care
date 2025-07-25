@@ -27,6 +27,7 @@ import NurseDetail from './pages/NurseDetail';
 import MonthlyAssessment from './pages/MonthlyAssessment';
 import MonthlyAssessmentSuccess from './pages/MonthlyAssessmentSuccess';
 import MonthlyAssessmentResults from './pages/MonthlyAssessmentResults';
+import ReschedulePaymentSuccess from './pages/ReschedulePaymentSuccess'
 
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
@@ -37,7 +38,7 @@ import './App.css';
 function App() {
   return (
     <Router>
-      <div className="App ">
+      <div className="App">
         <ToastContainer
           position="top-right"
           autoClose={5000}
@@ -65,8 +66,9 @@ function App() {
           <Route path="/success" element={<SuccessPage />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/payment/success" element={<Success />} />
-          <Route path="/payment/cancel" element={<Cancel /> } />
+          <Route path="/payment/cancel" element={<Cancel />} />
           <Route path="/payment-success" element={<PaymentSuccess />} />
+          <Route path="/reschedule/payment/success" element={<ReschedulePaymentSuccess />} />
           <Route path="/monthly-assessment/:sessionId" element={<MonthlyAssessment />} />
           <Route path="/monthly-assessment-success" element={<MonthlyAssessmentSuccess />} />
           <Route path="/monthly-assessment-result" element={<MonthlyAssessmentResults />} />

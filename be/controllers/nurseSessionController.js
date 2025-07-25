@@ -581,3 +581,128 @@ exports.getRecentNurseSessions = async (req, res) => {
         res.status(500).json({ error: 'Failed to fetch recent sessions' });
     }
 }; 
+
+// Update nurse session time slot
+exports.updateSessionTimeSlot = async (req, res) => {
+    try {
+        const { sessionId } = req.params;
+        const { startTime, endTime, date } = req.body;
+
+        // Validate required fields
+        if (!startTime || !endTime) {
+            return res.status(400).json({
+                error: 'Start time and end time are required'
+            });
+        }
+
+        // Find the session
+        const session = await NurseSession.findById(sessionId);
+        if (!session) {
+            return res.status(404).json({ error: 'Nurse session not found' });
+        }
+
+        // Get nurse's availability
+        const Availability = require('../models/Availability');
+        const nurseAvailability = await Availability.findOne({ userId: session.nurseId });
+        
+        if (!nurseAvailability) {
+            return res.status(400).json({ error: 'Nurse has not set their availability' });
+        }
+
+        // Get weekday from date
+        const sessionDate = date ? new Date(date) : session.date;
+        const weekday = sessionDate.toLocaleDateString('en-US', { weekday: 'long' });
+        const dayAvailability = nurseAvailability.availability[weekday];
+
+        // Check if nurse is available on this day
+        if (!dayAvailability || !dayAvailability.start || !dayAvailability.end) {
+            return res.status(400).json({ error: 'Nurse is not available on this day' });
+        }
+
+        // Convert times to 24-hour format for comparison
+        let slotStart24h, slotEnd24h;
+        try {
+            slotStart24h = convertTo24Hour(startTime);
+            slotEnd24h = convertTo24Hour(endTime);
+            const dayStart24h = convertTo24Hour(dayAvailability.start);
+            const dayEnd24h = convertTo24Hour(dayAvailability.end);
+
+            // Check if slot is within nurse's availability window
+            if (slotStart24h < dayStart24h || slotEnd24h > dayEnd24h) {
+                return res.status(400).json({ error: 'Selected time slot is outside nurse\'s availability window' });
+            }
+        } catch (error) {
+            return res.status(400).json({ error: error.message });
+        }
+
+        // Check if the slot is already booked by another session
+        const startDateTime = new Date(`${sessionDate.toISOString().split('T')[0]}T${slotStart24h}:00.000Z`);
+        const endDateTime = new Date(`${sessionDate.toISOString().split('T')[0]}T${slotEnd24h}:00.000Z`);
+
+        const existingSession = await NurseSession.findOne({
+            _id: { $ne: sessionId }, // Exclude current session
+            nurseId: session.nurseId,
+            scheduledAt: {
+                $lt: endDateTime,
+                $gt: startDateTime
+            },
+            status: { $in: ['scheduled', 'in_progress'] }
+        });
+
+        if (existingSession) {
+            return res.status(409).json({ error: 'This slot is already booked' });
+        }
+
+        // Update the session
+        session.startTime = startTime;
+        session.endTime = endTime;
+        if (date) {
+            session.date = sessionDate;
+        }
+        session.scheduledAt = startDateTime;
+        await session.save();
+
+        // Populate and format the response
+        await session.populate([
+            { path: 'nurseId', select: 'name email profileImage role' },
+            { path: 'patientId', populate: { path: 'user', select: 'name email' } }
+        ]);
+
+        const response = {
+            session: {
+                id: session._id,
+                doctor: {
+                    id: session.nurseId._id,
+                    name: session.nurseId.name,
+                    email: session.nurseId.email,
+                    profileImage: session.nurseId.profileImage,
+                    role: 'nurse'
+                },
+                patient: {
+                    id: session.patientId.user._id,
+                    name: session.patientId.user.name,
+                    email: session.patientId.user.email
+                },
+                date: session.date.toISOString().split('T')[0],
+                startTime: session.startTime,
+                endTime: session.endTime,
+                status: session.status,
+                sessionType: session.sessionType,
+                sessionMode: session.sessionMode,
+                scheduledAt: session.scheduledAt
+            }
+        };
+
+        res.json({
+            message: 'Session time slot updated successfully',
+            session: response.session
+        });
+
+    } catch (error) {
+        console.error('Error updating session time slot:', error);
+        res.status(500).json({
+            error: 'Failed to update session time slot',
+            details: process.env.NODE_ENV === 'development' ? error.message : undefined
+        });
+    }
+}; 
