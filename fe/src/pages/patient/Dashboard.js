@@ -907,14 +907,89 @@ const DashboardSkeleton = () => (
   </div>
 );
 
-const StepIcon = ({ isActive, icon, label }) => (
-  <div className="flex flex-col items-center">
-    <div className={`w-10 h-10 rounded-full ${isActive ? 'bg-blue-500' : 'bg-gray-100'} flex items-center justify-center mb-2`}>
-      {icon}
+const ProgressSteps = ({ profile }) => {
+  const steps = [
+    {
+      label: "Subscribed",
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+      isActive: profile?.subscription_status === 'active'
+    },
+    {
+      label: "Onboarding",
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+      ),
+      isActive: profile?.care_plan_onboarding_completed === true
+    },
+    {
+      label: "Nurse Session",
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+      ),
+      isActive: profile && 'assigned_nurse_id' in profile && profile.assigned_nurse_id !== null
+    },
+    {
+      label: "Monitoring",
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+      isActive: profile?.subscription_status === 'active'
+    }
+  ];
+
+  return (
+    <div className="mb-8">
+      <div className="flex items-center justify-between">
+        {steps.map((step, index) => {
+          // Check if this step should be highlighted (active or next in line)
+          const previousStepsActive = index === 0 || steps.slice(0, index).every(s => s.isActive);
+          const isHighlighted = step.isActive || (previousStepsActive && !step.isActive);
+
+          return (
+            <React.Fragment key={step.label}>
+              <div className="flex flex-col items-center">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                  step.isActive ? 'bg-blue-600 text-white' : 
+                  previousStepsActive ? 'bg-blue-100 text-blue-600' : 'bg-gray-200'
+                }`}>
+                  {step.isActive ? (
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                  ) : (
+                    <span className="text-xs font-medium">{index + 1}</span>
+                  )}
+                </div>
+                <span className={`text-xs mt-2 ${
+                  isHighlighted ? 'text-blue-600 font-semibold' : 'text-gray-500'
+                }`}>
+                  {step.label}
+                </span>
+              </div>
+              {index < steps.length - 1 && (
+                <div className="flex-1 h-1 mx-2 bg-gray-200">
+                  <div className={`h-full bg-blue-600 transition-all ${
+                    step.isActive ? 'w-full' : 'w-0'
+                  }`} />
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
     </div>
-    <span className={`text-xs ${isActive ? 'text-blue-500' : 'text-gray-400'} text-center`}>{label}</span>
-  </div>
-);
+  );
+};
 
 const PatientDashboard = () => {
   const navigate = useNavigate();
@@ -1207,30 +1282,8 @@ const PatientDashboard = () => {
         <div className="h-px bg-gray-200 mt-4"></div>
       </div>
 
-      {/* Top Navigation Steps */}
-      <div className="flex justify-between items-center mb-8">
-        {getSteps(patientProfile).map((step, index) => (
-          <div key={index} className="flex items-center">
-            <div className="flex flex-col items-center">
-              <div className={`w-10 h-10 flex items-center justify-center rounded-full mb-2 ${
-                step.isActive ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500'
-              }`}>
-                {step.icon}
-              </div>
-              <span className={`text-sm ${
-                step.isActive ? 'text-blue-600 font-semibold' : 'text-gray-500'
-              }`}>
-                {step.label}
-              </span>
-            </div>
-            {index < getSteps(patientProfile).length - 1 && (
-              <div className={`h-[2px] w-24 mx-6 ${
-                getSteps(patientProfile)[index + 1].isActive ? 'bg-blue-600' : 'bg-gray-200'
-              }`} />
-            )}
-          </div>
-        ))}
-      </div>
+      {/* Progress Steps */}
+      <ProgressSteps profile={patientProfile} />
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-6">
