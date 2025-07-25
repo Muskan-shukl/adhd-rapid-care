@@ -140,9 +140,7 @@ const SessionCard = ({ session, totalSessions }) => {
           </svg>
           <span className="text-sm">{session.sessionMode} Session</span>
         </div>
-
-        {/* Monthly Assessment Warning */}
-        {totalSessions > 1 && !session.monthlyAssessmentCompleted && !isSessionExpired && (
+        {session.sendMail && totalSessions > 1 && !session.monthlyAssessmentCompleted && !isSessionExpired && (
           <div className="mt-2">
             <div className="text-sm text-red-600 mb-2">
               * Monthly assessment must be completed before joining the session
