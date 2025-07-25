@@ -4,11 +4,15 @@ const { protect } = require('../middlewares/authMiddleware');
 const {
     createMonthlyAssessment,
     getMonthlyAssessmentById,
-    getPatientMonthlyAssessments
+    getPatientMonthlyAssessments,
+    getMonthlyAssessmentBySessionId
 } = require('../controllers/monthlyAssessmentController');
 
 // Create monthly assessment
 router.post('/:sessionId', createMonthlyAssessment);
+
+// Get monthly assessment by session ID
+router.get('/session/:sessionId', protect, getMonthlyAssessmentBySessionId);
 
 // Get monthly assessment by ID
 router.get('/:id', protect, getMonthlyAssessmentById);

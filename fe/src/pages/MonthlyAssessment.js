@@ -5,6 +5,38 @@ import { toast } from 'react-toastify';
 import { patientAPI } from '../services/api';
 import { tokenManager } from '../services/tokenManager';
 
+// Local storage key generator
+const getLocalStorageKey = (sessionId) => `monthly_assessment_${sessionId}`;
+
+// Load saved assessment data from local storage
+const loadSavedAssessment = (sessionId) => {
+  try {
+    const saved = localStorage.getItem(getLocalStorageKey(sessionId));
+    return saved ? JSON.parse(saved) : null;
+  } catch (error) {
+    console.error('Error loading saved assessment:', error);
+    return null;
+  }
+};
+
+// Save assessment data to local storage
+const saveAssessment = (sessionId, data) => {
+  try {
+    localStorage.setItem(getLocalStorageKey(sessionId), JSON.stringify(data));
+  } catch (error) {
+    console.error('Error saving assessment:', error);
+  }
+};
+
+// Clear saved assessment data
+const clearSavedAssessment = (sessionId) => {
+  try {
+    localStorage.removeItem(getLocalStorageKey(sessionId));
+  } catch (error) {
+    console.error('Error clearing saved assessment:', error);
+  }
+};
+
 const MonthlyAssessment = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -12,11 +44,26 @@ const MonthlyAssessment = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [patientProfile, setPatientProfile] = useState(null);
+  const [existingAssessment, setExistingAssessment] = useState(null);
+  const [sessionState, setSessionState] = useState(null);
 
   // Get sessionId from URL
   const sessionId = location.pathname.split('/').pop();
 
   useEffect(() => {
+    // Get state from URL parameters
+    const params = new URLSearchParams(location.search);
+    const stateParam = params.get('state');
+    
+    if (stateParam) {
+      try {
+        const stateData = JSON.parse(stateParam);
+        setSessionState(stateData);
+      } catch (error) {
+        console.error('Error parsing state data:', error);
+      }
+    }
+
     // Validate session ID format
     if (!sessionId || !/^[0-9a-fA-F]{24}$/.test(sessionId)) {
       toast.error('Invalid session ID format. Please check your link.');
@@ -24,24 +71,46 @@ const MonthlyAssessment = () => {
       return;
     }
 
-    // Only fetch patient profile if user is logged in
-    const fetchPatientProfile = async () => {
+    const initializeAssessment = async () => {
       try {
+        // Try to load saved assessment first
+        const savedAssessment = loadSavedAssessment(sessionId);
+        
+        if (savedAssessment) {
+          setFormData(savedAssessment);
+        } else {
+          // Try to get existing assessment from API
+          const response = await monthlyAssessmentAPI.getMonthlyAssessmentBySessionId(sessionId);
+          if (response?.assessment) {
+            setExistingAssessment(response.assessment);
+            // Transform API data to form format
+            const transformedData = transformAPIDataToFormData(response.assessment);
+            setFormData(transformedData);
+            // Save to local storage for future use
+            saveAssessment(sessionId, transformedData);
+          }
+        }
+
+        // Get patient profile if user is logged in
         const token = tokenManager.getAccessToken();
         if (token) {
           const response = await patientAPI.getMyProfile();
           setPatientProfile(response.patientProfile);
         }
       } catch (error) {
-        console.error('Error fetching patient profile:', error);
-        // Don't show error toast since profile fetch is optional
+        if (error.response?.status === 404) {
+          // No existing assessment found - this is fine, use default form data
+          console.log('No existing assessment found for session:', sessionId);
+        } else {
+          toast.error('Error loading assessment data. Starting with empty form.');
+        }
       } finally {
         setLoading(false);
       }
     };
 
-    fetchPatientProfile();
-  }, [sessionId]);
+    initializeAssessment();
+  }, [sessionId, location.search]);
 
   const [formData, setFormData] = useState({
     // Step 1: Core Health Metrics
@@ -81,6 +150,42 @@ const MonthlyAssessment = () => {
     }
   });
 
+  // Transform API data to form data format
+  const transformAPIDataToFormData = (apiData) => {
+    return {
+      coreHealthMetrics: {
+        adhdSymptoms: apiData.symptomManagement * 10 || 50,
+        mood: apiData.mood * 10 || 50,
+        focus: apiData.focus * 10 || 50,
+        sleepQuality: apiData.sleep * 10 || 50,
+        appetite: apiData.appetite * 10 || 50,
+        productivity: apiData.productivity * 10 || 50,
+        energy: apiData.energy * 10 || 50,
+        stress: apiData.stress * 10 || 50
+      },
+      medicationReview: {
+        takingAsPrescibed: apiData.medicationAdherence === 'yes' ? 'Yes' : 
+                          apiData.medicationAdherence === 'sometimes' ? 'Sometimes' : 
+                          apiData.medicationAdherence === 'no' ? 'No' : '',
+        missedDoses: apiData.missedDosesPerWeek || 0,
+        sideEffectsSeverity: apiData.sideEffectsSeverity * 10 || 50,
+        sideEffectsDescription: apiData.sideEffectsDescription || '',
+        medicationEffectiveness: apiData.medicationEffectiveness * 10 || 50
+      },
+      lifeImpact: {
+        workImpact: apiData.workPerformance * 10 || 50,
+        relationships: apiData.relationshipImpact * 10 || 50,
+        dailyActivities: apiData.dailyActivities * 10 || 50
+      },
+      additionalInfo: {
+        biggestChallenges: apiData.biggestChallenges || '',
+        helpfulStrategies: apiData.whatHelpsMost || '',
+        goals: apiData.goalsNextMonth || '',
+        questions: apiData.questionsForNurse || ''
+      }
+    };
+  };
+
   const steps = [
     { label: "Health Metrics", key: "coreHealthMetrics" },
     { label: "Medication Review", key: "medicationReview" },
@@ -92,41 +197,45 @@ const MonthlyAssessment = () => {
     const { name, value } = e.target;
     const [section, field] = name.split('.');
     
-    setFormData(prev => ({
-      ...prev,
+    const newFormData = {
+      ...formData,
       [section]: {
-        ...prev[section],
+        ...formData[section],
         [field]: value
       }
-    }));
+    };
+    
+    setFormData(newFormData);
+    // Auto-save to local storage
+    saveAssessment(sessionId, newFormData);
   };
 
   const handleSliderChange = (e) => {
     const { name, value } = e.target;
     const [section, field] = name.split('.');
     
-    setFormData(prev => ({
-      ...prev,
+    const newFormData = {
+      ...formData,
       [section]: {
-        ...prev[section],
+        ...formData[section],
         [field]: parseInt(value)
       }
-    }));
+    };
+    
+    setFormData(newFormData);
+    // Auto-save to local storage
+    saveAssessment(sessionId, newFormData);
   };
 
   const handleNext = (e) => {
-    // Prevent any form submission
     if (e) e.preventDefault();
-    
     if (currentStep < steps.length) {
       setCurrentStep(prev => prev + 1);
     }
   };
 
   const handlePrev = (e) => {
-    // Prevent any form submission
     if (e) e.preventDefault();
-    
     if (currentStep > 1) {
       setCurrentStep(prev => prev - 1);
     }
@@ -135,7 +244,6 @@ const MonthlyAssessment = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Only allow submission on the last step
     if (currentStep !== steps.length) {
       return;
     }
@@ -145,8 +253,8 @@ const MonthlyAssessment = () => {
 
       // Transform form data to match API schema
       const assessmentData = {
-        sessionId: sessionId, // Add sessionId to the assessment data
-        patientId: patientProfile?._id, // Make patientId optional
+        sessionId: sessionId,
+        patientId: patientProfile?._id,
         symptomManagement: formData.coreHealthMetrics.adhdSymptoms / 10,
         mood: formData.coreHealthMetrics.mood / 10,
         focus: formData.coreHealthMetrics.focus / 10,
@@ -170,10 +278,11 @@ const MonthlyAssessment = () => {
         questionsForNurse: formData.additionalInfo.questions
       };
 
-      // Submit assessment with sessionId
       const response = await monthlyAssessmentAPI.createMonthlyAssessment(assessmentData);
       
       if (response.success) {
+        // Clear saved assessment data after successful submission
+        clearSavedAssessment(sessionId);
         toast.success('Monthly assessment submitted successfully!');
         navigate(`/monthly-assessment-success`);
       } else {
@@ -577,6 +686,25 @@ const MonthlyAssessment = () => {
     }
   };
 
+  // Add session information to the header section
+  const renderHeader = () => (
+    <div className="mb-8 text-center">
+      <h1 className="text-2xl font-bold text-gray-900 mb-2">Monthly Assessment Form</h1>
+      <p className="text-gray-600">Please complete this form 24 hours before your regular monthly check-in</p>
+      <p className="text-gray-600">Your responses help us provide better personalized care</p>
+      
+      {sessionState && (
+        <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+          <div className="text-sm text-gray-600">
+            <p><span className="font-medium">Session Date:</span> {new Date(sessionState.sessionDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+            <p><span className="font-medium">Session Time:</span> {sessionState.sessionTime}</p>
+            <p><span className="font-medium">Nurse:</span> {sessionState.nurseName}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -588,13 +716,8 @@ const MonthlyAssessment = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header Section */}
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Monthly Assessment Form</h1>
-          <p className="text-gray-600">Please complete this form 24 hours before your regular monthly check-in</p>
-          <p className="text-gray-600">Your responses help us provide better personalized care</p>
-        </div>
-
+        {renderHeader()}
+        
         <div className="bg-white rounded-xl shadow-sm p-8">
           {/* Progress Steps */}
         <div className="mb-8">

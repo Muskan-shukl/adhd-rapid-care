@@ -1227,6 +1227,21 @@ export const monthlyAssessmentAPI = {
     }
   },
 
+  // Get monthly assessment by session ID
+  getMonthlyAssessmentBySessionId: async (sessionId) => {
+    try {
+      const res = await axiosInstance.get(`/monthly-assessments/session/${sessionId}`);
+      return res.data;
+    } catch (error) {
+      // If 404, it means no assessment exists for this session yet
+      if (error.response?.status === 404) {
+        return { success: false, assessment: null };
+      }
+      console.error('Error fetching monthly assessment by session:', error);
+      throw error;
+    }
+  },
+
   // Get patient's monthly assessments
   getPatientMonthlyAssessments: async (patientId) => {
     try {

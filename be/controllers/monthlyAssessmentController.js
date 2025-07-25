@@ -152,6 +152,43 @@ exports.getMonthlyAssessmentById = async (req, res) => {
     }
 };
 
+exports.getMonthlyAssessmentBySessionId = async (req, res) => {
+    try {
+        const { sessionId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(sessionId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid session ID format'
+            });
+        }
+
+        const assessment = await MonthlyAssessment.findOne({ sessionId })
+            .populate('patientId', 'name email')
+            .populate('reviewedBy', 'name email');
+
+        if (!assessment) {
+            return res.status(404).json({
+                success: false,
+                message: 'No monthly assessment found for this session'
+            });
+        }
+
+        res.json({
+            success: true,
+            assessment
+        });
+
+    } catch (error) {
+        console.error('Error fetching monthly assessment by session:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to fetch monthly assessment',
+            error: error.message
+        });
+    }
+};
+
 exports.getPatientMonthlyAssessments = async (req, res) => {
     try {
         const { patientId } = req.params;

@@ -84,15 +84,8 @@ const SessionCard = ({ session, totalSessions }) => {
   };
 
   const handleMonthlyAssessment = () => {
-    navigate(`/monthly-assessment/${session._id}`, { 
-      state: { 
-        sessionId: session._id,
-        sessionDate: session.date,
-        sessionTime: session.startTime,
-        nurseId: session.nurseId._id,
-        nurseName: session.nurseId.name
-      } 
-    });
+    // Open in new tab
+    window.open(`/monthly-assessment/${session._id}`, '_blank');
   };
 
   return (
