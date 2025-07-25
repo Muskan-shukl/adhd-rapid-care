@@ -56,7 +56,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
     preferredTimes: [],
     timezone: 'Australia/Sydney'
   });
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const [showSuccessTooltip, setShowSuccessTooltip] = useState(false);
@@ -66,12 +66,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
     gpPhoneNumber: ''
   });
   const [patientProfileId, setPatientProfileId] = useState(null);
-
-  // Get today's date in YYYY-MM-DD format for max date restriction
-  const getTodayDate = () => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  };
+  const [existingDiagnosis, setExistingDiagnosis] = useState(null);
 
   // Get user ID from localStorage
   const getUser = () => {
@@ -79,25 +74,90 @@ const Diagnosis = ({ onUploadSuccess }) => {
     return userString ? JSON.parse(userString) : null;
   };
 
-  // Fetch patient profile when component mounts
+  // Single useEffect to handle all initialization
   useEffect(() => {
-    const fetchPatientProfile = async () => {
+    const initializeComponent = async () => {
+      // Check authentication first
+      const accessToken = localStorage.getItem('access_token');
+      const user = getUser();
+      
+      if (!accessToken || !user || !user.id) {
+        navigate('/login');
+        return;
+      }
+
       try {
-        const response = await patientAPI.getMyProfile();
-        if (response.patientProfile) {
-          setPatientProfileId(response.patientProfile._id);
+        // Get patient profile and check diagnosis
+        const profileResponse = await patientAPI.getMyProfile();
+        if (profileResponse?.patientProfile?._id) {
+          const patientId = profileResponse.patientProfile._id;
+          setPatientProfileId(patientId);
+          
+          try {
+            const diagnosisResponse = await patientAPI.getDiagnosisHistories(patientId);
+            if (diagnosisResponse && typeof diagnosisResponse === 'object' && diagnosisResponse._id) {
+              setExistingDiagnosis(diagnosisResponse);
+            }
+          } catch (diagnosisError) {
+            if (diagnosisError.response?.status === 404) {
+              setExistingDiagnosis(null);
+            } else {
+              throw diagnosisError;
+            }
+          }
         }
       } catch (error) {
-        console.error('Error fetching patient profile:', error);
-        setError('Failed to fetch patient profile. Please try again.');
+        console.error('Error in initialization:', error);
+        setError('Failed to check existing diagnosis. Please try again.');
+      } finally {
+        setLoading(false);
       }
     };
 
-    const user = getUser();
-    if (user && user.id) {
-      fetchPatientProfile();
-    }
-  }, []);
+    initializeComponent();
+  }, [navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (existingDiagnosis && existingDiagnosis._id) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="max-w-3xl mx-auto px-4">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
+            <div className="mb-6">
+              <svg className="w-16 h-16 text-green-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+              Diagnosis Information Already Submitted
+            </h2>
+            <p className="text-gray-600 mb-6">
+              You have already provided your diagnosis information. This helps us provide you with better care and personalized support.
+            </p>
+            <button
+              onClick={() => navigate('/dashboard')}
+              className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Return to Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Get today's date in YYYY-MM-DD format for max date restriction
+  const getTodayDate = () => {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  };
 
   // Transform form data to match backend model
   const transformFormData = () => {
@@ -184,21 +244,6 @@ const Diagnosis = ({ onUploadSuccess }) => {
     console.log(`File upload placeholder: ${file.name} (${type})`);
     return `/uploads/${type}/${file.name}`;
   };
-
-  // Check if user is authenticated
-  useEffect(() => {
-    const accessToken = localStorage.getItem('access_token');
-    if (!accessToken) {
-      navigate('/login');
-      return;
-    }
-    
-    const user = getUser();
-    if (!user || !user.id) {
-      navigate('/login');
-      return;
-    }
-  }, [navigate]);
 
   const steps = [
     { label: "ADHD Diagnosis", key: "diagnosis" },

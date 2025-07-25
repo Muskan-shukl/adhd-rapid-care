@@ -126,11 +126,30 @@ const deleteDiagnosisHistory = async (req, res) => {
   }
 };
 
+// Get diagnosis history by patient ID
+const getDiagnosisHistoryByPatientId = async (req, res) => {
+  try {
+    const { patientId } = req.params;
+    if (!patientId) {
+      return res.status(400).json({ error: 'Patient ID is required' });
+    }
+
+    const diagnosis = await DiagnosisHistory.findOne({ patient_id: patientId }).sort({ createdAt: -1 });
+    if (!diagnosis) {
+      return res.status(404).json({ error: 'No diagnosis history found for this patient' });
+    }
+    res.status(200).json(diagnosis);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
 // Exporting all functions
 module.exports = {
   createDiagnosisHistory,
   getDiagnosisHistories,
   getDiagnosisHistoryById,
+  getDiagnosisHistoryByPatientId,
   updateDiagnosisHistory,
   deleteDiagnosisHistory
 };
