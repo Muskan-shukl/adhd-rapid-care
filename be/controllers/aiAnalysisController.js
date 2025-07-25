@@ -12,6 +12,38 @@ function calculateAverage(arr) {
   return arr.reduce((sum, val) => sum + val, 0) / arr.length;
 }
 
+function detectPatterns(values, label) {
+  const insights = [];
+  const concerns = [];
+  const positives = [];
+
+  // Trend
+  const first = values[0];
+  const last = values[values.length - 1];
+  const delta = last - first;
+
+  // Insight
+  if (delta > 2) {
+    positives.push(`${label} has improved by ${delta} points`);
+  } else if (delta < -2) {
+    concerns.push(`${label} has worsened by ${Math.abs(delta)} points`);
+  } else {
+    insights.push(`${label} is stable`);
+  }
+
+  // Consistent low
+  if (values.every(v => v < 5)) {
+    concerns.push(`${label} has been consistently low`);
+  }
+
+  // Consistent high
+  if (values.every(v => v >= 7)) {
+    positives.push(`${label} has been consistently high`);
+  }
+
+  return { insights, concerns, positives };
+}
+
 function adherenceScore(values) {
   let count = 0;
   values.forEach(v => {
@@ -32,13 +64,17 @@ exports.runAIAnalysis = async function runAIAnalysis() {
     createdAt: { $gte: twoHoursAgo }
   });
 
+  console.log('monthlyAssessments', monthlyAssessments.length)
+
   for (const monthlyAssessment of monthlyAssessments) {
 
     const weeklyData = await WeeklyMonitoring.find({ patientId: monthlyAssessment.patientId })
-    .sort({ createdAt: -1 })
-    .limit(4);
+      .sort({ createdAt: -1 })
+      .limit(4);
 
-    if(weeklyData.length == 0) {
+    console.log('weeklyData', weeklyData.length)
+
+    if (weeklyData.length == 0) {
       console.log('not enough data to analyze')
       return;
     }
@@ -54,20 +90,56 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       const adherenceRates = weeklyData.map(d => d.adherence);
       const sideEffectsText = weeklyData.map(d => d.sideEffects || "").join(" ");
       const concernsText = weeklyData.map(d => d.concerns || "").join(" ");
-  
+
+      const symptomTrends = detectPatterns(symptomScores, 'Symptom management');
+      const moodTrends = detectPatterns(moodScores, 'Mood');
+      const focusTrends = detectPatterns(focusScores, 'Focus');
+      const sleepTrends = detectPatterns(sleepScores, 'Sleep');
+      const appetiteTrends = detectPatterns(appetiteScores, 'Appetite');
+      const productivityTrends = detectPatterns(productivityScores, 'Productivity');
+
+      const patternInsights = [
+        ...symptomTrends.insights,
+        ...moodTrends.insights,
+        ...focusTrends.insights,
+        ...sleepTrends.insights,
+        ...appetiteTrends.insights,
+        ...productivityTrends.insights,
+      ];
+
+      const concerningPatterns = [
+        ...symptomTrends.concerns,
+        ...moodTrends.concerns,
+        ...focusTrends.concerns,
+        ...sleepTrends.concerns,
+        ...appetiteTrends.concerns,
+        ...productivityTrends.concerns,
+      ];
+
+      const positivePatterns = [
+        ...symptomTrends.positives,
+        ...moodTrends.positives,
+        ...focusTrends.positives,
+        ...sleepTrends.positives,
+        ...appetiteTrends.positives,
+        ...productivityTrends.positives,
+      ];
+
+
       // helper fns
       const calculateAverage = arr => arr.reduce((sum, val) => sum + val, 0) / arr.length;
       const adherenceScore = values => {
         let count = 0;
         values.forEach(v => {
-          if (v === 'yes') count += 1;
-          else if (v === 'most_days') count += 0.75;
-          else if (v === 'some_days') count += 0.5;
+          if (v === 'yes every day') count += 1;
+          else if (v === 'most days') count += 0.75;
+          else if (v === 'some days') count += 0.5;
           else if (v === 'rarely') count += 0.25;
+          else if (v === 'not applicable') count += 0;
         });
         return (count / values.length) * 100;
       };
-  
+
       const avgSymptom = calculateAverage(symptomScores);
       const avgMood = calculateAverage(moodScores);
       const avgFocus = calculateAverage(focusScores);
@@ -75,10 +147,10 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       const avgAppetite = calculateAverage(appetiteScores);
       const avgProductivity = calculateAverage(productivityScores);
       const adherence = adherenceScore(adherenceRates);
-  
+
       const riskFactors = [];
       let riskScore = 0;
-  
+
       if (adherence < 80) {
         riskScore += 20;
         riskFactors.push("Low medication adherence (<80%)");
@@ -107,11 +179,11 @@ exports.runAIAnalysis = async function runAIAnalysis() {
         riskScore += 5;
         riskFactors.push("Low productivity");
       }
-  
+
       let riskLevel = "low";
       if (riskScore > 70) riskLevel = "high";
       else if (riskScore > 30) riskLevel = "medium";
-  
+
       const prompt = `
   You are an AI assistant helping nurses with ADHD patient review.
   
@@ -145,23 +217,24 @@ exports.runAIAnalysis = async function runAIAnalysis() {
   }
   
   `;
-  
+
       const response = await openai.chat.completions.create({
         model: "gpt-3.5-turbo",
         messages: [{ role: "user", content: prompt }],
       });
-  
-  
+
+
       const rawText = response.choices[0].message.content;
-  
+      console.log('ai response', rawText)
+
       let aiResponse;
       try {
-        aiResponse = JSON.parse(rawText); 
+        aiResponse = JSON.parse(rawText);
       } catch (err) {
         console.error("Failed to parse AI response:", err);
         return res.status(500).json({ message: "Invalid AI response format" });
       }
-  
+
       const aiDoc = new AIAnalysis({
         patientId: monthlyAssessment.patientId,
         sessionId: monthlyAssessment.sessionId,
@@ -170,7 +243,7 @@ exports.runAIAnalysis = async function runAIAnalysis() {
           score: riskScore,
           riskFactors: riskFactors,
         },
-  
+
         trendAnalysis: {
           metrics: {
             symptom: avgSymptom,
@@ -181,23 +254,23 @@ exports.runAIAnalysis = async function runAIAnalysis() {
             productivity: avgProductivity,
             adherence: adherence,
           },
-          patternInsights: [],
-          concerningPatterns: [],
-          positivePatterns: [],
+          patternInsights,
+          concerningPatterns,
+          positivePatterns,
         },
-  
+
         sessionPreparation: {
           priorityDiscussionTopics: riskFactors,
           suggestedQuestions: aiResponse.suggestedQuestions,
           recommendedActions: aiResponse.recommendedActions,
           escalationRecommendations: riskLevel === 'high' ? ["Flag to psychiatrist"] : [],
         },
-  
+
         confidenceScore: aiResponse.confidenceScore,
         dataCompleteness: aiResponse.dataCompleteness,
         analysisSummary: aiResponse.analysisSummary,
       });
-  
+
       const aiResult = await aiDoc.save();
 
 
@@ -221,5 +294,5 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       });
     }
 
-  } 
+  }
 }; 

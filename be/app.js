@@ -27,6 +27,7 @@ const fs = require('fs');
 
 const smsWebhook = require('./routes/smsWebhook');
 const sendWeeklyQuestions = require('./cron/sendQuestionSMS');
+const sendReminder = require('./cron/sendReminder');
 const { router: smsWebhookRouter } = require('./routes/smsWebhook');
 const { runAIAnalysis } = require('./controllers/aiAnalysisController.js')
 
@@ -96,12 +97,17 @@ app.use('/api/monthly-assessments', monthlyAssessmentRoutes);
 
 app.use('/api/sms-webhook', smsWebhookRouter);
 
-// cron.schedule('0 0 * * *', runMonthlyAssessment);   //for 12:00 AM Daily
-
 // cron.schedule('0 9 * * MON', async () => {
 //     console.log(':outbox_tray: Sending weekly ADHD check-in questions...');
 //     await sendWeeklyQuestions(); // This should be an exported function
 //   });
+
+// cron.schedule('* * * * *', sendReminder); // in every 15 minutes
+
+// cron.schedule('0 0 * * *', runMonthlyAssessment);   //for 12:00 AM Daily
+
+// cron.schedule('0 * * * *', runAIAnalysis); // runs every 1 hour
+
 
 // run cron in every minute
 
@@ -113,6 +119,8 @@ app.use('/api/sms-webhook', smsWebhookRouter);
 //   console.log(':outbox_tray: Sending weekly ADHD check-in questions...');
 //   await sendWeeklyQuestions();
 // });
+
+// cron.schedule('* * * * *', sendReminder);
 
 // Start cron jobs
 scheduleCronJobs();

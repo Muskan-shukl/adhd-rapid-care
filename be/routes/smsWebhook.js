@@ -20,7 +20,7 @@ const questions = [
 router.post('/reply', async (req, res) => {
   console.log('🔄 Received SMS reply:', req.body);
   const from = req.body.From;
-  const body = req.body.Body?.trim();
+  const body = req.body.Body;
 
   const patient = await PatientProfile.findOne({ phone: from });
   if (!patient) return res.send('<Response><Message>Patient not found.</Message></Response>');
@@ -36,8 +36,39 @@ router.post('/reply', async (req, res) => {
   if (!weekly) return res.send('<Response><Message>Monitoring entry not found.</Message></Response>');
 
   // Save response
-  if (type === 'number') weekly[field] = parseInt(body);
-  else weekly[field] = body;
+  // if (type === 'number') weekly[field] = parseInt(body);
+  // else weekly[field] = body;
+
+  if (type === 'number') {
+    const parsed = parseInt(body);
+    if (isNaN(parsed) || parsed < 1 || parsed > 10) {
+      return res.send(`<Response><Message>Please reply with a number between 1 and 10.</Message></Response>`);
+    }
+    weekly[field] = parsed;
+  } else if (field === 'adherence') {
+    const validOptions = [
+      'yes every day',
+      'most days',
+      'some days',
+      'rarely',
+      'not applicable'
+    ];
+    const input = String(body || '').trim().toLowerCase(); // safe convert
+
+    // Handle if patient replies with a number by mistake
+    if (!isNaN(input)) {
+      return res.send(`<Response><Message>Please reply with text: yes every day, most days, some days, rarely, or not applicable — not a number.</Message></Response>`);
+    }
+    
+    // Validate text input
+    if (!validOptions.includes(input)) {
+      return res.send(`<Response><Message>Invalid response. Please reply with one of the following: yes every day, most days, some days, rarely, not applicable.</Message></Response>`);
+    }
+    weekly[field] = input;
+  } else {
+    // sideEffects or concerns (free text)
+    weekly[field] = body === '' ? 'None' : body;
+  }
 
   console.log(`📥 Saving response: field=${field}, value=${body}`);
 

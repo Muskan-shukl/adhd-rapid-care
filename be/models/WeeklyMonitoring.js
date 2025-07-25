@@ -70,7 +70,7 @@ const WeeklyMonitoringSchema = new mongoose.Schema({
   },
   adherence: {
     type: String,
-    enum: ['yes', 'most_days', 'some_days', 'rarely', 'not_applicable']
+    enum: ['yes every day', 'most days', 'some days', 'rarely', 'not applicable']
   },
   sideEffects: {
     type: String

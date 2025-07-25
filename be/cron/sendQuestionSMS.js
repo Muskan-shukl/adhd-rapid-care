@@ -8,6 +8,8 @@ const { questionTextForStep } = require('../routes/smsWebhook');
 module.exports = async function sendWeeklyQuestions() {
   const patients = await PatientProfile.find({ assigned_nurse_id: { $ne: null } }); 
 
+  console.log('patients', patients)
+
   for (const patient of patients) {
     const newEntry = await WeeklyMonitoring.create({
       patientId: patient._id,
