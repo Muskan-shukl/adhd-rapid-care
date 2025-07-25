@@ -323,12 +323,7 @@ const NextAppointment = ({ nextSession }) => {
               >
                 Reschedule
               </button>
-              <button 
-                className="text-gray-600 hover:text-gray-700 px-4 py-2 text-sm font-medium"
-               
-              >
-                Cancel
-              </button>
+             
             </>
           )}
         </div>
@@ -575,15 +570,7 @@ const SubscriptionCard = ({ payment, loading }) => {
           <p className="text-gray-900">{getNextBillingDate()}</p>
         </div>
 
-        {/* Manage Subscription Link */}
-        <div className="pt-2">
-          <button 
-            // onClick={() => window.location.href = '/settings/subscription'}
-            className="text-blue-600 hover:text-blue-800 text-sm font-medium"
-          >
-            Manage Subscription
-          </button>
-        </div>
+       
       </div>
     </div>
   );
@@ -1021,7 +1008,7 @@ const PatientDashboard = () => {
   if (loading || loadingProfile) return <DashboardSkeleton />;
 
   return (
-    <div className="p-6">
+    <div className="">
       {/* Welcome Header */}
       <div className="mb-8">
         <h1 className="text-2xl text-gray-800 font-medium mb-1">
