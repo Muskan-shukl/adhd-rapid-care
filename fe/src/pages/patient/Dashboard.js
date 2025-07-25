@@ -515,7 +515,7 @@ const NextAppointment = ({ nextSession }) => {
         {/* Action Buttons */}
         <div className="flex gap-3 mt-4">
           <button
-            onClick={() => navigate('/patient/sessions')}
+            // onClick={() => navigate('/patient/sessions')}
             disabled={!isJoinButtonActive()}
             className={`py-2 px-4 rounded text-sm font-medium ${
               isJoinButtonActive()

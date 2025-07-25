@@ -239,7 +239,7 @@ const NurseDetails = () => {
             </h2>
           </div>
 
-          {isRescheduling && sessionToReschedule && (
+          {/* {isRescheduling && sessionToReschedule && (
             <div className="mb-4 p-4 bg-blue-50 rounded-lg">
               <p className="text-blue-700">
                 Current session time: {sessionToReschedule.currentStartTime} - {sessionToReschedule.currentEndTime}
@@ -248,7 +248,7 @@ const NurseDetails = () => {
                 Please select a new time slot below
               </p>
             </div>
-          )}
+          )} */}
 
           {/* Week Navigation */}
           <div className="flex items-center justify-between mb-4">

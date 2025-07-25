@@ -1,10 +1,14 @@
-import React, { useState, useMemo } from 'react';
-
+import React, { useState, useMemo, useEffect } from 'react';
+import { nurseAPI } from '../../services/api';
+import { tokenManager } from '../../services/tokenManager';
+import { toast } from 'react-toastify';
 
 const Calendar = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [calendarView, setCalendarView] = useState('week'); // 'week' or 'month'
+  const [calendarView, setCalendarView] = useState('week');
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const [sessions, setSessions] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // Calculate current week dates dynamically based on selectedDate
   const weekDates = useMemo(() => {
@@ -22,110 +26,119 @@ const Calendar = () => {
     return dates;
   }, [selectedDate]);
 
-  // Mock appointments data with dynamic dates relative to current week
-  const appointments = useMemo(() => [
-    {
-      id: 1,
-      time: '09:00',
-      duration: 30,
-      date: new Date(weekDates[0]), // Monday of current week
-      patient: 'Sara Malik',
-      type: 'General Check-up',
-      status: 'completed',
-      color: 'green'
-    },
-    {
-      id: 2,
-      time: '10:00',
-      duration: 45,
-      date: new Date(weekDates[1]), // Tuesday of current week
-      patient: 'Liza Williams',
-      type: 'Exercise Consultation',
-      status: 'scheduled',
-      color: 'blue'
-    },
-    {
-      id: 3,
-      time: '11:00',
-      duration: 60,
-      date: new Date(weekDates[2]), // Wednesday of current week
-      patient: 'Emily Rodriguez',
-      type: 'Headache',
-      status: 'scheduled',
-      color: 'blue'
-    },
-    {
-      id: 4,
-      time: '14:00',
-      duration: 30,
-      date: new Date(weekDates[3]), // Thursday of current week
-      patient: 'John Doe',
-      type: 'Therapy Session',
-      status: 'cancelled',
-      color: 'red'
-    },
-    {
-      id: 5,
-      time: '15:30',
-      duration: 45,
-      date: new Date(weekDates[4]), // Friday of current week
-      patient: 'Lisa Chen',
-      type: 'Follow-up',
-      status: 'scheduled',
-      color: 'blue'
-    },
-    {
-      id: 6,
-      time: '16:00',
-      duration: 30,
-      date: new Date(weekDates[0]), // Monday of current week - Same day as first
-      patient: 'Michael Brown',
-      type: 'Initial Assessment',
-      status: 'scheduled',
-      color: 'blue'
-    },
-    {
-      id: 7,
-      time: '09:30',
-      duration: 60,
-      date: new Date(weekDates[1]), // Tuesday of current week
-      patient: 'Jessica Johnson',
-      type: 'Routine Checkup',
-      status: 'completed',
-      color: 'green'
-    },
-    {
-      id: 8,
-      time: '13:00',
-      duration: 45,
-      date: new Date(weekDates[3]), // Thursday of current week
-      patient: 'David Wilson',
-      type: 'Blood Test Review',
-      status: 'scheduled',
-      color: 'blue'
-    },
-    {
-      id: 9,
-      time: '11:30',
-      duration: 30,
-      date: new Date(weekDates[2]), // Wednesday of current week
-      patient: 'Patient A',
-      type: 'Waiting',
-      status: 'waiting',
-      color: 'yellow'
-    }
-  ], [weekDates]);
-
-  // Generate time slots for the day (10-minute intervals)
+  // Update time slot generation to show 30-minute intervals
   const generateTimeSlots = () => {
     const slots = [];
-    for (let hour = 8; hour <= 18; hour++) {
-      for (let minute = 0; minute < 60; minute += 10) {
-        slots.push(`${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`);
-      }
+    for (let hour = 8; hour <= 17; hour++) {
+      // Add hour slot (e.g., 8:00 AM)
+      const hourStr = hour > 12 ? (hour - 12) : hour;
+      const period = hour >= 12 ? 'PM' : 'AM';
+      slots.push(`${hourStr}:00 ${period}`);
+      // Add half-hour slot (e.g., 8:30 AM)
+      slots.push(`${hourStr}:30 ${period}`);
     }
     return slots;
   };
+
+  // Update time comparison function
+  const isSameTime = (time1, time2) => {
+    if (!time1 || !time2) return false;
+    
+    // Normalize times by removing extra spaces and converting to uppercase
+    const normalizeTime = (time) => {
+      return time.replace(/\s+/g, ' ').trim().toUpperCase();
+    };
+
+    return normalizeTime(time1) === normalizeTime(time2);
+  };
+
+  // Update appointment lookup for time slot
+  const getAppointmentForTimeSlot = (date, time) => {
+    const session = sessions.find(session => {
+      const sessionDate = new Date(session.date).toDateString();
+      const slotDate = date.toDateString();
+      const timeMatches = isSameTime(session.startTime, time);
+      
+      console.log('Comparing session:', {
+        sessionDate,
+        slotDate,
+        sessionTime: session.startTime,
+        slotTime: time,
+        matches: sessionDate === slotDate && timeMatches
+      });
+
+      return sessionDate === slotDate && timeMatches;
+    });
+
+    if (session) {
+      console.log('Found session for slot:', { date: date.toDateString(), time, session });
+    }
+
+    return session;
+  };
+
+  // Update session fetching
+  useEffect(() => {
+    const fetchSessions = async () => {
+      try {
+        setLoading(true);
+        const user = tokenManager.getUser();
+        const nurseId = user?._id || user?.id;
+
+        if (!nurseId) {
+          toast.error('User ID not found');
+          return;
+        }
+
+        let dateFrom, dateTo;
+        if (calendarView === 'week') {
+          dateFrom = weekDates[0].toISOString().split('T')[0];
+          dateTo = weekDates[6].toISOString().split('T')[0];
+        } else {
+          const firstDay = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+          const lastDay = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0);
+          dateFrom = firstDay.toISOString().split('T')[0];
+          dateTo = lastDay.toISOString().split('T')[0];
+        }
+
+        console.log('Fetching sessions for date range:', { dateFrom, dateTo });
+
+        const response = await nurseAPI.getNurseSchedule(nurseId, {
+          dateFrom,
+          dateTo,
+          status: 'all status'
+        });
+
+        if (response?.sessions) {
+          const formattedSessions = response.sessions.map(session => ({
+            id: session._id,
+            time: session.startTime,
+            duration: session.durationMinutes || 10,
+            date: new Date(session.date),
+            patient: session.patientId?.name || 'Unknown Patient',
+            email: session.patientId?.email,
+            type: session.sessionType === 'monthly_checkin' ? 'Monthly Check-in' : session.sessionType,
+            status: session.status,
+            patientId: session.patientId?._id,
+            sessionMode: session.sessionMode,
+            monthlyAssessmentCompleted: session.monthlyAssessmentCompleted,
+            startTime: session.startTime,
+            endTime: session.endTime
+          }));
+
+          console.log('Formatted sessions:', formattedSessions);
+          setSessions(formattedSessions);
+        }
+      } catch (error) {
+        console.error('Error fetching nurse sessions:', error);
+        toast.error('Failed to fetch sessions');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSessions();
+  }, [selectedDate, calendarView, weekDates]);
 
   // Get days for month view
   const getMonthDates = () => {
@@ -193,17 +206,11 @@ const Calendar = () => {
     setSelectedDate(newDate);
   };
 
-  const getAppointmentForTimeSlot = (date, time) => {
-    return appointments.find(apt => 
-      apt.time === time && 
-      apt.date.toDateString() === date.toDateString()
-    );
-  };
-
   const getAppointmentsForDate = (date) => {
-    return appointments.filter(apt => 
-      apt.date.toDateString() === date.toDateString()
-    );
+    return sessions.filter(session => {
+      const sessionDate = new Date(session.date).toDateString();
+      return sessionDate === date.toDateString();
+    });
   };
 
   const getStatusColor = (status) => {
@@ -211,248 +218,282 @@ const Calendar = () => {
       case 'completed': return 'bg-green-100 text-green-800 border-green-200';
       case 'scheduled': return 'bg-blue-100 text-blue-800 border-blue-200';
       case 'cancelled': return 'bg-red-100 text-red-800 border-red-200';
+      case 'in_progress': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
       default: return 'bg-gray-100 text-gray-800 border-gray-200';
     }
+  };
+
+  const handleSessionClick = (session) => {
+    // You can implement session details view or edit functionality here
+    console.log('Session clicked:', session);
   };
 
   const timeSlots = generateTimeSlots();
   const monthDates = getMonthDates();
 
-  return (
-  
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Calendar</h1>
-            <p className="text-gray-600">Manage your appointments and schedule</p>
-          </div>
-        </div>
+  // Update the week view session rendering
+  const renderWeekViewSession = (session) => {
+    if (!session) return null;
 
-        {/* Calendar Navigation */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between p-4 border-b border-gray-200">
-            {/* Left: Week/Month Toggle */}
-            <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
-              <button
-                onClick={() => setCalendarView('week')}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                  calendarView === 'week'
-                    ? 'bg-white text-gray-900 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Week
-              </button>
-              <button
-                onClick={() => setCalendarView('month')}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                  calendarView === 'month'
-                    ? 'bg-white text-gray-900 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Month
-              </button>
-            </div>
+    return (
+      <div className={`p-2 rounded text-xs font-medium border ${getStatusColor(session.status)}`}>
+        <div className="font-semibold truncate">{session.patient}</div>
+        <div className="text-gray-600 mt-1 truncate">{session.type}</div>
+        <div className="text-gray-500 mt-1 truncate">{session.sessionMode}</div>
+        {!session.monthlyAssessmentCompleted && (
+          <div className="text-red-500 mt-1 text-xs">Assessment pending</div>
+        )}
+      </div>
+    );
+  };
 
-            {/* Center: Navigation */}
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => navigateDate(-1)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              
-              <div className="text-lg font-semibold text-gray-900 min-w-[200px] text-center">
-                {calendarView === 'week' 
-                  ? `${formatDate(weekDates[0])} - ${formatDate(weekDates[6])}`
-                  : formatMonthYear(selectedDate)
-                }
-              </div>
-              
-              <button
-                onClick={() => navigateDate(1)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
+  // Update the month view session rendering
+  const renderMonthViewSession = (session) => {
+    return (
+      <div
+        key={session.id}
+        className={`text-xs p-2 rounded-lg font-medium border-l-4 ${getStatusColor(session.status)}`}
+        onClick={() => handleSessionClick(session)}
+      >
+        <div className="font-semibold text-xs">{session.time}</div>
+        <div className="font-medium truncate">{session.patient}</div>
+        <div className="text-xs opacity-75 truncate mt-1">{session.type}</div>
+        <div className="text-xs opacity-75 truncate">{session.sessionMode}</div>
+        {!session.monthlyAssessmentCompleted && (
+          <div className="text-red-500 text-xs">Assessment pending</div>
+        )}
+      </div>
+    );
+  };
 
-            {/* Right: Filter Button */}
-            <div className="flex items-center gap-3">
-              <button className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filter
-              </button>
-            </div>
-          </div>
+  // Get sessions for a time range
+  const getSessionsInTimeRange = (date, startSlot, nextSlot) => {
+    return sessions.filter(session => {
+      const sessionDate = new Date(session.date).toDateString();
+      const slotDate = date.toDateString();
+      if (sessionDate !== slotDate) return false;
 
-          {/* Calendar Content */}
-          <div className="p-6">
-            {calendarView === 'week' ? (
-              /* Week View */
-              <div className="grid grid-cols-8 gap-px bg-gray-200 rounded-lg overflow-hidden">
-                {/* Time column header */}
-                <div className="bg-gray-50 p-3 text-center">
-                  <span className="text-xs font-medium text-gray-500">Time</span>
-                </div>
-                
-                {/* Day headers */}
-                {weekDates.map((date, index) => (
-                  <div
-                    key={index}
-                    className={`bg-gray-50 p-3 text-center ${
-                      isToday(date) ? 'bg-blue-50 border-b-2 border-blue-500' : ''
-                    }`}
-                  >
-                    <div className="text-xs font-medium text-gray-500">
-                      {date.toLocaleDateString('en-US', { weekday: 'short' })}
-                    </div>
-                    <div className={`text-sm font-semibold mt-1 ${
-                      isToday(date) ? 'text-blue-600' : 'text-gray-900'
-                    }`}>
-                      {date.getDate()}
-                    </div>
-                  </div>
-                ))}
+      // Convert all times to minutes for comparison
+      const getMinutes = (timeStr) => {
+        const [time, period] = timeStr.split(' ');
+        const [hours, minutes] = time.split(':').map(Number);
+        let totalMinutes = hours * 60 + minutes;
+        if (period === 'PM' && hours !== 12) totalMinutes += 12 * 60;
+        if (period === 'AM' && hours === 12) totalMinutes = minutes;
+        return totalMinutes;
+      };
 
-                {/* Time slots */}
-                {timeSlots.map((time) => (
-                  <React.Fragment key={time}>
-                    {/* Time label */}
-                    <div className="bg-white p-3 flex items-start justify-center border-r border-gray-200">
-                      <span className="text-xs text-gray-500">{time}</span>
-                    </div>
-                    
-                                         {/* Day cells */}
-                     {weekDates.map((date, dateIndex) => {
-                       const appointment = getAppointmentForTimeSlot(date, time);
-                       
-                       return (
-                         <div
-                           key={`${date.toDateString()}-${time}`}
-                           className="bg-white p-2 min-h-[60px] hover:bg-gray-50 transition-colors cursor-pointer border-r border-gray-200"
-                         >
-                           {appointment && (
-                             <div
-                               className={`p-2 rounded text-xs font-medium border ${
-                                 appointment.status === 'completed'
-                                   ? 'bg-green-100 text-green-800 border-green-200'
-                                   : appointment.status === 'scheduled'
-                                   ? 'bg-blue-100 text-blue-800 border-blue-200'
-                                   : appointment.status === 'cancelled'
-                                   ? 'bg-red-100 text-red-800 border-red-200'
-                                   : 'bg-yellow-100 text-yellow-800 border-yellow-200'
-                               }`}
-                             >
-                               <div className="font-semibold">{appointment.patient}</div>
-                               <div className="text-gray-600 mt-1">{appointment.type}</div>
-                             </div>
-                           )}
-                         </div>
-                       );
-                     })}
-                  </React.Fragment>
-                ))}
-              </div>
-            ) : (
-              /* Month View */
-              <div>
-                {/* Month grid header */}
-                <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-t-lg overflow-hidden">
-                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
-                    <div key={day} className="bg-gray-50 p-3 text-center">
-                      <span className="text-xs font-medium text-gray-500">{day}</span>
-                    </div>
-                  ))}
-                </div>
+      const sessionMinutes = getMinutes(session.startTime);
+      const slotStartMinutes = getMinutes(startSlot);
+      const slotEndMinutes = nextSlot ? getMinutes(nextSlot) : slotStartMinutes + 30;
 
-                {/* Month grid */}
-                <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-b-lg overflow-hidden">
-                  {Array.from({ length: Math.ceil(monthDates.length / 7) }, (_, weekIndex) =>
-                    monthDates.slice(weekIndex * 7, (weekIndex + 1) * 7).map((date, dayIndex) => {
-                      const dayAppointments = getAppointmentsForDate(date);
-                      
-                      return (
-                        <div
-                          key={`${weekIndex}-${dayIndex}`}
-                          className={`bg-white p-3 min-h-[140px] hover:bg-gray-50 transition-colors cursor-pointer ${
-                            !isCurrentMonth(date) ? 'bg-gray-50 text-gray-400' : ''
-                          } ${
-                            isToday(date) ? 'bg-blue-50 border-2 border-blue-500' : ''
-                          }`}
-                        >
-                          <div className={`text-sm font-semibold mb-3 ${
-                            isToday(date) ? 'text-blue-600' : 
-                            isCurrentMonth(date) ? 'text-gray-900' : 'text-gray-400'
-                          }`}>
-                            {date.getDate()}
-                          </div>
-                          
-                          {/* Appointments for this date */}
-                          <div className="space-y-1">
-                            {dayAppointments.map((appointment) => (
-                              <div
-                                key={appointment.id}
-                                className={`text-xs p-2 rounded-lg font-medium border-l-4 ${
-                                  appointment.status === 'completed'
-                                    ? 'bg-green-50 text-green-800 border-green-400'
-                                    : appointment.status === 'scheduled'
-                                    ? 'bg-blue-50 text-blue-800 border-blue-400'
-                                    : 'bg-red-50 text-red-800 border-red-400'
-                                } ${
-                                  appointment.status === 'cancelled' ? 'opacity-75' : ''
-                                }`}
-                              >
-                                <div className="font-semibold text-xs">{appointment.time}</div>
-                                <div className="font-medium truncate">{appointment.patient}</div>
-                                <div className="text-xs opacity-75 truncate mt-1">{appointment.type}</div>
-                                {appointment.status === 'completed' && (
-                                  <div className="flex items-center mt-1">
-                                    <svg className="w-3 h-3 text-green-600 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                    </svg>
-                                    <span className="text-xs">Completed</span>
-                                  </div>
-                                )}
-                                {appointment.status === 'cancelled' && (
-                                  <div className="flex items-center mt-1">
-                                    <svg className="w-3 h-3 text-red-600 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                    </svg>
-                                    <span className="text-xs">Cancelled</span>
-                                  </div>
-                                )}
-                                {appointment.status === 'scheduled' && (
-                                  <div className="flex items-center mt-1">
-                                    <svg className="w-3 h-3 text-blue-600 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                                    </svg>
-                                    <span className="text-xs">Scheduled</span>
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
+      return sessionMinutes >= slotStartMinutes && sessionMinutes < slotEndMinutes;
+    });
+  };
+
+  // Update week view cell rendering
+  const renderWeekViewCell = (date, time, index, totalSlots) => {
+    const nextSlot = index < totalSlots - 1 ? timeSlots[index + 1] : null;
+    const sessionsInSlot = getSessionsInTimeRange(date, time, nextSlot);
+    
+    return (
+      <div
+        key={`${date.toDateString()}-${time}`}
+        className={`bg-white p-2 min-h-[100px] hover:bg-gray-50 transition-colors cursor-pointer border-r border-gray-200`}
+      >
+        {sessionsInSlot.map(session => (
+          <div
+            key={session.id}
+            className={`p-2 mb-1 rounded text-xs font-medium border ${getStatusColor(session.status)}`}
+            onClick={() => handleSessionClick(session)}
+          >
+            <div className="font-semibold text-xs">{session.startTime}</div>
+            <div className="font-semibold truncate">{session.patient}</div>
+            <div className="text-gray-600 mt-1 truncate">{session.type}</div>
+            <div className="text-gray-500 mt-1 truncate">{session.sessionMode}</div>
+            {!session.monthlyAssessmentCompleted && (
+              <div className="text-red-500 mt-1 text-xs">Assessment pending</div>
             )}
           </div>
+        ))}
+      </div>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-900">Calendar</h1>
+          <p className="text-gray-600">Manage your appointments and schedule</p>
         </div>
       </div>
 
+      {/* Calendar Navigation */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+          {/* Left: Week/Month Toggle */}
+          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+            <button
+              onClick={() => setCalendarView('week')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                calendarView === 'week'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Week
+            </button>
+            <button
+              onClick={() => setCalendarView('month')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                calendarView === 'month'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Month
+            </button>
+          </div>
+
+          {/* Center: Navigation */}
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={() => navigateDate(-1)}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            
+            <div className="text-lg font-semibold text-gray-900 min-w-[200px] text-center">
+              {calendarView === 'week' 
+                ? `${formatDate(weekDates[0])} - ${formatDate(weekDates[6])}`
+                : formatMonthYear(selectedDate)
+              }
+            </div>
+            
+            <button
+              onClick={() => navigateDate(1)}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Right: Filter Button */}
+          <div className="flex items-center gap-3">
+            <button className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+              </svg>
+              Filter
+            </button>
+          </div>
+        </div>
+
+        {/* Calendar Content */}
+        <div className="p-6">
+          {calendarView === 'week' ? (
+            /* Week View */
+            <div className="grid grid-cols-8 gap-px bg-gray-200 rounded-lg overflow-hidden">
+              {/* Time column header */}
+              <div className="bg-gray-50 p-3 text-center">
+                <span className="text-xs font-medium text-gray-500">Time</span>
+              </div>
+              
+              {/* Day headers */}
+              {weekDates.map((date, index) => (
+                <div
+                  key={index}
+                  className={`bg-gray-50 p-3 text-center ${
+                    isToday(date) ? 'bg-blue-50 border-b-2 border-blue-500' : ''
+                  }`}
+                >
+                  <div className="text-xs font-medium text-gray-500">
+                    {date.toLocaleDateString('en-US', { weekday: 'short' })}
+                  </div>
+                  <div className={`text-sm font-semibold mt-1 ${
+                    isToday(date) ? 'text-blue-600' : 'text-gray-900'
+                  }`}>
+                    {date.getDate()}
+                  </div>
+                </div>
+              ))}
+
+              {/* Time slots */}
+              {timeSlots.map((time, index) => (
+                <React.Fragment key={time}>
+                  {/* Time label */}
+                  <div className="bg-white p-3 flex items-start justify-center border-r border-gray-200">
+                    <span className="text-xs text-gray-500">{time}</span>
+                  </div>
+                  
+                  {/* Day cells */}
+                  {weekDates.map((date) => renderWeekViewCell(date, time, index, timeSlots.length))}
+                </React.Fragment>
+              ))}
+            </div>
+          ) : (
+            /* Month View */
+            <div>
+              {/* Month grid header */}
+              <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-t-lg overflow-hidden">
+                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+                  <div key={day} className="bg-gray-50 p-3 text-center">
+                    <span className="text-xs font-medium text-gray-500">{day}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Month grid */}
+              <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-b-lg overflow-hidden">
+                {Array.from({ length: Math.ceil(monthDates.length / 7) }, (_, weekIndex) =>
+                  monthDates.slice(weekIndex * 7, (weekIndex + 1) * 7).map((date, dayIndex) => {
+                    const daySessions = getAppointmentsForDate(date);
+                    
+                    return (
+                      <div
+                        key={`${weekIndex}-${dayIndex}`}
+                        className={`bg-white p-3 min-h-[140px] hover:bg-gray-50 transition-colors cursor-pointer ${
+                          !isCurrentMonth(date) ? 'bg-gray-50 text-gray-400' : ''
+                        } ${
+                          isToday(date) ? 'bg-blue-50 border-2 border-blue-500' : ''
+                        }`}
+                      >
+                        <div className={`text-sm font-semibold mb-3 ${
+                          isToday(date) ? 'text-blue-600' : 
+                          isCurrentMonth(date) ? 'text-gray-900' : 'text-gray-400'
+                        }`}>
+                          {date.getDate()}
+                        </div>
+                        
+                        {/* Sessions for this date */}
+                        <div className="space-y-1">
+                          {daySessions.map(session => renderMonthViewSession(session))}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 
