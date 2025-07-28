@@ -24,18 +24,44 @@ exports.runMonthlyAssessment = async () => {
             console.log('patient.email:', patient.email)
 
             if (patient && patient.email) {
-              await sendMail(
-                patient.email,
-                'Kindly Fill Your Monthly Assessment',
-                `Dear ${patient.name || 'Patient'},\n\nHere is your monthly assessment link please click on it and fill the assessment.\nHere is link ${process.env.FRONTEND_URL}/monthly-assessment/${session._id}\n\nBest regards,\nYour Clinic`,
-              );
-              session.sendMail = true;
-              await session.save();
+     
+              
 
+                try {
+                    await sendMail(
+                        patient.email,
+                        'Your session tomorrow - quick check-in needed',
+                        `Hi ${patient.name.split(' ')[0]},
+
+Your monthly session is scheduled for tomorrow at ${session.startTime}.
+
+To help us make the most of our time together, please complete your monthly check-in using the link below:
+
+${process.env.FRONTEND_URL}/monthly-assessment/${session._id}
+
+This takes about 5 minutes and helps us prepare for our chat.
+
+Looking forward to speaking with you tomorrow!
+
+Your Care Team
+ADHDRapidCare`
+                    );
+                    console.log('✅ Email sent successfully');
+                    
+                    session.sendMail = true;
+                    await session.save();
+                    console.log('✅ Session marked as emailed');
+                } catch (emailError) {
+                    console.error('❌ Failed to send email:', emailError.message);
+                }
+            } else {
+                console.log('⚠️ No email found for patient');
             }
         }
-        console.log('sent monthly assessment url')
-    } catch (err) {
-      console.error('[AI Cron] Error running AI analysis:', err.message);
+
+        console.log('\n=== EMAIL CHECK COMPLETE ===\n');
+    } catch (error) {
+        console.error('❌ Error in monthly assessment:', error);
     }
-  }
+};
+  
