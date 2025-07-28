@@ -28,6 +28,9 @@ import MonthlyAssessment from './pages/MonthlyAssessment';
 import MonthlyAssessmentSuccess from './pages/MonthlyAssessmentSuccess';
 import MonthlyAssessmentResults from './pages/MonthlyAssessmentResults';
 import ReschedulePaymentSuccess from './pages/ReschedulePaymentSuccess'
+import CarePlan from './pages/CarePlan';
+import AboutADHD from './pages/AboutADHD';
+import Medications from './pages/Medications';
 
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
@@ -59,6 +62,9 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/diagnosis" element={<Diagnosis />} />
+          <Route path="/care-plan" element={<CarePlan />} />
+          <Route path="/about-adhd" element={<AboutADHD />} />
+          <Route path="/medications" element={<Medications />} />
           <Route path="/nurses/list" element={<NurseList />} />
           <Route path="/nurses/details/:id" element={<NurseDetail />} />
           <Route path="/doctors" element={<DoctorList />} />
