@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Header from "./landing/Header"
+import Footer from './landing/Footer';
 import ShieldCheckIcon from '@heroicons/react/24/solid/ShieldCheckIcon';
 
 import CurrencyDollarIcon from '@heroicons/react/24/solid/CurrencyDollarIcon';
@@ -317,58 +318,7 @@ const Costs = () => {
       </div>
 
     </div>
-    <footer className="bg-gray-900 text-white py-12 px-6 ">
-  <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-8 text-sm">
-    
-    {/* Logo and Description */}
-    <div>
-      <div className="flex items-center gap-2 mb-2">
-        {/* Replace with your actual logo if needed */}
-       <Brain className="h-8 w-8 text-blue-400"/>
-        <span className="font-semibold text-white text-base">ADHDRapidCare</span>
-      </div>
-      <p className="text-gray-400 leading-relaxed">
-        Fast, affordable ADHD diagnosis with ongoing support
-      </p>
-    </div>
-
-    {/* Information */}
-    <div>
-      <h4 className="font-semibold text-white mb-2">Information</h4>
-      <ul className="space-y-1 text-gray-400">
-        <li><a href="#">About ADHD</a></li>
-        <li><a href="#">Care Plan</a></li>
-        <li><a href="#">Medications</a></li>
-        <li><a href="#">Medicare & Insurance Rebates</a></li>
-      </ul>
-    </div>
-
-    {/* Company */}
-    <div>
-      <h4 className="font-semibold text-white mb-2">Company</h4>
-      <ul className="space-y-1 text-gray-400">
-        <li><a href="#">About Us</a></li>
-        <li><a href="#">Privacy Policy</a></li>
-        <li><a href="#">Terms of Service</a></li>
-      </ul>
-    </div>
-
-    {/* Contact */}
-    <div>
-      <h4 className="font-semibold text-white mb-2">Contact</h4>
-      <ul className="space-y-1 text-gray-400">
-        <li><a href="mailto:admin@adhdrapidcare.com">admin@adhdrapidcare.com</a></li>
-        <li>Australia Wide</li>
-      </ul>
-    </div>
-  </div>
-
-  <hr className="border-gray-700 my-8" />
-
-  <div className="text-center text-gray-500 text-sm">
-    © 2025 ADHDRapidCare. All rights reserved.
-  </div>
-</footer>
+    <Footer/>
 </>
   );
 };

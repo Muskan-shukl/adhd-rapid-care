@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Footer from "./landing/Footer"
+import Header from "./landing/Header"
 import { Brain, Calendar, MessageSquare, Shield, Heart, CheckCircle, Clock, Users, Smartphone, BarChart3, Video, User, ArrowRight, Star, FileText } from 'lucide-react';
 import { paymentAPI, handleAPIError } from '../services/api';
 
@@ -55,19 +56,7 @@ function CarePlan() {
   return (
     <>
     <div className="min-h-screen bg-white">
-     {/* Header */}
-           <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-4  border-b border-black flex justify-between items-center ">
-          <div className="flex items-center space-x-2 cursor-pointer container mx-auto px-4" onClick={() => navigate('/')}>
-             
-               <Brain className="h-8 w-8" style={{ color: lightBlue }} />
-               <span className="text-2xl font-bold">
-                 <span style={{ color: lightBlue }}>ADHD</span>
-                 <span style={{ color: marineBlue }}>RapidCare</span>
-               </span>
-             </div>
-     
-            
-           </header>
+    <Header/>
 
       {/* Hero Section */}
       <section 
@@ -329,7 +318,7 @@ function CarePlan() {
             </button>
             <button 
               className="px-6 py-3 bg-green-600 text-white rounded-lg font-semibold border-2 border-white/20 hover:bg-green-800 transition-colors"
-              onClick={() => navigate('/pricing')}
+                onClick={() => navigate('/costs')}
             >
               View Pricing Details
             </button>

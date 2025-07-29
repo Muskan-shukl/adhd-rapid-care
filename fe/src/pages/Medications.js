@@ -1,7 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Brain, Pill, Shield, Zap, ArrowLeft, Clock, AlertTriangle, Activity, Circle, Stethoscope, Heart } from 'lucide-react';
-
+import Header from "./landing/Header"
+import Footer from './landing/Footer';
 function Medications() {
   const marineBlue = '#1e5f74'; // Dark marine blue color
   const lightBlue = '#5fb3d4'; 
@@ -135,19 +136,7 @@ function Medications() {
 
   return (
     <div className="min-h-screen bg-white">
-          {/* Header */}
-                      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-4  border-b border-black flex justify-between items-center ">
-        <div className="flex items-center space-x-2 cursor-pointer container mx-auto px-4" onClick={() => navigate('/')}>
-                        
-                          <Brain className="h-8 w-8" style={{ color: lightBlue }} />
-                          <span className="text-2xl font-bold">
-                            <span style={{ color: lightBlue }}>ADHD</span>
-                            <span style={{ color: marineBlue }}>RapidCare</span>
-                          </span>
-                        </div>
-                
-                       
-                      </header>
+       <Header/>
 
 
       {/* Hero Section */}
@@ -640,6 +629,7 @@ function Medications() {
           </div>
         </div>
       </main>
+      <Footer/>
     </div>
   );
 }
