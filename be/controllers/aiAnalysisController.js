@@ -44,15 +44,6 @@ function detectPatterns(values, label) {
   return { insights, concerns, positives };
 }
 
-function adherenceScore(values) {
-  let count = 0;
-  values.forEach(v => {
-    if (v === 'yes') count += 1;
-    if (v === 'sometimes') count += 0.5;
-  });
-  return (count / values.length) * 100;
-}
-
 exports.runAIAnalysis = async function runAIAnalysis() {
 
   console.log('running ai analysis')
@@ -87,9 +78,6 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       const sleepScores = weeklyData.map(d => d.sleep);
       const appetiteScores = weeklyData.map(d => d.appetite);
       const productivityScores = weeklyData.map(d => d.productivity);
-      const adherenceRates = weeklyData.map(d => d.adherence);
-      const sideEffectsText = weeklyData.map(d => d.sideEffects || "").join(" ");
-      const concernsText = weeklyData.map(d => d.concerns || "").join(" ");
 
       const symptomTrends = detectPatterns(symptomScores, 'Symptom management');
       const moodTrends = detectPatterns(moodScores, 'Mood');
@@ -128,34 +116,17 @@ exports.runAIAnalysis = async function runAIAnalysis() {
 
       // helper fns
       const calculateAverage = arr => arr.reduce((sum, val) => sum + val, 0) / arr.length;
-      const adherenceScore = values => {
-        let count = 0;
-        values.forEach(v => {
-          if (v === 'yes every day') count += 1;
-          else if (v === 'most days') count += 0.75;
-          else if (v === 'some days') count += 0.5;
-          else if (v === 'rarely') count += 0.25;
-          else if (v === 'not applicable') count += 0;
-        });
-        return (count / values.length) * 100;
-      };
-
       const avgSymptom = calculateAverage(symptomScores);
       const avgMood = calculateAverage(moodScores);
       const avgFocus = calculateAverage(focusScores);
       const avgSleep = calculateAverage(sleepScores);
       const avgAppetite = calculateAverage(appetiteScores);
       const avgProductivity = calculateAverage(productivityScores);
-      const adherence = adherenceScore(adherenceRates);
 
       const riskFactors = [];
       let riskScore = 0;
 
-      if (adherence < 80) {
-        riskScore += 20;
-        riskFactors.push("Low medication adherence (<80%)");
-      }
-      if (monthlyAssessment.sideEffectsSeverity > 5 || /dizzy|vomit|panic|nausea/i.test(sideEffectsText)) {
+      if (monthlyAssessment.sideEffectsSeverity > 5) {
         riskScore += 15;
         riskFactors.push("Reported moderate to severe side effects");
       }
@@ -194,9 +165,9 @@ exports.runAIAnalysis = async function runAIAnalysis() {
   - Side effects: ${sideEffectsText}
   
   And the monthly assessment:
-  - Medication effectiveness: ${monthlyAssessment.medicationEffectiveness}
-  - Side effects severity: ${monthlyAssessment.sideEffectsSeverity}
-  
+      - Medication effectiveness: ${monthlyAssessment.medicationEffectiveness}
+      - Side effects severity: ${monthlyAssessment.sideEffectsSeverity}
+      
   Please generate:
   1. One-paragraph summary of patient’s condition
   2. Suggested nurse questions
@@ -212,15 +183,15 @@ exports.runAIAnalysis = async function runAIAnalysis() {
     "analysisSummary": "...",
     "riskLevel": "...",
     "confidenceScore": 0.87,
-    "dataCompleteness": {
+        "dataCompleteness": {
       "percentage": 90,
-      "quality": "Good"
-    },
+          "quality": "Good"
+        },
     "suggestedQuestions": ["...", "..."],
     "recommendedActions": ["...", "..."]
-  }
-  
-  `;
+      }
+      
+      `;
 
       const response = await openai.chat.completions.create({
         model: "gpt-3.5-turbo",
@@ -256,7 +227,6 @@ exports.runAIAnalysis = async function runAIAnalysis() {
             sleep: sleepScores,
             appetite: appetiteScores,
             productivity: productivityScores,
-            adherence: adherenceRates,
           },
           patternInsights,
           concerningPatterns,

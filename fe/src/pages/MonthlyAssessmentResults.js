@@ -250,7 +250,7 @@ const MonthlyAssessmentResults = () => {
 
             {/* Risk Factors */}
             <div className="bg-white rounded-lg p-6 shadow">
-              <h2 className="text-base font-semibold mb-6">Risk Factors</h2>
+              <h2 className="text-base font-semibold mb-6">Areas of Concern</h2>
               <div className="space-y-4">
 
                 {aiAnalysis?.riskAssessment?.riskFactors?.map((factor) => (
@@ -319,7 +319,7 @@ const MonthlyAssessmentResults = () => {
           <div className="grid grid-cols-3 gap-6 mt-6">
             {/* Priority Topics */}
             <div className="bg-white rounded-lg p-6 shadow">
-              <h2 className="text-base font-semibold mb-4">Priority Topics</h2>
+              <h2 className="text-base font-semibold mb-4">Key Discussion Points</h2>
               <div className="space-y-3">
                 {aiAnalysis?.sessionPreparation?.priorityDiscussionTopics?.map((topic) => (
                 <div className="flex items-center gap-2 text-blue-600 cursor-pointer">
@@ -334,7 +334,7 @@ const MonthlyAssessmentResults = () => {
 
             {/* Suggested Questions */}
             <div className="bg-white rounded-lg p-6 shadow">
-              <h2 className="text-base font-semibold mb-4">Suggested Questions</h2>
+              <h2 className="text-base font-semibold mb-4">Questions to Ask</h2>
               <div className="space-y-4">
                 {aiAnalysis?.sessionPreparation?.suggestedQuestions?.map((question, index) => (
                 <div className="flex gap-3">
@@ -347,7 +347,7 @@ const MonthlyAssessmentResults = () => {
 
             {/* Recommended Actions */}
             <div className="bg-white rounded-lg p-6 shadow">
-              <h2 className="text-base font-semibold mb-4">Recommended Actions</h2>
+              <h2 className="text-base font-semibold mb-4">Next Steps</h2>
               <div className="space-y-3">
                 {aiAnalysis?.sessionPreparation?.recommendedActions?.map((action, index) => (
                 <div className="flex items-start gap-2">
@@ -359,7 +359,7 @@ const MonthlyAssessmentResults = () => {
             </div>
 
             <div className="bg-white rounded-lg p-6 shadow">
-              <h2 className="text-base font-semibold mb-4">Patterns Insights</h2>
+              <h2 className="text-base font-semibold mb-4">Pattern Insights</h2>
               <div className="space-y-3">
                 {aiAnalysis?.trendAnalysis?.patternInsights?.map((insight, index) => (
                 <div className="flex items-start gap-2">
@@ -371,7 +371,7 @@ const MonthlyAssessmentResults = () => {
             </div>
 
             <div className="bg-white rounded-lg p-6 shadow">
-              <h2 className="text-base font-semibold mb-4">Concerning Patterns</h2>
+              <h2 className="text-base font-semibold mb-4">Areas Needing Attention</h2>
               <div className="space-y-3">
                 {aiAnalysis?.trendAnalysis?.concerningPatterns?.map((pattern, index) => (
                 <div className="flex items-start gap-2">
@@ -383,7 +383,7 @@ const MonthlyAssessmentResults = () => {
             </div>
 
             <div className="bg-white rounded-lg p-6 shadow">
-              <h2 className="text-base font-semibold mb-4">Positive Patterns</h2>
+              <h2 className="text-base font-semibold mb-4">What's Going Well</h2>
               <div className="space-y-3">
                 {aiAnalysis?.trendAnalysis?.positivePatterns?.map((pattern, index) => (
                 <div className="flex items-start gap-2">

@@ -29,21 +29,8 @@ const WeeklyMonitoringSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
-  currentQuestion: {
-    type: String,
-    enum: ['start', 'symptom', 'mood', 'focus', 'sleep', 'appetite', 'productivity', 'adherence', 'sideEffects', 'concerns'],
-    default: 'start'
-  },
-  lastError: {
-    type: String
-  },
   // Survey responses
   symptom: {
-    type: Number,
-    min: 1,
-    max: 10
-  },
-  mood: {
     type: Number,
     min: 1,
     max: 10
@@ -53,7 +40,27 @@ const WeeklyMonitoringSchema = new mongoose.Schema({
     min: 1,
     max: 10
   },
+  routines: {
+    type: Number,
+    min: 1,
+    max: 10
+  },
   sleep: {
+    type: Number,
+    min: 1,
+    max: 10
+  },
+  mood: {
+    type: Number,
+    min: 1,
+    max: 10
+  },
+  stress: {
+    type: Number,
+    min: 1,
+    max: 10
+  },
+  workStudy: {
     type: Number,
     min: 1,
     max: 10
@@ -68,17 +75,48 @@ const WeeklyMonitoringSchema = new mongoose.Schema({
     min: 1,
     max: 10
   },
-  adherence: {
-    type: String,
-    enum: ['yes every day', 'most days', 'some days', 'rarely', 'not applicable']
+  relationships: {
+    type: Number,
+    min: 1,
+    max: 10
   },
-  sideEffects: {
-    type: String
+  dailyTasks: {
+    type: Number,
+    min: 1,
+    max: 10
   },
-  concerns: {
-    type: String
+  impulsivity: {
+    type: Number,
+    min: 1,
+    max: 10
   },
-  // Reminder tracking
+  medicationEffectiveness: {  
+    type: Number,
+    min: 1,
+    max: 10
+  },
+  physicalActivity: {
+    type: Number,
+    min: 1,
+    max: 10
+  },
+  organization: {
+    type: Number,
+    min: 1,
+    max: 10
+  },
+  progress: {
+    type: Number,
+    min: 1,
+    max: 10
+  },
+
+  questionSet: {
+    type: Number,
+    enum: [1, 2, 3, 4],
+    required: true
+  },
+
   remindersSent: [{
     sentAt: Date,
     type: {

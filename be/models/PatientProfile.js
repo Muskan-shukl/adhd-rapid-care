@@ -143,7 +143,9 @@ const PatientProfileSchema = new mongoose.Schema({
         default: 0,
         min: 0,
         max: 100
-    }
+    },
+    lastQuestionSetSent: { type: Number, enum: [1, 2, 3, 4], default: 0 }
+
 }, { timestamps: true });
 
 // Add a pre-save hook to calculate profile completion percentage
