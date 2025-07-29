@@ -1,15 +1,55 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Brain, Calendar, MessageSquare, Shield, Heart, CheckCircle, Clock, Users, Smartphone, BarChart3, Video, User, ArrowRight, Star } from 'lucide-react';
+import { paymentAPI, handleAPIError } from '../services/api';
 
 function CarePlan() {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
   // Colors
   const marineBlue = '#1e5f74';
   const marineBlueDark = '#164a5a';
   const lightBlue = '#5fb3d4';
   const originalGreen = '#22c55e';
   const originalGreenDark = '#16a34a';
+
+  const plans = [
+    {
+      id: 'weekly',
+      price: '$20',
+      period: '/week',
+      priceId: 'price_1RnJRDFRtxUdrNGCKCvbUIug',
+      isBestValue: false
+    },
+    {
+      id: 'monthly',
+      price: '$79',
+      period: '/month',
+      priceId: 'price_1RmE7QFRtxUdrNGCJ44NM9fJ',
+      isBestValue: true
+    }
+  ];
+
+  const handlePlanSelection = async (planId) => {
+    try {
+      setLoading(planId);
+      setError('');
+
+      const plan = plans.find(p => p.id === planId);
+      const paymentResult = await paymentAPI.createCheckoutSession({
+        priceId: plan.priceId,
+        successUrl: `${process.env.FRONTEND_URL || 'https://adhd.algofolks.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+        cancelUrl: `${window.location.origin}/payment/cancel`
+      });
+
+      window.location.href = paymentResult.url;
+    } catch (err) {
+      setError(handleAPIError(err, 'Payment initialization failed. Please try again.'));
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -375,33 +415,44 @@ function CarePlan() {
           <h2 className="text-4xl font-bold mb-6">Your Plan</h2>
           <p className="text-xl mb-16">Select the payment option that works best for you</p>
           
-                  <div className="grid md:grid-cols-2 gap-8 mb-16">
-                      <div className="bg-white bg-opacity-10 rounded-lg p-8 border-2 border-white border-opacity-30">
-                          <div className="text-4xl font-bold mb-4">$20/week</div>
-                          <p className="text-lg mb-8">Flexible weekly payment</p>
+          <div className="grid md:grid-cols-2 gap-8 mb-16">
+            {/* Weekly Plan */}
+            <div className="bg-white bg-opacity-10 rounded-lg p-8 border-2 border-white border-opacity-30">
+              <div className="text-4xl font-bold mb-4">$20/week</div>
+              <p className="text-lg mb-8">Flexible weekly payment</p>
               <button 
-                className="w-full bg-white text-green-600 hover:bg-gray-100 font-semibold py-3 px-6 text-lg rounded-lg transition-colors"
+                className={`w-full bg-white text-green-600 hover:bg-gray-100 font-semibold py-3 px-6 text-lg rounded-lg transition-colors ${loading === 'weekly' ? 'opacity-50 cursor-not-allowed' : ''}`}
+                onClick={() => handlePlanSelection('weekly')}
+                disabled={loading === 'weekly'}
               >
-                Pay Weekly – Start Now
+                {loading === 'weekly' ? 'Processing...' : 'Pay Weekly – Start Now'}
               </button>
             </div>
             
             {/* Monthly Plan */}
-                      <div className="bg-white bg-opacity-10 rounded-lg p-8 border-2 border-white border-opacity-30 relative">
-                          <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                              <span className="bg-yellow-400 text-black px-4 py-2 rounded-full text-sm font-bold">
-                                  BEST VALUE
-                              </span>
-                          </div>
+            <div className="bg-white bg-opacity-10 rounded-lg p-8 border-2 border-white border-opacity-30 relative">
+              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                <span className="bg-yellow-400 text-black px-4 py-2 rounded-full text-sm font-bold">
+                  BEST VALUE
+                </span>
+              </div>
               <div className="text-4xl font-bold mb-4">$79/month</div>
               <p className="text-lg mb-8">Single monthly payment</p>
               <button 
-                className="w-full bg-white text-green-600 hover:bg-gray-100 font-semibold py-3 px-6 text-lg rounded-lg transition-colors"
+                className={`w-full bg-white text-green-600 hover:bg-gray-100 font-semibold py-3 px-6 text-lg rounded-lg transition-colors ${loading === 'monthly' ? 'opacity-50 cursor-not-allowed' : ''}`}
+                onClick={() => handlePlanSelection('monthly')}
+                disabled={loading === 'monthly'}
               >
-                Pay Monthly – Start Now
+                {loading === 'monthly' ? 'Processing...' : 'Pay Monthly – Start Now'}
               </button>
             </div>
           </div>
+
+          {error && (
+            <div className="mb-8 p-4 bg-red-100 bg-opacity-20 border border-red-200 border-opacity-20 rounded-lg text-white text-center">
+              {error}
+            </div>
+          )}
           
                   <div className="bg-white bg-opacity-10 rounded-lg p-8 max-w-2xl mx-auto">
                       <Users className="w-12 h-12 mx-auto mb-6 text-white" />
