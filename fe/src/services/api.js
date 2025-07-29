@@ -1037,6 +1037,28 @@ export const nurseAPI = {
       throw error;
     }
   },
+
+  // Get nurse dashboard stats
+  getNurseDashboardStats: async (nurseId) => {
+    try {
+      const response = await axiosInstance.get(`/nurse-sessions/nurse/${nurseId}/dashboard`);
+      return response.data;
+    } catch (error) {
+      handleAPIError(error);
+      throw error;
+    }
+  },
+
+  // Get nurse's assigned patients
+  getNurseAssignedPatients: async (nurseId, params = {}) => {
+    try {
+      const response = await axiosInstance.get(`/nurse-sessions/nurse/${nurseId}/patients`, { params });
+      return response.data;
+    } catch (error) {
+      handleAPIError(error);
+      throw error;
+    }
+  },
 };
 
 

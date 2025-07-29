@@ -10,7 +10,8 @@ const {
     getNurseSessionById,
     getNurseDashboardStats,
     getRecentNurseSessions,
-    updateSessionTimeSlot
+    updateSessionTimeSlot,
+    getNurseAssignedPatients
 } = require('../controllers/nurseSessionController');
 
 // Book a new nurse session
@@ -27,6 +28,9 @@ router.get('/nurse/:nurseId/recent', protect, getRecentNurseSessions);
 
 // Get nurse dashboard stats
 router.get('/nurse/:nurseId/dashboard', protect, getNurseDashboardStats);
+
+// Get nurse's assigned patients
+router.get('/nurse/:nurseId/patients', protect, getNurseAssignedPatients);
 
 // Get session by ID
 router.get('/:id', protect, getNurseSessionById);

@@ -495,19 +495,25 @@ exports.getNurseDashboardStats = async (req, res) => {
         const { nurseId } = req.params;
 
         const today = new Date();
-        const startOfToday = new Date(today.setHours(0, 0, 0, 0));
-        const endOfToday = new Date(today.setHours(23, 59, 59, 999));
+        today.setHours(0, 0, 0, 0); // Set to start of today
+        const startOfToday = new Date(today);
+        const endOfToday = new Date(today);
+        endOfToday.setHours(23, 59, 59, 999);
 
-        // Get today's sessions
+        // Get today's sessions - use date field instead of scheduledAt
         const todaySessions = await NurseSession.countDocuments({
             nurseId,
-            scheduledAt: { $gte: startOfToday, $lte: endOfToday }
+            date: {
+                $gte: startOfToday,
+                $lte: endOfToday
+            }
         });
 
-        // Get pending sessions
+        // Get pending sessions - only count sessions that are scheduled and not completed
         const pendingSessions = await NurseSession.countDocuments({
             nurseId,
-            status: { $in: ['scheduled', 'in_progress'] }
+            status: 'scheduled',
+            // monthlyAssessmentCompleted: false
         });
 
         // Get completed sessions this month
@@ -703,6 +709,54 @@ exports.updateSessionTimeSlot = async (req, res) => {
         res.status(500).json({
             error: 'Failed to update session time slot',
             details: process.env.NODE_ENV === 'development' ? error.message : undefined
+        });
+    }
+}; 
+
+// Get patients assigned to a nurse
+exports.getNurseAssignedPatients = async (req, res) => {
+    try {
+        const { nurseId } = req.params;
+        const { search = '', status, sortBy = 'name', sortOrder = 'asc', page = 1, limit = 10 } = req.query;
+
+        // Build filter
+        const filter = { assigned_nurse_id: nurseId };
+        if (search) {
+            filter.$or = [
+                { name: { $regex: search, $options: 'i' } },
+                { email: { $regex: search, $options: 'i' } }
+            ];
+        }
+        if (status) {
+            filter.status = status;
+        }
+
+        // Fetch patients with pagination
+        const patients = await PatientProfile.find(filter)
+            .populate('user', 'name email profileImage')
+            .sort({ [sortBy]: sortOrder === 'asc' ? 1 : -1 })
+            .limit(limit * 1)
+            .skip((page - 1) * limit);
+
+        // Get total count for pagination
+        const total = await PatientProfile.countDocuments(filter);
+
+        res.json({
+            success: true,
+            patients,
+            pagination: {
+                currentPage: parseInt(page),
+                totalPages: Math.ceil(total / limit),
+                totalPatients: total
+            }
+        });
+
+    } catch (error) {
+        console.error('Error fetching nurse assigned patients:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to fetch assigned patients',
+            error: error.message
         });
     }
 }; 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Video, CalendarDays, StickyNote, Users } from 'lucide-react';
+import { Video, CalendarDays, StickyNote, Users, User } from 'lucide-react';
 import { nurseAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import { toast } from 'react-toastify';
@@ -17,9 +17,16 @@ const NurseDashboard = () => {
 
   const [loading, setLoading] = useState(true);
   const [todaySessions, setTodaySessions] = useState([]);
+  const [dashboardStats, setDashboardStats] = useState({
+    todaySessions: 0,
+    pendingSessions: 0,
+    completedThisMonth: 0,
+    assignedPatientsCount: 0
+  });
+  const [assignedPatients, setAssignedPatients] = useState([]);
 
   useEffect(() => {
-    const fetchTodaySessions = async () => {
+    const fetchDashboardData = async () => {
       try {
         const user = tokenManager.getUser();
         if (!user || !user.id) {
@@ -30,13 +37,21 @@ const NurseDashboard = () => {
         // Get today's date in YYYY-MM-DD format
         const today = new Date().toISOString().split('T')[0];
 
-        // Fetch today's sessions
-        const response = await nurseAPI.getNurseSchedule(user.id, {
-          date: today
-        });
+        // Fetch all data in parallel
+        const [statsResponse, sessionsResponse, patientsResponse] = await Promise.all([
+          nurseAPI.getNurseDashboardStats(user.id),
+          nurseAPI.getNurseSchedule(user.id, { date: today }),
+          nurseAPI.getNurseAssignedPatients(user.id)
+        ]);
+
+        // Set dashboard stats
+        setDashboardStats(statsResponse);
+
+        // Set assigned patients
+        setAssignedPatients(patientsResponse.patients);
 
         // Validate and format sessions data
-        const validSessions = response.sessions.map(session => ({
+        const validSessions = sessionsResponse.sessions.map(session => ({
           _id: session._id,
           startTime: session.startTime || 'N/A',
           endTime: session.endTime || 'N/A',
@@ -49,14 +64,14 @@ const NurseDashboard = () => {
 
         setTodaySessions(validSessions);
       } catch (error) {
-        console.error('Error fetching today\'s sessions:', error);
-        toast.error('Failed to load today\'s sessions');
+        console.error('Error fetching dashboard data:', error);
+        toast.error('Failed to load dashboard data');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchTodaySessions();
+    fetchDashboardData();
   }, []);
 
   const stats = {
@@ -110,7 +125,7 @@ const NurseDashboard = () => {
               <CalendarDays className="w-5 h-5" />
             </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{stats.todaySessions}</p>
+          <p className="text-2xl font-bold text-gray-900">{dashboardStats.todaySessions}</p>
           <div className="flex items-center justify-between mt-1">
             <span className="text-sm text-gray-500">Sessions Today</span>
             <span className="text-sm text-green-600 font-medium">+2 from yesterday</span>
@@ -123,7 +138,7 @@ const NurseDashboard = () => {
               <StickyNote className="w-5 h-5" />
             </span>
           </div>
-          <span className="text-2xl font-bold text-gray-900">{stats.pendingSessions}</span>
+          <span className="text-2xl font-bold text-gray-900">{dashboardStats.pendingSessions}</span>
           <div className="flex items-center justify-between mt-1">
             <div className="text-sm text-gray-500">Notes Pending</div>
             <span className="text-sm text-yellow-600 font-medium">Action required</span>
@@ -136,7 +151,7 @@ const NurseDashboard = () => {
               <Users className="w-5 h-5" />
             </span>
           </div>
-          <span className="text-2xl font-bold text-gray-900">{stats.assignedPatientsCount}</span>
+          <span className="text-2xl font-bold text-gray-900">{dashboardStats.assignedPatientsCount}</span>
           <div className="flex items-center justify-between mt-1">
             <div className="text-sm text-gray-500">Active Patients</div>
             <span className="text-sm text-purple-600 font-medium">All on track</span>
@@ -219,34 +234,40 @@ const NurseDashboard = () => {
           <div className="bg-white shadow rounded-lg p-4">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
               <h2 className="text-lg font-semibold text-gray-800">Assigned Patients</h2>
-              <input type="text" placeholder="Search patients..." className="px-4 py-2 border border-gray-300 rounded-md text-sm w-full md:w-64" />
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="Search patients..."
+                  className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                  Search
+                </button>
+              </div>
             </div>
-
-            <div className="grid grid-cols-5 px-4 py-4 text-xs mb-4 font-medium text-gray-600 bg-gray-100 rounded-lg">
-              <div>Patient Name</div>
-              <div>Diagnosis Status</div>
-              <div>Subscription</div>
-              <div>Next Visit</div>
-              <div>Actions</div>
-            </div>
-
-            <div className="space-y-3 mt-2">
-              {patients.map((p, idx) => (
-                <div key={idx} className="grid grid-cols-5 items-center px-4 py-3 border border-gray-200 rounded-lg bg-white hover:border-blue-400 hover:bg-blue-50 transition">
-                  <div className="flex items-center gap-2 text-sm text-gray-900 font-medium">
-                    <img src={p.image} alt={p.name} className="w-8 h-8 rounded-full object-cover" />
-                    {p.name}
+            <div className="space-y-4">
+              {assignedPatients.map((patient) => (
+                <div key={patient._id} className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                      {patient.user.profileImage ? (
+                        <img
+                          src={patient.user.profileImage}
+                          alt={patient.user.name}
+                          className="w-10 h-10 rounded-full object-cover"
+                        />
+                      ) : (
+                        <User className="w-6 h-6 text-gray-500" />
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="font-medium text-gray-900">{patient.user.name}</h3>
+                      <p className="text-sm text-gray-500">{patient.user.email}</p>
+                    </div>
                   </div>
-                  <div className="text-sm text-gray-600">{p.diagnosis}</div>
-                  <div>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${p.status === "Active" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}>
-                      {p.status}
-                    </span>
-                  </div>
-                  <div className="text-sm text-gray-600">{p.nextVisit}</div>
-                  <div>
-                    <Link to="/profile" className="text-blue-600 font-medium hover:underline text-sm">View Profile</Link>
-                  </div>
+                  <button className="text-blue-500 hover:text-blue-600">
+                    View Details
+                  </button>
                 </div>
               ))}
             </div>
