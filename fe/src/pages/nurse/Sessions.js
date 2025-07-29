@@ -80,7 +80,8 @@ const Sessions = () => {
           month: 'long',
           day: 'numeric'
         }),
-        sessionMode: session.sessionMode || 'video'
+        sessionMode: session.sessionMode || 'video',
+        aiReviewed: session.aiReviewed || false
       }));
 
       setSessions(formattedSessions);
@@ -111,6 +112,28 @@ const Sessions = () => {
     return type.split('_').map(word => 
       word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
     ).join(' ');
+  };
+
+  const formatStatus = (status) => {
+    if (!status) return 'N/A';
+    return status.split('_').map(word => 
+      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    ).join(' ');
+  };
+
+  const canJoinSession = (session) => {
+    // This is a placeholder. In a real app, you'd check if the session is in 'scheduled' or 'in_progress' status
+    // and if the current user is the nurse assigned to the session.
+    // For now, we'll assume any session can be joined if it's video and not already in progress.
+    return session.sessionMode === 'video' && session.status !== 'in_progress';
+  };
+
+  const handleJoinSession = (session) => {
+    if (canJoinSession(session)) {
+      window.location.href = `/nurse/video-call/${session._id}`;
+    } else {
+      toast.info('You cannot join this session right now.');
+    }
   };
 
   return (
@@ -247,30 +270,40 @@ const Sessions = () => {
                         session.status === 'cancelled' ? 'bg-red-100 text-red-800' :
                         'bg-yellow-100 text-yellow-800'
                       }`}>
-                        {session.status}
+                        {formatStatus(session.status)}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                    {session.status === 'scheduled' && (
-                      <button
-                        onClick={() => handleStartSession(session._id)}
-                        disabled={updatingSession === session._id}
-                        className={`flex items-center gap-1 ${
-                          updatingSession === session._id
-                            ? 'bg-gray-400 cursor-not-allowed'
-                            : 'bg-blue-500 hover:bg-blue-600'
-                        } text-white px-3 py-1.5 rounded-md font-medium`}
-                      >
-                        {updatingSession === session._id ? (
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                        ) : (
-                          <>
-                        <Video className="w-4 h-4" />
-                        Start Session
-                          </>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <div className="flex items-center space-x-2">
+                        {session.status === 'scheduled' && session.sessionMode === 'video' && (
+                          <button
+                            onClick={() => handleStartSession(session._id)}
+                            disabled={updatingSession === session._id}
+                            className={`flex items-center gap-1 ${
+                              updatingSession === session._id
+                                ? 'bg-gray-400 cursor-not-allowed'
+                                : 'bg-blue-500 hover:bg-blue-600'
+                            } text-white px-3 py-1.5 rounded-md font-medium`}
+                          >
+                            {updatingSession === session._id ? (
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                            ) : (
+                              <>
+                                <Video className="w-4 h-4" />
+                                Start Session
+                              </>
+                            )}
+                          </button>
                         )}
-                      </button>
-                    )}
+                        {session.aiReviewed && (
+                          <button
+                            onClick={() => window.location.href = `/monthly-assessment-result/${session._id}`}
+                            className="px-3 py-1 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
+                          >
+                            AI Results
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

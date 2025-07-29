@@ -42,7 +42,9 @@ const NurseDashboard = () => {
           endTime: session.endTime || 'N/A',
           patientName: session.patientId?.name || 'Unknown Patient',
           sessionType: session.sessionType || 'Regular Session',
-          status: session.status || 'scheduled'
+          status: session.status || 'scheduled',
+          sessionMode: session.sessionMode || 'video', // Added sessionMode
+          aiReviewed: session.aiReviewed || false // Added aiReviewed
         }));
 
         setTodaySessions(validSessions);
@@ -169,30 +171,39 @@ const NurseDashboard = () => {
                     <div>
                       <div className="flex items-center gap-2 text-gray-600 font-medium">
                         <span>{session.startTime} - {session.endTime}</span>
+                        {session.sessionMode === 'video' && <Video className="w-4 h-4" />}
                       </div>
-                      <div className="text-sm font-semibold text-gray-900 mt-1">
-                        {session.patientName}
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        {formatSessionType(session.sessionType)}
-                      </div>
+                      <div className="text-sm text-gray-500">{session.patientName}</div>
+                      <div className="text-sm text-gray-500">{session.sessionType}</div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                        session.status === 'completed' ? 'bg-green-100 text-green-600' :
-                        session.status === 'in_progress' ? 'bg-blue-100 text-blue-600' :
-                        session.status === 'cancelled' ? 'bg-red-100 text-red-600' :
-                        'bg-green-100 text-green-600'
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
+                        session.status === 'completed' ? 'bg-green-100 text-green-800' :
+                        session.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+                        session.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                        'bg-yellow-100 text-yellow-800'
                       }`}>
-                        {session.status === 'scheduled' ? 'scheduled' : session.status}
+                        {session.status.split('_').map(word => 
+                          word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                        ).join(' ')}
                       </span>
-                      <button 
-                        onClick={() => handleStartSession(session._id)}
-                        className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
-                      >
-                        <Video className="w-4 h-4 text-white" />
-                        start session
-                      </button>
+                      {session.status === 'scheduled' && session.sessionMode === 'video' && (
+                        <button
+                          onClick={() => handleStartSession(session._id)}
+                          className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
+                        >
+                          <Video className="w-4 h-4 text-white" />
+                          Start Session
+                        </button>
+                      )}
+                      {session.aiReviewed && (
+                        <button
+                          onClick={() => window.location.href = `/monthly-assessment-result/${session._id}`}
+                          className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded-md hover:bg-purple-200 transition-colors"
+                        >
+                          AI Results
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))

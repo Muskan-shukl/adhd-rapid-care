@@ -1,143 +1,122 @@
-import React from "react";
+import React from 'react';
+import { Brain } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
-  // CSS variable for primary color
-  const primaryColor = "#2563eb"; // blue-600
-  const hoverColor = "#1d4ed8"; // blue-700
-
+  const marineBlue = '#1e5f74'; // Dark marine blue color
+  const marineBlueDark = '#164a5a'; // Even darker for hover states
+  const lightBlue = '#5fb3d4';
   return (
-    <footer className="bg-gray-100 pt-20 pb-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
-          {/* Column 1: Logo and description */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-8 w-8 text-blue-600"
-                aria-hidden="true"
-              >
-                <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
-                <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
-                <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" />
-                <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" />
-                <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" />
-                <path d="M3.477 10.896a4 4 0 0 1 .585-.396" />
-                <path d="M19.938 10.5a4 4 0 0 1 .585.396" />
-                <path d="M6 18a4 4 0 0 1-1.967-.516" />
-                <path d="M19.967 17.484A4 4 0 0 1 18 18" />
-              </svg>
-              <span className="text-2xl font-semibold text-gray-800">
-                ADHDRapidCare
+    <footer className="bg-white py-12 px-4">
+      <div className="max-w-7xl mx-auto px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          {/* Logo and Description */}
+          <div className="col-span-1">
+            <div className="flex items-center space-x-2 mb-4">
+              <Brain className="h-8 w-8" style={{color: lightBlue}} />
+                       <span className="text-2xl font-bold">
+                         <span style={{color: lightBlue}}>ADHD</span>
+                         <span style={{color: marineBlue}}>RapidCare</span>
               </span>
             </div>
-            <p className="text-gray-600">
-              Fast, accurate ADHD diagnosis led by internationally recognized
-              medical experts.
+            <p className="text-gray-600 text-sm mb-4">
+              Fast, accurate ADHD diagnosis with ongoing support. Led by internationally recognized medical experts.
             </p>
+            <div className="space-y-2">
+              <h3 className="font-semibold text-gray-800 mb-2">Contact</h3>
+              <a href="mailto:admin@adhd rapidcare.com" className="text-gray-600 text-sm hover:text-[#1e5f74] block">
+                admin@adhd rapidcare.com
+              </a>
+              <p className="text-gray-600 text-sm">Australia Wide</p>
+            </div>
           </div>
 
-          {/* Column 2: Services */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-gray-800">Services</h3>
-            <ul className="space-y-2 text-gray-600">
+          {/* Services */}
+          <div className="col-span-1">
+            <h3 className="font-semibold text-gray-800 mb-4">Services</h3>
+            <ul className="space-y-2">
               <li>
-                <a
-                  href="#"
-                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
-                >
+                <Link to="/adhd-assessment" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   ADHD Assessment
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
-                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
-                >
+                <Link to="/psychiatric-consultation" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Psychiatric Consultation
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
-                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
-                >
+                <Link to="/treatment-planning" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Treatment Planning
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
-                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
-                >
-                  Medication Guidance
-                </a>
+                <Link to="/ongoing-monitoring" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                  Ongoing Monitoring
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Company */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-gray-800">Company</h3>
-            <ul className="space-y-2 text-gray-600">
+          {/* Company */}
+          <div className="col-span-1">
+            <h3 className="font-semibold text-gray-800 mb-4">Company</h3>
+            <ul className="space-y-2">
               <li>
-                <a
-                  href="#"
-                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
-                >
+                <Link to="/about-us" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   About Us
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
-                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
-                >
+                <Link to="/our-team" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Our Team
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
-                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
-                >
+                <Link to="/privacy-policy" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Privacy Policy
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
-                  className="text-gray-600 hover:text-blue-600 transition-colors duration-200"
-                >
+                <Link to="/terms-of-service" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Terms of Service
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Contact */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-gray-800">Contact</h3>
-            <ul className="space-y-2 text-gray-600">
-              <li>1-800-ADHD-CARE</li>
-              <li>info@adhdrapidcare.com</li>
-              <li>Mon-Fri: 8AM-6PM</li>
-              <li>Sat: 9AM-2PM</li>
+          {/* Information */}
+          <div className="col-span-1">
+            <h3 className="font-semibold text-gray-800 mb-4">Information</h3>
+            <ul className="space-y-2">
+              <li>
+                <Link to="/about-adhd" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                  About ADHD
+                </Link>
+              </li>
+              <li>
+                <Link to="/care-plan" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                  Care Plan
+                </Link>
+              </li>
+              <li>
+                <Link to="/medications" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                  Medications
+                </Link>
+              </li>
+              <li>
+                <Link to="/medicare-insurance-rebates" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                  Medicare & Insurance Rebates
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
-        <div className="mt-12 pt-8 border-t border-gray-200 text-center text-gray-500 text-sm">
-          <p>
-            © 2025 ADHDRapidCare. All rights reserved. All medical consultations
-            are conducted by psychiatrists registered with AHPRA.
+
+        {/* Copyright */}
+        <div className="mt-12 pt-8 border-t border-gray-200">
+          <p className="text-center text-gray-600 text-sm">
+            © {new Date().getFullYear()} ADHDRapidCare. All rights reserved.
           </p>
         </div>
       </div>

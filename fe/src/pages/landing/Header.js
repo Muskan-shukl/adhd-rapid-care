@@ -46,12 +46,13 @@ const Header = () => {
 
         {/* See Care Plan Button - Right aligned */}
         <button
-          style={{backgroundColor: '#1B4B59'}}
-          className="hover:bg-[#163d48] text-white px-4 py-1.5 rounded text-sm font-medium ml-auto transition-colors"
+          style={{ background: 'linear-gradient(135deg, #2e86ab, #48cae4)' }}
+          className="hover:opacity-90 text-white px-4 py-1.5 rounded text-sm font-medium ml-auto transition-opacity"
           onClick={() => navigate('/care-plan')}
         >
-          See Care Plan
+          Book Assessment
         </button>
+
       </div>
     </header>
   );

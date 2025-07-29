@@ -1303,7 +1303,7 @@ const PatientDashboard = () => {
               </div>
             </div>
           )}
-          <CheckInHistory />
+          {/* <CheckInHistory /> */}
           <OfficialReceipts receipts={officialReceipts} />
         </div>
         

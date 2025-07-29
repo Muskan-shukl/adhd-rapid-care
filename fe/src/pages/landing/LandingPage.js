@@ -1,5 +1,6 @@
 import React from 'react';
 import Header from "./Header";
+import Footer from "./Footer"
 import { useNavigate } from 'react-router-dom';
 
 const LandingPage = () => {
@@ -55,7 +56,7 @@ const LandingPage = () => {
                   </h3>
                   <p className="text-green-600 mb-6 font-medium">14 Day Guarantee</p>
                   <div className="flex-grow"></div>
-                  <div style={{ backgroundColor: marineBlue }} className="text-white px-4 py-2 rounded-full text-sm font-semibold mb-2">
+                  <div  className="text-white px-4 py-2 rounded-full text-sm font-semibold mb-2 bg-yellow-500">
                     Coming Soon
                   </div>
                 </div>
@@ -65,14 +66,14 @@ const LandingPage = () => {
                   <h3 className="font-semibold text-lg text-gray-900 mb-4 mt-2">
                     Ongoing Monitoring<br />& Care
                   </h3>
-                  <p className="text-green-600 mb-6 font-medium">With live SMS monitoring</p>
+                  <p className="text-green-600 mb-6 font-medium">No cost to you</p>
                   <div className="flex-grow"></div>
                   <button
-                    className="text-white px-6 py-2 rounded-lg font-semibold mb-2"
-                    style={{ backgroundColor: marineBlue, '&:hover': { backgroundColor: marineBlueDark } }}
+                    className="text-white px-6 py-2 rounded-lg font-semibold mb-2 bg-green-600"
+                    // style={{ backgroundColor: marineBlue, '&:hover': { backgroundColor: marineBlueDark } }}
                     onClick={() => navigate('/care-plan')}
                   >
-                    See Care Plan
+                    Sign Up Now
                   </button>
                 </div>
               </div>
@@ -80,6 +81,7 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+      <Footer/>
     </>
   );
 };
