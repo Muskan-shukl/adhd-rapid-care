@@ -130,13 +130,11 @@ const AdminDashboard = () => {
 
   // Weekly Performance Chart (Right Side)
   const weeklyData = {
-    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    labels: weeklySessions.map(session => session.day),
     datasets: [
       {
-        label: 'Sessions',
-        data: weeklyLoading ? [0, 0, 0, 0, 0, 0, 0] : 
-              weeklySessions.length > 0 ? weeklySessions.map(session => session.count || session.sessions || 0) : 
-              [12, 19, 15, 22, 18, 25, 20], // fallback data
+        label: 'Nurse Sessions',
+        data: weeklySessions.map(session => session.count),
         borderColor: '#8b5cf6',
         backgroundColor: 'rgba(139, 92, 246, 0.1)',
         fill: true,
@@ -225,6 +223,16 @@ const AdminDashboard = () => {
         titleColor: '#ffffff',
         bodyColor: '#ffffff',
         cornerRadius: 6,
+        callbacks: {
+          title: function(tooltipItems) {
+            return tooltipItems[0].raw > 1 
+              ? `${tooltipItems[0].raw} Sessions` 
+              : `${tooltipItems[0].raw} Session`;
+          },
+          label: function(context) {
+            return `${context.dataset.label} on ${weeklySessions[context.dataIndex].date}`;
+          }
+        }
       },
     },
     scales: {
@@ -250,6 +258,10 @@ const AdminDashboard = () => {
             size: 10,
           },
           maxTicksLimit: 5,
+          stepSize: 1,
+          callback: function(value) {
+            return Number.isInteger(value) ? value : '';
+          }
         },
         beginAtZero: true,
       },
@@ -1000,22 +1012,6 @@ const AdminDashboard = () => {
               <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
                 <div className="space-y-3">
-                  {/* <button className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-                    </svg>
-                    <span>New Session</span>
-                  </button>
-                   */}
-                  <button 
-                    onClick={() => setShowDoctorModal(true)}
-                    className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                    <span>Add Doctor</span>
-                  </button>
-                  
                   <button 
                     onClick={() => setShowNurseModal(true)}
                   className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
@@ -1204,16 +1200,16 @@ const AdminDashboard = () => {
           </div>
  
   </div>
-          {/* Add Doctor Modal */}
-        {showDoctorModal && (
+          {/* Add Nurse Modal */}
+        {showNurseModal && (
           <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-4">
             <div className="bg-white rounded-xl shadow-2xl w-full max-w-md">
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">Add New Doctor</h2>
+                <h2 className="text-lg font-semibold text-gray-900">Add New Nurse</h2>
                 <button
                   onClick={() => {
-                    setShowDoctorModal(false);
+                    setShowNurseModal(false);
                     setMessage('');
                     setFormData({
                       email: '',
@@ -1232,7 +1228,7 @@ const AdminDashboard = () => {
               </div>
 
               {/* Form */}
-            <form onSubmit={(e) => handleSubmit(e, 'psychiatrist')} className="px-6 py-5 space-y-5">
+            <form onSubmit={(e) => handleSubmit(e, 'nurse')} className="px-6 py-5 space-y-5">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Enter Name <span className="text-red-500">*</span></label>
                 <input
@@ -1259,7 +1255,7 @@ const AdminDashboard = () => {
                   />
                 </div>
 
-                {/* Password + Confirm Password */}
+                {/* Password and Confirm Password */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Password <span className="text-red-500">*</span></label>
@@ -1289,12 +1285,12 @@ const AdminDashboard = () => {
 
                 {/* Role */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Role <span className="text-red-500">*</span></label>
+                  <label className="block  text-sm font-medium text-gray-700 mb-1">Role <span className="text-red-500">*</span></label>
                   <input
                     type="text"
-                    value="Psychiatrist"
+                    value="Nurse"
                     disabled
-                    className="w-full px-3 py-2 border bg-white border-gray-300 rounded-md  text-sm text-gray-500 cursor-not-allowed"
+                    className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md  text-sm text-gray-500 cursor-not-allowed"
                   />
                 </div>
 
@@ -1305,7 +1301,7 @@ const AdminDashboard = () => {
                     name="timezone"
                     value={formData.timezone}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="Australia/Sydney">Australia/Sydney</option>
                     <option value="America/New_York">America/New_York</option>
@@ -1314,9 +1310,9 @@ const AdminDashboard = () => {
                   </select>
                 </div>
 
-                {/* Info */}
+                {/* Toggle Info */}
                 <div>
-                    <div className="flex items-center text-sm text-gray-700 justify-between">
+                              <div className="flex items-center text-sm text-gray-700 justify-between">
     <span className="font-medium">Enable Two-Factor Authentication</span>
     
     {/* Toggle switch */}
@@ -1333,7 +1329,8 @@ const AdminDashboard = () => {
       ></span>
     </button>
   </div>
-                  <p className="text-xs text-gray-400 mt-1">Additional security layer for account protection</p>
+          
+                  <p className="text-xs text-gray-400 mt-1">Additional security layer for account protection.</p>
                 </div>
 
                 {/* Alert */}
@@ -1344,11 +1341,11 @@ const AdminDashboard = () => {
                 )}
 
                 {/* Actions */}
-                <div className="flex justify-end gap-3 pt-4">
+                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
                   <button
                     type="button"
                     onClick={() => {
-                      setShowDoctorModal(false);
+                      setShowNurseModal(false);
                       setMessage('');
                       setFormData({
                         email: '',
@@ -1367,7 +1364,7 @@ const AdminDashboard = () => {
                     disabled={loading}
                     className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md disabled:opacity-50"
                   >
-                    {loading ? 'Adding Doctor...' : 'Add Doctor'}
+                    {loading ? 'Adding Nurse...' : 'Add Nurse'}
                   </button>
                 </div>
               </form>

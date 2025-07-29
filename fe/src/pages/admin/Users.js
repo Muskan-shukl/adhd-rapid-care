@@ -183,7 +183,7 @@ const AdminUsers = () => {
 
     if (activeFilter !== 'All') {
       if (activeFilter === 'Patients') filters.role = 'patient';
-      if (activeFilter === 'Doctors') filters.role = 'psychiatrist';
+      // if (activeFilter === 'Doctors') filters.role = 'psychiatrist';
       if (activeFilter === 'Nurses') filters.role = 'nurse';
       if (activeFilter === 'Admins') filters.role = 'admin';
     }
@@ -219,7 +219,7 @@ const AdminUsers = () => {
 
   const getRoleLabel = (role) => {
     switch (role) {
-      case 'psychiatrist': return 'Doctor';
+      // case 'psychiatrist': return 'Doctor';
       case 'patient': return 'Patient';
       case 'nurse': return 'Nurse';
       case 'admin': return 'Admin';
@@ -229,7 +229,7 @@ const AdminUsers = () => {
 
   const getRoleColor = (role) => {
     switch (role) {
-      case 'psychiatrist': return 'bg-blue-100 text-blue-800';
+      // case 'psychiatrist': return 'bg-blue-100 text-blue-800';
       case 'patient': return 'bg-gray-100 text-gray-800';
       case 'nurse': return 'bg-purple-100 text-purple-800';
       case 'admin': return 'bg-green-100 text-green-800';
@@ -403,7 +403,7 @@ const AdminUsers = () => {
         </div>
 
         {/* Doctors */}
-        <div className="bg-red-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5">
+        {/* <div className="bg-red-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-medium text-gray-600">Doctors</h3>
             {loading ? (
@@ -445,7 +445,7 @@ const AdminUsers = () => {
               metricCards.psychiatrist
             )}
           </p>
-        </div>
+        </div> */}
 
         {/* Nurses */}
         <div className="bg-purple-50 border border-gray-200 rounded-lg shadow-md p-4 md:p-5 sm:col-span-2 lg:col-span-1">
@@ -502,7 +502,7 @@ const AdminUsers = () => {
               {[
                 { label: 'All', count: filterCounts.all, active: activeFilter === 'All' },
                 { label: 'Patients', count: metricCards.patient, active: activeFilter === 'Patients' },
-                { label: 'Doctors', count: metricCards.psychiatrist, active: activeFilter === 'Doctors' },
+                // { label: 'Doctors', count: metricCards.psychiatrist, active: activeFilter === 'Doctors' },
                 { label: 'Nurses', count: metricCards.nurse, active: activeFilter === 'Nurses' },
               ].map((tab, idx) => (
                 <button

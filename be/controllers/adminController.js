@@ -4,6 +4,7 @@ const User = require("../models/user");
 const Session = require('../models/Session');
 const PatientProfile = require('../models/PatientProfile');
 const Payment = require('../models/Payment');
+const NurseSession = require('../models/NurseSession'); // Added NurseSession import
 
 // Generate Access Token
 const generateAccessToken = (adminId) => {
@@ -348,29 +349,36 @@ exports.getUserById = async (req, res) => {
     }
 };
 
-// Admin Dashboard Statistics
+// Get dashboard stats
 exports.getDashboardStats = async (req, res) => {
     try {
         const today = new Date();
-        const todayStr = today.toISOString().slice(0, 10); // 'YYYY-MM-DD'
+        const startOfToday = new Date(today.setHours(0, 0, 0, 0));
+    const endOfToday = new Date(today.setHours(23, 59, 59, 999));
 
-        // 1. Total Patients
+        // Get total patients
         const totalPatients = await PatientProfile.countDocuments();
 
-        // 2. Sessions Today
-        const sessionsToday = await Session.countDocuments({ date: todayStr });
+        // Get today's nurse sessions
+    const sessionsToday = await NurseSession.countDocuments({
+      date: {
+        $gte: startOfToday,
+        $lte: endOfToday
+      }
+    });
 
-        // 3. Active Subscriptions (active patients)
-        const activeSubscriptions = await PatientProfile.countDocuments({ status: 'active' });
+    // Get active subscriptions
+    const activeSubscriptions = await PatientProfile.countDocuments({
+      status: 'active'
+    });
 
-        // 4. Monthly Revenue (sum of completed payments in current month)
-        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-        const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59, 999);
+    // Get monthly revenue
+    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
         const payments = await Payment.aggregate([
             {
                 $match: {
                     status: 'completed',
-                    createdAt: { $gte: firstDayOfMonth, $lte: lastDayOfMonth }
+                    createdAt: { $gte: startOfMonth }
                 }
             },
             {
@@ -389,33 +397,51 @@ exports.getDashboardStats = async (req, res) => {
             monthlyRevenue
         });
     } catch (error) {
-        console.error("Dashboard stats error:", error);
-        res.status(500).json({ message: "Server error" });
-    }
+    console.error('Error fetching dashboard stats:', error);
+    res.status(500).json({ error: 'Failed to fetch dashboard stats' });
+  }
 };
 
-// Get 5 most recent sessions
+// Get recent sessions
 exports.getRecentSessions = async (req, res) => {
-    try {
-        const sessions = await Session.find({})
-            .sort({ createdAt: -1 })
-            .limit(5)
-            .populate({
-                path: 'patientId',
-                select: 'name profileImage'
-            });
-        const formatted = sessions.map(session => ({
-            name: session.patientId?.name || 'Unknown',
-            image: session.patientId?.profileImage || null,
-            type: session.type,
-            date: session.date,
-            status: session.status
-        }));
-        res.json({ recentSessions: formatted });
-    } catch (error) {
-        console.error('Get recent sessions error:', error);
-        res.status(500).json({ message: 'Server error' });
-    }
+  try {
+    const limit = 10;
+
+    // Get recent nurse sessions
+    const nurseSessions = await NurseSession.find()
+      .populate('nurseId', 'name email profileImage')
+      .populate({
+        path: 'patientId',
+        populate: {
+          path: 'user',
+          select: 'name email'
+        }
+      })
+      .sort({ date: -1, startTime: -1 })
+      .limit(limit);
+
+    // Format sessions
+    const formattedSessions = nurseSessions.map(session => ({
+      _id: session._id,
+      date: session.date,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      status: session.status,
+      type: 'Nurse Session',
+      name: session.patientId.user.name,
+      email: session.patientId.user.email,
+      profileImage: session.nurseId.profileImage,
+      provider: {
+        name: session.nurseId.name,
+        role: 'nurse'
+      }
+    }));
+
+    res.json(formattedSessions);
+  } catch (error) {
+    console.error('Error fetching recent sessions:', error);
+    res.status(500).json({ error: 'Failed to fetch recent sessions' });
+  }
 };
 
 // Get 5 most recent payments
@@ -445,65 +471,87 @@ exports.getRecentPayments = async (req, res) => {
     }
 };
 
-// Get weekly sessions (Mon-Sun of current week)
+// Get weekly sessions
 exports.getWeeklySessions = async (req, res) => {
-    try {
-        const today = new Date();
-        // Get Monday of current week
-        const dayOfWeek = today.getDay(); // 0 (Sun) - 6 (Sat)
-        const monday = new Date(today);
-        monday.setDate(today.getDate() - ((dayOfWeek + 6) % 7));
-        monday.setHours(0, 0, 0, 0);
-        // Get Sunday of current week
-        const sunday = new Date(monday);
-        sunday.setDate(monday.getDate() + 6);
-        sunday.setHours(23, 59, 59, 999);
+  try {
+    const today = new Date();
+    const startOfWeek = new Date(today);
+    startOfWeek.setDate(today.getDate() - today.getDay()); // Start from Sunday
+    startOfWeek.setHours(0, 0, 0, 0);
 
-        // Prepare date strings for each day
-        const days = [];
-        for (let i = 0; i < 7; i++) {
-            const d = new Date(monday);
-            d.setDate(monday.getDate() + i);
-            days.push(d.toISOString().slice(0, 10));
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const weeklyData = [];
+
+    for (let i = 0; i < 7; i++) {
+      const currentDate = new Date(startOfWeek);
+      currentDate.setDate(startOfWeek.getDate() + i);
+      const nextDate = new Date(currentDate);
+      nextDate.setDate(currentDate.getDate() + 1);
+
+      // Get nurse sessions for this day
+      const count = await NurseSession.countDocuments({
+        date: {
+          $gte: currentDate,
+          $lt: nextDate
         }
-        // Query sessions for each day
-        const sessionCounts = await Promise.all(days.map(async (dateStr) => {
-            const count = await Session.countDocuments({ date: dateStr });
-            return count;
-        }));
-        // Format response
-        const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        const weeklySessions = weekDays.map((day, idx) => ({ day, count: sessionCounts[idx] }));
-        res.json({ weeklySessions });
-    } catch (error) {
-        console.error('Get weekly sessions error:', error);
-        res.status(500).json({ message: 'Server error' });
+      });
+
+      weeklyData.push({
+        day: days[i],
+        count,
+        date: currentDate.toISOString().split('T')[0]
+      });
     }
+
+    res.json(weeklyData);
+  } catch (error) {
+    console.error('Error fetching weekly sessions:', error);
+    res.status(500).json({ error: 'Failed to fetch weekly sessions' });
+  }
 };
 
 // Performance Overview for Dashboard
 exports.getPerformanceOverview = async (req, res) => {
   try {
     const today = new Date();
-    const todayStr = today.toISOString().slice(0, 10);
+    const startOfToday = new Date(today.setHours(0, 0, 0, 0));
+    const endOfToday = new Date(today.setHours(23, 59, 59, 999));
 
-    // Live Sessions (status: 'live')
-    const liveSessions = await Session.countDocuments({ status: 'live' });
+    // Get live sessions (in_progress)
+    const liveSessions = await NurseSession.countDocuments({
+      status: 'in_progress',
+      date: {
+        $gte: startOfToday,
+        $lte: endOfToday
+      }
+    });
 
-    // Queue (status: 'scheduled')
-    const queue = await Session.countDocuments({ status: 'scheduled' });
+    // Get queue (scheduled)
+    const queue = await NurseSession.countDocuments({
+      status: 'scheduled',
+      date: {
+        $gte: startOfToday,
+        $lte: endOfToday
+      }
+    });
 
-    // Completed (status: 'completed')
-    const completed = await Session.countDocuments({ status: 'completed' });
+    // Get completed sessions
+    const completed = await NurseSession.countDocuments({
+      status: 'completed',
+      date: {
+        $gte: startOfToday,
+        $lte: endOfToday
+      }
+    });
 
-    // Revenue (today, from completed payments)
+    // Get today's revenue
     const payments = await Payment.aggregate([
       {
         $match: {
           status: 'completed',
           createdAt: {
-            $gte: new Date(todayStr + "T00:00:00.000Z"),
-            $lte: new Date(todayStr + "T23:59:59.999Z")
+            $gte: startOfToday,
+            $lte: endOfToday
           }
         }
       },
@@ -516,9 +564,13 @@ exports.getPerformanceOverview = async (req, res) => {
     ]);
     const revenue = payments.length > 0 ? payments[0].total / 100 : 0;
 
-    // Dummy values for progress bars (replace with real logic if needed)
-    const dailyTarget = 78;
-    const patientSatisfaction = 94;
+    // Calculate daily target percentage
+    const totalSessions = liveSessions + queue + completed;
+    const targetSessions = 20; // Example target
+    const dailyTarget = Math.min(Math.round((completed / targetSessions) * 100), 100);
+
+    // Calculate patient satisfaction (example)
+    const patientSatisfaction = 94; // This should be calculated based on actual feedback
 
     res.json({
       liveSessions,
@@ -529,8 +581,8 @@ exports.getPerformanceOverview = async (req, res) => {
       patientSatisfaction
     });
   } catch (error) {
-    console.error("Performance overview error:", error);
-    res.status(500).json({ message: "Server error" });
+    console.error('Error fetching performance overview:', error);
+    res.status(500).json({ error: 'Failed to fetch performance overview' });
   }
 };
 
