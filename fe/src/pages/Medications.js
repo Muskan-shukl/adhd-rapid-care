@@ -137,7 +137,7 @@ function Medications() {
     <div className="min-h-screen bg-white">
           {/* Header */}
                       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-4  border-b border-black flex justify-between items-center ">
-                   <div className="flex items-center space-x-2 cursor-pointer   px-14" onClick={() => navigate('/')}>
+        <div className="flex items-center space-x-2 cursor-pointer container mx-auto px-4" onClick={() => navigate('/')}>
                         
                           <Brain className="h-8 w-8" style={{ color: lightBlue }} />
                           <span className="text-2xl font-bold">
@@ -166,6 +166,65 @@ function Medications() {
       </section>
 
       <main className="max-w-7xl mx-auto px-4 py-16">
+
+        {/* Comparison Section */}
+        <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">
+          Stimulant vs Non-Stimulant Medications
+        </h2>
+
+        <div className="grid md:grid-cols-2 gap-8 mb-16">
+          {/* Stimulants Card */}
+          <div className="bg-blue-50 rounded-2xl p-8 border-l-6  border-l-4 border-blue-700">
+            <div className="flex items-center gap-4 mb-6">
+              <Zap className="w-8 h-8 text-blue-500" />
+              <h3 className="text-2xl font-bold text-blue-700">Stimulants</h3>
+            </div>
+            <p className="text-blue-700 mb-6">
+              Fast-acting and first-line for most patients. They increase dopamine and noradrenaline,
+              improving focus and impulse control. About 70–80% of children respond well.
+            </p>
+            <ul className="space-y-3">
+              <li className="flex items-start gap-2 text-blue-700">
+                <span className="text-blue-500">•</span>
+                Act quickly but may require multiple daily doses
+              </li>
+              <li className="flex items-start gap-2 text-blue-700">
+                <span className="text-blue-500">•</span>
+                Schedule 8 controlled drugs
+              </li>
+              <li className="flex items-start gap-2 text-blue-700">
+                <span className="text-blue-500">•</span>
+                Examples: methylphenidate, dexamphetamine, lisdexamfetamine
+              </li>
+            </ul>
+          </div>
+
+          {/* Non-Stimulants Card */}
+          <div className="bg-green-50 rounded-2xl p-8 border-l-6 border-l-4 border-green-700 ">
+            <div className="flex items-center gap-4 mb-6">
+              <Shield className="w-8 h-8 text-green-500" />
+              <h3 className="text-2xl font-bold text-green-700">Non-Stimulants</h3>
+            </div>
+            <p className="text-green-700 mb-6">
+              Work differently, act more slowly, and offer 24-hour coverage. Used when stimulants
+              are unsuitable or as add-ons.
+            </p>
+            <ul className="space-y-3">
+              <li className="flex items-start gap-2 text-green-700">
+                <span className="text-green-500">•</span>
+                Take weeks to work but offer smoother, lasting control
+              </li>
+              <li className="flex items-start gap-2 text-green-700">
+                <span className="text-green-500">•</span>
+                Schedule 4 medications
+              </li>
+              <li className="flex items-start gap-2 text-green-700">
+                <span className="text-green-500">•</span>
+                Examples: atomoxetine, guanfacine
+              </li>
+            </ul>
+          </div>
+        </div>
         <h1 className="text-3xl font-bold text-center text-gray-900 mb-12">Stimulant Medications</h1>
 
         {/* Methylphenidate Section */}
@@ -186,15 +245,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Clock className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Duration</div>
+                <div className="text-blue-600 font-semibold text-sm">Duration</div>
                 <div className="text-blue-600 text-sm">3-4 hrs (immediate), 6-12 hrs (extended)</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
+              <AlertTriangle className="w-4 h-4 text-orange-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Side Effects</div>
+                <div className="text-blue-600 font-semibold text-sm">Side Effects</div>
                 <div className="text-blue-600 text-sm">Appetite loss, insomnia, headaches, irritability</div>
               </div>
             </div>
@@ -202,15 +261,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Activity className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Effectiveness</div>
+                <div className="text-blue-600 font-semibold text-sm">Effectiveness</div>
                 <div className="text-blue-600 text-sm">High. Often first-line treatment</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <Shield className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
+              <Shield className="w-4 h-4 text-green-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Long-term Safety</div>
+                <div className="text-blue-600 font-semibold text-sm">Long-term Safety</div>
                 <div className="text-blue-600 text-sm">Safe when monitored; may slightly slow growth</div>
               </div>
             </div>
@@ -241,15 +300,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Clock className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Duration</div>
+                <div className="text-blue-600 font-semibold text-sm">Duration</div>
                 <div className="text-blue-600 text-sm">4-6 hrs (immediate release only)</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
+              <AlertTriangle className="w-4 h-4 text-orange-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Side Effects</div>
+                <div className="text-blue-600 font-semibold text-sm">Side Effects</div>
                 <div className="text-blue-600 text-sm">Similar to methylphenidate</div>
               </div>
             </div>
@@ -257,15 +316,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Activity className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Effectiveness</div>
+                <div className="text-blue-600 font-semibold text-sm">Effectiveness</div>
                 <div className="text-blue-600 text-sm">High. Some respond better to this than methylphenidate</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <Shield className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
+              <Shield className="w-4 h-4 text-green-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Long-term Safety</div>
+                <div className="text-blue-600 font-semibold text-sm">Long-term Safety</div>
                 <div className="text-blue-600 text-sm">Safe under supervision. Tolerance possible</div>
               </div>
             </div>
@@ -299,15 +358,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Clock className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Duration</div>
+                <div className="text-blue-600 font-semibold text-sm">Duration</div>
                 <div className="text-blue-600 text-sm">12-14 hrs</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
+              <AlertTriangle className="w-4 h-4 text-orange-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Side Effects</div>
+                <div className="text-blue-600 font-semibold text-sm">Side Effects</div>
                 <div className="text-blue-600 text-sm">Similar to other stimulants, often fewer peaks/troughs</div>
               </div>
             </div>
@@ -315,15 +374,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Activity className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Effectiveness</div>
+                <div className="text-blue-600 font-semibold text-sm">Effectiveness</div>
                 <div className="text-blue-600 text-sm">Very high; preferred for full-day coverage</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <Shield className="w-4 h-4 text-blue-600 flex-shrink-0 mt-1" />
+              <Shield className="w-4 h-4 text-green-600 flex-shrink-0 mt-1" />
               <div>
-                <div className="text-blue-600 font-medium text-sm">Long-term Safety</div>
+                <div className="text-blue-600 font-semibold text-sm">Long-term Safety</div>
                 <div className="text-blue-600 text-sm">Safe with ongoing monitoring</div>
               </div>
             </div>
@@ -360,15 +419,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Stethoscope className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Use</div>
+                <div className="text-blue-600 font-semibold text-sm">Use</div>
                 <div className="text-blue-600 text-sm">ADHD with anxiety/tics or preference for non-controlled meds</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Side Effects</div>
+                <div className="text-blue-600 font-semibold text-sm">Side Effects</div>
                 <div className="text-blue-600 text-sm">Drowsiness, nausea, mood swings</div>
               </div>
             </div>
@@ -376,15 +435,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Clock className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Duration</div>
+                <div className="text-blue-600 font-semibold text-sm">Duration</div>
                 <div className="text-blue-600 text-sm">24 hrs per dose after buildup</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <Shield className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+              <Shield className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Long-term Safety</div>
+                <div className="text-blue-600 text-sm font-semibold">Long-term Safety</div>
                 <div className="text-blue-600 text-sm">Generally safe. Rare liver or mood issues—monitor</div>
               </div>
             </div>
@@ -392,7 +451,7 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Activity className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Effectiveness</div>
+                <div className="text-blue-600 text-sm font-semibold">Effectiveness</div>
                 <div className="text-blue-600 text-sm">Moderate to high. Works over weeks</div>
               </div>
             </div>
@@ -426,15 +485,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Stethoscope className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Use</div>
+                <div className="text-blue-600 font-semibold text-sm">Use</div>
                 <div className="text-blue-600 text-sm">For hyperactivity, aggression, or sleep issues; often in children</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Side Effects</div>
+                <div className="text-blue-600 font-semibold text-sm">Side Effects</div>
                 <div className="text-blue-600 text-sm">Drowsiness, low blood pressure, dizziness</div>
               </div>
             </div>
@@ -442,15 +501,15 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Clock className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Duration</div>
+                <div className="text-blue-600 font-semibold text-sm">Duration</div>
                 <div className="text-blue-600 text-sm">24 hrs</div>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-               <Shield className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+               <Shield className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Long-term Safety</div>
+                <div className="text-blue-600 font-semibold text-sm">Long-term Safety</div>
                 <div className="text-blue-600 text-sm">Safe with monitoring. Don't stop suddenly—tapering needed</div>
               </div>
             </div>
@@ -458,7 +517,7 @@ function Medications() {
             <div className="flex items-start gap-2">
               <Activity className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-blue-600 text-sm">Effectiveness</div>
+                <div className="text-blue-600 font-semibold text-sm">Effectiveness</div>
                 <div className="text-blue-600 text-sm">Moderate. Good for impulsivity, irritability</div>
               </div>
             </div>
@@ -502,9 +561,9 @@ function Medications() {
             </div>
 
             {/* Others */}
-            <div className="bg-blue-50 rounded-lg p-4">
-              <h3 className="text-lg font-semibold text-blue-600 mb-2">Others</h3>
-              <p className="text-blue-600">Risperidone (for aggression), melatonin (sleep), and omega-3 (mild benefit) are sometimes used adjunctively.</p>
+            <div className=" rounded-lg p-4">
+              <h3 className="text-lg font-semibold  mb-2">Others</h3>
+              <p className="text-gray-700">Risperidone (for aggression), melatonin (sleep), and omega-3 (mild benefit) are sometimes used adjunctively.</p>
             </div>
           </div>
         </div>

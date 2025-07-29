@@ -57,7 +57,7 @@ function CarePlan() {
     <div className="min-h-screen bg-white">
      {/* Header */}
            <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-4  border-b border-black flex justify-between items-center ">
-        <div className="flex items-center space-x-2 cursor-pointer   px-14" onClick={() => navigate('/')}>
+          <div className="flex items-center space-x-2 cursor-pointer container mx-auto px-4" onClick={() => navigate('/')}>
              
                <Brain className="h-8 w-8" style={{ color: lightBlue }} />
                <span className="text-2xl font-bold">

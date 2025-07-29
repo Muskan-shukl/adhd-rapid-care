@@ -67,7 +67,7 @@ function AboutADHD() {
     <div className="min-h-screen bg-white">
       {/* Header */}
                  <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-4  border-b border-black flex justify-between items-center ">
-              <div className="flex items-center space-x-2 cursor-pointer   px-14" onClick={() => navigate('/')}>
+              <div className="flex items-center space-x-2 cursor-pointer container mx-auto px-4" onClick={() => navigate('/')}>
                    
                      <Brain className="h-8 w-8" style={{ color: lightBlue }} />
                      <span className="text-2xl font-bold">
@@ -354,7 +354,7 @@ function AboutADHD() {
           </div>
 
           <div className="bg-green-50 border-l-4 border-green-500 p-4">
-            <p className="text-green-700">
+            <p className="text-green-800 font-semibold">
               There's no cure, but ADHD can be managed very effectively. Many people with ADHD thrive once they receive the right 
               treatment and support.
             </p>
@@ -371,7 +371,7 @@ function AboutADHD() {
           </div>
 
           {/* Warning Box */}
-          <div className="bg-red-50 p-4 mb-8">
+          <div className="bg-red-50 p-4 mb-8 border-l-4 border-red-700">
             <p className="text-red-700 font-medium">
               Short answer: Unfortunately, no, especially if you rely on low-cost or public pathways in Australia.
             </p>
@@ -403,8 +403,8 @@ function AboutADHD() {
           </div>
 
           {/* Solution Box */}
-          <div className="bg-blue-50 p-6 rounded-lg">
-            <h3 className="text-lg font-semibold text-blue-700 mb-3">ADHDRapidCare Solution</h3>
+          <div className="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-700">
+            <h3 className="text-lg font-semibold text-blue-700 mb-3 ">ADHDRapidCare Solution</h3>
             <p className="text-blue-700 mb-6">
               ADHDRapidCare offers you an immediate solution to all these costs and time issues with our guaranteed 14-day diagnosis!
             </p>
@@ -497,7 +497,7 @@ function AboutADHD() {
                 reasons.
               </p>
               <p className="text-orange-700 mt-2">
-                See the <span className="font-semibold">ADHDRapidCare free Monthly Care Plan</span> now.
+                See the <span className=" text-orange-500 underline cursor-pointer">ADHDRapidCare free Monthly Care Plan</span> now.
               </p>
             </div>
           </div>
@@ -524,6 +524,10 @@ function AboutADHD() {
                 <span className="w-2 h-2 bg-red-600 rounded-full"></span>
                 Relationship breakdowns
               </li>
+              <li className="flex items-center gap-2 text-red-600">
+                <span className="w-2 h-2 bg-red-600 rounded-full"></span>
+                Anxiety or depression
+              </li>
             </ul>
             <ul className="space-y-2">
               <li className="flex items-center gap-2 text-red-600">
@@ -534,10 +538,7 @@ function AboutADHD() {
                 <span className="w-2 h-2 bg-red-600 rounded-full"></span>
                 Risky or impulsive behaviours
               </li>
-              <li className="flex items-center gap-2 text-red-600">
-                <span className="w-2 h-2 bg-red-600 rounded-full"></span>
-                Anxiety or depression
-              </li>
+              
             </ul>
           </div>
 
@@ -583,8 +584,8 @@ function AboutADHD() {
           </div>
 
           <div className="bg-green-50 p-4 border-l-4 border-green-500 mb-4">
-            <p className="text-green-700">
-              Note: ADHDRapidCare offers this full service at NO COST. <span className="font-semibold">See here</span>
+            <p className="text-green-800">
+              Note: ADHDRapidCare offers this full service at NO COST. <span className="text-green-500 underline cursor-pointer">See here</span>
             </p>
           </div>
 
