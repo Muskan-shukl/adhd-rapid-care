@@ -59,7 +59,7 @@ router.post('/reply', async (req, res) => {
     if (!isNaN(input)) {
       return res.send(`<Response><Message>Please reply with text: yes every day, most days, some days, rarely, or not applicable — not a number.</Message></Response>`);
     }
-    
+
     // Validate text input
     if (!validOptions.includes(input)) {
       return res.send(`<Response><Message>Invalid response. Please reply with one of the following: yes every day, most days, some days, rarely, not applicable.</Message></Response>`);
@@ -97,7 +97,7 @@ router.post('/reply', async (req, res) => {
 
 function questionTextForStep(step) {
   const prompts = [
-    "How well have your ADHD symptoms been managed this week? (1-10)",
+    "How are your ADHD symptoms overall?\n(1=very difficult, 10=very well managed)",
     "How would you rate your mood this week? (1-10)",
     "How well have you been able to focus and concentrate? (1-10)",
     "How would you rate your sleep quality this week? (1-10)",

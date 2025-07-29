@@ -25,6 +25,15 @@ module.exports = async function sendWeeklyQuestions() {
 
     console.log(`Sending SMS to ${patient.phone} for ${patient.name}`);
 
-    await sendSMS(patient.phone, `Hi ${patient.name || ''}! Let's begin your weekly ADHD check-in. ${questionTextForStep(1)}`);
+    const firstName = patient.name.split(" ")[0];
+    const capitalizedFirstName =
+      firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
+
+    await sendSMS(
+      patient.phone,
+      `Hi ${capitalizedFirstName}! it's your weekly ADHD check-in time! Please rate each area 1-10 this week.\n ${questionTextForStep(
+        1
+      )}`
+    );
   }
 };
