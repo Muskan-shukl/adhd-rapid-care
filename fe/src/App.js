@@ -31,6 +31,7 @@ import ReschedulePaymentSuccess from './pages/ReschedulePaymentSuccess'
 import CarePlan from './pages/CarePlan';
 import AboutADHD from './pages/AboutADHD';
 import Medications from './pages/Medications';
+import Costs from './pages/Costs';
 
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
@@ -65,6 +66,7 @@ function App() {
           <Route path="/care-plan" element={<CarePlan />} />
           <Route path="/about-adhd" element={<AboutADHD />} />
           <Route path="/medications" element={<Medications />} />
+          <Route path="/costs" element={<Costs />} />
           <Route path="/nurses/list" element={<NurseList />} />
           <Route path="/nurses/details/:id" element={<NurseDetail />} />
           <Route path="/doctors" element={<DoctorList />} />

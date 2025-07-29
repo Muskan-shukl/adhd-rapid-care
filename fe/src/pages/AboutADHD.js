@@ -412,7 +412,7 @@ function AboutADHD() {
               <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
                 Start Your Assessment
               </button>
-              <button className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+              <button className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors" onClick={() => navigate('/costs')}>
                 View Costs & Rebates
               </button>
             </div>
@@ -644,7 +644,7 @@ function AboutADHD() {
               <button className="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
                 Start Your Assessment
               </button>
-              <button className="bg-green-600  text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors">
+              <button className="bg-green-600  text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors" onClick={() => navigate('/costs')}>
                 View Costs & Rebates
               </button>
             </div>
