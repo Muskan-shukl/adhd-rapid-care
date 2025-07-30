@@ -128,27 +128,27 @@ exports.runAIAnalysis = async function runAIAnalysis() {
 
       if (monthlyAssessment.sideEffectsSeverity > 5) {
         riskScore += 15;
-        riskFactors.push("Reported moderate to severe side effects");
+        riskFactors.push("Experiencing moderate to severe side effects");
       }
       if (monthlyAssessment.medicationEffectiveness < 5) {
         riskScore += 10;
-        riskFactors.push("Low medication effectiveness");
+        riskFactors.push("Medication doesn’t seem to be working well this month — might be worth checking in on that.");
       }
       if (avgMood < 5) {
         riskScore += 15;
-        riskFactors.push("Consistently low mood");
+        riskFactors.push("Patient has been feeling pretty low lately — might be having a tough time emotionally.");
       }
       if (avgSymptom < 5) {
         riskScore += 10;
-        riskFactors.push("Poor symptom control");
+        riskFactors.push("ADHD symptoms need better management");
       }
       if (avgSleep < 5) {
         riskScore += 10;
-        riskFactors.push("Poor sleep quality");
+        riskFactors.push("Patient isn’t sleeping well — could be impacting energy or focus through the day.");
       }
       if (avgProductivity < 5) {
         riskScore += 5;
-        riskFactors.push("Low productivity");
+        riskFactors.push("Seems like they’re having a tough time staying productive — might be feeling a bit stuck.");
       }
 
       let riskLevel = "low";
@@ -156,43 +156,54 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       else if (riskScore > 30) riskLevel = "medium";
 
       const prompt = `
-  You are an AI assistant helping nurses with ADHD patient review.
-  
-  Here is the patient’s weekly trend data:
-  - Mood scores: ${moodScores}
-  - Sleep scores: ${sleepScores}
-  - Medication adherence: ${adherenceRates}
-  - Side effects: ${sideEffectsText}
-  
-  And the monthly assessment:
-      - Medication effectiveness: ${monthlyAssessment.medicationEffectiveness}
-      - Side effects severity: ${monthlyAssessment.sideEffectsSeverity}
-      
-  Please generate:
-  1. One-paragraph summary of patient’s condition
-  2. Suggested nurse questions
-  3. Recommended follow-ups
-  4. Risk level (low/medium/high)
-  5. Confidence score from 0 to 1
-  6. Data completeness %
-  7. Data completeness quality (Low/Medium/Good)
-  
-  Please analyze this patient data and reply ONLY in this format:
-  
-  {
-    "analysisSummary": "...",
-    "riskLevel": "...",
-    "confidenceScore": 0.87,
-        "dataCompleteness": {
-      "percentage": 90,
-          "quality": "Good"
-        },
-    "suggestedQuestions": ["...", "..."],
-    "recommendedActions": ["...", "..."]
-      }
-      
-      `;
+        You are a clinical AI assistant helping Australian nurses assess ADHD patient progress.
+        CRITICAL REQUIREMENTS:
+        - Write in natural, conversational Australian English
+        - Use complete, grammatically correct sentences
+        - Sound like an experienced Australian nurse would speak
+        - Be empathetic but professional
+        - Avoid clinical jargon and medical abbreviations
+        LANGUAGE FIXES - Always use these patterns:
+        - "Experiencing [condition]" NOT "Reported [condition]"
+        - "ADHD symptoms need better management" NOT "Poor symptom control"
+        - "Medication adherence has dropped by X%" NOT "Low medication adherence (-X%)"
+        - "Sleep quality has been excellent" NOT "Sleep scores stable"
+        - Use active voice: "Patient is struggling with..." NOT "Struggles reported..."
+        AUSTRALIAN STYLE:
+        - Use "How are you going with..." instead of "How are you managing..."
+        - Say "having a tough time" instead of "experiencing difficulty"
+        - Natural conversational tone like face-to-face chat
+      Here is the patient’s weekly trend data:
+        - Mood scores: ${moodScores}
+        - Sleep scores: ${sleepScores}
+        - Productivity scores: ${productivityScores}
+        - Appetite scores: ${appetiteScores}
+        - Symptom scores: ${symptomScores}
+        - Focus scores: ${focusScores}
+        And the monthly assessment:
+        - Medication effectiveness: ${monthlyAssessment.medicationEffectiveness}
+        - Side effects severity: ${monthlyAssessment.sideEffectsSeverity}
+        Please analyze this patient data and return ONLY a JSON object in the following format:
 
+        {
+          "analysisSummary": "[Natural paragraph describing how patient is going overall]",
+          "riskLevel": "low | medium | high",
+          "confidenceScore": 0.87,
+          "dataCompleteness": {
+            "percentage": 90,
+            "quality": "Good"
+          },
+          "suggestedQuestions": [
+            "How are you going with your medication routine?",
+            "Tell me about any side effects you've noticed"
+          ],
+          "recommendedActions": [
+            "Check in about medication timing",
+            "Monitor side effects closely"
+          ]
+        }
+      `;
+      
       const response = await openai.chat.completions.create({
         model: "gpt-3.5-turbo",
         messages: [{ role: "user", content: prompt }],
@@ -206,9 +217,9 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       try {
         aiResponse = JSON.parse(rawText);
       } catch (err) {
-        console.error("Failed to parse AI response:", err);
-        return res.status(500).json({ message: "Invalid AI response format" });
-      }
+          console.error("Failed to parse AI response:", err);
+          return "error";
+        }
 
       const aiDoc = new AIAnalysis({
         patientId: monthlyAssessment.patientId,
@@ -261,11 +272,7 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       return aiDoc;
     } catch (err) {
       console.error('AI analysis error:', err);
-      res.status(500).json({
-        success: false,
-        message: 'Failed to analyze data',
-        error: err.message
-      });
+      return err;
     }
 
   }
