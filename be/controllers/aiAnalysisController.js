@@ -128,7 +128,7 @@ exports.runAIAnalysis = async function runAIAnalysis() {
 
       if (monthlyAssessment.sideEffectsSeverity > 5) {
         riskScore += 15;
-        riskFactors.push("Reported moderate to severe side effects");
+        riskFactors.push("Experiencing moderate to severe side effects");
       }
       if (monthlyAssessment.medicationEffectiveness < 5) {
         riskScore += 10;
@@ -140,7 +140,7 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       }
       if (avgSymptom < 5) {
         riskScore += 10;
-        riskFactors.push("Poor symptom control");
+        riskFactors.push("ADHD symptoms need better management");
       }
       if (avgSleep < 5) {
         riskScore += 10;
@@ -156,14 +156,28 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       else if (riskScore > 30) riskLevel = "medium";
 
       const prompt = `
-  You are an AI assistant helping nurses with ADHD patient review.
-  
-  Here is the patient’s weekly trend data:
-  - Mood scores: ${moodScores}
-  - Sleep scores: ${sleepScores}
-  - Medication adherence: ${adherenceRates}
-  - Side effects: ${sideEffectsText}
-  
+      You are a clinical AI assistant helping Australian nurses assess ADHD patient progress.
+
+      Your task is to generate a professional, accurate, and clearly written summary, suitable for healthcare use in Australia.
+
+      Please follow these important guidelines:
+      - Use complete, grammatically correct sentences.
+      - Avoid vague or clinical shorthand (e.g., do not use "reported..." or "poor adherence").
+      - Use plain, empathetic, and clinician-appropriate English.
+      - Replace phrases like:
+        - "Reported moderate to severe side effects" → "Experiencing moderate to severe side effects"
+        - "Poor symptom control" → "ADHD symptoms need better management"
+      
+      ---
+
+      Here is the patient’s weekly trend data:
+      - Mood scores: ${moodScores}
+      - Sleep scores: ${sleepScores}
+      - Productivity scores: ${productivityScores}
+      - Appetite scores: ${appetiteScores}
+      - Symptom scores: ${symptomScores}
+      - Focus scores: ${focusScores}
+      
   And the monthly assessment:
       - Medication effectiveness: ${monthlyAssessment.medicationEffectiveness}
       - Side effects severity: ${monthlyAssessment.sideEffectsSeverity}
@@ -176,23 +190,22 @@ exports.runAIAnalysis = async function runAIAnalysis() {
   5. Confidence score from 0 to 1
   6. Data completeness %
   7. Data completeness quality (Low/Medium/Good)
-  
-  Please analyze this patient data and reply ONLY in this format:
-  
-  {
-    "analysisSummary": "...",
-    "riskLevel": "...",
-    "confidenceScore": 0.87,
+      
+      Please analyze this patient data and return ONLY a JSON object in the following format:
+      
+      {
+        "analysisSummary": "...",
+        "riskLevel": "low | medium | high",
+        "confidenceScore": 0.87,
         "dataCompleteness": {
-      "percentage": 90,
+          "percentage": 90,
           "quality": "Good"
         },
-    "suggestedQuestions": ["...", "..."],
-    "recommendedActions": ["...", "..."]
+        "suggestedQuestions": ["...", "..."],
+        "recommendedActions": ["...", "..."]
       }
-      
       `;
-
+      
       const response = await openai.chat.completions.create({
         model: "gpt-3.5-turbo",
         messages: [{ role: "user", content: prompt }],
@@ -206,9 +219,9 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       try {
         aiResponse = JSON.parse(rawText);
       } catch (err) {
-        console.error("Failed to parse AI response:", err);
-        return res.status(500).json({ message: "Invalid AI response format" });
-      }
+          console.error("Failed to parse AI response:", err);
+          return "error";
+        }
 
       const aiDoc = new AIAnalysis({
         patientId: monthlyAssessment.patientId,
@@ -261,11 +274,7 @@ exports.runAIAnalysis = async function runAIAnalysis() {
       return aiDoc;
     } catch (err) {
       console.error('AI analysis error:', err);
-      res.status(500).json({
-        success: false,
-        message: 'Failed to analyze data',
-        error: err.message
-      });
+      return err;
     }
 
   }
