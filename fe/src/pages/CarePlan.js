@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Footer from "./landing/Footer"
-import Header from "./landing/Header"
+import AboutHeader from "./AboutHeader"
 import { Brain, Calendar, MessageSquare, Shield, Heart, CheckCircle, Clock, Users, Smartphone, BarChart3, Video, User, ArrowRight, Star, FileText } from 'lucide-react';
 import { paymentAPI, handleAPIError } from '../services/api';
 
@@ -56,17 +56,20 @@ function CarePlan() {
   return (
     <>
     <div className="min-h-screen bg-white">
-    <Header/>
+    <AboutHeader/>
 
       {/* Hero Section */}
       <section 
-        className="py-20 text-white text-center" 
-        style={{ 
-          '--tw-gradient-from': '#16a34a',
-          '--tw-gradient-to': '#0d9488',
-          '--tw-gradient-stops': 'var(--tw-gradient-from), var(--tw-gradient-to)',
-          backgroundImage: 'linear-gradient(to right, var(--tw-gradient-stops))'
-        }}
+        className="text-white py-16" 
+        // style={{ 
+        //   '--tw-gradient-from': '#16a34a',
+        //   '--tw-gradient-to': '#0d9488',
+        //   '--tw-gradient-stops': 'var(--tw-gradient-from), var(--tw-gradient-to)',
+        //   backgroundImage: 'linear-gradient(to right, var(--tw-gradient-stops))'
+        // }}
+        style={{
+    backgroundImage: 'linear-gradient(to right, #16a34a, #0d9488)'
+  }}
       >
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center">

@@ -9,52 +9,51 @@ const Header = () => {
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-none bg-white backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto flex h-16 items-center px-4">
+    <>
+      <header className="sticky top-0 z-50 w-full border-b border-none bg-white backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
-        <div className="flex items-center space-x-2 cursor-pointer" onClick={() => navigate('/')}>
-          <Brain className="h-8 w-8" style={{color: lightBlue}} />
-          <span className="text-2xl font-bold">
-            <span style={{color: lightBlue}}>ADHD</span>
-            <span style={{color: marineBlue}}>RapidCare</span>
-          </span>
-        </div>
+          <div className="flex items-center space-x-2 cursor-pointer" onClick={() => navigate('/')}>
+            <Brain className="h-8 w-8" style={{color: lightBlue}} />
+            <span className="text-2xl font-bold">
+              <span style={{color: lightBlue}}>ADHD</span>
+              <span style={{color: marineBlue}}>RapidCare</span>
+            </span>
+          </div>
 
-        {/* Navigation Links - Centered */}
-        <div className="flex-1 flex justify-center">
+          {/* Navigation Links - Centered */}
           <nav className="hidden md:flex space-x-8">
             <button 
-              className="text-[#1e5f74] transition-colors hover:text-[#164a5a]" 
+              className="text-[#1e5f74] transition-colors hover:text-blue-600" 
               onClick={() => navigate('/about-adhd')}
             >
               About ADHD
             </button>
             <button 
-              className="text-[#1e5f74] transition-colors hover:text-[#164a5a]" 
+              className="text-[#1e5f74] transition-colors hover:text-blue-600" 
               onClick={() => navigate('/care-plan')}
             >
               Care Plan
             </button>
             <button 
-              className="text-[#1e5f74] transition-colors hover:text-[#164a5a]" 
+              className="text-[#1e5f74] transition-colors hover:text-blue-600" 
               onClick={() => navigate('/medications')}
             >
               Medications
             </button>
           </nav>
+
+          {/* See Care Plan Button - Right aligned */}
+          <button
+            style={{ background: marineBlue }}
+            className="text-white px-4 py-1.5 rounded text-sm font-medium transition-opacity"
+            onClick={() => navigate('/care-plan')}
+          >
+            See Care Plan
+          </button>
         </div>
-
-        {/* See Care Plan Button - Right aligned */}
-        <button
-          style={{ background: 'linear-gradient(135deg, #2e86ab, #48cae4)' }}
-          className="hover:opacity-90 text-white px-4 py-1.5 rounded text-sm font-medium ml-auto transition-opacity"
-          onClick={() => navigate('/care-plan')}
-        >
-          Book Assessment
-        </button>
-
-      </div>
-    </header>
+      </header>
+    </>
   );
 };
 
