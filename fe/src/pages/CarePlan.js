@@ -89,7 +89,181 @@ function CarePlan() {
         </div>
       </section>
 
-      {/* Why Ongoing Monitoring Section */}
+      {/* Care Plan Features Section */}
+      <section className="py-20 px-4 bg-gray-50">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Care Plan Features</h2>
+            <p className="text-xl text-gray-600 max-w-4xl mx-auto">
+              Comprehensive ADHD care designed for your ongoing comfort and success.
+            </p>
+          </div>
+
+          {/* Feature Icons Row */}
+          <div className="grid md:grid-cols-4 gap-8 mb-16">
+            {/* Weekly SMS Monitoring */}
+            <div className="text-center">
+              <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Smartphone className="w-10 h-10 text-blue-600" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">Weekly SMS Monitoring</h3>
+              <p className="text-gray-600 text-sm">Regular check-ins via smart SMS</p>
+            </div>
+
+            {/* AI Reports */}
+            <div className="text-center">
+              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <BarChart3 className="w-10 h-10 text-green-600" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">AI Reports</h3>
+              <p className="text-gray-600 text-sm">Intelligent analysis of your progress</p>
+            </div>
+
+            {/* Monthly Personal Meeting */}
+            <div className="text-center">
+              <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Video className="w-10 h-10 text-purple-600" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">Monthly Personal Meeting</h3>
+              <p className="text-gray-600 text-sm">Video or phone session with qualified nurse</p>
+            </div>
+
+            {/* ADHD Trained Nurse */}
+            <div className="text-center">
+              <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <User className="w-10 h-10 text-orange-600" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">ADHD Trained Nurse</h3>
+              <p className="text-gray-600 text-sm">Specialist expertise you can trust</p>
+            </div>
+          </div>
+
+          {/* Additional Benefits and Pricing Card */}
+          <div className="">
+            <div className="bg-white rounded-2xl p-10 shadow-lg">
+              <div className="grid md:grid-cols-3 gap-8">
+                {/* Escalation if needed */}
+                <div className="text-center md:border-r md:border-gray-200 md:pr-8 pb-8 md:pb-0">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle className="w-6 h-6 text-green-600" />
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">Escalation if needed</h3>
+                  <p className="text-gray-600 text-sm">Direct access to specialists when required</p>
+                </div>
+
+                {/* Personalised & private service */}
+                <div className="text-center md:border-r md:border-gray-200 md:px-8 pb-8 md:pb-0">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle className="w-6 h-6 text-green-600" />
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">Personalised & private service</h3>
+                  <p className="text-gray-600 text-sm">Tailored care that respects your privacy</p>
+                </div>
+
+                {/* Pricing */}
+                <div className="text-center md:pl-8">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle className="w-6 h-6 text-green-600" />
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">$79 per month (or $20 per week)</h3>
+                  <p className="text-gray-600 text-sm">Subscription - automatically renews until cancelled</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Smart SMS Monitoring Section */}
+      <section className="py-20 px-4 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <div className="flex justify-center mb-6">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+                <Smartphone className="w-8 h-8 text-blue-600" />
+              </div>
+            </div>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Smart SMS Monitoring</h2>
+            <p className="text-xl text-blue-600 mb-8">Regular, structured monitoring every week</p>
+            <p className="text-lg text-gray-600 max-w-4xl mx-auto mb-12">
+              Never slip through the cracks again. While other services leave you waiting months between appointments, 
+              our revolutionary SMS monitoring keeps you connected <strong>every single week.</strong>
+            </p>
+          </div>
+
+          {/* How it works card */}
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-blue-50 rounded-2xl p-10 shadow-lg">
+              <h3 className="text-2xl font-bold text-blue-800 mb-8 text-center">How it works:</h3>
+              
+              <div className="grid md:grid-cols-2 gap-8">
+                {/* Left Column */}
+                <div className="space-y-6">
+                  <div className="flex items-start gap-4">
+                    <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-1">Weekly check-ins</h4>
+                      <p className="text-sm text-gray-600">via simple SMS questions</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-start gap-4">
+                    <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-1">Personalized insights</h4>
+                      <p className="text-sm text-gray-600">delivered to your dedicated nurse</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column */}
+                <div className="space-y-6">
+                  <div className="flex items-start gap-4">
+                    <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-1">AI analysis</h4>
+                      <p className="text-sm text-gray-600">tracks your patterns and progress</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-start gap-4">
+                    <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-1">Proactive support</h4>
+                      <p className="text-sm text-gray-600">when you need it most</p>
+                    </div>
+                  </div>
+                </div>
+                             </div>
+             </div>
+           </div>
+
+           {/* Additional Content Blocks */}
+           <div className="max-w-4xl mx-auto mt-12 space-y-12">
+             {/* Light Green Block */}
+             <div className="bg-green-50 rounded-2xl p-8 shadow-lg">
+               <p className="text-gray-800 text-lg leading-relaxed">
+                 The result? Your monthly nurse session becomes a <strong>powerful focused discussion</strong> - not generic questions, but targeted support based on <strong>your real-world data</strong>.
+               </p>
+               <p className="text-gray-800 text-lg leading-relaxed mt-4">
+                 This is healthcare that <strong>actually keeps</strong> up with your life. Finally, someone who notices when you're struggling before you <strong>have to</strong> ask for help.
+               </p>
+             </div>
+
+             {/* Light Yellow Block */}
+             <div className="bg-yellow-50 rounded-2xl p-8 shadow-lg text-center">
+               <p className="text-gray-800 text-lg font-semibold">
+                 No other ADHD service offers this level of continuous monitoring.
+               </p>
+               <p className="text-gray-800 text-lg mt-2">
+                 Your care plan. Your progress. Every week.
+               </p>
+             </div>
+           </div>
+         </div>
+       </section>
+
+       {/* Why Ongoing Monitoring Section */}
       <section className="py-20 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
@@ -147,110 +321,7 @@ function CarePlan() {
           </div>
         </div>
       </section>
-
-      {/* Our Free Monitoring Care Plan Section */}
-      <section className="py-20 px-4 bg-gray-50">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">Our Free Monitoring Care Plan</h2>
-          
-          <div className="grid md:grid-cols-2 gap-12">
-            {/* Left Column - Monitoring Features */}
-            <div className="space-y-8">
-              {/* Side Effects Tracking */}
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-5 h-5 text-white" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">Side Effects Tracking</h3>
-                  <p className="text-gray-600">Comprehensive monitoring of medication side effects and patient response</p>
-                </div>
-              </div>
-
-              {/* Compliance Review */}
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-5 h-5 text-white" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">Compliance Review</h3>
-                  <p className="text-gray-600">Regular assessment of medication adherence and treatment compliance</p>
-                </div>
-              </div>
-
-              {/* Issue Logging */}
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-5 h-5 text-white" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">Issue Logging</h3>
-                  <p className="text-gray-600">Documentation and tracking of any concerns or complications</p>
-                </div>
-              </div>
-
-              {/* Prescription Management */}
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-5 h-5 text-white" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">Prescription Management</h3>
-                  <p className="text-gray-600">Repeat prescription handling and dosage adjustment requests</p>
-                </div>
-              </div>
-
-              {/* Psychiatrist Escalation */}
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-5 h-5 text-white" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">Psychiatrist Escalation</h3>
-                  <p className="text-gray-600">Direct escalation to psychiatrist when specialized intervention is needed</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column - Monthly Consultation */}
-            <div className="bg-white rounded-2xl p-8 shadow-lg">
-              <div className="flex justify-center mb-6">
-                <Clock className="w-16 h-16 text-blue-600" />
-              </div>
-              <h3 className="text-2xl font-bold text-center text-gray-900 mb-8">Monthly Consultation</h3>
-              
-              <div className="space-y-4">
-                <div className="flex justify-between items-center border-b border-gray-100 pb-4">
-                  <span className="font-semibold text-gray-700">Duration:</span>
-                  <span className=" text-gray-900">15 minutes</span>
-                </div>
-                <div className="flex justify-between items-center border-b border-gray-100 pb-4">
-                  <span className="font-semibold text-gray-700">Frequency:</span>
-                  <span className="text-gray-900">Every month</span>
-                </div>
-                <div className="flex justify-between items-center border-b border-gray-100 pb-4">
-                  <span className="font-semibold text-gray-700">Clinician:</span>
-                  <span className="text-gray-900">Mental health nurse</span>
-                </div>
-                <div className="flex justify-between items-center pb-4">
-                  <span className="font-semibold text-gray-700">Format:</span>
-                  <span className=" text-gray-900">Video consultation</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+    
 
       {/* Pre-Consultation Symptom Check-in Section */}
       <section className="py-20 px-4 bg-white">
@@ -300,40 +371,117 @@ function CarePlan() {
         </div>
       </section>
 
-      {/* Ready to Start Section */}
-      <section className="py-20 px-4 text-white" 
-      // style={{
-      //   '--tw-gradient-from': '#16a34a',
-      //   '--tw-gradient-to': '#0d9488',
-      //   '--tw-gradient-stops': 'var(--tw-gradient-from), var(--tw-gradient-to)',
-      //   backgroundImage: 'linear-gradient(to right, var(--tw-gradient-stops))'
-      // }}
-      style={{
-    backgroundImage: 'linear-gradient(to right, #16a34a, #0d9488)'
-  }}
-      >
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-4 ">Ready to Start Your Care Plan?</h2>
-          <p className="text-xl mb-12">
-            Begin your ADHD diagnosis journey today and receive ongoing care for life at no additional cost.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button 
-              className="px-8 py-3 bg-white text-green-600 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
-              onClick={() => navigate('/assessment')}
-            >
-              Start Your Assessment
-            </button>
-            <button 
-              className="px-8 py-3 bg-green-700 text-white rounded-lg font-semibold border-2 border-white/20 hover:bg-green-800 transition-colors"
-                onClick={() => navigate('/costs')}
-            >
-              View Pricing Details
-            </button>
+      {/* Insurance & Rebates Section */}
+      <section className="py-20 px-4 bg-gray-50">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <div className="flex justify-center mb-6">
+              <Shield className="w-16 h-16 text-blue-600" />
+            </div>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Insurance & Rebates</h2>
+          </div>
+
+          {/* Two Cards Grid */}
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {/* Private Health Insurance Card */}
+            <div className="bg-green-50 rounded-2xl p-8 shadow-lg border border-green-200">
+              <div className="flex justify-center mb-6">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                  <CheckCircle className="w-8 h-8 text-green-600" />
+                </div>
+              </div>
+              <h3 className="text-2xl font-bold text-green-800 mb-4 text-center">Private Health Insurance</h3>
+              <p className="text-gray-700 text-lg leading-relaxed">
+                You can claim this service back through your private health insurance. Check with your provider for specific rebate amounts.
+              </p>
+            </div>
+
+            {/* Medicare Card */}
+            <div className="bg-red-50 rounded-2xl p-8 shadow-lg border border-red-200">
+              <div className="flex justify-center mb-6">
+                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+                  <div className="w-8 h-8 text-red-600 font-bold text-2xl">×</div>
+                </div>
+              </div>
+              <h3 className="text-2xl font-bold text-red-800 mb-4 text-center">Medicare</h3>
+              <p className="text-gray-700 text-lg leading-relaxed">
+                This service cannot be claimed through Medicare. However, private insurance may provide significant rebates.
+              </p>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Choose Your Plan Section */}
+      <section className="py-20 px-4 text-white" 
+        style={{
+          backgroundImage: 'linear-gradient(to right, #16a34a, #0d9488)'
+        }}
+      >
+        <div className="max-w-6xl mx-auto text-center">
+          {/* Header */}
+          <div className="mb-16">
+            <h2 className="text-4xl font-bold mb-4">Choose Your Plan</h2>
+            <p className="text-xl text-green-100">Select the payment option that works best for you</p>
+          </div>
+
+          {/* Pricing Cards */}
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-16">
+            {/* Weekly Plan Card */}
+            <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm">
+              <div className="text-center">
+                <h3 className="text-3xl font-bold mb-2">$20/week</h3>
+                <p className="text-green-100 mb-8">Flexible weekly payment</p>
+                <button 
+                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  onClick={() => handlePlanSelection('weekly')}
+                  disabled={loading === 'weekly'}
+                >
+                  {loading === 'weekly' ? 'Processing...' : 'Choose Weekly Plan'}
+                </button>
+              </div>
+            </div>
+
+            {/* Monthly Plan Card */}
+            <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm relative">
+              {/* Best Value Badge */}
+              <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                <div className="bg-yellow-400 text-gray-900 px-4 py-1 rounded-full text-sm font-bold">
+                  BEST VALUE
+                </div>
+              </div>
+              
+              <div className="text-center">
+                <h3 className="text-3xl font-bold mb-2">$79/month</h3>
+                <p className="text-green-100 mb-8">Best value option</p>
+                <button 
+                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  onClick={() => handlePlanSelection('monthly')}
+                  disabled={loading === 'monthly'}
+                >
+                  {loading === 'monthly' ? 'Processing...' : 'Choose Monthly Plan'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Our Qualified ADHD Nurses */}
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm">
+              <div className="flex justify-center mb-6">
+                <Users className="w-16 h-16 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold mb-4">Our Qualified ADHD Nurses</h3>
+              <p className="text-green-100 text-lg leading-relaxed">
+                All our nurses are highly qualified mental health professionals with specialized ADHD training. 
+                You can trust in their expertise and dedication to your care.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
 
       </div>
       <Footer/>
