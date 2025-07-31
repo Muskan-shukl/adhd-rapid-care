@@ -188,6 +188,11 @@ export const userAPI = {
     const res = await axiosInstance.get(`/users/nurse/${id}`);
     return res.data;
   },
+
+  getNursesList: async (page = 1, limit = 10) => {
+    const res = await axiosInstance.get(`/users/nurses?page=${page}&limit=${limit}`);
+    return res.data;
+  },
 };
 
 // ============================================================================
@@ -673,9 +678,30 @@ export const receiptAPI = {
 // ============================================================================
 
 export const sessionAPI = {
-  getAdminSessions: async (page = 1, limit = 10) => {
-    const res = await axiosInstance.get(`/admin/sessions?page=${page}&limit=${limit}`);
-    return res.data;
+  getAdminSessions: async (page = 1, limit = 10, filters = {}) => {
+    try {
+      const queryParams = new URLSearchParams();
+      
+      // Add pagination parameters
+      queryParams.append('page', page);
+      queryParams.append('limit', limit);
+      
+      // Add filters
+      if (filters.patientName) queryParams.append('patientName', filters.patientName);
+      if (filters.nurseId) queryParams.append('nurseId', filters.nurseId);
+      if (filters.status) queryParams.append('status', filters.status);
+      if (filters.sessionType) queryParams.append('sessionType', filters.sessionType);
+      if (filters.dateFrom) queryParams.append('dateFrom', filters.dateFrom);
+      if (filters.dateTo) queryParams.append('dateTo', filters.dateTo);
+      
+      console.log('API Query Params:', queryParams.toString());
+      
+      const res = await axiosInstance.get(`/admin/sessions?${queryParams.toString()}`);
+      return res.data;
+    } catch (error) {
+      console.error('Error fetching admin sessions:', error);
+      throw error;
+    }
   },
 
   filterSessions: async (filters = {}) => {

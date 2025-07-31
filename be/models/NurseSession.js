@@ -29,8 +29,9 @@ const NurseSessionSchema = new mongoose.Schema({
   },
   scheduledAt: Date,
   sessionType: { 
-    type: String, 
-    default: 'monthly_checkin' 
+    type: String,
+    enum: ['monthly_checkin', 'weekly_checkin', 'follow_up', 'emergency', 'initial'],
+    default: 'monthly_checkin'
   },
   sessionMode: { 
     type: String, 

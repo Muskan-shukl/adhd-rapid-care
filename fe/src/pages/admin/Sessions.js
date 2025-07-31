@@ -120,13 +120,11 @@ const TodayScheduleSkeleton = () => (
 );
 
 const Session = () => {
-  // Consolidate all state into a single filters object
   const [filters, setFilters] = useState({
-    searchText: "",
+    patientName: "",
     status: "",
     sessionType: "",
-    selectedProvider: "",
-    doctorId: "",
+    nurseId: "",
     startDate: null,
     endDate: null,
   });
@@ -177,10 +175,12 @@ const Session = () => {
     const fetchDoctors = async () => {
       try {
         setLoadingDoctors(true);
-        const response = await userAPI.getDoctorsList(1, 100);
-        setDoctors(response.doctors || []);
+        const response = await userAPI.getNursesList(1, 100);
+        if (response && response.nurses) {
+          setDoctors(response.nurses);
+        }
       } catch (error) {
-        console.error("Error fetching doctors:", error);
+        console.error("Error fetching nurses:", error);
       } finally {
         setLoadingDoctors(false);
       }
@@ -213,14 +213,14 @@ const Session = () => {
 
 
   useEffect(() => {
-  const selectedDoctor = doctors.find(doc => doc._id === filters.selectedProvider);
+  const selectedDoctor = doctors.find(doc => doc._id === filters.nurseId);
   if (selectedDoctor) {
     setFilters(prev => ({
       ...prev,
-      doctorId: selectedDoctor._id
+      nurseId: selectedDoctor._id
     }));
   }
-}, [filters.selectedProvider, doctors]);
+}, [filters.nurseId, doctors]);
   // Fetch today's schedule
   useEffect(() => {
     const fetchTodaySchedule = async () => {
@@ -272,96 +272,70 @@ useEffect(() => {
 }, [filters, pagination.currentPage]);
 
 const applyFilters = async (page) => {
-      try {
-        setLoadingSessions(true);
-        
-    const hasFilters =
-      filters.searchText.trim() ||
-      filters.status ||
-      filters.sessionType ||
-      filters.selectedProvider ||
-      filters.startDate ||
-      filters.endDate;
+  try {
+    setLoadingSessions(true);
+    
+    const apiFilters = {
+      page: page,
+      limit: pagination.limit
+    };
 
-    let response;
-        
-        if (!hasFilters) {
-      response = await sessionAPI.getAdminSessions(page, pagination.limit);
-        } else {
-      const apiFilters = {};
-      if (filters.searchText.trim()) apiFilters.patient = filters.searchText.trim();
-      if (filters.status) apiFilters.status = filters.status;
-      if (filters.sessionType) apiFilters.type = filters.sessionType;
-      
-      // Only add doctor filter if a specific provider is selected
-      if (filters.selectedProvider && filters.doctorId) {
-        apiFilters.doctorId = filters.doctorId;
-      }
-      
-      if (filters.startDate) {
-        const startDateStr =
-          filters.startDate.getFullYear() +
-          "-" +
-          String(filters.startDate.getMonth() + 1).padStart(2, "0") +
-          "-" +
-          String(filters.startDate.getDate()).padStart(2, "0");
-        apiFilters.startDate = startDateStr;
-      }
-      if (filters.endDate) {
-        const endDateStr =
-          filters.endDate.getFullYear() +
-          "-" +
-          String(filters.endDate.getMonth() + 1).padStart(2, "0") +
-          "-" +
-          String(filters.endDate.getDate()).padStart(2, "0");
-        apiFilters.endDate = endDateStr;
-      }
-
-      apiFilters.page = page;
-      apiFilters.limit = pagination.limit;
-
-      response = await sessionAPI.filterSessions(apiFilters);
+    // Add filters with proper validation
+    if (filters.patientName && filters.patientName.trim()) {
+      apiFilters.patientName = filters.patientName.trim();
+    }
+    
+    if (filters.nurseId) {
+      apiFilters.nurseId = filters.nurseId;
+    }
+    
+    if (filters.status) {
+      apiFilters.status = filters.status;
+    }
+    
+    if (filters.sessionType) {
+      apiFilters.sessionType = filters.sessionType;
+    }
+    
+    if (filters.startDate) {
+      apiFilters.dateFrom = new Date(filters.startDate).toISOString();
+    }
+    
+    if (filters.endDate) {
+      const endDate = new Date(filters.endDate);
+      endDate.setHours(23, 59, 59, 999);
+      apiFilters.dateTo = endDate.toISOString();
     }
 
-    // Ignore outdated calls
-    if (latestPageRef.current !== page) return;
+    console.log('Applying filters:', apiFilters);
 
-          if (response.success) {
-            setSessions(response.data.sessions);
-            if (response.data.pagination) {
-        setPagination((prev) => ({
-          ...prev,
-          currentPage: page,
-                totalPages: response.data.pagination.totalPages || 1,
-                totalSessions: response.data.pagination.totalSessions || 0,
-                hasNextPage: response.data.pagination.hasNextPage || false,
-          hasPrevPage: response.data.pagination.hasPrevPage || false,
-        }));
-      } else {
-        setPagination((prev) => ({
-          ...prev,
-          currentPage: page,
-          totalPages: 1,
-          totalSessions: response.data.sessions?.length || 0,
-          hasNextPage: false,
-          hasPrevPage: false,
-        }));
-      }
-    } else {
-      setSessions([]);
-      setPagination((prev) => ({
+    const response = await sessionAPI.getAdminSessions(page, pagination.limit, apiFilters);
+    console.log('API response:', response);
+    
+    if (response.success) {
+      setSessions(response.data.sessions);
+      setPagination(prev => ({
         ...prev,
-        currentPage: 1,
-        totalPages: 1,
-        totalSessions: 0,
-        hasNextPage: false,
-        hasPrevPage: false,
+        currentPage: page,
+        totalPages: response.data.pagination.totalPages || 1,
+        totalSessions: response.data.pagination.totalItems || 0,
+        hasNextPage: response.data.pagination.hasNextPage || false,
+        hasPrevPage: response.data.pagination.hasPrevPage || false,
       }));
-        }
-      } catch (error) {
-        console.error("Error applying filters:", error);
+
+      if (response.data.stats) {
+        setSessionStats({
+          ongoing: response.data.stats.inProgress || 0,
+          pending: response.data.stats.scheduled || 0,
+          cancelled: response.data.stats.cancelled || 0,
+          completed: response.data.stats.completed || 0
+        });
+      }
+    }
+  } catch (error) {
+    console.error('Error applying filters:', error);
     setSessions([]);
-    setPagination((prev) => ({
+    setPagination(prev => ({
       ...prev,
       currentPage: 1,
       totalPages: 1,
@@ -369,10 +343,10 @@ const applyFilters = async (page) => {
       hasNextPage: false,
       hasPrevPage: false,
     }));
-      } finally {
-        setLoadingSessions(false);
-      }
-    };
+  } finally {
+    setLoadingSessions(false);
+  }
+};
 
   // Handle page change
   const handlePageChange = (page) => {
@@ -469,11 +443,15 @@ const applyFilters = async (page) => {
   // Format session type for display
   const formatSessionType = (type) => {
     const typeMap = {
-      'initial_consultation': 'Initial Consultation',
+      'monthly_checkin': 'Monthly Check-in',
+      'weekly_checkin': 'Weekly Check-in',
       'follow_up': 'Follow-Up',
       'medication_review': 'Medication Review',
       'assessment': 'Assessment',
-      'consultation': 'Consultation'
+      'consultation': 'Consultation',
+      'emergency': 'Emergency',
+      'initial_consultation': 'Initial Consultation',
+      'initial': 'Initial Visit'
     };
     return typeMap[type] || type;
   };
@@ -513,8 +491,8 @@ const applyFilters = async (page) => {
         <div className="relative sm:col-span-2 lg:col-span-1">
          <input
   type="text"
-  value={filters.searchText}
-  onChange={(e) => handleFilterChange("searchText", e.target.value)}
+  value={filters.patientName}
+  onChange={(e) => handleFilterChange("patientName", e.target.value)}
   placeholder="Search patient"
   className="pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm w-full placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
 />
@@ -597,18 +575,20 @@ const applyFilters = async (page) => {
           </div>
         </div>
 
-        {/* Session Type */}
+        {/* Session Type Filter */}
         <div className="relative">
           <select
-  value={filters.sessionType}
-  onChange={(e) => handleFilterChange("sessionType", e.target.value)}
-  className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
->
-  <option value="">Session</option>
-  <option value="initial_consultation">Initial Consultation</option>
-  <option value="follow_up">Follow-Up</option>
-  <option value="consultation">Consultation</option>
-</select>
+            value={filters.sessionType || ''}
+            onChange={(e) => handleFilterChange("sessionType", e.target.value)}
+            className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">Session Type</option>
+            <option value="monthly_checkin">Monthly Check-in</option>
+            <option value="weekly_checkin">Weekly Check-in</option>
+            <option value="follow_up">Follow-up</option>
+            <option value="emergency">Emergency</option>
+            <option value="initial">Initial Visit</option>
+          </select>
           <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
             <svg
               className="w-4 h-4 text-black"
@@ -630,12 +610,12 @@ const applyFilters = async (page) => {
         <div className="relative sm:col-span-2 lg:col-span-1">
           <select
             className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
-            value={filters.selectedProvider}
-            onChange={(e) => handleFilterChange("selectedProvider", e.target.value)}
+            value={filters.nurseId}
+            onChange={(e) => handleFilterChange("nurseId", e.target.value)}
             disabled={loadingDoctors}
           >
             <option value="">
-              {loadingDoctors ? "Loading providers..." : "Select Doctor"}
+              {loadingDoctors ? "Loading providers..." : "Select Nurse"}
             </option>
             {doctors.map((doctor) => (
               <option key={doctor._id} value={doctor._id}>
@@ -731,7 +711,7 @@ const applyFilters = async (page) => {
                       
                       <div className="flex items-center justify-between">
                         <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
-                          {formatSessionType(item.type)}
+                        {formatSessionType(item.sessionType)}
                         </span>
                         <div className="text-right">
                           {item.date && item.startTime ? (
@@ -886,18 +866,18 @@ const applyFilters = async (page) => {
                     </svg>
                     <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No sessions found</h3>
                     <p className="text-sm sm:text-base text-gray-500 mb-4 px-4">
-                      {filters.searchText || filters.status || filters.sessionType || filters.selectedProvider || filters.startDate || filters.endDate
+                      {filters.patientName || filters.status || filters.sessionType || filters.nurseId || filters.startDate || filters.endDate
                         ? "No sessions match your current filters. Try adjusting your search criteria."
                         : "There are no sessions available at the moment."}
                     </p>
-                    {(filters.searchText || filters.status || filters.sessionType || filters.selectedProvider || filters.startDate || filters.endDate) && (
+                    {(filters.patientName || filters.status || filters.sessionType || filters.nurseId || filters.startDate || filters.endDate) && (
                       <button
                         onClick={() => {
                           setFilters({
-                            searchText: "",
+                            patientName: "",
                             status: "",
                             sessionType: "",
-                            selectedProvider: "",
+                            nurseId: "",
                             startDate: null,
                             endDate: null,
                           });

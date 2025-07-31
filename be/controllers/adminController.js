@@ -5,6 +5,7 @@ const Session = require('../models/Session');
 const PatientProfile = require('../models/PatientProfile');
 const Payment = require('../models/Payment');
 const NurseSession = require('../models/NurseSession'); // Added NurseSession import
+const mongoose = require('mongoose');
 
 // Generate Access Token
 const generateAccessToken = (adminId) => {
@@ -736,20 +737,19 @@ exports.getAdminSessions = async (req, res) => {
     try {
         const {
             patientName,
-            doctorId,
+            nurseId,
             status,
-            type,
-            date, // Single session date
+            sessionType,
+            date,
             dateFrom,
             dateTo,
             page = 1,
             limit = 9,
-            sortBy = 'date',
+            sortBy = 'scheduledAt',
             sortOrder = 'desc'
         } = req.query;
 
-        console.log('Admin sessions - Received query parameters:', req.query); // Debug log
-        console.log('Admin sessions - Date parameters:', { dateFrom, dateTo, date }); // Debug log
+        console.log('Admin sessions - Received query parameters:', req.query);
 
         const skip = (parseInt(page) - 1) * parseInt(limit);
         const sort = { [sortBy]: sortOrder === 'desc' ? -1 : 1 };
@@ -758,35 +758,55 @@ exports.getAdminSessions = async (req, res) => {
 
         // Step 1: Match basic filters
         const matchStage = {};
+        
+        // Status filter
         if (status) matchStage.status = status;
-        if (type) matchStage.type = type;
+        
+        // Session type filter
+        if (sessionType) {
+            const validTypes = ['monthly_checkin', 'weekly_checkin', 'follow_up', 'emergency', 'initial'];
+            if (validTypes.includes(sessionType)) {
+                matchStage.sessionType = sessionType;
+            }
+        }
+
         // Date filter logic
         if (dateFrom || dateTo) {
-            matchStage.date = {};
-            if (dateFrom) matchStage.date.$gte = dateFrom;
-            if (dateTo) matchStage.date.$lte = dateTo;
-            console.log('Admin sessions - Date filter applied:', matchStage.date); // Debug log
+            matchStage.scheduledAt = {};
+            if (dateFrom) matchStage.scheduledAt.$gte = new Date(dateFrom);
+            if (dateTo) {
+                const endDate = new Date(dateTo);
+                endDate.setHours(23, 59, 59, 999);
+                matchStage.scheduledAt.$lte = endDate;
+            }
         } else if (date) {
-            matchStage.date = date; // exact match if no range
-            console.log('Admin sessions - Single date filter applied:', matchStage.date); // Debug log
+            const startDate = new Date(date);
+            startDate.setHours(0, 0, 0, 0);
+            const endDate = new Date(date);
+            endDate.setHours(23, 59, 59, 999);
+            matchStage.scheduledAt = {
+                $gte: startDate,
+                $lte: endDate
+            };
         }
+
         pipeline.push({ $match: matchStage });
 
-        // Step 2: Join doctor
+        // Step 2: Join nurse
         pipeline.push({
             $lookup: {
                 from: 'users',
-                localField: 'doctorId',
+                localField: 'nurseId',
                 foreignField: '_id',
-                as: 'doctor'
+                as: 'nurse'
             }
         });
-        pipeline.push({ $unwind: '$doctor' });
+        pipeline.push({ $unwind: '$nurse' });
 
         // Step 3: Join patient
         pipeline.push({
             $lookup: {
-                from: 'users',
+                from: 'patientprofiles',
                 localField: 'patientId',
                 foreignField: '_id',
                 as: 'patient'
@@ -797,12 +817,8 @@ exports.getAdminSessions = async (req, res) => {
         // Step 4: Name and ID search
         const nameFilters = [];
         if (patientName) nameFilters.push({ 'patient.name': { $regex: patientName, $options: 'i' } });
-        if (doctorId) {
-            // Convert string ID to ObjectId if it's a valid ObjectId
-            const mongoose = require('mongoose');
-            if (mongoose.Types.ObjectId.isValid(doctorId)) {
-                nameFilters.push({ 'doctorId': new mongoose.Types.ObjectId(doctorId) });
-            }
+        if (nurseId && mongoose.Types.ObjectId.isValid(nurseId)) {
+            nameFilters.push({ 'nurseId': new mongoose.Types.ObjectId(nurseId) });
         }
         if (nameFilters.length > 0) {
             pipeline.push({ $match: { $and: nameFilters } });
@@ -817,10 +833,22 @@ exports.getAdminSessions = async (req, res) => {
         pipeline.push({ $skip: skip });
         pipeline.push({ $limit: parseInt(limit) });
 
-        // Step 6: Execute
-        const [sessions, totalResult] = await Promise.all([
-            Session.aggregate(pipeline),
-            Session.aggregate(countPipeline)
+        // Get stats for the current filter set
+        const statsQuery = { ...matchStage };
+        if (nameFilters.length > 0) {
+            Object.assign(statsQuery, { $and: nameFilters });
+        }
+
+        // Execute all queries
+        const [sessions, totalResult, stats] = await Promise.all([
+            NurseSession.aggregate(pipeline),
+            NurseSession.aggregate(countPipeline),
+            Promise.all([
+                NurseSession.countDocuments({ ...statsQuery, status: 'scheduled' }),
+                NurseSession.countDocuments({ ...statsQuery, status: 'in_progress' }),
+                NurseSession.countDocuments({ ...statsQuery, status: 'completed' }),
+                NurseSession.countDocuments({ ...statsQuery, status: 'cancelled' })
+            ])
         ]);
 
         const totalSessions = totalResult[0]?.total || 0;
@@ -828,63 +856,74 @@ exports.getAdminSessions = async (req, res) => {
         const hasNextPage = parseInt(page) < totalPages;
         const hasPrevPage = parseInt(page) > 1;
 
-        // Step 7: Format result
-        const formattedSessions = sessions.map(session => ({
-            id: session._id,
-            doctor: {
-                id: session.doctor._id,
-                name: session.doctor.name,
-                email: session.doctor.email,
-                role: session.doctor.role,
-                profileImage: session.doctor.profileImage
-            },
-            patient: {
-                id: session.patient._id,
-                name: session.patient.name,
-                email: session.patient.email,
-                role: session.patient.role,
-                profileImage: session.patient.profileImage
-            },
-            date: session.date,
-            startTime: session.startTime,
-            endTime: session.endTime,
-            status: session.status,
-            duration: session.duration,
-            type: session.type || 'consultation',
-            createdAt: session.createdAt,
-            updatedAt: session.updatedAt
-        }));
+        // Format sessions with proper date formatting
+        const formattedSessions = sessions.map(session => {
+            // Format the date
+            const sessionDate = new Date(session.scheduledAt || session.date);
+            const formattedDate = sessionDate.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            return {
+                id: session._id,
+                doctor: { // Keep as doctor for frontend compatibility
+                    id: session.nurse._id,
+                    name: session.nurse.name,
+                    email: session.nurse.email,
+                    role: session.nurse.role,
+                    profileImage: session.nurse.profileImage || ''
+                },
+                patient: {
+                    id: session.patient._id,
+                    name: session.patient.name,
+                    email: session.patient.email,
+                    role: 'patient',
+                    profileImage: session.patient.profileImage || ''
+                },
+                date: formattedDate,
+                startTime: session.startTime,
+                endTime: session.endTime,
+                status: session.status,
+                duration: session.durationMinutes,
+                type: session.sessionType, // Use sessionType consistently
+                sessionMode: session.sessionMode,
+                monthlyAssessmentCompleted: session.monthlyAssessmentCompleted,
+                escalationNeeded: session.escalationNeeded,
+                escalationReason: session.escalationReason,
+                createdAt: session.createdAt,
+                updatedAt: session.updatedAt,
+                rawDate: session.scheduledAt || session.date
+            };
+        });
 
         res.json({
             success: true,
-            message: 'Admin sessions retrieved successfully',
             data: {
                 sessions: formattedSessions,
                 pagination: {
                     currentPage: parseInt(page),
                     totalPages,
-                    totalSessions,
+                    totalItems: totalSessions,
                     hasNextPage,
                     hasPrevPage,
                     limit: parseInt(limit)
                 },
-                filters: {
-                    patientName: patientName || null,
-                    doctorId: doctorId || null,
-                    status: status || null,
-                    type: type || null,
-                    date: date || null,
-                    dateFrom: dateFrom || null,
-                    dateTo: dateTo || null
+                stats: {
+                    scheduled: stats[0],
+                    inProgress: stats[1],
+                    completed: stats[2],
+                    cancelled: stats[3]
                 }
             }
         });
 
     } catch (error) {
-        console.error('Admin getSessions error:', error);
+        console.error('Error in getAdminSessions:', error);
         res.status(500).json({
             success: false,
-            message: 'Failed to retrieve admin sessions',
+            message: 'Error fetching admin sessions',
             error: error.message
         });
     }
