@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Brain, Pill, Shield, Zap, ArrowLeft, Clock, AlertTriangle, Activity, Circle, Stethoscope, Heart } from 'lucide-react';
 import AboutHeader from "./AboutHeader"
 import Footer from './landing/Footer';
+import Header from './landing/Header';
 function Medications() {
   const marineBlue = '#1e5f74'; // Dark marine blue color
   const lightBlue = '#5fb3d4'; 
@@ -136,7 +137,7 @@ function Medications() {
 
   return (
     <div className="min-h-screen bg-white">
-       <AboutHeader/>
+       <Header/>
 
 
       {/* Hero Section */}
@@ -631,7 +632,7 @@ our ongoing AI enhanced, ADHD Care Plan.
           </div>
         </div>
       </main>
-      {/* <Footer/> */}
+      <Footer/>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Brain, Users, TrendingUp, Clock, Heart, Shield, CheckCircle, ArrowLeft, AlertCircle } from 'lucide-react';
 import AboutHeader from "./AboutHeader"
 import Footer from './landing/Footer';
+import Header from './landing/Header';
 function AboutADHD() {
   const marineBlue = '#1e5f74'; // Dark marine blue color
   const marineBlueDark = '#164a5a'; // Even darker for hover states
@@ -66,7 +67,7 @@ function AboutADHD() {
   return (
     
     <div className="min-h-screen bg-white">
-     <AboutHeader/>
+     <Header/>
 
 
       {/* Hero Section */}
@@ -685,7 +686,7 @@ month. <span className="text-green-500 underline cursor-pointer">See here</span>
           </div>
         </div>
       </main>
-      {/* <Footer/> */}
+      <Footer/>
     </div>
   );
 }
