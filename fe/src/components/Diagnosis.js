@@ -95,20 +95,20 @@ const Diagnosis = ({ onUploadSuccess }) => {
           
           try {
             const diagnosisResponse = await patientAPI.getDiagnosisHistories(patientId);
-            if (diagnosisResponse && typeof diagnosisResponse === 'object' && diagnosisResponse._id) {
+            // If diagnosisResponse is null, it means no diagnosis found
+            if (diagnosisResponse && diagnosisResponse._id) {
               setExistingDiagnosis(diagnosisResponse);
+            } else {
+              setExistingDiagnosis(null);
             }
           } catch (diagnosisError) {
-            if (diagnosisError.response?.status === 404) {
-              setExistingDiagnosis(null);
-            } else {
-              throw diagnosisError;
-            }
+            console.error('Error checking diagnosis:', diagnosisError);
+            setError('Failed to check existing diagnosis. Please try again.');
           }
         }
       } catch (error) {
         console.error('Error in initialization:', error);
-        setError('Failed to check existing diagnosis. Please try again.');
+        setError('Failed to load profile. Please try again.');
       } finally {
         setLoading(false);
       }

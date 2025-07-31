@@ -389,6 +389,21 @@ export const patientAPI = {
       throw error;
     }
   },
+
+  // Get diagnosis histories for a patient
+  getDiagnosisHistories: async (patientId) => {
+    try {
+      const res = await axiosInstance.get(`/diagnosis-history/patient/${patientId}`);
+      return res.data;
+    } catch (error) {
+      if (error.response?.status === 404) {
+        // Return null if no diagnosis found
+        return null;
+      }
+      console.error('Error fetching diagnosis histories:', error);
+      throw error;
+    }
+  },
 };
 
 // ============================================================================
