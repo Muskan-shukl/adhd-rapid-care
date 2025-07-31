@@ -120,6 +120,11 @@ const PatientProfileSchema = new mongoose.Schema({
     
     // Care plan and subscription management
     care_plan_onboarding_completed: { type: Boolean, default: false },
+    diagnosis_status: {
+        type: String,
+        enum: ['Under Review', 'Confirmed', 'Not Confirmed'],
+        default: 'Under Review'
+    },
     subscription_status: {
         type: String,
         enum: ['active', 'paused', 'cancelled'],

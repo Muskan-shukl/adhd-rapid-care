@@ -24,6 +24,8 @@ const NurseDashboard = () => {
     assignedPatientsCount: 0
   });
   const [assignedPatients, setAssignedPatients] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filteredPatients, setFilteredPatients] = useState([]);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -74,6 +76,19 @@ const NurseDashboard = () => {
     fetchDashboardData();
   }, []);
 
+  useEffect(() => {
+    // Filter patients based on search query
+    if (searchQuery.trim()) {
+      const filtered = assignedPatients.filter(patient => 
+        patient.user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        patient.diagnosis?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      setFilteredPatients(filtered);
+    } else {
+      setFilteredPatients(assignedPatients);
+    }
+  }, [searchQuery, assignedPatients]);
+
   const stats = {
     todaySessions: 6,
     pendingSessions: 3,
@@ -108,6 +123,95 @@ const NurseDashboard = () => {
       word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
     ).join(' ');
   };
+
+  // Assigned Patients Section
+  const renderAssignedPatients = () => (
+    <div className="bg-white shadow rounded-lg p-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
+        <h2 className="text-lg font-semibold text-gray-800">Assigned Patients</h2>
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <input
+            type="text"
+            placeholder="Search patients..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full md:w-64 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+      </div>
+
+      {/* Table Header */}
+      <div className="hidden md:grid grid-cols-4 gap-4 px-4 py-2 bg-gray-50 rounded-t-lg text-sm font-medium text-gray-600">
+        <div>Patient Name</div>
+        <div>Diagnosis Status</div>
+        <div>Subscription</div>
+      
+        <div>Actions</div>
+      </div>
+
+      {/* Table Content */}
+      <div className="space-y-2">
+        {loading ? (
+          <div className="text-center py-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          </div>
+        ) : filteredPatients.length > 0 ? (
+          filteredPatients.map((patient) => (
+            <div key={patient._id} className="grid md:grid-cols-4 gap-4 p-4 border rounded-lg items-center">
+              {/* Patient Name & Image */}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                  {patient.user.profileImage ? (
+                    <img
+                      src={patient.user.profileImage}
+                      alt={patient.user.name}
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-6 h-6 text-gray-500" />
+                  )}
+                </div>
+                <div>
+                  <h3 className="font-medium text-gray-900">{patient.user.name}</h3>
+                  {/* <p className="text-sm text-gray-500">{patient.user.email}</p> */}
+                </div>
+              </div>
+
+              {/* Diagnosis Status */}
+              <div className="text-sm text-gray-600">
+                {patient.diagnosis || 'ADHD / Under Review'}
+              </div>
+
+              {/* Subscription Status */}
+              <div>
+                <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                  patient.subscription_status === 'active' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                }`}>
+                  {patient.subscription_status || 'Active'}
+                </span>
+              </div>
+
+             
+
+              {/* Actions */}
+              <div>
+                <Link
+                  to={`/nurse/patients/${patient._id}`}
+                  className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                >
+                  View Profile
+                </Link>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="text-center py-4 text-gray-500">
+            No patients found
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className=" ">
@@ -231,47 +335,7 @@ const NurseDashboard = () => {
           </div>
 
           {/* Assigned Patients */}
-          <div className="bg-white shadow rounded-lg p-4">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
-              <h2 className="text-lg font-semibold text-gray-800">Assigned Patients</h2>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  placeholder="Search patients..."
-                  className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
-                  Search
-                </button>
-              </div>
-            </div>
-            <div className="space-y-4">
-              {assignedPatients.map((patient) => (
-                <div key={patient._id} className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                      {patient.user.profileImage ? (
-                        <img
-                          src={patient.user.profileImage}
-                          alt={patient.user.name}
-                          className="w-10 h-10 rounded-full object-cover"
-                        />
-                      ) : (
-                        <User className="w-6 h-6 text-gray-500" />
-                      )}
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-gray-900">{patient.user.name}</h3>
-                      <p className="text-sm text-gray-500">{patient.user.email}</p>
-                    </div>
-                  </div>
-                  <button className="text-blue-500 hover:text-blue-600">
-                    View Details
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+          {renderAssignedPatients()}
         </div>
 
         {/* Alerts & Quick Actions */}
