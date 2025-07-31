@@ -639,7 +639,7 @@ exports.getUsersByRole = async (req, res) => {
         const skip = (page - 1) * limit;
 
         // Validate role
-        const validRoles = ['patient', 'admin', 'doctor', 'staff'];
+        const validRoles = ['patient', 'admin', 'doctor', 'nurse'];
         if (!validRoles.includes(role)) {
             return res.status(400).json({ message: "Invalid role specified" });
         }
@@ -959,6 +959,72 @@ exports.getDoctorsList = async (req, res) => {
     } catch (error) {
         console.error("Get doctors list error:", error);
         res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Get list of doctors
+exports.getDoctorsList = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        const doctors = await User.find(
+            { role: 'doctor' },
+            { passwordHash: 0, refreshToken: 0 }
+        )
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+        const total = await User.countDocuments({ role: 'doctor' });
+
+        res.json({
+            doctors,
+            pagination: {
+                currentPage: page,
+                totalPages: Math.ceil(total / limit),
+                totalDoctors: total,
+                hasNextPage: skip + limit < total,
+                hasPrevPage: page > 1
+            }
+        });
+    } catch (error) {
+        console.error('Error getting doctors list:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// Get list of nurses
+exports.getNursesList = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        const nurses = await User.find(
+            { role: 'nurse' },
+            { passwordHash: 0, refreshToken: 0 }
+        )
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+        const total = await User.countDocuments({ role: 'nurse' });
+
+        res.json({
+            nurses,
+            pagination: {
+                currentPage: page,
+                totalPages: Math.ceil(total / limit),
+                totalNurses: total,
+                hasNextPage: skip + limit < total,
+                hasPrevPage: page > 1
+            }
+        });
+    } catch (error) {
+        console.error('Error getting nurses list:', error);
+        res.status(500).json({ message: 'Server error' });
     }
 };
 

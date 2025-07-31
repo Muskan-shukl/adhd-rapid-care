@@ -1,10 +1,10 @@
 const express = require("express");
 const router = express.Router();
-const { 
-    registerUser, 
-    loginUser, 
-    refreshToken, 
-    logoutUser, 
+const {
+    registerUser,
+    loginUser,
+    refreshToken,
+    logoutUser,
     getAllUsers,
     filterUsers,
     getUserById,
@@ -18,8 +18,8 @@ const {
     testEmail,
     googleAuth,
     updateUserProfile,
-    getNurseById
-  
+    getNurseById,
+    getNursesList // Add this
 } = require("../controllers/userController");
 const { protect, authorize } = require("../middlewares/authMiddleware");
 const multer = require('multer');
@@ -55,7 +55,8 @@ router.post("/test-email", testEmail);
 // Public doctor routes for browsing (no protection needed)
 router.get("/doctors", getDoctorsList);
 router.get("/doctors/:id", getDoctorById);
-router.get("/nurse/:id", getNurseById); 
+router.get("/nurse/:id", getNurseById);
+router.get("/nurses", getNursesList); // Add this
 // Protected user routes (require authentication)
 router.post("/logout", protect, logoutUser);
 
