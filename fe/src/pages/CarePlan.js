@@ -73,15 +73,15 @@ function CarePlan() {
       >
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center">
-            <Calendar className="h-16 w-16 mb-6 text-white" strokeWidth={1.5} />
-            <h1 className="text-4xl sm:text-5xl font-bold mb-3">ADHD Care Plan</h1>
-            <p className="text-xl mb-10">Monthly Subscription Monitoring Care Plan – ZERO COST TO YOU</p>
+            <Calendar className="h-16 w-16 mb-6 text-green-200" strokeWidth={1.5} />
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">ADHD Care Plan</h1>
+            <p className="text-xl text-green-100 max-w-4xl mx-auto mb-8">Monthly Subscription Monitoring Care Plan – ZERO COST TO YOU</p>
             
             {/* Bulk Billed Card */}
             <div className="w-full max-w-3xl mx-auto">
-              <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg">
-                <h2 className="text-3xl font-bold mb-3">Bulk Billed</h2>
-                <p className="text-lg">We bill Medicare $129.95 direct - You Pay Nothing!</p>
+              <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg ">
+                <h2 className="text-3xl font-bold mb-2 text-center">Bulk Billed</h2>
+                <p className="text-green-100 text-center">We bill Medicare $129.95 direct - You Pay Nothing!</p>
               </div>
             </div>
           </div>
@@ -92,15 +92,15 @@ function CarePlan() {
       <section className="py-20 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-6">Why Ongoing Monitoring is Essential</h2>
-            <p className="text-lg text-gray-600 mb-8">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Ongoing Monitoring is Essential</h2>
+            <p className="text-xl text-gray-600 max-w-5xl mx-auto mb-8">
               Once patients are diagnosed and begin treatment, ongoing monitoring is essential for legal, clinical,
               and safety reasons.
             </p>
 
             {/* Legal Notice */}
-            <div className="bg-red-50 border-l-4 border-red-500 p-6 mb-16 max-w-4xl mx-auto text-left">
-              <p className="text-lg font-semibold text-red-700">
+            <div className="bg-red-50 border-l-4 border-red-500 p-6 max-w-4xl mx-auto">
+              <p className="text-lg font-semibold text-red-800">
                 By Law: As long as you are being treated for ADHD you must be monitored.
               </p>
             </div>
@@ -113,8 +113,8 @@ function CarePlan() {
               <div className="mb-6">
                 <Shield className="w-12 h-12 mx-auto text-blue-600" />
               </div>
-              <h3 className="text-xl font-bold text-blue-600 mb-4">Legal Compliance</h3>
-              <p className="text-blue-600 text-sm leading-relaxed">
+              <h3 className="text-xl font-bold text-blue-800 mb-3">Legal Compliance</h3>
+              <p className="text-blue-700">
                 Regular monitoring ensures compliance with state-based prescribing regulations
                 for Schedule 8 medications, which require documented follow-up.
               </p>
@@ -125,8 +125,8 @@ function CarePlan() {
               <div className="mb-6">
                 <BarChart3 className="w-12 h-12 mx-auto text-green-600" />
               </div>
-              <h3 className="text-xl font-bold text-green-600 mb-4">Clinical Assessment</h3>
-              <p className="text-green-600 text-sm leading-relaxed">
+              <h3 className="text-xl font-bold text-green-800 mb-3">Clinical Assessment</h3>
+              <p className="text-green-700">
                 Ongoing reviews allow for accurate assessment of treatment efficacy and
                 timely adjustments to medication or dosage.
               </p>
@@ -137,8 +137,8 @@ function CarePlan() {
               <div className="mb-6">
                 <Heart className="w-12 h-12 mx-auto text-purple-600" />
               </div>
-              <h3 className="text-xl font-bold text-purple-600 mb-4">Safety Monitoring</h3>
-              <p className="text-purple-600 text-sm leading-relaxed">
+              <h3 className="text-xl font-bold text-purple-800 mb-3">Safety Monitoring</h3>
+              <p className="text-purple-700">
                 Continuous oversight helps detect and manage side effects, misuse, or any
                 emerging mental health risks.
               </p>
@@ -150,7 +150,7 @@ function CarePlan() {
       {/* Our Free Monitoring Care Plan Section */}
       <section className="py-20 px-4 bg-gray-50">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold text-center text-gray-900 mb-16">Our Free Monitoring Care Plan</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">Our Free Monitoring Care Plan</h2>
           
           <div className="grid md:grid-cols-2 gap-12">
             {/* Left Column - Monitoring Features */}
@@ -158,12 +158,12 @@ function CarePlan() {
               {/* Side Effects Tracking */}
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
-                  <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center">
+                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
                     <CheckCircle className="w-5 h-5 text-white" />
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-1">Side Effects Tracking</h3>
+                  <h3 className="text-lg font-bold text-gray-900">Side Effects Tracking</h3>
                   <p className="text-gray-600">Comprehensive monitoring of medication side effects and patient response</p>
                 </div>
               </div>
@@ -171,12 +171,12 @@ function CarePlan() {
               {/* Compliance Review */}
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
-                  <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center">
+                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
                     <CheckCircle className="w-5 h-5 text-white" />
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-1">Compliance Review</h3>
+                  <h3 className="text-lg font-bold text-gray-900">Compliance Review</h3>
                   <p className="text-gray-600">Regular assessment of medication adherence and treatment compliance</p>
                 </div>
               </div>
@@ -184,12 +184,12 @@ function CarePlan() {
               {/* Issue Logging */}
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
-                  <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center">
+                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
                     <CheckCircle className="w-5 h-5 text-white" />
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-1">Issue Logging</h3>
+                  <h3 className="text-lg font-bold text-gray-900">Issue Logging</h3>
                   <p className="text-gray-600">Documentation and tracking of any concerns or complications</p>
                 </div>
               </div>
@@ -197,12 +197,12 @@ function CarePlan() {
               {/* Prescription Management */}
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
-                  <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center">
+                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
                     <CheckCircle className="w-5 h-5 text-white" />
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-1">Prescription Management</h3>
+                  <h3 className="text-lg font-bold text-gray-900">Prescription Management</h3>
                   <p className="text-gray-600">Repeat prescription handling and dosage adjustment requests</p>
                 </div>
               </div>
@@ -210,12 +210,12 @@ function CarePlan() {
               {/* Psychiatrist Escalation */}
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
-                  <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center">
+                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
                     <CheckCircle className="w-5 h-5 text-white" />
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-1">Psychiatrist Escalation</h3>
+                  <h3 className="text-lg font-bold text-gray-900">Psychiatrist Escalation</h3>
                   <p className="text-gray-600">Direct escalation to psychiatrist when specialized intervention is needed</p>
                 </div>
               </div>
@@ -230,20 +230,20 @@ function CarePlan() {
               
               <div className="space-y-4">
                 <div className="flex justify-between items-center border-b border-gray-100 pb-4">
-                  <span className="text-gray-600 font-semibold">Duration:</span>
-                  <span className=" text-gray-600 text-base">15 minutes</span>
+                  <span className="font-semibold text-gray-700">Duration:</span>
+                  <span className=" text-gray-900">15 minutes</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-gray-100 pb-4">
-                  <span className="text-gray-600 font-semibold">Frequency:</span>
-                  <span className="text-gray-600 text-base">Every month</span>
+                  <span className="font-semibold text-gray-700">Frequency:</span>
+                  <span className="text-gray-900">Every month</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-gray-100 pb-4">
-                  <span className="text-gray-600 font-semibold">Clinician:</span>
-                  <span className="text-gray-600 text-base">Mental health nurse</span>
+                  <span className="font-semibold text-gray-700">Clinician:</span>
+                  <span className="text-gray-900">Mental health nurse</span>
                 </div>
                 <div className="flex justify-between items-center pb-4">
-                  <span className="text-gray-600 font-semibold">Format:</span>
-                  <span className=" text-gray-600 text-base">Video consultation</span>
+                  <span className="font-semibold text-gray-700">Format:</span>
+                  <span className=" text-gray-900">Video consultation</span>
                 </div>
               </div>
             </div>
@@ -256,10 +256,10 @@ function CarePlan() {
         <div className="max-w-4xl mx-auto text-center">
           {/* Icon and Title */}
           <div className="mb-12">
-            <div className="bg-purple-100 rounded-full w-16 h-16 mx-auto mb-6 flex items-center justify-center">
-              <FileText className="w-8 h-8 text-purple-600" />
+            <div className="mx-auto mb-6 flex items-center justify-center">
+              <FileText className="w-16 h-16 text-purple-600" />
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-6">Pre-Consultation Symptom Check-in</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Pre-Consultation Symptom Check-in</h2>
             <p className="text-gray-600 text-lg mb-16">
               Each month before your monthly meeting you will complete a short AI-guided form, which will take 
               you 5-10 minutes. This will be available to the nurse before they meet with you.
@@ -269,8 +269,8 @@ function CarePlan() {
           <div className="grid md:grid-cols-2 gap-6 items-center bg-purple-50 rounded-2xl px-10 py-8">
             {/* Left Column - Process List */}
             <div className="text-left">
-              <h3 className="text-lg font-semibold text-purple-700 mb-6">Simple & Quick Process</h3>
-              <div className="space-y-4">
+              <h3 className="text-2xl font-bold text-purple-800 mb-4">Simple & Quick Process</h3>
+              <div className="space-y-3 text-purple-700">
                 {[
                   'Complete before each monthly consultation',
                   'Takes only 5-10 minutes to complete',
@@ -289,10 +289,10 @@ function CarePlan() {
 
             {/* Right Column - Time Box */}
             <div className="bg-white rounded-xl px-10 py-8 shadow-md text-center">
-              <Clock className="w-10 h-10 text-purple-600 mx-auto mb-3" />
-              <div className="text-3xl font-bold text-purple-700 mb-1">5–10</div>
-              <div className="text-sm font-medium text-purple-600 mb-1">Minutes</div>
-              <p className="text-gray-500 text-sm">Monthly check-in form</p>
+              <Clock className="w-12 h-12 text-purple-600 mx-auto mb-3" />
+              <div className="text-3xl font-bold text-purple-800 mb-2">5–10</div>
+              <div className="text-purple-600 font-semibold">Minutes</div>
+              <p className="text-sm text-gray-600 mt-2">Monthly check-in form</p>
             </div>
           </div>
 
@@ -300,27 +300,32 @@ function CarePlan() {
       </section>
 
       {/* Ready to Start Section */}
-      <section className="py-20 px-4 text-white" style={{
-        '--tw-gradient-from': '#16a34a',
-        '--tw-gradient-to': '#0d9488',
-        '--tw-gradient-stops': 'var(--tw-gradient-from), var(--tw-gradient-to)',
-        backgroundImage: 'linear-gradient(to right, var(--tw-gradient-stops))'
-      }}>
+      <section className="py-20 px-4 text-white" 
+      // style={{
+      //   '--tw-gradient-from': '#16a34a',
+      //   '--tw-gradient-to': '#0d9488',
+      //   '--tw-gradient-stops': 'var(--tw-gradient-from), var(--tw-gradient-to)',
+      //   backgroundImage: 'linear-gradient(to right, var(--tw-gradient-stops))'
+      // }}
+      style={{
+    backgroundImage: 'linear-gradient(to right, #16a34a, #0d9488)'
+  }}
+      >
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-4xl font-bold mb-4">Ready to Start Your Care Plan?</h2>
+          <h2 className="text-3xl font-bold mb-4 ">Ready to Start Your Care Plan?</h2>
           <p className="text-xl mb-12">
             Begin your ADHD diagnosis journey today and receive ongoing care for life at no additional cost.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button 
-              className="px-6 py-3 bg-white text-green-600 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
+              className="px-8 py-3 bg-white text-green-600 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
               onClick={() => navigate('/assessment')}
             >
               Start Your Assessment
             </button>
             <button 
-              className="px-6 py-3 bg-green-600 text-white rounded-lg font-semibold border-2 border-white/20 hover:bg-green-800 transition-colors"
+              className="px-8 py-3 bg-green-700 text-white rounded-lg font-semibold border-2 border-white/20 hover:bg-green-800 transition-colors"
                 onClick={() => navigate('/costs')}
             >
               View Pricing Details
