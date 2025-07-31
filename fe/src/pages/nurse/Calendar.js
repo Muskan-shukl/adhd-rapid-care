@@ -95,13 +95,17 @@ const Calendar = () => {
           dateFrom = weekDates[0].toISOString().split('T')[0];
           dateTo = weekDates[6].toISOString().split('T')[0];
         } else {
+          // For month view, include the entire month plus adjacent days
           const firstDay = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
           const lastDay = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0);
+          
+          // Add buffer days to handle timezone differences
+          firstDay.setDate(firstDay.getDate() - 7);
+          lastDay.setDate(lastDay.getDate() + 7);
+          
           dateFrom = firstDay.toISOString().split('T')[0];
           dateTo = lastDay.toISOString().split('T')[0];
         }
-
-        console.log('Fetching sessions for date range:', { dateFrom, dateTo });
 
         const response = await nurseAPI.getNurseSchedule(nurseId, {
           dateFrom,
@@ -110,23 +114,28 @@ const Calendar = () => {
         });
 
         if (response?.sessions) {
-          const formattedSessions = response.sessions.map(session => ({
-            id: session._id,
-            time: session.startTime,
-            duration: session.durationMinutes || 10,
-            date: new Date(session.date),
-            patient: session.patientId?.name || 'Unknown Patient',
-            email: session.patientId?.email,
-            type: session.sessionType === 'monthly_checkin' ? 'Monthly Check-in' : session.sessionType,
-            status: session.status,
-            patientId: session.patientId?._id,
-            sessionMode: session.sessionMode,
-            monthlyAssessmentCompleted: session.monthlyAssessmentCompleted,
-            startTime: session.startTime,
-            endTime: session.endTime
-          }));
+          const formattedSessions = response.sessions.map(session => {
+            // Convert session date to local timezone
+            const sessionDate = new Date(session.date);
+            const localDate = new Date(sessionDate.getTime() - sessionDate.getTimezoneOffset() * 60000);
+            
+            return {
+              id: session._id,
+              time: session.startTime,
+              duration: session.durationMinutes || 10,
+              date: localDate,
+              patient: session.patientId?.name || 'Unknown Patient',
+              email: session.patientId?.email,
+              type: session.sessionType === 'monthly_checkin' ? 'Monthly Check-in' : session.sessionType,
+              status: session.status,
+              patientId: session.patientId?._id,
+              sessionMode: session.sessionMode,
+              monthlyAssessmentCompleted: session.monthlyAssessmentCompleted,
+              startTime: session.startTime,
+              endTime: session.endTime
+            };
+          });
 
-          console.log('Formatted sessions:', formattedSessions);
           setSessions(formattedSessions);
         }
       } catch (error) {
@@ -144,26 +153,27 @@ const Calendar = () => {
   const getMonthDates = () => {
     const year = selectedDate.getFullYear();
     const month = selectedDate.getMonth();
+    
+    // Get first and last day of the month
     const firstDay = new Date(year, month, 1);
     const lastDay = new Date(year, month + 1, 0);
+    
+    // Get the first Monday before or on the first day of the month
     const startDate = new Date(firstDay);
-    const endDate = new Date(lastDay);
-    
-    // Adjust to start from Monday
     const startDay = firstDay.getDay();
-    if (startDay !== 1) {
-      startDate.setDate(startDate.getDate() - (startDay === 0 ? 6 : startDay - 1));
-    }
+    startDate.setDate(firstDay.getDate() - (startDay === 0 ? 6 : startDay - 1));
     
-    // Adjust to end on Sunday
+    // Get the last Sunday after or on the last day of the month
+    const endDate = new Date(lastDay);
     const endDay = lastDay.getDay();
     if (endDay !== 0) {
-      endDate.setDate(endDate.getDate() + (7 - endDay));
+      endDate.setDate(lastDay.getDate() + (7 - endDay));
     }
 
     const dates = [];
     const currentDate = new Date(startDate);
     
+    // Generate array of dates
     while (currentDate <= endDate) {
       dates.push(new Date(currentDate));
       currentDate.setDate(currentDate.getDate() + 1);
@@ -206,10 +216,18 @@ const Calendar = () => {
     setSelectedDate(newDate);
   };
 
+  // Update the getAppointmentsForDate function to handle timezone correctly
   const getAppointmentsForDate = (date) => {
     return sessions.filter(session => {
-      const sessionDate = new Date(session.date).toDateString();
-      return sessionDate === date.toDateString();
+      const sessionDate = new Date(session.date);
+      const compareDate = new Date(date);
+      
+      // Compare dates without time component
+      return (
+        sessionDate.getFullYear() === compareDate.getFullYear() &&
+        sessionDate.getMonth() === compareDate.getMonth() &&
+        sessionDate.getDate() === compareDate.getDate()
+      );
     });
   };
 
@@ -340,67 +358,61 @@ const Calendar = () => {
 
       {/* Calendar Navigation */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        <div className="relative flex items-center justify-between p-4 border-b border-gray-200">
           {/* Left: Week/Month Toggle */}
-          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg z-10">
             <button
               onClick={() => setCalendarView('week')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                calendarView === 'week'
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${calendarView === 'week'
                   ? 'bg-white text-gray-900 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
-              }`}
+                }`}
             >
               Week
             </button>
             <button
               onClick={() => setCalendarView('month')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                calendarView === 'month'
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${calendarView === 'month'
                   ? 'bg-white text-gray-900 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
-              }`}
+                }`}
             >
               Month
             </button>
           </div>
 
-          {/* Center: Navigation */}
-          <div className="flex items-center space-x-4">
-            <button
-              onClick={() => navigateDate(-1)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            
-            <div className="text-lg font-semibold text-gray-900 min-w-[200px] text-center">
-              {calendarView === 'week' 
-                ? `${formatDate(weekDates[0])} - ${formatDate(weekDates[6])}`
-                : formatMonthYear(selectedDate)
-              }
+          {/* Center: Absolutely Centered Date Navigation */}
+          <div className="absolute left-1/2 transform -translate-x-1/2">
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => navigateDate(-1)}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+
+              <div className="text-lg font-semibold text-gray-900 min-w-[200px] text-center">
+                {calendarView === 'week'
+                  ? `${formatDate(weekDates[0])} - ${formatDate(weekDates[6])}`
+                  : formatMonthYear(selectedDate)}
+              </div>
+
+              <button
+                onClick={() => navigateDate(1)}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
             </div>
-            
-            <button
-              onClick={() => navigateDate(1)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
           </div>
 
-          {/* Right: Filter Button */}
-          <div className="flex items-center gap-3">
-            <button className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-              </svg>
-              Filter
-            </button>
+          {/* Right: (Optional) */}
+          <div className="z-10">
+            {/* Right-side buttons or filters if needed */}
           </div>
         </div>
 

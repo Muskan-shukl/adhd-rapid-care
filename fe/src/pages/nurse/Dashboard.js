@@ -4,6 +4,8 @@ import { Video, CalendarDays, StickyNote, Users, User } from 'lucide-react';
 import { nurseAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import { toast } from 'react-toastify';
+import { getImageUrl } from '../../utils/imageUtils';
+import PatientDetailsPopup from '../../components/PatientDetailsPopup';
 
 const NurseDashboard = () => {
   const user = JSON.parse(localStorage.getItem("user")) || { name: "User" };
@@ -26,6 +28,7 @@ const NurseDashboard = () => {
   const [assignedPatients, setAssignedPatients] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredPatients, setFilteredPatients] = useState([]);
+  const [selectedPatient, setSelectedPatient] = useState(null);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -124,7 +127,13 @@ const NurseDashboard = () => {
     ).join(' ');
   };
 
-  // Assigned Patients Section
+  // Add this function to handle opening the popup
+  const handleViewProfile = (patient, e) => {
+    e.preventDefault();
+    setSelectedPatient(patient);
+  };
+
+  // Modify the renderAssignedPatients function
   const renderAssignedPatients = () => (
     <div className="bg-white shadow rounded-lg p-4">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
@@ -160,10 +169,10 @@ const NurseDashboard = () => {
             <div key={patient._id} className="grid md:grid-cols-4 gap-4 p-4 border rounded-lg items-center">
               {/* Patient Name & Image */}
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
                   {patient.user.profileImage ? (
                     <img
-                      src={patient.user.profileImage}
+                      src={getImageUrl(patient.user.profileImage)}
                       alt={patient.user.name}
                       className="w-10 h-10 rounded-full object-cover"
                     />
@@ -173,7 +182,6 @@ const NurseDashboard = () => {
                 </div>
                 <div>
                   <h3 className="font-medium text-gray-900">{patient.user.name}</h3>
-                  {/* <p className="text-sm text-gray-500">{patient.user.email}</p> */}
                 </div>
               </div>
 
@@ -195,12 +203,12 @@ const NurseDashboard = () => {
 
               {/* Actions */}
               <div>
-                <Link
-                  to={`/nurse/patients/${patient._id}`}
+                <button
+                  onClick={(e) => handleViewProfile(patient, e)}
                   className="text-blue-600 hover:text-blue-800 text-sm font-medium"
                 >
                   View Profile
-                </Link>
+                </button>
               </div>
             </div>
           ))
@@ -210,6 +218,14 @@ const NurseDashboard = () => {
           </div>
         )}
       </div>
+
+      {/* Add the PatientDetailsPopup */}
+      {selectedPatient && (
+        <PatientDetailsPopup
+          patient={selectedPatient}
+          onClose={() => setSelectedPatient(null)}
+        />
+      )}
     </div>
   );
 
@@ -236,7 +252,7 @@ const NurseDashboard = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-yellow-50">
+        {/* <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-yellow-50">
           <div className="w-fit mb-3">
             <span className="bg-yellow-100 text-yellow-600 p-2 rounded-lg inline-flex items-center justify-center">
               <StickyNote className="w-5 h-5" />
@@ -247,7 +263,7 @@ const NurseDashboard = () => {
             <div className="text-sm text-gray-500">Notes Pending</div>
             <span className="text-sm text-yellow-600 font-medium">Action required</span>
           </div>
-        </div>
+        </div> */}
 
         <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-purple-50">
           <div className="w-fit mb-3">
@@ -317,7 +333,7 @@ const NurseDashboard = () => {
                       )}
                       {session.aiReviewed && (
                         <button
-                          onClick={() => window.location.href = `/monthly-assessment-result/${session._id}`}
+                          onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}
                           className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded-md hover:bg-purple-200 transition-colors"
                         >
                           AI Results

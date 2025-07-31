@@ -3,6 +3,7 @@ import { nurseAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import { toast } from 'react-toastify';
 import { Video } from 'lucide-react';
+import SessionsTableLoader from '../../components/SessionsTableLoader';
 
 const Sessions = () => {
   const [active, setActive] = useState('Today');
@@ -217,7 +218,7 @@ const Sessions = () => {
           </select>
 
           {/* Sort By */}
-          <select
+          {/* <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -225,15 +226,13 @@ const Sessions = () => {
             <option>Upcoming</option>
             <option>Recent</option>
             <option>Patient Name</option>
-          </select>
+          </select> */}
         </div>
       </div>
 
       {/* Sessions List */}
         {loading ? (
-          <div className="text-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-          </div>
+          <SessionsTableLoader />
         ) : sessions.length > 0 ? (
         <div className="bg-white rounded-lg shadow overflow-hidden">
             <table className="min-w-full divide-y divide-gray-200">
@@ -297,7 +296,7 @@ const Sessions = () => {
                         )}
                         {session.aiReviewed && (
                           <button
-                            onClick={() => window.location.href = `/monthly-assessment-result/${session._id}`}
+                            onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}
                             className="px-3 py-1 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
                           >
                             AI Results

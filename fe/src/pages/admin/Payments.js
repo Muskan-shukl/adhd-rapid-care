@@ -19,8 +19,8 @@ const AdminPayments = () => {
     totalTransactionsChange: 0,
     failedPayments: 0,
     failedPaymentsChange: 0,
-    refunds: 0,
-    refundsChange: 0
+    // refunds: 0,
+    // refundsChange: 0
   });
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState(null);
@@ -72,8 +72,8 @@ const AdminPayments = () => {
             totalTransactionsChange: response.totalTransactionsChange || response.total_transactions_change || 0,
             failedPayments: response.failedPayments || response.failed_payments || 0,
             failedPaymentsChange: response.failedPaymentsChange || response.failed_payments_change || 0,
-            refunds: response.refunds || 0,
-            refundsChange: response.refundsChange || response.refunds_change || 0
+            // refunds: response.refunds || 0,
+            // refundsChange: response.refundsChange || response.refunds_change || 0
           });
           console.log('✅ Payment stats updated:', {
             totalRevenue: response.totalRevenue || response.total_revenue || 0,
@@ -82,8 +82,8 @@ const AdminPayments = () => {
             totalTransactionsChange: response.totalTransactionsChange || response.total_transactions_change || 0,
             failedPayments: response.failedPayments || response.failed_payments || 0,
             failedPaymentsChange: response.failedPaymentsChange || response.failed_payments_change || 0,
-            refunds: response.refunds || 0,
-            refundsChange: response.refundsChange || response.refunds_change || 0
+            // refunds: response.refunds || 0,
+            // refundsChange: response.refundsChange || response.refunds_change || 0
           });
         } else {
           throw new Error('Invalid response from API');
@@ -100,8 +100,8 @@ const AdminPayments = () => {
           totalTransactionsChange: 0,
           failedPayments: 0,
           failedPaymentsChange: 0,
-          refunds: 0,
-          refundsChange: 0
+          // refunds: 0,
+          // refundsChange: 0
         });
       } finally {
         setStatsLoading(false);
@@ -280,7 +280,7 @@ const AdminPayments = () => {
             <p className="text-gray-600 mt-2">Stay on top of your payments and billing information to ensure uninterrupted ADHD care.</p>
 </div>
       {/* Metric cards - Responsive grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
             <div className="bg-green-50 border border-gray-200 rounded-lg shadow-lg p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-medium text-gray-600">Total Revenue</h3>
@@ -334,7 +334,7 @@ const AdminPayments = () => {
               </p>
             </div>
 
-            <div className="bg-purple-50 border border-gray-200 rounded-lg shadow-lg p-5">
+            {/* <div className="bg-purple-50 border border-gray-200 rounded-lg shadow-lg p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-medium text-gray-600">Refunds</h3>
                 <span className={`text-xs px-2 py-1 rounded-full font-medium ${paymentStats.refundsChange >= 0 ? 'text-purple-600 bg-purple-100' : 'text-red-600 bg-red-100'}`}>
@@ -348,7 +348,7 @@ const AdminPayments = () => {
                   paymentStats.refunds
                 )}
               </p>
-            </div>
+            </div> */}
           </div>
 
       {/* Filter Section - Responsive */}
@@ -455,7 +455,7 @@ const AdminPayments = () => {
                       <option>Completed</option>
                       <option>Pending</option>
                       <option>Failed</option>
-                      <option>Refunded</option>
+                      {/* <option>Refunded</option> */}
                     </select>
 
                     {/* Dropdown Icon */}
@@ -644,14 +644,14 @@ const AdminPayments = () => {
                   (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-100 text-green-800' :
                   (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                   (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-100 text-red-800' :
-                  (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-100 text-purple-800' :
+                  // (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-100 text-purple-800' :
                   'bg-gray-100 text-gray-800'
                 }`}>
                   <div className={`w-1.5 h-1.5 rounded-full mr-1 ${
                     (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-500' :
                     (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-500' :
                     (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-500' :
-                    (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-500' :
+                    // (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-500' :
                     'bg-gray-500'
                   }`} />
                   {(payment.status || 'Unknown').charAt(0).toUpperCase() + (payment.status || 'Unknown').slice(1)}
@@ -772,14 +772,14 @@ const AdminPayments = () => {
                     (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-100 text-green-800' :
                     (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                     (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-100 text-red-800' :
-                    (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-100 text-purple-800' :
+                    // (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-100 text-purple-800' :
                     'bg-gray-100 text-gray-800'
                   }`}>
                     <div className={`w-1.5 h-1.5 rounded-full mr-2 ${
                       (payment.status || '').toLowerCase() === 'completed' ? 'bg-green-500' :
                       (payment.status || '').toLowerCase() === 'pending' ? 'bg-yellow-500' :
                       (payment.status || '').toLowerCase() === 'failed' ? 'bg-red-500' :
-                      (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-500' :
+                      // (payment.status || '').toLowerCase() === 'refunded' ? 'bg-purple-500' :
                       'bg-gray-500'
                     }`} />
                     {(payment.status || 'Unknown').charAt(0).toUpperCase() + (payment.status || 'Unknown').slice(1)}
@@ -805,23 +805,34 @@ const AdminPayments = () => {
                 </div>
 
                 {/* Actions */}
-                <div className="col-span-1 flex items-center justify-start space-x-1">
+                <div className=" flex items-center justify-start">
                   <button 
                     onClick={() => downloadPaymentPDF(payment)}
-                    className="p-1 rounded hover:bg-green-100 text-green-600 hover:text-green-800 transition-colors"
+                    className="p-1 rounded hover:bg-blue-100 text-blue-600 hover:text-blue-800 transition-colors"
                     title="Download PDF Receipt"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <svg
+                      className="w-6 h-6 text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"
+                      />
                     </svg>
+
                   </button>
-                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                  {/* <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                       <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd"/>
                     </svg>
-                  </button>
-                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
+                  </button> */}
+                  {/* <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
                     </svg>
@@ -830,7 +841,7 @@ const AdminPayments = () => {
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/>
                     </svg>
-                  </button>
+                  </button> */}
                 </div>
               </div>
             </div>
