@@ -335,7 +335,7 @@ function CarePlan() {
       </section>
 
       </div>
-      <Footer/>
+      {/* <Footer/> */}
     </>
   );
 }

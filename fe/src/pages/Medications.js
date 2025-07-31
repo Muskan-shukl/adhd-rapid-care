@@ -608,28 +608,30 @@ function Medications() {
             '--tw-gradient-stops': 'var(--tw-gradient-from), var(--tw-gradient-to)',
             backgroundImage: 'linear-gradient(to right, var(--tw-gradient-stops))'
           }}>
-            <h2 className="text-3xl font-bold mb-4">Need Expert Medication Guidance?</h2>
+            <h2 className="text-3xl font-bold mb-4">Need Expert Medication Guidance and Ongoing Care?</h2>
             <p className="text-xl text-blue-100 mb-8">
-              Our qualified psychiatrists provide comprehensive medication consultations as part of your ADHD assessment and ongoing care.
+              Our qualified ADHD trained nurses and professionals provide 
+comprehensive medication consultations and monitoring as part of 
+our ongoing AI enhanced, ADHD Care Plan.
             </p>
             <div className="flex justify-center gap-4">
-              <button 
+              {/* <button 
                 className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
                 onClick={() => navigate('/assessment')}
               >
                 Start Your Assessment
-              </button>
+              </button> */}
               <button 
                 className="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors"
                 onClick={() => navigate('/costs')}
               >
-                View Costs & Rebates
+                View details HERE
               </button>
             </div>
           </div>
         </div>
       </main>
-      <Footer/>
+      {/* <Footer/> */}
     </div>
   );
 }

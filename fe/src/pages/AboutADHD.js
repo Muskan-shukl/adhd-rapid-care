@@ -395,16 +395,18 @@ function AboutADHD() {
           <div className="mt-8 bg-blue-50 border-l-4 border-blue-600 p-6 rounded">
             <h3 className="text-xl font-bold text-blue-800 mb-3 ">ADHDRapidCare Solution</h3>
             <p className="text-blue-800 font-semibold text-lg">
-              ADHDRapidCare offers you an immediate solution to all these costs and time issues with our guaranteed 14-day diagnosis!
+              In late 2025 ADHDRapidCare will be offering a solution to all these
+costs and time issues with its advanced Assessment and Diagnosis 
+service with a guaranteed turn-around of 14 days.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 mt-4">
+            {/* <div className="flex flex-col sm:flex-row gap-4 mt-4">
               <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
                 Start Your Assessment
               </button>
               <button className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors font-semibold" onClick={() => navigate('/costs')}>
                 View Costs & Rebates
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -486,7 +488,8 @@ function AboutADHD() {
                 reasons.
               </p>
               <p className="text-orange-800">
-                See the <a className="text-orange-600 underline hover:text-orange-800 font-semibold">ADHDRapidCare free Monthly Care Plan</a> now.
+                For ongoing ADHD Care, see the <a className="text-orange-600 underline hover:text-orange-800 font-semibold">ADHDRapidCare  Monthly Care 
+Plan</a> now.
               </p>
             </div>
           </div>
@@ -567,19 +570,21 @@ function AboutADHD() {
             <div className="bg-yellow-50 rounded-lg p-6">
               <h3 className="text-xl font-bold text-yellow-800 mb-3">Therapy & Support</h3>
               <p className="text-yellow-700">
-                Sessions with psychologists or coaches can range from $100 to $250 per hour
+                Sessions with psychologists or coaches can range from $200 
+to $600+ per hour
               </p>
             </div>
           </div>
 
           <div className="bg-green-50 border-l-4 border-green-600 p-6 rounded mb-6">
             <p className="text-green-800 font-semibold text-lg">
-              Note: ADHDRapidCare offers this full service at NO COST. <span className="text-green-500 underline cursor-pointer">See here</span>
+              Note: ADHDRapidCare offers this full service for $79 per 
+month. <span className="text-green-500 underline cursor-pointer">See here</span>
             </p>
           </div>
 
           <p className="text-gray-700">
-            Some costs may be partly covered by Medicare or private health insurance.
+           Some costs are covered by private health insurance.
           </p>
         </div>
 
@@ -625,8 +630,8 @@ function AboutADHD() {
             '--tw-gradient-stops': 'var(--tw-gradient-from), var(--tw-gradient-to)',
             backgroundImage: 'linear-gradient(to right, var(--tw-gradient-stops))'
           }}>
-            <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
-            <p className="text-xl text-blue-100 mb-8">
+            <h2 className="text-3xl font-bold mb-4">Diagnosed with ADHD & want the best care?</h2>
+            {/* <p className="text-xl text-blue-100 mb-8">
               Don't wait months for an assessment. Get your ADHD diagnosis in 14 days with ongoing support for life.
             </p>
             <div className="flex justify-center gap-4">
@@ -636,11 +641,51 @@ function AboutADHD() {
               <button className="bg-green-600  text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors" onClick={() => navigate('/costs')}>
                 View Costs & Rebates
               </button>
+            </div> */}
+            <p className="text-xl text-blue-100 mb-8">
+              Plan Details
+            </p>
+             {/* Services and Pricing Section */}
+            <div className="max-w-2xl mx-auto mb-6">
+              <div className="grid md:grid-cols-2 gap-8">
+                {/* Left Column - Services */}
+                <div className="text-left">
+                  <ul className="space-y-3 text-white">
+                    <li className="flex items-start">
+                      <span className="text-blue-200 mr-2">•</span>
+                      <span>Weekly Smart SMS Monitoring</span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-blue-200 mr-2">•</span>
+                      <div>Weekly and monthly AI Reports <span className='text-blue-200'>$79 per month</span></div>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-blue-200 mr-2">•</span>
+                      <span>Monthly ADHD nurse meeting</span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-blue-200 mr-2">•</span>
+                      <span>Video or Phone</span>
+                    </li>
+                  </ul>
+                </div>
+                
+                {/* Right Column - Pricing */}
+                <div className="text-right">
+                  <div className="text-blue-200 font-semibold">Total Cost</div>
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-center gap-4">
+              
+              <button className="bg-green-600  text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors" onClick={() => navigate('/costs')}>
+                View details HERE
+              </button>
             </div>
           </div>
         </div>
       </main>
-      <Footer/>
+      {/* <Footer/> */}
     </div>
   );
 }

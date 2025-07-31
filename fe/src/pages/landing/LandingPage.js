@@ -81,7 +81,7 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
-      <Footer/>
+      {/* <Footer/> */}
     </>
   );
 };
