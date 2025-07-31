@@ -90,7 +90,7 @@ function AboutADHD() {
 
       {/* Stats Section */}
       <section className="py-16 px-4">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="text-center">
             <div className="text-blue-600 mb-4">
               <Users className="w-12 h-12 mx-auto" />
@@ -126,7 +126,7 @@ function AboutADHD() {
       </section>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-4 py-8">
         <div className="bg-white rounded-2xl shadow-lg p-8">
           <div className="flex items-center gap-3 mb-6">
             <Brain className="w-8 h-8 text-blue-600" />

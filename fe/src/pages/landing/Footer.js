@@ -25,7 +25,7 @@ const Footer = () => {
             <div className="space-y-2">
               <h3 className="font-semibold text-gray-800 mb-2">Contact</h3>
               <a href="mailto:admin@adhd rapidcare.com" className="text-gray-600 text-sm hover:text-[#1e5f74] block">
-                admin@adhd rapidcare.com
+                admin@adhdrapidcare.com
               </a>
               <p className="text-gray-600 text-sm">Australia Wide</p>
             </div>

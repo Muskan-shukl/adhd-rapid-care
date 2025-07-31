@@ -17,6 +17,15 @@ const Costs = () => {
      
       {/* Pricing Cards */}
       <div className="container mx-auto px-4 pt-10 ">
+        {/* Medicare & Insurance Rebates Section */}
+      <div className="mb-12 text-center">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          Medicare & Insurance <span className="text-blue-600">Rebates</span>
+        </h1>
+        <p className="text-gray-500 text-base">
+          Comprehensive breakdown of costs and rebates for ADHD assessment and ongoing care
+        </p>
+      </div>
         <div className="grid md:grid-cols-2 gap-8 max-w-7xl mx-auto">
           {/* ADHD Assessment Card */}
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-200">
