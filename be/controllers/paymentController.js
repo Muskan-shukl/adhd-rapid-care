@@ -998,12 +998,18 @@ exports.getLatestPaymentForPatient = async (req, res) => {
     const patientProfile = await PatientProfile.findOne({ user: userId });
     let payment = null;
     if (patientProfile) {
-      // Try to find payment by PatientProfile _id
-      payment = await Payment.findOne({ patient: patientProfile._id }).sort({ createdAt: -1 });
+      // Try to find payment by PatientProfile _id, excluding reschedule payments
+      payment = await Payment.findOne({ 
+        patient: patientProfile._id,
+        type: { $ne: 'reschedule_payment' } // Exclude reschedule payments
+      }).sort({ createdAt: -1 });
     }
     // If not found, try to find payment by user _id (legacy or alternate linkage)
     if (!payment) {
-      payment = await Payment.findOne({ patient: userId }).sort({ createdAt: -1 });
+      payment = await Payment.findOne({ 
+        patient: userId,
+        type: { $ne: 'reschedule_payment' } // Exclude reschedule payments
+      }).sort({ createdAt: -1 });
     }
     if (!payment) {
       return res.status(404).json({ error: 'No payment found' });
