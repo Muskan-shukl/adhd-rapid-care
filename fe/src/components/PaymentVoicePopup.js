@@ -1,8 +1,13 @@
 import React from 'react';
 import { generatePaymentPDF } from './paymentPdfUtils';
+import { getImageUrl } from '../utils/imageUtils';
 
 const PaymentVoicePopup = ({ isOpen, onClose, payment }) => {
   if (!isOpen || !payment) return null;
+
+  // Get the image URL with base URL handling
+  const patientImage = payment.patient?.image || payment.image;
+  const imageUrl = patientImage ? getImageUrl(patientImage) : `https://i.pravatar.cc/150?img=1`;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -25,7 +30,7 @@ const PaymentVoicePopup = ({ isOpen, onClose, payment }) => {
           <div className="flex items-center mb-4">
             <img
               className="h-12 w-12 rounded-full object-cover mr-4 border-2 border-gray-200"
-              src={payment.patient?.image || payment.image || `https://i.pravatar.cc/150?img=1`}
+              src={imageUrl}
               alt={payment.patient?.name || payment.patientName || payment.name || 'Patient'}
             />
             <div>

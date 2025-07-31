@@ -7,6 +7,7 @@ import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 import PaymentVoicePopup from '../../components/PaymentVoicePopup';
 import { generatePaymentPDF } from '../../components/paymentPdfUtils';
+import { getImageUrl } from '../../utils/imageUtils';
 
 const AdminPayments = () => {
   const [dateRange, setDateRange] = React.useState([null, null]);
@@ -262,6 +263,15 @@ const AdminPayments = () => {
     generatePaymentPDF(payment);
   };
 
+  // Update the image URL in the mobile card layout
+  const getPatientImage = (payment, index) => {
+    const imagePath = payment.patient?.image || payment.image;
+    if (imagePath) {
+      return getImageUrl(imagePath);
+    }
+    return `https://i.pravatar.cc/150?img=${index + 1}`;
+  };
+
   return (
     <div className="min-h-screen ">
       {/* Header */}
@@ -472,11 +482,9 @@ const AdminPayments = () => {
                       className="appearance-none w-full text-sm border border-gray-200 rounded-lg py-2 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option>All Types</option>
-                      <option>custom_price</option>
-                      <option>Assessment</option>
-                      <option>Subscription</option>
-                      <option>Consultation</option>
-                      <option>Follow-up</option>
+                      <option>monthly_subscription</option>
+                      <option>weekly_subscription</option>
+                      <option>reschedule_payment</option>
                     </select>
 
                     {/* Dropdown Icon */}
@@ -620,7 +628,7 @@ const AdminPayments = () => {
                 <div className="flex items-center space-x-2">
                   <img
                     className="h-10 w-10 rounded-full object-cover border-2 border-gray-200 flex-shrink-0"
-                    src={payment.patient?.image || payment.image || `https://i.pravatar.cc/150?img=${index + 1}`}
+                    src={getPatientImage(payment, index)}
                     alt={payment.patient?.name || payment.patientName || payment.name || 'Patient'}
                   />
                   <div>
@@ -718,7 +726,7 @@ const AdminPayments = () => {
                 <div className="col-span-2 flex items-center">
                   <img
                     className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
-                    src={payment.patient?.image || payment.image || `https://i.pravatar.cc/150?img=${index + 1}`}
+                    src={getPatientImage(payment, index)}
                     alt={payment.patient?.name || payment.patientName || payment.name || 'Patient'}
                   />
                   <div className="min-w-0 flex-1">
