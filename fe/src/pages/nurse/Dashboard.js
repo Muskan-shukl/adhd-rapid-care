@@ -343,9 +343,16 @@ const NurseDashboard = () => {
                         <span>{session.startTime} - {session.endTime}</span>
                         {session.sessionMode === 'video' && <Video className="w-4 h-4" />}
                       </div>
+                      
                       <div className="text-sm text-gray-500">{session.patientName}</div>
                       <div className="text-sm text-gray-500">{formatSessionType(session.sessionType)}</div>
+                      {!session.monthlyAssessmentCompleted && (
+                        <div className="text-sm text-red-600">
+                          * Monthly assessment not completed
+                        </div>
+                      )}
                     </div>
+                  
                     <div className="flex items-center gap-2">
                       <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
                         session.status === 'completed' ? 'bg-green-100 text-green-800' :
@@ -362,11 +369,7 @@ const NurseDashboard = () => {
                       {/* Show different buttons based on session status */}
                       {session.status === 'scheduled' && session.sessionMode === 'video' && (
                         <div className="flex flex-col gap-2">
-                          {!session.monthlyAssessmentCompleted && (
-                            <div className="text-sm text-red-600">
-                              * Monthly assessment not completed
-                            </div>
-                          )}
+                         
                           <button
                             onClick={() => {
                               if (!session.monthlyAssessmentCompleted) return;

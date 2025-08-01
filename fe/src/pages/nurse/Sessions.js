@@ -296,6 +296,11 @@ const Sessions = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-gray-900">{session.date}</div>
                       <div className="text-sm text-gray-500">{session.startTime} - {session.endTime}</div>
+                      {!session.monthlyAssessmentCompleted && (
+                        <div className="text-sm text-red-600 mt-1">
+                          * Monthly assessment not completed
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-gray-900">{session.patientName}</div>
@@ -337,11 +342,7 @@ const Sessions = () => {
                                   </>
                                 )}
                               </button>
-                              {!session.monthlyAssessmentCompleted && (
-                                <div className="text-sm text-red-600 mt-1">
-                                  * Monthly assessment not completed
-                                </div>
-                              )}
+                             
                             </div>
                           )}
 

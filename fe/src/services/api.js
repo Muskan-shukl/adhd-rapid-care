@@ -404,6 +404,15 @@ export const patientAPI = {
       throw error;
     }
   },
+
+  submitSessionFeedback: async (sessionId, feedbackData) => {
+    try {
+      const response = await axiosInstance.post(`/nurse-sessions/${sessionId}/feedback`, feedbackData);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
 };
 
 // ============================================================================

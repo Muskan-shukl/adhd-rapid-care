@@ -370,11 +370,31 @@ exports.getNurseSchedule = async (req, res) => {
         // Check and update missed sessions
         sessions = await checkAndUpdateMissedSessions(sessions);
 
+        // Format sessions to include all necessary fields
+        const formattedSessions = sessions.map(session => ({
+            _id: session._id,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            patientName: session.patientId?.name || 'Unknown Patient',
+            sessionType: session.sessionType,
+            status: session.status,
+            date: session.date,
+            sessionMode: session.sessionMode,
+            aiReviewed: session.aiReviewed,
+            monthlyAssessmentCompleted: session.monthlyAssessmentCompleted,
+            // Include Zoom URLs for video sessions
+            ...(session.sessionMode === 'video' && {
+                zoomMeetingId: session.zoomMeetingId,
+                zoomJoinUrl: session.zoomJoinUrl,
+                zoomStartUrl: session.zoomStartUrl
+            })
+        }));
+
         // Handle patient name sorting if needed
         if (sortBy.toLowerCase() === 'patient name') {
-            sessions = sessions.sort((a, b) => {
-                const nameA = a.patientId?.name || '';
-                const nameB = b.patientId?.name || '';
+            formattedSessions.sort((a, b) => {
+                const nameA = a.patientName || '';
+                const nameB = b.patientName || '';
                 return nameA.localeCompare(nameB);
             });
         }
@@ -382,7 +402,7 @@ exports.getNurseSchedule = async (req, res) => {
         const total = await NurseSession.countDocuments(query);
 
         res.json({
-            sessions,
+            sessions: formattedSessions,
             pagination: {
                 currentPage: parseInt(page),
                 totalPages: Math.ceil(total / limit),
@@ -803,3 +823,70 @@ exports.getNurseAssignedPatients = async (req, res) => {
         });
     }
 }; 
+
+exports.submitSessionFeedback = async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { rating, feedback } = req.body;
+
+    // Validate session exists
+    const session = await NurseSession.findById(sessionId).populate('patientId');
+    if (!session) {
+      return res.status(404).json({
+        success: false,
+        message: 'Session not found'
+      });
+    }
+
+    // Validate that the requesting user is the patient of this session
+    if (!session.patientId?.user || session.patientId.user.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to submit feedback for this session'
+      });
+    }
+
+    // Validate that the session is completed
+    if (session.status !== 'completed') {
+      return res.status(400).json({
+        success: false,
+        message: 'Can only submit feedback for completed sessions'
+      });
+    }
+
+    // Validate that feedback hasn't already been submitted
+    if (session.feedback && session.feedback.submittedAt) {
+      return res.status(400).json({
+        success: false,
+        message: 'Feedback has already been submitted for this session'
+      });
+    }
+
+    // Update session with feedback
+    session.feedback = {
+      rating,
+      comment: feedback || null,
+      submittedAt: new Date()
+    };
+
+    await session.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Feedback submitted successfully',
+      data: {
+        sessionId: session._id,
+        feedback: session.feedback
+      }
+    });
+
+  } catch (error) {
+    console.error('Error submitting feedback:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error submitting feedback',
+      error: error.message
+    });
+  }
+};
+
