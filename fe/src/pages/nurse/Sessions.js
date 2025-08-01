@@ -153,7 +153,7 @@ const Sessions = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="">
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-gray-800">Sessions</h1>
         <p className="text-gray-600 mt-2">Track your session history, progress, and upcoming appointments in one place.</p>
