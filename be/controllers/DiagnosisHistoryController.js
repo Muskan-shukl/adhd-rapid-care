@@ -35,7 +35,8 @@ const createDiagnosisHistory = async (req, res) => {
         care_plan_onboarding_completed: false,
         subscription_status: 'active',
         preferred_session_type: req.body.session_preference || 'video',
-        preferred_appointment_times: req.body.preferred_appointment_times || []
+        preferred_appointment_times: req.body.preferred_appointment_times || [],
+        lastQuestionSetSent: 0
       });
 
       console.log('Created new patient profile:', patientProfile._id);
