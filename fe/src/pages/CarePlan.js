@@ -141,33 +141,33 @@ month</p>
 
           {/* Additional Benefits and Pricing Card */}
           <div className="">
-            <div className="bg-white rounded-2xl p-10 shadow-lg">
-              <div className="grid md:grid-cols-3 gap-12">
+            <div className="bg-white rounded-2xl p-8 shadow-lg">
+              <div className="grid md:grid-cols-3 ">
                 {/* Escalation if needed */}
-                <div className="text-center md:border-r md:border-gray-200 md:pr-12 pb-8 md:pb-0">
+                <div className="text-center md:border-r md:border-gray-200 md:pr-8 pb-8 md:pb-0">
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="w-6 h-6 text-green-600" />
                   </div>
                   <h3 className="text-lg font-bold text-gray-900 mb-4">Escalation if needed</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">Direct access to specialists when required</p>
+                  <p className="text-gray-600 text-sm">Direct access to specialists when required</p>
                 </div>
 
                 {/* Personalised & private service */}
-                <div className="text-center md:border-r md:border-gray-200 md:px-12 pb-8 md:pb-0">
+                <div className="text-center md:border-r md:border-gray-200 md:px-8 pb-8 md:pb-0">
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="w-6 h-6 text-green-600" />
                   </div>
                   <h3 className="text-lg font-bold text-gray-900 mb-4">Personalised & private service</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">Tailored care that respects your privacy</p>
+                  <p className="text-gray-600 text-sm">Tailored care that respects your privacy</p>
                 </div>
 
                 {/* Pricing */}
-                <div className="text-center md:pl-12">
+                <div className="text-center md:pl-8">
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="w-6 h-6 text-green-600" />
                   </div>
                   <h3 className="text-lg font-bold text-gray-900 mb-4">$79 per month (or $20 per week)</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">Subscription - automatically renews until cancelled</p>
+                  <p className="text-gray-600 text-sm">Subscription - automatically renews until cancelled</p>
                 </div>
               </div>
             </div>
