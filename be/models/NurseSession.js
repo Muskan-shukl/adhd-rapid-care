@@ -79,7 +79,7 @@ const NurseSessionSchema = new mongoose.Schema({
   // Status
   status: {
     type: String,
-    enum: ['scheduled', 'in_progress', 'completed', 'cancelled'],
+    enum: ['scheduled', 'in_progress', 'completed', 'cancelled', 'missed'],
     default: 'scheduled'
   },
   completedAt: Date,

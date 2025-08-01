@@ -22,6 +22,33 @@ const convertTo24Hour = (time) => {
     }
 };
 
+// Helper function to check if session is missed
+const checkAndUpdateMissedSessions = async (sessions) => {
+    const now = new Date();
+    
+    for (const session of sessions) {
+        if (session.status === 'scheduled') {
+            const sessionDate = new Date(session.date);
+            const [hours, minutes] = session.endTime.split(':');
+            const period = session.endTime.includes('PM') ? 'PM' : 'AM';
+            
+            // Convert 12-hour format to 24-hour
+            let hour = parseInt(hours);
+            if (period === 'PM' && hour !== 12) hour += 12;
+            if (period === 'AM' && hour === 12) hour = 0;
+            
+            sessionDate.setHours(hour, parseInt(minutes), 0);
+            
+            // If session end time has passed and status is still scheduled, mark as missed
+            if (sessionDate < now) {
+                await NurseSession.findByIdAndUpdate(session._id, { status: 'missed' });
+                session.status = 'missed';
+            }
+        }
+    }
+    return sessions;
+};
+
 // Book a new nurse session
 exports.bookNurseSession = async (req, res) => {
     try {
@@ -296,7 +323,6 @@ exports.getNurseSchedule = async (req, res) => {
                 sortOptions = { date: -1, startTime: -1 };
                 break;
             case 'patient name':
-                // We'll sort after populating patient data
                 sortOptions = { date: 1, startTime: 1 };
                 break;
             default:
@@ -308,6 +334,9 @@ exports.getNurseSchedule = async (req, res) => {
             .sort(sortOptions)
             .limit(limit * 1)
             .skip((page - 1) * limit);
+
+        // Check and update missed sessions
+        sessions = await checkAndUpdateMissedSessions(sessions);
 
         // Handle patient name sorting if needed
         if (sortBy.toLowerCase() === 'patient name') {

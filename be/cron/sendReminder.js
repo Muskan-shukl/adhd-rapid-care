@@ -2,6 +2,8 @@ const PatientProfile = require('../models/PatientProfile');
 const WeeklyMonitoring = require('../models/WeeklyMonitoring');
 const SMSFlowTracker = require('../models/SMSFlowTracker');
 const sendSMS = require('../utils/sendSMS');
+const cron = require('node-cron');
+const NurseSession = require('../models/NurseSession');
 
 module.exports = async function sendReminder() {
   console.log('Sending reminder')
@@ -50,3 +52,46 @@ module.exports = async function sendReminder() {
     }
   }
 };
+
+// Check for missed sessions every 5 minutes
+cron.schedule('*/5 * * * *', async () => {
+    try {
+        console.log('🔍 Checking for missed sessions...');
+        const now = new Date();
+        
+        // Find all scheduled sessions that have passed their end time
+        const scheduledSessions = await NurseSession.find({ 
+            status: 'scheduled',
+            date: { $lte: now } // Date is today or in the past
+        });
+
+        let missedCount = 0;
+        for (const session of scheduledSessions) {
+            const sessionDate = new Date(session.date);
+            const [hours, minutes] = session.endTime.split(':');
+            const period = session.endTime.includes('PM') ? 'PM' : 'AM';
+            
+            // Convert to 24-hour format
+            let hour = parseInt(hours);
+            if (period === 'PM' && hour !== 12) hour += 12;
+            if (period === 'AM' && hour === 12) hour = 0;
+            
+            sessionDate.setHours(hour, parseInt(minutes), 0);
+            
+            // If session end time has passed
+            if (sessionDate < now) {
+                await NurseSession.findByIdAndUpdate(session._id, { 
+                    status: 'missed',
+                    updatedAt: new Date()
+                });
+                missedCount++;
+            }
+        }
+
+        if (missedCount > 0) {
+            console.log(`✅ Updated ${missedCount} missed sessions`);
+        }
+    } catch (error) {
+        console.error('❌ Error updating missed sessions:', error);
+    }
+});

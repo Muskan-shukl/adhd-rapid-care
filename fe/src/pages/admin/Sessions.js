@@ -146,7 +146,7 @@ const Session = () => {
   const [sessionStats, setSessionStats] = useState({
     ongoing: 0,
     pending: 0,
-    cancelled: 0,
+    missed: 0,
     completed: 0
   });
   const [todaySchedule, setTodaySchedule] = useState([]);
@@ -197,7 +197,7 @@ const Session = () => {
           const mappedStats = {
             ongoing: response.data.in_progress || 0,
             pending: response.data.scheduled || 0,
-            cancelled: response.data.cancelled || 0,
+            missed: response.data.missed || 0,
             completed: response.data.completed || 0
           };
           setSessionStats(mappedStats);
@@ -327,7 +327,7 @@ const applyFilters = async (page) => {
         setSessionStats({
           ongoing: response.data.stats.inProgress || 0,
           pending: response.data.stats.scheduled || 0,
-          cancelled: response.data.stats.cancelled || 0,
+          missed: response.data.stats.missed || 0,
           completed: response.data.stats.completed || 0
         });
       }
@@ -393,7 +393,7 @@ const applyFilters = async (page) => {
           setSessionStats({
             ongoing: statsResponse.data.in_progress || 0,
             pending: statsResponse.data.scheduled || 0,
-            cancelled: statsResponse.data.cancelled || 0,
+            missed: statsResponse.data.missed || 0,
             completed: statsResponse.data.completed || 0
           });
         }
@@ -445,13 +445,13 @@ const applyFilters = async (page) => {
     const typeMap = {
       'monthly_checkin': 'Monthly Check-in',
       'weekly_checkin': 'Weekly Check-in',
-      'follow_up': 'Follow-Up',
-      'medication_review': 'Medication Review',
-      'assessment': 'Assessment',
-      'consultation': 'Consultation',
-      'emergency': 'Emergency',
-      'initial_consultation': 'Initial Consultation',
-      'initial': 'Initial Visit'
+      // 'follow_up': 'Follow-Up',
+      // 'medication_review': 'Medication Review',
+      // 'assessment': 'Assessment',
+      // 'consultation': 'Consultation',
+      // 'emergency': 'Emergency',
+      // 'initial_consultation': 'Initial Consultation',
+      // 'initial': 'Initial Visit'
     };
     return typeMap[type] || type;
   };
@@ -552,11 +552,11 @@ const applyFilters = async (page) => {
   onChange={(e) => handleFilterChange("status", e.target.value)}
   className="appearance-none w-full px-3 py-2 border bg-white border-gray-300 rounded-md text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
 >
-  <option value="">Status</option>
+            <option value="">All Status</option>
   <option value="scheduled">Scheduled</option>
   <option value="in_progress">In Progress</option>
   <option value="completed">Completed</option>
-  <option value="cancelled">Cancelled</option>
+  <option value="missed">Missed</option>
 </select>
           <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
             <svg
@@ -585,9 +585,10 @@ const applyFilters = async (page) => {
             <option value="">Session Type</option>
             <option value="monthly_checkin">Monthly Check-in</option>
             <option value="weekly_checkin">Weekly Check-in</option>
-            <option value="follow_up">Follow-up</option>
+            {/* <option value="follow_up">Follow-up</option>
             <option value="emergency">Emergency</option>
             <option value="initial">Initial Visit</option>
+            <option value="missed">Missed</option> */}
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
             <svg
@@ -689,6 +690,8 @@ const applyFilters = async (page) => {
                             ? "bg-green-100 text-green-600"
                             : item.status === "cancelled"
                             ? "bg-red-100 text-red-600"
+                            : item.status === "missed"
+                            ? "bg-gray-100 text-gray-600"
                             : "bg-gray-200 text-gray-600"
                         }`}
                       >
@@ -836,6 +839,8 @@ const applyFilters = async (page) => {
                           ? "bg-green-100 text-green-600"
                           : item.status === "cancelled"
                           ? "bg-red-100 text-red-600"
+                          : item.status === "missed"
+                          ? "bg-gray-100 text-gray-600"
                           : "bg-gray-200 text-gray-600"
                       }`}
                     >
@@ -1022,9 +1027,9 @@ const applyFilters = async (page) => {
         <p className="text-lg sm:text-xl font-bold">{sessionStats.pending || 0}</p>
         <p className="text-xs text-gray-700">Scheduled</p>
       </div>
-      <div className="bg-purple-50 rounded-lg p-4 sm:p-6 shadow-md">
-        <p className="text-lg sm:text-xl font-bold">{sessionStats.cancelled || 0}</p>
-        <p className="text-xs text-gray-700">Cancelled</p>
+      <div className="bg-gray-50 rounded-lg p-4 sm:p-6 shadow-md">
+        <p className="text-lg sm:text-xl font-bold">{sessionStats.missed || 0}</p>
+        <p className="text-xs text-gray-700">Missed</p>
       </div>
       <div className="bg-blue-50 rounded-lg p-4 sm:p-6 shadow-md">
         <p className="text-lg sm:text-xl font-bold">{sessionStats.completed || 0}</p>

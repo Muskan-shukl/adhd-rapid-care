@@ -557,7 +557,7 @@ const AdminUsers = () => {
                     <div className="col-span-2 text-left">Role</div>
                     <div className="col-span-2 text-left">Status</div>
                     <div className="col-span-3 text-left">Last Login</div>
-                    <div className="col-span-2 text-left">Actions</div>
+                    {/* <div className="col-span-2 text-left">Actions</div> */}
                   </div>
                 </div>
 
@@ -657,10 +657,10 @@ const AdminUsers = () => {
       <div className="py-4">
         <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
           <div className="col-span-3 text-left">User</div>
-          <div className="col-span-2 text-left">Role</div>
-          <div className="col-span-2 text-left">Status</div>
+          <div className="col-span-3 text-left">Role</div>
+          <div className="col-span-3 text-left">Status</div>
           <div className="col-span-3 text-left">Last Login</div>
-          <div className="col-span-2 text-left">Actions</div>
+          {/* <div className="col-span-2 text-left">Actions</div> */}
         </div>
       </div>
 
@@ -690,14 +690,14 @@ const AdminUsers = () => {
                 </div>
 
                 {/* Role */}
-                <div className="col-span-2">
+                <div className="col-span-3">
                   <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
                     {getRoleLabel(user.role)}
                   </span>
                 </div>
 
                 {/* Status */}
-                <div className="col-span-2">
+                <div className="col-span-3">
                   <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${userStatus.color === 'green'
                       ? 'bg-green-100 text-green-800'
                       : userStatus.color === 'yellow'
@@ -720,7 +720,7 @@ const AdminUsers = () => {
                 </div>
 
                 {/* Actions */}
-                <div className="col-span-2 flex items-center justify-start space-x-1">
+                {/* <div className="col-span-2 flex items-center justify-start space-x-1">
                   <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -737,7 +737,7 @@ const AdminUsers = () => {
                       <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
                     </svg>
                   </button>
-                </div>
+                </div> */}
               </div>
             </div>
           );

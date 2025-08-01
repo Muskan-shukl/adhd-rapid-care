@@ -1314,7 +1314,7 @@ const PatientDashboard = () => {
             navigate={navigate} 
             canBookSession={status.diagnosisSubmitted} 
           />
-          <WeeklyCheckIn />
+          {/* <WeeklyCheckIn /> */}
         </div>
       </div>
 
