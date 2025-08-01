@@ -5,7 +5,6 @@ import { tokenManager } from '../../services/tokenManager';
 import { CheckCircleIcon, ExclamationCircleIcon, CreditCardIcon } from '@heroicons/react/24/solid';
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-toastify';
-import SessionFeedbackDialog from '../../components/SessionFeedbackDialog';
 
 // Define SessionCard component before PatientDashboard
 const SessionCard = ({ session, totalSessions }) => {
@@ -19,16 +18,16 @@ const SessionCard = ({ session, totalSessions }) => {
       const [time, period] = session.startTime.split(' ');
       const [hours, minutes] = time.split(':');
       let sessionHours = parseInt(hours);
-      
+
       if (period === 'PM' && sessionHours !== 12) {
         sessionHours += 12;
       } else if (period === 'AM' && sessionHours === 12) {
         sessionHours = 0;
       }
-      
+
       sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
       const now = new Date();
-      
+
       setIsSessionExpired(now > sessionDate);
     };
 
@@ -51,7 +50,7 @@ const SessionCard = ({ session, totalSessions }) => {
       'monthly_checkin': 'Monthly Check-in',
       'initial_assessment': 'Initial Assessment',
       'follow_up': 'Follow-up Session',
-      'weekly_checkin':'Weekly Check-in'
+      'weekly_checkin': 'Weekly Check-in'
     };
     return types[session.sessionType] || session.sessionType;
   };
@@ -102,7 +101,7 @@ const SessionCard = ({ session, totalSessions }) => {
         {/* Date and Time */}
         <div className="flex items-center text-gray-600">
           <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <span className="text-sm">{formatDate()}</span>
@@ -111,7 +110,7 @@ const SessionCard = ({ session, totalSessions }) => {
         {/* Duration */}
         <div className="flex items-center text-gray-600">
           <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span className="text-sm">{session.durationMinutes} minutes</span>
@@ -120,7 +119,7 @@ const SessionCard = ({ session, totalSessions }) => {
         {/* Care Provider */}
         <div className="flex items-center text-gray-600">
           <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
           <span className="text-sm">with {session.nurseId?.name}</span>
@@ -129,7 +128,7 @@ const SessionCard = ({ session, totalSessions }) => {
         {/* Session Mode */}
         <div className="flex items-center text-gray-600">
           <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
           <span className="text-sm">{session.sessionMode} Session</span>
@@ -164,33 +163,31 @@ const SessionCard = ({ session, totalSessions }) => {
               }
             }}
             disabled={!isJoinButtonActive()}
-            className={`flex-1 py-2 px-4 rounded text-sm font-medium ${
-              isJoinButtonActive()
+            className={`flex-1 py-2 px-4 rounded text-sm font-medium ${isJoinButtonActive()
                 ? 'bg-blue-600 text-white hover:bg-blue-700'
                 : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-            }`}
+              }`}
           >
             <div className="flex items-center justify-center gap-2">
               {session.sessionMode === 'video' && (
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
                     d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
               )}
               Join {session.sessionMode} Session
             </div>
           </button>
-          
+
           {/* Only show reschedule button when session is expired */}
           {isSessionExpired && (
-            <button 
+            <button
               onClick={handleReschedule}
               disabled={isProcessingPayment}
-              className={`py-2 px-4 rounded text-sm font-medium ${
-                isProcessingPayment 
+              className={`py-2 px-4 rounded text-sm font-medium ${isProcessingPayment
                   ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                   : 'bg-white text-blue-600 border border-blue-600 hover:bg-blue-50'
-              }`}
+                }`}
             >
               {isProcessingPayment ? (
                 <div className="flex items-center">
@@ -367,21 +364,21 @@ const NextAppointment = ({ nextSession }) => {
   useEffect(() => {
     const checkSessionExpiry = () => {
       if (!nextSession) return;
-      
+
       const sessionDate = new Date(nextSession.date);
       const [time, period] = nextSession.startTime.split(' ');
       const [hours, minutes] = time.split(':');
       let sessionHours = parseInt(hours);
-      
+
       if (period === 'PM' && sessionHours !== 12) {
         sessionHours += 12;
       } else if (period === 'AM' && sessionHours === 12) {
         sessionHours = 0;
       }
-      
+
       sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
       const now = new Date();
-      
+
       setIsSessionExpired(now > sessionDate);
     };
 
@@ -469,7 +466,7 @@ const NextAppointment = ({ nextSession }) => {
         {/* Date and Time */}
         <div className="flex items-center text-gray-600">
           <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <span className="text-sm">{formatDate()}</span>
@@ -478,7 +475,7 @@ const NextAppointment = ({ nextSession }) => {
         {/* Duration */}
         <div className="flex items-center text-gray-600">
           <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span className="text-sm">{nextSession.durationMinutes} minutes</span>
@@ -487,7 +484,7 @@ const NextAppointment = ({ nextSession }) => {
         {/* Care Provider */}
         <div className="flex items-center text-gray-600">
           <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
           <span className="text-sm">with {nextSession.nurseId?.name}</span>
@@ -496,7 +493,7 @@ const NextAppointment = ({ nextSession }) => {
         {/* Session Mode */}
         <div className="flex items-center text-gray-600">
           <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
           <span className="text-sm">{nextSession.sessionMode} Session</span>
@@ -521,15 +518,14 @@ const NextAppointment = ({ nextSession }) => {
           <button
             // onClick={() => navigate('/patient/sessions')}
             disabled={!isJoinButtonActive()}
-            className={`py-2 px-4 rounded text-sm font-medium ${
-              isJoinButtonActive()
+            className={`py-2 px-4 rounded text-sm font-medium ${isJoinButtonActive()
                 ? 'bg-blue-600 text-white hover:bg-blue-700'
                 : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-            }`}
+              }`}
           >
             Join {nextSession.sessionMode} Session
           </button>
-          <button 
+          <button
             onClick={handleReschedule}
             className="text-gray-600 hover:text-gray-700 px-4 py-2 text-sm font-medium"
           >
@@ -688,7 +684,7 @@ const SubscriptionCard = ({ payment, loading }) => {
 
     // Calculate next billing date based on subscription type
     let nextBillingDate = new Date(lastPaymentDate);
-    
+
     if (isWeekly) {
       // For weekly subscription
       while (nextBillingDate <= today) {
@@ -702,14 +698,14 @@ const SubscriptionCard = ({ payment, loading }) => {
     }
 
     // Format the date
-    const formattedDate = nextBillingDate.toLocaleString('default', { 
+    const formattedDate = nextBillingDate.toLocaleString('default', {
       day: 'numeric',
       month: 'long'
     });
 
     // Calculate days remaining
     const daysRemaining = Math.ceil((nextBillingDate - today) / (1000 * 60 * 60 * 24));
-    
+
     // Return different messages based on days remaining
     if (daysRemaining === 0) {
       return 'Renews today';
@@ -748,8 +744,10 @@ const SubscriptionCard = ({ payment, loading }) => {
       case 'cancelled':
         return { text: 'Cancelled', style: 'bg-gray-100 text-gray-800' };
       default:
-        return { text: payment.status.charAt(0).toUpperCase() + payment.status.slice(1), 
-                 style: 'bg-gray-100 text-gray-800' };
+        return {
+          text: payment.status.charAt(0).toUpperCase() + payment.status.slice(1),
+          style: 'bg-gray-100 text-gray-800'
+        };
     }
   };
 
@@ -779,7 +777,7 @@ const SubscriptionCard = ({ payment, loading }) => {
           <p className="text-gray-900">{getNextBillingDate()}</p>
         </div>
 
-       
+
       </div>
     </div>
   );
@@ -797,8 +795,8 @@ const WeeklyCheckIn = () => {
             <span>4/7 completed</span>
           </div>
           <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-blue-600 rounded-full" 
+            <div
+              className="h-full bg-blue-600 rounded-full"
               style={{ width: '57%' }} // 4/7 ≈ 57%
             />
           </div>
@@ -865,7 +863,7 @@ const MonthlyAssessmentAlert = () => {
         {/* Warning Icon */}
         <div className="flex-shrink-0 mt-0.5">
           <svg className="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
         </div>
@@ -970,10 +968,9 @@ const ProgressSteps = ({ profile }) => {
           return (
             <React.Fragment key={step.label}>
               <div className="flex flex-col items-center">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  step.isActive ? 'bg-blue-600 text-white' : 
-                  previousStepsActive ? 'bg-blue-100 text-blue-600' : 'bg-gray-200'
-                }`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step.isActive ? 'bg-blue-600 text-white' :
+                    previousStepsActive ? 'bg-blue-100 text-blue-600' : 'bg-gray-200'
+                  }`}>
                   {step.isActive ? (
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
@@ -982,17 +979,15 @@ const ProgressSteps = ({ profile }) => {
                     <span className="text-xs font-medium">{index + 1}</span>
                   )}
                 </div>
-                <span className={`text-xs mt-2 ${
-                  isHighlighted ? 'text-blue-600 font-semibold' : 'text-gray-500'
-                }`}>
+                <span className={`text-xs mt-2 ${isHighlighted ? 'text-blue-600 font-semibold' : 'text-gray-500'
+                  }`}>
                   {step.label}
                 </span>
               </div>
               {index < steps.length - 1 && (
                 <div className="flex-1 h-1 mx-2 bg-gray-200">
-                  <div className={`h-full bg-blue-600 transition-all ${
-                    step.isActive ? 'w-full' : 'w-0'
-                  }`} />
+                  <div className={`h-full bg-blue-600 transition-all ${step.isActive ? 'w-full' : 'w-0'
+                    }`} />
                 </div>
               )}
             </React.Fragment>
@@ -1023,139 +1018,43 @@ const PatientDashboard = () => {
   const [latestPayment, setLatestPayment] = useState(null);
   const [payment, setPayment] = useState(null);
   const [sessions, setSessions] = useState([]);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [currentSession, setCurrentSession] = useState(null);
-  const [rating, setRating] = useState(0);
-  const [feedback, setFeedback] = useState('');
-  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
-  const [latestCompletedSession, setLatestCompletedSession] = useState(null);
 
-  const handleFeedbackSubmit = async () => {
-    try {
-      setIsSubmittingFeedback(true);
-      await patientAPI.submitSessionFeedback(latestCompletedSession._id, {
-        rating,
-        feedback
-      });
-      toast.success('Thank you for your feedback!');
-      // Clear the feedback section
-      setLatestCompletedSession(null);
-      setRating(0);
-      setFeedback('');
-    } catch (error) {
-      console.error('Error submitting feedback:', error);
-      toast.error('Failed to submit feedback. Please try again.');
-    } finally {
-      setIsSubmittingFeedback(false);
-    }
-  };
-
-  const handleSkipFeedback = () => {
-    // Clear the feedback section
-    setLatestCompletedSession(null);
-    setRating(0);
-    setFeedback('');
-  };
-
-  // Check for completed sessions that need feedback
-  const checkForCompletedSessions = async () => {
-    try {
-      if (!patientProfile?._id) return;
-
-      const sessionsResponse = await nurseAPI.getPatientNurseSessions(patientProfile._id);
-      const latestCompletedSession = sessionsResponse?.sessions?.find(s => 
-        s.status === 'completed' && (!s.feedback || !s.feedback.submittedAt)
-      );
-
-      if (latestCompletedSession) {
-        setCurrentSession(latestCompletedSession);
-        setShowFeedback(true);
-      }
-    } catch (error) {
-      console.error('Error checking for completed sessions:', error);
-    }
-  };
-
-  // Check for completed sessions periodically
   useEffect(() => {
-    if (!patientProfile?._id) return;
-
-    checkForCompletedSessions();
-    const interval = setInterval(checkForCompletedSessions, 60000); // Check every minute
-    return () => clearInterval(interval);
-  }, [patientProfile?._id]);
-
-  // Check for sessions that just ended
-  useEffect(() => {
-    if (!sessions.length) return;
-
-    const checkSessionEnd = () => {
-      const currentTime = new Date();
-      sessions.forEach(session => {
-        if (session.status === 'in_progress') {
-          const sessionEndTime = new Date(session.date);
-          const [time, meridiem] = session.endTime.split(' ');
-          let [sessionHours, sessionMinutes] = time.split(':').map(num => parseInt(num, 10));
-          
-          if (meridiem === 'PM' && sessionHours !== 12) {
-            sessionHours += 12;
-          } else if (meridiem === 'AM' && sessionHours === 12) {
-            sessionHours = 0;
-          }
-          
-          sessionEndTime.setHours(sessionHours, sessionMinutes);
-
-          if (currentTime >= sessionEndTime) {
-            setCurrentSession(session);
-            setShowFeedback(true);
-          }
-        }
-      });
-    };
-
-    checkSessionEnd();
-    const interval = setInterval(checkSessionEnd, 60000); // Check every minute
-    return () => clearInterval(interval);
-  }, [sessions]);
-
-  const fetchDashboardData = async () => {
-    setLoading(true);
-    try {
-      const currentUser = tokenManager.getUser();
-      const userId = currentUser?._id || currentUser?.id;
-
-      // Fetch patient profile
+    const fetchDashboardData = async () => {
+      setLoading(true);
       try {
-        const profileResponse = await patientAPI.getMyProfile();
-        setPatientProfile(profileResponse?.patientProfile);
-        const patientId = profileResponse?.patientProfile?._id;
+        const currentUser = tokenManager.getUser();
+        const userId = currentUser?._id || currentUser?.id;
 
-        if (patientId) {
-          // Fetch nurse details
+        // Fetch patient profile
+        try {
+          const profileResponse = await patientAPI.getMyProfile();
+          setPatientProfile(profileResponse);
+          const patientId = profileResponse.patientProfile._id;
+
+          if (profileResponse.diagnosisHistory) {
+            setDiagnosisData(profileResponse.diagnosisHistory);
+            setStatus(prev => ({ ...prev, diagnosisSubmitted: true }));
+          }
+
+          // Get assigned nurse
           try {
-            const nurseResponse = await nurseAPI.getNurseById(profileResponse.patientProfile.assigned_nurse_id);
-            setAssignedNurse(nurseResponse.nurse);
+            const nurseResponse = await patientAPI.getAssignedNurse(userId);
+            if (nurseResponse.success) {
+              setAssignedNurse(nurseResponse.nurse);
+            }
           } catch (e) {
             console.error('Error fetching nurse details:', e);
           }
 
-          // Fetch nurse sessions
+          // Fetch nurse sessions using patientId
           try {
-            const sessionsResponse = await nurseAPI.getPatientNurseSessions(patientId);
-            console.log('Sessions response:', sessionsResponse);
-            
-            if (sessionsResponse?.sessions && Array.isArray(sessionsResponse.sessions)) {
-              // Check for recently completed session that needs feedback
-              const latestCompleted = sessionsResponse.sessions
-                .filter(s => s.status === 'completed' && (!s.feedback || !s.feedback.submittedAt))
-                .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
-              
-              if (latestCompleted) {
-                setLatestCompletedSession(latestCompleted);
-              }
+            const response = await nurseAPI.getPatientNurseSessions(patientId);
+            console.log('Sessions response:', response);
 
+            if (response?.sessions && Array.isArray(response.sessions)) {
               // Filter out completed sessions and sort remaining ones
-              const activeSessions = sessionsResponse.sessions
+              const activeSessions = response.sessions
                 .filter(session => session.status !== 'completed')
                 .sort((a, b) => {
                   const dateA = new Date(a.date);
@@ -1183,47 +1082,39 @@ const PatientDashboard = () => {
             console.error('Error fetching nurse sessions:', e);
             setSessions([]);
           }
+
+        } catch (e) {
+          console.error('Error fetching patient profile:', e);
         }
-      } catch (e) {
-        console.error('Error fetching patient profile:', e);
+
+        // Check payment status
+        try {
+          const payment = await paymentAPI.getLatestPaymentForPatient(userId);
+          if (payment && payment.status === 'completed') {
+            setStatus(prev => ({ ...prev, paidAssessment: true }));
+          }
+          setLatestPayment(payment);
+        } catch (e) {
+          console.error('Error fetching payment:', e);
+          setLatestPayment(null);
+        }
+
+        // Get notifications
+        try {
+          const notificationsResponse = await patientAPI.getNotifications(userId);
+          setNotifications(notificationsResponse?.notifications || []);
+        } catch (e) {
+          console.error('Error fetching notifications:', e);
+          setNotifications([]);
+        }
+
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+      } finally {
+        setLoading(false);
       }
+    };
 
-      // Fetch notifications
-      try {
-        const notificationsResponse = await patientAPI.getNotifications(userId);
-        setNotifications(notificationsResponse?.notifications || []);
-      } catch (e) {
-        console.error('Error fetching notifications:', e);
-        setNotifications([]);
-      }
-
-      // Fetch official receipts
-      try {
-        const receiptsResponse = await patientAPI.getOfficialReceipts(userId);
-        setOfficialReceipts(receiptsResponse?.receipts || []);
-      } catch (e) {
-        console.error('Error fetching official receipts:', e);
-        setOfficialReceipts([]);
-      }
-
-      // Fetch latest payment
-      try {
-        const paymentResponse = await paymentAPI.getLatestPaymentForPatient(userId);
-        setLatestPayment(paymentResponse);
-      } catch (e) {
-        console.error('Error fetching latest payment:', e);
-        setLatestPayment(null);
-      }
-
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-      toast.error('Failed to load dashboard data');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
     fetchDashboardData();
   }, []);
 
@@ -1290,28 +1181,27 @@ const PatientDashboard = () => {
 
   useEffect(() => {
     const fetchStatus = async () => {
-      setLoading(true);
-      setLoadingProfile(true);
       try {
         const currentUser = tokenManager.getUser();
         const userId = currentUser?._id || currentUser?.id;
 
-        // Fetch patient profile and diagnosis data
+        // Get patient profile
         try {
           const profileResponse = await patientAPI.getMyProfile();
-          setPatientProfile(profileResponse.patientProfile);
+          setPatientProfile(profileResponse?.patientProfile);
 
-          // Check diagnosis status
-          if (profileResponse.patientProfile.diagnosisHistory) {
-            setDiagnosisData(profileResponse.patientProfile.diagnosisHistory);
-            status.diagnosisSubmitted = true;
+          // Update status based on profile data
+          if (profileResponse?.patientProfile) {
+            const profile = profileResponse.patientProfile;
+            
+            // Update onboarding status
+            status.diagnosisSubmitted = profile.care_plan_onboarding_completed || false;
+            
+            // Update assigned nurse
+            if (profile.assigned_nurse_id) {
+              setAssignedNurse(profile.assigned_nurse_id);
+            }
           }
-
-          // Get assigned nurse
-          if (profileResponse.patientProfile.assigned_nurse_id) {
-            setAssignedNurse(profileResponse.patientProfile.assigned_nurse_id);
-          }
-
         } catch (e) {
           console.error('Error fetching patient profile:', e);
         }
@@ -1322,6 +1212,7 @@ const PatientDashboard = () => {
           const payment = await paymentAPI.getLatestPaymentForPatient(userId);
           if (payment && payment.status === 'completed') {
             paidAssessment = true;
+            status.paidAssessment = true;
           }
           setLatestPayment(payment);
         } catch (e) {
@@ -1331,19 +1222,20 @@ const PatientDashboard = () => {
 
         // Get nurse sessions
         try {
-          // Use the patient profile ID instead of user ID for nurse sessions
           const patientId = patientProfile?._id;
           if (patientId) {
-            const response = await patientAPI.getSessions(patientId); // Changed to patientAPI.getSessions
+            const response = await patientAPI.getSessions(patientId);
             if (response && response.length > 0) {
-              const sessions = response;
+              setSessions(response);
               // Find the next scheduled session
-              const nextSession = sessions.find(s => 
+              const nextSession = response.find(s =>
                 s.status === 'scheduled' && new Date(s.date) > new Date()
               );
               if (nextSession) {
                 setNextSession(nextSession);
               }
+              // Update booking status
+              status.bookedConsultation = response.some(s => s.status !== 'cancelled');
             }
           }
         } catch (e) {
@@ -1361,20 +1253,14 @@ const PatientDashboard = () => {
           setNotifications([]);
         }
 
-        // Fetch payment status
-        try {
-          const paymentResponse = await paymentAPI.getLatestPayment();
-          const payment = paymentResponse?.payment;
-          if (payment && payment.status === 'completed') {
-            status.paidAssessment = true;
-          }
-          setPayment(payment);
-        } catch (e) {
-          console.error('Error fetching payment:', e);
-          setPayment(null);
-        }
+        // Update final status
+        setStatus({ 
+          ...status, 
+          paidAssessment,
+          diagnosisSubmitted: status.diagnosisSubmitted || false,
+          bookedConsultation: status.bookedConsultation || false
+        });
 
-        setStatus({ ...status });
       } catch (error) {
         console.error('Error fetching status:', error);
       } finally {
@@ -1388,119 +1274,57 @@ const PatientDashboard = () => {
   if (loading || loadingProfile) return <DashboardSkeleton />;
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column - 2/3 width */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Welcome Header */}
-          <div className="bg-white rounded-lg p-6 shadow-lg">
-            <h1 className="text-2xl text-gray-800 font-medium mb-1">
-              Welcome back, {patientProfile?.name?.split(' ')[0] || 'Patient'}
-            </h1>
-            <p className="text-gray-600">Here's an overview of your care plan and upcoming sessions.</p>
-          </div>
+    <div className="">
+      {/* Welcome Header */}
+      <div className="mb-8">
+        <h1 className="text-2xl text-gray-800 font-medium mb-1">
+          Welcome back, {patientProfile?.name?.split(' ')[0] || 'Patient'}
+        </h1>
+        <p className="text-gray-600 text-sm">
+          Here's your care overview
+        </p>
+        <div className="h-px bg-gray-200 mt-4"></div>
+      </div>
 
-          {/* Session Cards */}
-          <div className="space-y-4">
-            {sessions.map((session) => (
+      {/* Progress Steps */}
+      <ProgressSteps profile={patientProfile} />
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-6">
+        <div className="lg:col-span-2 space-y-6">
+          {sessions.length > 0 ? (
+            sessions.map(session => (
               <SessionCard
                 key={session._id}
                 session={session}
                 totalSessions={sessions.length}
               />
-            ))}
-          </div>
+            ))
+          ) : (
+            <div className="bg-white rounded-lg p-5 shadow-lg">
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Your Next Appointment</h2>
+              <div className="text-center text-gray-500 py-4">
+                No upcoming appointments scheduled
+              </div>
+            </div>
+          )}
+          {/* <CheckInHistory /> */}
+          <OfficialReceipts receipts={officialReceipts} />
         </div>
 
-        {/* Right Column - 1/3 width */}
         <div className="space-y-6">
           <SubscriptionCard payment={latestPayment} loading={loading} />
-          {/* Your Care Nurse Section */}
           <NurseDetails
             nurse={assignedNurse}
             navigate={navigate}
             canBookSession={status.diagnosisSubmitted}
           />
-          {/* Feedback Section - Show only for latest completed session without feedback */}
-          {latestCompletedSession && (
-            <div className="bg-white rounded-lg p-6 shadow-lg">
-              <div className="flex items-center mb-4">
-                <div className="bg-yellow-50 p-2 rounded-lg">
-                  <svg className="w-6 h-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
-                      d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                  </svg>
-                </div>
-                <h2 className="text-xl font-semibold ml-3">Session Feedback</h2>
-              </div>
-
-              <p className="text-gray-600 mb-6">
-                How was your session on {new Date(latestCompletedSession.date).toLocaleDateString('en-US', {
-                  weekday: 'long',
-                  month: 'long',
-                  day: 'numeric'
-                })} at {latestCompletedSession.startTime}?
-              </p>
-
-              {/* Star Rating */}
-              <div className="flex justify-center space-x-2 mb-6">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    onClick={() => setRating(star)}
-                    className={`text-3xl ${
-                      star <= rating ? 'text-yellow-400' : 'text-gray-300'
-                    } hover:text-yellow-400 transition-colors`}
-                  >
-                    ★
-                  </button>
-                ))}
-              </div>
-
-              {/* Feedback Text Area */}
-              <textarea
-                value={feedback}
-                onChange={(e) => setFeedback(e.target.value)}
-                placeholder="Share your thoughts about the session (optional)"
-                className="w-full p-4 border rounded-lg mb-6 h-32 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-
-              {/* Action Buttons */}
-              <div className="flex justify-end space-x-4">
-                <button
-                  onClick={handleSkipFeedback}
-                  className="px-6 py-2 text-gray-600 hover:text-gray-800 font-medium"
-                  disabled={isSubmittingFeedback}
-                >
-                  Skip
-                </button>
-                <button
-                  onClick={handleFeedbackSubmit}
-                  disabled={rating === 0 || isSubmittingFeedback}
-                  className={`px-6 py-2 rounded-lg font-medium ${
-                    rating === 0 || isSubmittingFeedback
-                      ? 'bg-gray-300 cursor-not-allowed'
-                      : 'bg-blue-500 hover:bg-blue-600 text-white'
-                  }`}
-                >
-                  {isSubmittingFeedback ? (
-                    <div className="flex items-center">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      Submitting...
-                    </div>
-                  ) : (
-                    'Submit'
-                  )}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Other right column sections */}
-         
-          <OfficialReceipts receipts={officialReceipts} />
+          {/* <WeeklyCheckIn /> */}
         </div>
       </div>
+
+      {/* Full Width Alert at Bottom */}
+      {/* <MonthlyAssessmentAlert /> */}
     </div>
   );
 };

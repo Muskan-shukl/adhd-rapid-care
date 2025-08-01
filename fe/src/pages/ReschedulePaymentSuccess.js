@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { paymentAPI, nurseAPI } from '../services/api';
 import { toast } from 'react-toastify';
+import { paymentUtils } from '../utils/paymentUtils';
 
 const ReschedulePaymentSuccess = () => {
   const navigate = useNavigate();
@@ -32,6 +33,8 @@ const ReschedulePaymentSuccess = () => {
         const sessionResponse = await nurseAPI.getNurseSession(nurseSessionId);
         if (sessionResponse && sessionResponse.session) {
           setSession(sessionResponse.session);
+          // Set payment completed flag to allow access to nurse list/details
+          paymentUtils.setPaymentCompleted();
         } else {
           throw new Error('Invalid session data received');
         }
@@ -48,45 +51,26 @@ const ReschedulePaymentSuccess = () => {
     fetchData();
   }, [navigate, location]);
 
-  const formatDate = (dateString) => {
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-    } catch (error) {
-      console.error('Error formatting date:', error);
-      return 'Invalid Date';
-    }
+  const handleContinue = () => {
+    // Clear payment status since we're done with rescheduling
+    paymentUtils.clearPaymentStatus();
+    navigate('/nurses/list');
   };
 
-  const handleSelectNewTimeSlot = () => {
-    if (session?.doctor?.id) {
-      // Navigate to nurse details with session data for rescheduling
-      navigate(`/nurses/details/${session.doctor.id}`, {
-        state: {
-          isRescheduling: true,
-          sessionToReschedule: {
-            id: session.id,
-            date: session.date,
-            currentStartTime: session.startTime,
-            currentEndTime: session.endTime,
-            nurseId: session.doctor.id,
-            patientId: session.patient.id
-          }
-        }
-      });
-    } else {
-      toast.error('Nurse information not available');
-    }
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
   };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
       </div>
     );
   }
@@ -127,18 +111,16 @@ const ReschedulePaymentSuccess = () => {
 
         <div className="space-y-4">
           <button
-            onClick={handleSelectNewTimeSlot}
-            className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors"
-            disabled={!session?.doctor?.id}
+            onClick={handleContinue}
+            className="w-full bg-blue-500 text-white py-3 px-4 rounded-lg hover:bg-blue-600 transition-colors"
           >
-            Select New Time Slot
+            Continue to Select New Time
           </button>
-
           <button
             onClick={() => navigate('/dashboard')}
-            className="w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+            className="w-full text-gray-600 py-3 px-4 rounded-lg hover:bg-gray-100 transition-colors"
           >
-            Go to Dashboard
+            Return to Dashboard
           </button>
         </div>
       </div>
