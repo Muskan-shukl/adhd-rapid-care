@@ -149,7 +149,7 @@ const PatientProfileSchema = new mongoose.Schema({
         min: 0,
         max: 100
     },
-    lastQuestionSetSent: { type: Number, enum: [1, 2, 3, 4], default: 0 }
+    lastQuestionSetSent: { type: Number, enum: [0, 1, 2, 3, 4], default: 0 }
 
 }, { timestamps: true });
 
