@@ -792,6 +792,15 @@ exports.getAdminSessions = async (req, res) => {
 
         pipeline.push({ $match: matchStage });
 
+        // Get session stats
+        const stats = await Promise.all([
+            NurseSession.countDocuments({ ...matchStage, status: 'scheduled' }),
+            NurseSession.countDocuments({ ...matchStage, status: 'in_progress' }),
+            NurseSession.countDocuments({ ...matchStage, status: 'completed' }),
+            NurseSession.countDocuments({ ...matchStage, status: 'cancelled' }),
+            NurseSession.countDocuments({ ...matchStage, status: 'missed' })
+        ]);
+
         // Step 2: Join nurse
         pipeline.push({
             $lookup: {
@@ -840,15 +849,9 @@ exports.getAdminSessions = async (req, res) => {
         }
 
         // Execute all queries
-        const [sessions, totalResult, stats] = await Promise.all([
+        const [sessions, totalResult] = await Promise.all([
             NurseSession.aggregate(pipeline),
-            NurseSession.aggregate(countPipeline),
-            Promise.all([
-                NurseSession.countDocuments({ ...statsQuery, status: 'scheduled' }),
-                NurseSession.countDocuments({ ...statsQuery, status: 'in_progress' }),
-                NurseSession.countDocuments({ ...statsQuery, status: 'completed' }),
-                NurseSession.countDocuments({ ...statsQuery, status: 'cancelled' })
-            ])
+            NurseSession.aggregate(countPipeline)
         ]);
 
         const totalSessions = totalResult[0]?.total || 0;
@@ -914,7 +917,8 @@ exports.getAdminSessions = async (req, res) => {
                     scheduled: stats[0],
                     inProgress: stats[1],
                     completed: stats[2],
-                    cancelled: stats[3]
+                    cancelled: stats[3],
+                    missed: stats[4]
                 }
             }
         });
@@ -927,4 +931,37 @@ exports.getAdminSessions = async (req, res) => {
             error: error.message
         });
     }
-}; 
+};
+
+// Get session statistics
+exports.getSessionStats = async (req, res) => {
+    try {
+        const stats = await Promise.all([
+            NurseSession.countDocuments({ status: 'scheduled' }),
+            NurseSession.countDocuments({ status: 'in_progress' }),
+            NurseSession.countDocuments({ status: 'completed' }),
+            NurseSession.countDocuments({ status: 'cancelled' }),
+            NurseSession.countDocuments({ status: 'missed' })
+        ]);
+
+        res.json({
+            success: true,
+            data: {
+                stats: {
+                    scheduled: stats[0],
+                    inProgress: stats[1],
+                    completed: stats[2],
+                    cancelled: stats[3],
+                    missed: stats[4]
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error getting session stats:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching session statistics',
+            error: error.message
+        });
+    }
+};

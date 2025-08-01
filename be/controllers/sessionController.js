@@ -341,8 +341,8 @@ exports.getTodaySchedule = async (req, res) => {
         
         console.log('Looking for sessions on date:', todayStr); // Debug log
 
-        const sessions = await Session.find({ date: todayStr })
-            .populate('doctorId', 'name profileImage')
+        const sessions = await NurseSession.find({ date: todayStr })
+            .populate('nurseId', 'name profileImage')
             .populate('patientId', 'name profileImage')
             .sort({ startTime: 1 });
             
@@ -352,7 +352,7 @@ exports.getTodaySchedule = async (req, res) => {
         const result = sessions.map(session => ({
             patientName: session.patientId.name,
             patientImage:session.patientId.profileImage,
-            doctorName: session.doctorId.name,
+            doctorName: session.nurseId.name,
             startTime: session.startTime
         }));
         
