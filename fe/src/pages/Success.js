@@ -9,6 +9,7 @@ import {
   sessionAPI
 } from '../services/api';
 import { tokenManager } from '../services/tokenManager';
+import { paymentUtils } from '../utils/paymentUtils';
 import moment from 'moment';
 
 const SuccessPage = () => {
@@ -51,6 +52,9 @@ const SuccessPage = () => {
             doctorId: session.doctor?.id,
             patientId: session.patient?.id,
           });
+
+          // Clear the payment flag since booking is successful
+          paymentUtils.clearPaymentStatus();
         } else {
           throw new Error('Invalid response format from server');
         }

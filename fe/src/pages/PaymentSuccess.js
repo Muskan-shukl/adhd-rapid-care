@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { authAPI, handleAuthSuccess, patientAPI } from '../services/api';
 import { tokenManager } from '../services/tokenManager';
+import { paymentUtils } from '../utils/paymentUtils';
 
 const PaymentSuccess = () => {
   const navigate = useNavigate();
@@ -28,6 +29,8 @@ const PaymentSuccess = () => {
         tokenManager.setUser(response.user);
         setUserData(response.user);
         setPaymentData(response.payment);
+        // Set payment completed flag
+        paymentUtils.setPaymentCompleted();
       } catch (error) {
         console.error('❌ Payment success processing failed:', error);
         setError(error.response?.data?.error || 'Failed to process payment success');

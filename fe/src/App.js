@@ -14,6 +14,7 @@ import Cancel from "./pages/Cancel";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import ComingSoon from './components/ComingSoon';
 import ProtectedRoute from './components/ProtectedRoute';
+import PaymentProtectedRoute from './components/PaymentProtectedRoute';
 import Diagnosis from './components/Diagnosis';
 // Route Components for other roles
 import PatientRoutes from './routes/PatientRoutes';
@@ -67,8 +68,19 @@ function App() {
           <Route path="/about-adhd" element={<AboutADHD />} />
           <Route path="/medications" element={<Medications />} />
           <Route path="/costs" element={<Costs />} />
-          <Route path="/nurses/list" element={<NurseList />} />
-          <Route path="/nurses/details/:id" element={<NurseDetail />} />
+          
+          {/* Payment Protected Routes */}
+          <Route path="/nurses/list" element={
+            <PaymentProtectedRoute>
+              <NurseList />
+            </PaymentProtectedRoute>
+          } />
+          <Route path="/nurses/details/:id" element={
+            <PaymentProtectedRoute>
+              <NurseDetail />
+            </PaymentProtectedRoute>
+          } />
+
           <Route path="/doctors" element={<DoctorList />} />
           <Route path="/doctor/:id" element={<DoctorDetails />} />
           <Route path="/success" element={<SuccessPage />} />
@@ -80,6 +92,7 @@ function App() {
           <Route path="/monthly-assessment/:sessionId" element={<MonthlyAssessment />} />
           <Route path="/monthly-assessment-success" element={<MonthlyAssessmentSuccess />} />
           <Route path="/monthly-assessment-result/:sessionId" element={<MonthlyAssessmentResults />} />
+          
           {/* Protected Routes */}
           <Route
             path="/*"
