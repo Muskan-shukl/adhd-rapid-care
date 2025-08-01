@@ -11,8 +11,11 @@ const {
     getNurseDashboardStats,
     getRecentNurseSessions,
     updateSessionTimeSlot,
-    getNurseAssignedPatients
+    getNurseAssignedPatients,
+  submitSessionFeedback
 } = require('../controllers/nurseSessionController');
+
+// Base route: /api/nurse-sessions
 
 // Book a new nurse session
 router.post('/', protect, bookNurseSession);
@@ -20,7 +23,7 @@ router.post('/', protect, bookNurseSession);
 // Get nurse sessions for a patient
 router.get('/patient/:patientId', protect, getPatientNurseSessions);
 
-// Get nurse's schedule
+// Get nurse schedule
 router.get('/nurse/:nurseId', protect, getNurseSchedule);
 
 // Get recent nurse sessions with limit
@@ -43,5 +46,7 @@ router.patch('/:sessionId/status', protect, updateSessionStatus);
 
 // Update session time slot
 router.put('/:sessionId/time-slot', protect, updateSessionTimeSlot);
+// Submit session feedback
+router.post('/:sessionId/feedback', protect, submitSessionFeedback);
 
 module.exports = router; 

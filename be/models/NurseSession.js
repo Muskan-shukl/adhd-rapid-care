@@ -19,13 +19,11 @@ const NurseSessionSchema = new mongoose.Schema({
   },
   startTime: {
     type: String,
-    required: true,
-    // Format: "h:mm A" (e.g., "9:30 AM")
+    required: true
   },
   endTime: {
     type: String,
-    required: true,
-    // Format: "h:mm A" (e.g., "9:40 AM")
+    required: true
   },
   scheduledAt: Date,
   sessionType: { 
@@ -40,60 +38,65 @@ const NurseSessionSchema = new mongoose.Schema({
   },
   durationMinutes: {
     type: Number,
-    default: 10 // Changed from 30 to 10 minutes
+    required: true,
+    default: 10
   },
-
-  // Zoom Meeting Details
-  zoomMeetingId: String,
-  zoomJoinUrl: String,
-  zoomStartUrl: String,
-
-  // Monthly Assessment Status
-  monthlyAssessmentCompleted: {
-    type: Boolean,
-    default: false
-  },
-  monthlyAssessmentId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'MonthlyAssessment'
-  },
-
-  // AI Integration
-  aiAnalysisId: { 
-    type: mongoose.Schema.Types.ObjectId, 
-    ref: 'AIAnalysis' 
-  },
-  aiReviewed: { 
-    type: Boolean, 
-    default: false 
-  },
-
-  // Session Data
-  sessionNotes: String,
-  focusAreas: [String],
-  recommendationsGiven: [String],
-  actionItems: [String],
-
-  // Escalation
-  escalationNeeded: {
-    type: Boolean,
-    default: false
-  },
-  escalationReason: String,
-
-  // Status
   status: {
     type: String,
     enum: ['scheduled', 'in_progress', 'completed', 'cancelled', 'missed'],
     default: 'scheduled'
   },
-  completedAt: Date,
+  scheduledAt: {
+    type: Date,
+    required: true
+  },
+  zoomMeetingId: String,
+  zoomJoinUrl: String,
+  zoomStartUrl: String,
+  monthlyAssessmentCompleted: {
+    type: Boolean,
+    default: false
+  },
+  aiReviewed: {
+    type: Boolean,
+    default: false
+  },
+  focusAreas: [{
+    type: String
+  }],
+  recommendationsGiven: [{
+    type: String
+  }],
+  actionItems: [{
+    type: String
+  }],
+  escalationNeeded: {
+    type: Boolean,
+    default: false
+  },
   sendMail: {
     type: Boolean,
     default: false
+  },
+  feedback: {
+    rating: {
+      type: Number,
+      min: 1,
+      max: 5,
+      default: null
+    },
+    comment: {
+      type: String,
+      trim: true,
+      default: null
+    },
+    submittedAt: {
+      type: Date,
+      default: null
+    }
   }
-}, { 
-  timestamps: true 
+}, {
+  timestamps: true
 });
 
 // Indexes for better query performance

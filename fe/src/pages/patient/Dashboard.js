@@ -5,6 +5,7 @@ import { tokenManager } from '../../services/tokenManager';
 import { CheckCircleIcon, ExclamationCircleIcon, CreditCardIcon } from '@heroicons/react/24/solid';
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-toastify';
+import SessionFeedbackDialog from '../../components/SessionFeedbackDialog';
 
 // Define SessionCard component before PatientDashboard
 const SessionCard = ({ session, totalSessions }) => {
@@ -1022,43 +1023,139 @@ const PatientDashboard = () => {
   const [latestPayment, setLatestPayment] = useState(null);
   const [payment, setPayment] = useState(null);
   const [sessions, setSessions] = useState([]);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [currentSession, setCurrentSession] = useState(null);
+  const [rating, setRating] = useState(0);
+  const [feedback, setFeedback] = useState('');
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
+  const [latestCompletedSession, setLatestCompletedSession] = useState(null);
 
+  const handleFeedbackSubmit = async () => {
+    try {
+      setIsSubmittingFeedback(true);
+      await patientAPI.submitSessionFeedback(latestCompletedSession._id, {
+        rating,
+        feedback
+      });
+      toast.success('Thank you for your feedback!');
+      // Clear the feedback section
+      setLatestCompletedSession(null);
+      setRating(0);
+      setFeedback('');
+    } catch (error) {
+      console.error('Error submitting feedback:', error);
+      toast.error('Failed to submit feedback. Please try again.');
+    } finally {
+      setIsSubmittingFeedback(false);
+    }
+  };
+
+  const handleSkipFeedback = () => {
+    // Clear the feedback section
+    setLatestCompletedSession(null);
+    setRating(0);
+    setFeedback('');
+  };
+
+  // Check for completed sessions that need feedback
+  const checkForCompletedSessions = async () => {
+    try {
+      if (!patientProfile?._id) return;
+
+      const sessionsResponse = await nurseAPI.getPatientNurseSessions(patientProfile._id);
+      const latestCompletedSession = sessionsResponse?.sessions?.find(s => 
+        s.status === 'completed' && (!s.feedback || !s.feedback.submittedAt)
+      );
+
+      if (latestCompletedSession) {
+        setCurrentSession(latestCompletedSession);
+        setShowFeedback(true);
+      }
+    } catch (error) {
+      console.error('Error checking for completed sessions:', error);
+    }
+  };
+
+  // Check for completed sessions periodically
   useEffect(() => {
-    const fetchDashboardData = async () => {
-      setLoading(true);
-      try {
-        const currentUser = tokenManager.getUser();
-        const userId = currentUser?._id || currentUser?.id;
+    if (!patientProfile?._id) return;
 
-        // Fetch patient profile
-        try {
-          const profileResponse = await patientAPI.getMyProfile();
-          setPatientProfile(profileResponse);
-          const patientId = profileResponse.patientProfile._id;
+    checkForCompletedSessions();
+    const interval = setInterval(checkForCompletedSessions, 60000); // Check every minute
+    return () => clearInterval(interval);
+  }, [patientProfile?._id]);
 
-          if (profileResponse.diagnosisHistory) {
-            setDiagnosisData(profileResponse.diagnosisHistory);
-            setStatus(prev => ({ ...prev, diagnosisSubmitted: true }));
+  // Check for sessions that just ended
+  useEffect(() => {
+    if (!sessions.length) return;
+
+    const checkSessionEnd = () => {
+      const currentTime = new Date();
+      sessions.forEach(session => {
+        if (session.status === 'in_progress') {
+          const sessionEndTime = new Date(session.date);
+          const [time, meridiem] = session.endTime.split(' ');
+          let [sessionHours, sessionMinutes] = time.split(':').map(num => parseInt(num, 10));
+          
+          if (meridiem === 'PM' && sessionHours !== 12) {
+            sessionHours += 12;
+          } else if (meridiem === 'AM' && sessionHours === 12) {
+            sessionHours = 0;
           }
+          
+          sessionEndTime.setHours(sessionHours, sessionMinutes);
 
-          // Get assigned nurse
+          if (currentTime >= sessionEndTime) {
+            setCurrentSession(session);
+            setShowFeedback(true);
+          }
+        }
+      });
+    };
+
+    checkSessionEnd();
+    const interval = setInterval(checkSessionEnd, 60000); // Check every minute
+    return () => clearInterval(interval);
+  }, [sessions]);
+
+  const fetchDashboardData = async () => {
+    setLoading(true);
+    try {
+      const currentUser = tokenManager.getUser();
+      const userId = currentUser?._id || currentUser?.id;
+
+      // Fetch patient profile
+      try {
+        const profileResponse = await patientAPI.getMyProfile();
+        setPatientProfile(profileResponse?.patientProfile);
+        const patientId = profileResponse?.patientProfile?._id;
+
+        if (patientId) {
+          // Fetch nurse details
           try {
-            const nurseResponse = await patientAPI.getAssignedNurse(userId);
-            if (nurseResponse.success) {
-              setAssignedNurse(nurseResponse.nurse);
-            }
+            const nurseResponse = await nurseAPI.getNurseById(profileResponse.patientProfile.assigned_nurse_id);
+            setAssignedNurse(nurseResponse.nurse);
           } catch (e) {
             console.error('Error fetching nurse details:', e);
           }
 
-          // Fetch nurse sessions using patientId
+          // Fetch nurse sessions
           try {
-            const response = await nurseAPI.getPatientNurseSessions(patientId);
-            console.log('Sessions response:', response);
+            const sessionsResponse = await nurseAPI.getPatientNurseSessions(patientId);
+            console.log('Sessions response:', sessionsResponse);
             
-            if (response?.sessions && Array.isArray(response.sessions)) {
+            if (sessionsResponse?.sessions && Array.isArray(sessionsResponse.sessions)) {
+              // Check for recently completed session that needs feedback
+              const latestCompleted = sessionsResponse.sessions
+                .filter(s => s.status === 'completed' && (!s.feedback || !s.feedback.submittedAt))
+                .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+              
+              if (latestCompleted) {
+                setLatestCompletedSession(latestCompleted);
+              }
+
               // Filter out completed sessions and sort remaining ones
-              const activeSessions = response.sessions
+              const activeSessions = sessionsResponse.sessions
                 .filter(session => session.status !== 'completed')
                 .sort((a, b) => {
                   const dateA = new Date(a.date);
@@ -1086,39 +1183,47 @@ const PatientDashboard = () => {
             console.error('Error fetching nurse sessions:', e);
             setSessions([]);
           }
-
-        } catch (e) {
-          console.error('Error fetching patient profile:', e);
         }
-
-        // Check payment status
-        try {
-          const payment = await paymentAPI.getLatestPaymentForPatient(userId);
-          if (payment && payment.status === 'completed') {
-            setStatus(prev => ({ ...prev, paidAssessment: true }));
-          }
-          setLatestPayment(payment);
-        } catch (e) {
-          console.error('Error fetching payment:', e);
-          setLatestPayment(null);
-        }
-
-        // Get notifications
-        try {
-          const notificationsResponse = await patientAPI.getNotifications(userId);
-          setNotifications(notificationsResponse?.notifications || []);
-        } catch (e) {
-          console.error('Error fetching notifications:', e);
-          setNotifications([]);
-        }
-
-      } catch (error) {
-        console.error('Error fetching dashboard data:', error);
-      } finally {
-        setLoading(false);
+      } catch (e) {
+        console.error('Error fetching patient profile:', e);
       }
-    };
 
+      // Fetch notifications
+      try {
+        const notificationsResponse = await patientAPI.getNotifications(userId);
+        setNotifications(notificationsResponse?.notifications || []);
+      } catch (e) {
+        console.error('Error fetching notifications:', e);
+        setNotifications([]);
+      }
+
+      // Fetch official receipts
+      try {
+        const receiptsResponse = await patientAPI.getOfficialReceipts(userId);
+        setOfficialReceipts(receiptsResponse?.receipts || []);
+      } catch (e) {
+        console.error('Error fetching official receipts:', e);
+        setOfficialReceipts([]);
+      }
+
+      // Fetch latest payment
+      try {
+        const paymentResponse = await paymentAPI.getLatestPaymentForPatient(userId);
+        setLatestPayment(paymentResponse);
+      } catch (e) {
+        console.error('Error fetching latest payment:', e);
+        setLatestPayment(null);
+      }
+
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+      toast.error('Failed to load dashboard data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchDashboardData();
   }, []);
 
@@ -1283,57 +1388,119 @@ const PatientDashboard = () => {
   if (loading || loadingProfile) return <DashboardSkeleton />;
 
   return (
-    <div className="">
-      {/* Welcome Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl text-gray-800 font-medium mb-1">
-          Welcome back, {patientProfile?.name?.split(' ')[0] || 'Patient'}
-        </h1>
-        <p className="text-gray-600 text-sm">
-          Here's your care overview
-        </p>
-        <div className="h-px bg-gray-200 mt-4"></div>
-      </div>
-
-      {/* Progress Steps */}
-      <ProgressSteps profile={patientProfile} />
-
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-6">
+    <div className="container mx-auto px-4 py-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column - 2/3 width */}
         <div className="lg:col-span-2 space-y-6">
-          {sessions.length > 0 ? (
-            sessions.map(session => (
-              <SessionCard 
-                key={session._id} 
-                session={session} 
+          {/* Welcome Header */}
+          <div className="bg-white rounded-lg p-6 shadow-lg">
+            <h1 className="text-2xl text-gray-800 font-medium mb-1">
+              Welcome back, {patientProfile?.name?.split(' ')[0] || 'Patient'}
+            </h1>
+            <p className="text-gray-600">Here's an overview of your care plan and upcoming sessions.</p>
+          </div>
+
+          {/* Session Cards */}
+          <div className="space-y-4">
+            {sessions.map((session) => (
+              <SessionCard
+                key={session._id}
+                session={session}
                 totalSessions={sessions.length}
               />
-            ))
-          ) : (
-            <div className="bg-white rounded-lg p-5 shadow-lg">
-              <h2 className="text-lg font-medium text-gray-900 mb-4">Your Next Appointment</h2>
-              <div className="text-center text-gray-500 py-4">
-                No upcoming appointments scheduled
+            ))}
+          </div>
+        </div>
+
+        {/* Right Column - 1/3 width */}
+        <div className="space-y-6">
+          <SubscriptionCard payment={latestPayment} loading={loading} />
+          {/* Your Care Nurse Section */}
+          <NurseDetails
+            nurse={assignedNurse}
+            navigate={navigate}
+            canBookSession={status.diagnosisSubmitted}
+          />
+          {/* Feedback Section - Show only for latest completed session without feedback */}
+          {latestCompletedSession && (
+            <div className="bg-white rounded-lg p-6 shadow-lg">
+              <div className="flex items-center mb-4">
+                <div className="bg-yellow-50 p-2 rounded-lg">
+                  <svg className="w-6 h-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+                      d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-semibold ml-3">Session Feedback</h2>
+              </div>
+
+              <p className="text-gray-600 mb-6">
+                How was your session on {new Date(latestCompletedSession.date).toLocaleDateString('en-US', {
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric'
+                })} at {latestCompletedSession.startTime}?
+              </p>
+
+              {/* Star Rating */}
+              <div className="flex justify-center space-x-2 mb-6">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => setRating(star)}
+                    className={`text-3xl ${
+                      star <= rating ? 'text-yellow-400' : 'text-gray-300'
+                    } hover:text-yellow-400 transition-colors`}
+                  >
+                    ★
+                  </button>
+                ))}
+              </div>
+
+              {/* Feedback Text Area */}
+              <textarea
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                placeholder="Share your thoughts about the session (optional)"
+                className="w-full p-4 border rounded-lg mb-6 h-32 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+
+              {/* Action Buttons */}
+              <div className="flex justify-end space-x-4">
+                <button
+                  onClick={handleSkipFeedback}
+                  className="px-6 py-2 text-gray-600 hover:text-gray-800 font-medium"
+                  disabled={isSubmittingFeedback}
+                >
+                  Skip
+                </button>
+                <button
+                  onClick={handleFeedbackSubmit}
+                  disabled={rating === 0 || isSubmittingFeedback}
+                  className={`px-6 py-2 rounded-lg font-medium ${
+                    rating === 0 || isSubmittingFeedback
+                      ? 'bg-gray-300 cursor-not-allowed'
+                      : 'bg-blue-500 hover:bg-blue-600 text-white'
+                  }`}
+                >
+                  {isSubmittingFeedback ? (
+                    <div className="flex items-center">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      Submitting...
+                    </div>
+                  ) : (
+                    'Submit'
+                  )}
+                </button>
               </div>
             </div>
           )}
-          {/* <CheckInHistory /> */}
+
+          {/* Other right column sections */}
+         
           <OfficialReceipts receipts={officialReceipts} />
         </div>
-        
-        <div className="space-y-6">
-          <SubscriptionCard payment={latestPayment} loading={loading} />
-          <NurseDetails 
-            nurse={assignedNurse} 
-            navigate={navigate} 
-            canBookSession={status.diagnosisSubmitted} 
-          />
-          {/* <WeeklyCheckIn /> */}
-        </div>
       </div>
-
-      {/* Full Width Alert at Bottom */}
-      {/* <MonthlyAssessmentAlert /> */}
     </div>
   );
 };
