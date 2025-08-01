@@ -1,7 +1,9 @@
 const NurseSession = require('../models/NurseSession');
-const PatientProfile = require('../models/PatientProfile');
 const User = require('../models/user');
+const PatientProfile = require('../models/PatientProfile');
 const mongoose = require('mongoose');
+const { createZoomMeeting } = require('../utils/zoom');
+const Availability = require('../models/Availability');
 
 // Helper function to convert 12-hour time to 24-hour time
 const convertTo24Hour = (time) => {
@@ -20,6 +22,36 @@ const convertTo24Hour = (time) => {
         console.error('Error converting time:', error);
         throw new Error(`Invalid time format: ${time}. Expected format: "HH:MM AM/PM"`);
     }
+};
+
+// Helper function to check if a time slot is available
+const checkSlotAvailability = async (nurseId, sessionDate, slotStart24h, slotEnd24h) => {
+    // Get nurse's availability
+    const nurseAvailability = await Availability.findOne({ userId: nurseId });
+    
+    if (!nurseAvailability) {
+        throw new Error('Nurse has not set their availability');
+    }
+
+    // Get weekday from date
+    const weekday = sessionDate.toLocaleDateString('en-US', { weekday: 'long' });
+    const dayAvailability = nurseAvailability.availability[weekday];
+
+    // Check if nurse is available on this day
+    if (!dayAvailability || !dayAvailability.start || !dayAvailability.end) {
+        throw new Error('Nurse is not available on this day');
+    }
+
+    // Convert availability times to 24-hour format
+    const dayStart24h = convertTo24Hour(dayAvailability.start);
+    const dayEnd24h = convertTo24Hour(dayAvailability.end);
+
+    // Check if slot is within nurse's availability window
+    if (slotStart24h < dayStart24h || slotEnd24h > dayEnd24h) {
+        return false;
+    }
+
+    return true;
 };
 
 // Helper function to check if session is missed
@@ -73,14 +105,6 @@ exports.bookNurseSession = async (req, res) => {
             });
         }
 
-        // Validate date format
-        if (!date.match(/^\d{4}-\d{2}-\d{2}$/)) {
-            return res.status(400).json({
-                error: 'Invalid date format. Expected: YYYY-MM-DD',
-                received: date
-            });
-        }
-
         // First try to find patient profile by user ID
         let patient = await PatientProfile.findOne({ user: patientId }).populate('user', 'name email');
         
@@ -90,7 +114,6 @@ exports.bookNurseSession = async (req, res) => {
             
             // If still not found, try to create a new profile
             if (!patient) {
-                const User = require('../models/user');
                 const user = await User.findById(patientId);
                 if (!user) {
                     return res.status(404).json({ error: 'Patient not found' });
@@ -112,124 +135,133 @@ exports.bookNurseSession = async (req, res) => {
             return res.status(400).json({ error: 'Invalid nurse ID or user is not a nurse' });
         }
 
-        // Get nurse's availability for this date
-        const Availability = require('../models/Availability');
-        const nurseAvailability = await Availability.findOne({ userId: nurseId });
-        
-        if (!nurseAvailability) {
-            return res.status(400).json({ error: 'Nurse has not set their availability' });
-        }
+        // Create Zoom meeting for video sessions
+        let zoomDetails = {};
+        if (sessionMode === 'video') {
+            try {
+                // Format date and time for Zoom
+                const [timePart, meridiem] = startTime.split(' ');
+                let [hours, minutes] = timePart.split(':').map(num => parseInt(num, 10));
+                
+                // Convert to 24-hour format
+                if (meridiem.toUpperCase() === 'PM' && hours !== 12) {
+                    hours += 12;
+                } else if (meridiem.toUpperCase() === 'AM' && hours === 12) {
+                    hours = 0;
+                }
 
-        // Get weekday from date
-        const weekday = new Date(date).toLocaleDateString('en-US', { weekday: 'long' });
-        const dayAvailability = nurseAvailability.availability[weekday];
+                const [year, month, day] = date.split('-');
+                const startDateTime = new Date(year, month - 1, day, hours, minutes);
+                
+                const zoomMeeting = await createZoomMeeting({
+                    topic: `Nurse Session with ${patient.name || 'Patient'}`,
+                    startTime: startDateTime.toISOString(),
+                    duration: durationMinutes
+                });
 
-        // Check if nurse is available on this day
-        if (!dayAvailability || !dayAvailability.start || !dayAvailability.end) {
-            return res.status(400).json({ error: 'Nurse is not available on this day' });
-        }
+                zoomDetails = {
+                    zoomMeetingId: zoomMeeting.id,
+                    zoomJoinUrl: zoomMeeting.join_url,
+                    zoomStartUrl: zoomMeeting.start_url
+                };
 
-        // Convert times to 24-hour format for comparison
-        let slotStart24h, slotEnd24h;
-        try {
-            slotStart24h = convertTo24Hour(startTime);
-            slotEnd24h = convertTo24Hour(endTime);
-            const dayStart24h = convertTo24Hour(dayAvailability.start);
-            const dayEnd24h = convertTo24Hour(dayAvailability.end);
-
-            // Check if slot is within nurse's availability window
-            if (slotStart24h < dayStart24h || slotEnd24h > dayEnd24h) {
-                return res.status(400).json({ error: 'Selected time slot is outside nurse\'s availability window' });
+                console.log('Zoom meeting created:', zoomDetails);
+            } catch (error) {
+                console.error('Failed to create Zoom meeting:', error);
+                return res.status(500).json({
+                    error: 'Failed to create Zoom meeting',
+                    details: error.message
+                });
             }
-        } catch (error) {
-            return res.status(400).json({ error: error.message });
         }
 
-        // Check if the slot is already booked
-        const startDateTime = new Date(`${date}T${slotStart24h}:00.000Z`);
-        const endDateTime = new Date(`${date}T${slotEnd24h}:00.000Z`);
-
-        const existingSession = await NurseSession.findOne({
-            nurseId,
-            scheduledAt: {
-                $lt: endDateTime,
-                $gt: startDateTime
-            },
-            status: { $in: ['scheduled', 'in_progress'] }
-        });
-
-        if (existingSession) {
-            return res.status(409).json({ error: 'This slot is already booked' });
+        // Parse the date and time for session creation
+        const [timePart, meridiem] = startTime.split(' ');
+        let [hours, minutes] = timePart.split(':').map(num => parseInt(num, 10));
+        
+        // Convert to 24-hour format
+        if (meridiem.toUpperCase() === 'PM' && hours !== 12) {
+            hours += 12;
+        } else if (meridiem.toUpperCase() === 'AM' && hours === 12) {
+            hours = 0;
         }
 
-        // Create nurse session
-        const nurseSession = new NurseSession({
+        const [year, month, day] = date.split('-');
+        const sessionDateTime = new Date(year, month - 1, day, hours, minutes);
+
+        // Validate the date
+        if (isNaN(sessionDateTime.getTime())) {
+            return res.status(400).json({
+                error: 'Invalid date or time format',
+                details: 'Please ensure date is in YYYY-MM-DD format and time is in HH:MM AM/PM format'
+            });
+        }
+
+        // Create nurse session with Zoom details if video session
+        const session = await NurseSession.create({
             patientId: patient._id,
             nurseId,
-            date: new Date(date),
+            date: sessionDateTime,
             startTime,
             endTime,
-            scheduledAt: startDateTime,
             sessionType,
             sessionMode,
-            durationMinutes
+            durationMinutes,
+            status: 'scheduled',
+            scheduledAt: sessionDateTime,
+            ...zoomDetails  // Add Zoom details if video session
         });
 
-        await nurseSession.save();
+        // Populate session details
+        await session.populate([
+            { path: 'patientId', select: 'name email' },
+            { path: 'nurseId', select: 'name email' }
+        ]);
 
         // Auto-assign nurse to patient if not already assigned
         if (!patient.assigned_nurse_id || patient.assigned_nurse_id.toString() !== nurseId) {
-            await patient.assignNurse(nurseId);
+            patient.assigned_nurse_id = nurseId;
+            await patient.save();
             console.log(`👩‍⚕️ Auto-assigned nurse ${nurseId} to patient ${patientId}`);
         }
 
-        // Update patient's care plan onboarding status
-        await patient.updateCarePlanOnboardingStatus();
-
-        // Populate the response
-        await nurseSession.populate([
-            { path: 'patientId', populate: { path: 'user', select: 'name email' } },
-            { path: 'nurseId', select: 'name email profileImage role' }
-        ]);
-
-        const formattedSession = {
-            id: nurseSession._id,
-            doctor: {
-                id: nurseSession.nurseId._id,
-                name: nurseSession.nurseId.name,
-                email: nurseSession.nurseId.email,
-                profileImage: nurseSession.nurseId.profileImage,
-                role: 'nurse'
-            },
-            patient: {
-                id: patient.user._id,
-                name: patient.user.name,
-                email: patient.user.email
-            },
-            date,
-            startTime,
-            endTime,
-            status: nurseSession.status,
-            sessionType: nurseSession.sessionType,
-            sessionMode: nurseSession.sessionMode,
-            durationMinutes: nurseSession.durationMinutes,
-            createdAt: nurseSession.createdAt,
-            updatedAt: nurseSession.updatedAt,
-            scheduledAt: startDateTime
-        };
-
-        console.log('Created nurse session:', formattedSession);
-
         res.status(201).json({
             message: 'Nurse session booked successfully',
-            session: formattedSession
+            session: {
+                id: session._id,
+                doctor: {
+                    id: nurse._id,
+                    name: nurse.name,
+                    email: nurse.email,
+                    profileImage: nurse.profileImage,
+                    role: 'nurse'
+                },
+                patient: {
+                    id: patient.user._id,
+                    name: patient.user.name,
+                    email: patient.user.email
+                },
+                date: session.date.toISOString().split('T')[0],
+                startTime: session.startTime,
+                endTime: session.endTime,
+                status: session.status,
+                sessionType: session.sessionType,
+                sessionMode: session.sessionMode,
+                durationMinutes: session.durationMinutes,
+                scheduledAt: session.scheduledAt,
+                ...(session.sessionMode === 'video' && {
+                    zoomMeetingId: session.zoomMeetingId,
+                    zoomJoinUrl: session.zoomJoinUrl,
+                    zoomStartUrl: session.zoomStartUrl
+                })
+            }
         });
-
     } catch (error) {
         console.error('Error booking nurse session:', error);
         res.status(500).json({
-            error: 'Failed to book nurse session',
-            details: process.env.NODE_ENV === 'development' ? error.message : undefined
+            success: false,
+            message: 'Failed to book nurse session',
+            error: error.message
         });
     }
 };
@@ -623,47 +655,29 @@ exports.updateSessionTimeSlot = async (req, res) => {
         const { sessionId } = req.params;
         const { startTime, endTime, date } = req.body;
 
-        // Validate required fields
-        if (!startTime || !endTime) {
-            return res.status(400).json({
-                error: 'Start time and end time are required'
-            });
-        }
-
-        // Find the session
+        // Validate session exists
         const session = await NurseSession.findById(sessionId);
         if (!session) {
-            return res.status(404).json({ error: 'Nurse session not found' });
-        }
-
-        // Get nurse's availability
-        const Availability = require('../models/Availability');
-        const nurseAvailability = await Availability.findOne({ userId: session.nurseId });
-        
-        if (!nurseAvailability) {
-            return res.status(400).json({ error: 'Nurse has not set their availability' });
-        }
-
-        // Get weekday from date
-        const sessionDate = date ? new Date(date) : session.date;
-        const weekday = sessionDate.toLocaleDateString('en-US', { weekday: 'long' });
-        const dayAvailability = nurseAvailability.availability[weekday];
-
-        // Check if nurse is available on this day
-        if (!dayAvailability || !dayAvailability.start || !dayAvailability.end) {
-            return res.status(400).json({ error: 'Nurse is not available on this day' });
+            return res.status(404).json({ error: 'Session not found' });
         }
 
         // Convert times to 24-hour format for comparison
-        let slotStart24h, slotEnd24h;
-        try {
-            slotStart24h = convertTo24Hour(startTime);
-            slotEnd24h = convertTo24Hour(endTime);
-            const dayStart24h = convertTo24Hour(dayAvailability.start);
-            const dayEnd24h = convertTo24Hour(dayAvailability.end);
+        const slotStart24h = convertTo24Hour(startTime);
+        const slotEnd24h = convertTo24Hour(endTime);
 
-            // Check if slot is within nurse's availability window
-            if (slotStart24h < dayStart24h || slotEnd24h > dayEnd24h) {
+        // Parse the session date
+        const sessionDate = date ? new Date(date) : session.date;
+
+        try {
+            // Check if the selected time slot is within nurse's availability
+            const isSlotAvailable = await checkSlotAvailability(
+                session.nurseId,
+                sessionDate,
+                slotStart24h,
+                slotEnd24h
+            );
+
+            if (!isSlotAvailable) {
                 return res.status(400).json({ error: 'Selected time slot is outside nurse\'s availability window' });
             }
         } catch (error) {

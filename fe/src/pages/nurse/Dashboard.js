@@ -30,52 +30,54 @@ const NurseDashboard = () => {
   const [filteredPatients, setFilteredPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        const user = tokenManager.getUser();
-        if (!user || !user.id) {
-          toast.error('User information not found');
-          return;
-        }
-
-        // Get today's date in YYYY-MM-DD format
-        const today = new Date().toISOString().split('T')[0];
-
-        // Fetch all data in parallel
-        const [statsResponse, sessionsResponse, patientsResponse] = await Promise.all([
-          nurseAPI.getNurseDashboardStats(user.id),
-          nurseAPI.getNurseSchedule(user.id, { date: today }),
-          nurseAPI.getNurseAssignedPatients(user.id)
-        ]);
-
-        // Set dashboard stats
-        setDashboardStats(statsResponse);
-
-        // Set assigned patients
-        setAssignedPatients(patientsResponse.patients);
-
-        // Validate and format sessions data
-        const validSessions = sessionsResponse.sessions.map(session => ({
-          _id: session._id,
-          startTime: session.startTime || 'N/A',
-          endTime: session.endTime || 'N/A',
-          patientName: session.patientId?.name || 'Unknown Patient',
-          sessionType: session.sessionType || 'Regular Session',
-          status: session.status || 'scheduled',
-          sessionMode: session.sessionMode || 'video', // Added sessionMode
-          aiReviewed: session.aiReviewed || false // Added aiReviewed
-        }));
-
-        setTodaySessions(validSessions);
-      } catch (error) {
-        console.error('Error fetching dashboard data:', error);
-        toast.error('Failed to load dashboard data');
-      } finally {
-        setLoading(false);
+  const fetchDashboardData = async () => {
+    try {
+      const user = tokenManager.getUser();
+      if (!user || !user.id) {
+        toast.error('User information not found');
+        return;
       }
-    };
 
+      // Get today's date in YYYY-MM-DD format
+      const today = new Date().toISOString().split('T')[0];
+
+      // Fetch all data in parallel
+      const [statsResponse, sessionsResponse, patientsResponse] = await Promise.all([
+        nurseAPI.getNurseDashboardStats(user.id),
+        nurseAPI.getNurseSchedule(user.id, { date: today }),
+        nurseAPI.getNurseAssignedPatients(user.id)
+      ]);
+
+      // Set dashboard stats
+      setDashboardStats(statsResponse);
+
+      // Set assigned patients
+      setAssignedPatients(patientsResponse.patients);
+
+      // Validate and format sessions data
+      const validSessions = sessionsResponse.sessions.map(session => ({
+        _id: session._id,
+        startTime: session.startTime || 'N/A',
+        endTime: session.endTime || 'N/A',
+        patientName: session.patientId?.name || 'Unknown Patient',
+        sessionType: session.sessionType || 'Regular Session',
+        status: session.status || 'scheduled',
+        sessionMode: session.sessionMode || 'video',
+        aiReviewed: session.aiReviewed || false,
+        zoomStartUrl: session.zoomStartUrl,
+        zoomJoinUrl: session.zoomJoinUrl
+      }));
+
+      setTodaySessions(validSessions);
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+      toast.error('Failed to load dashboard data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchDashboardData();
   }, []);
 
@@ -115,9 +117,37 @@ const NurseDashboard = () => {
     }
   ];
 
-  const handleStartSession = (sessionId) => {
-    // TODO: Implement session start functionality
-    console.log('Starting session:', sessionId);
+  const handleStartSession = async (session) => {
+    try {
+      // Update session status to in_progress
+      await nurseAPI.updateNurseSessionStatus(session._id, 'in_progress');
+
+      // Open Zoom meeting in new tab if it's a video session
+      if (session.sessionMode === 'video' && session.zoomStartUrl) {
+        window.open(session.zoomStartUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      // Refresh the dashboard data
+      fetchDashboardData();
+      toast.success('Session started successfully');
+    } catch (error) {
+      console.error('Error starting session:', error);
+      toast.error('Failed to start session. Please try again.');
+    }
+  };
+
+  const handleCompleteSession = async (session) => {
+    try {
+      // Update session status to completed
+      await nurseAPI.updateNurseSessionStatus(session._id, 'completed');
+
+      // Refresh the dashboard data
+      fetchDashboardData();
+      toast.success('Session completed successfully');
+    } catch (error) {
+      console.error('Error completing session:', error);
+      toast.error('Failed to complete session. Please try again.');
+    }
   };
 
   const formatSessionType = (type) => {
@@ -309,7 +339,7 @@ const NurseDashboard = () => {
                         {session.sessionMode === 'video' && <Video className="w-4 h-4" />}
                       </div>
                       <div className="text-sm text-gray-500">{session.patientName}</div>
-                      <div className="text-sm text-gray-500">{session.sessionType}</div>
+                      <div className="text-sm text-gray-500">{formatSessionType(session.sessionType)}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
@@ -323,15 +353,39 @@ const NurseDashboard = () => {
                           word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
                         ).join(' ')}
                       </span>
+
+                      {/* Show different buttons based on session status */}
                       {session.status === 'scheduled' && session.sessionMode === 'video' && (
                         <button
-                          onClick={() => handleStartSession(session._id)}
+                          onClick={() => handleStartSession(session)}
                           className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
                         >
                           <Video className="w-4 h-4 text-white" />
                           Start Session
                         </button>
                       )}
+
+                      {session.status === 'in_progress' && session.sessionMode === 'video' && (
+                        <>
+                          <button
+                            onClick={() => window.open(session.zoomStartUrl, '_blank', 'noopener,noreferrer')}
+                            className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
+                          >
+                            <Video className="w-4 h-4 text-white" />
+                            Join Meeting
+                          </button>
+                          <button
+                            onClick={() => handleCompleteSession(session)}
+                            className="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Complete
+                          </button>
+                        </>
+                      )}
+
                       {session.aiReviewed && (
                         <button
                           onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}

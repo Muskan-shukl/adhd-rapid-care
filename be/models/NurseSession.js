@@ -43,6 +43,11 @@ const NurseSessionSchema = new mongoose.Schema({
     default: 10 // Changed from 30 to 10 minutes
   },
 
+  // Zoom Meeting Details
+  zoomMeetingId: String,
+  zoomJoinUrl: String,
+  zoomStartUrl: String,
+
   // Monthly Assessment Status
   monthlyAssessmentCompleted: {
     type: Boolean,

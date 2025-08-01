@@ -82,7 +82,9 @@ const Sessions = () => {
           day: 'numeric'
         }),
         sessionMode: session.sessionMode || 'video',
-        aiReviewed: session.aiReviewed || false
+        aiReviewed: session.aiReviewed || false,
+        zoomStartUrl: session.zoomStartUrl,
+        zoomJoinUrl: session.zoomJoinUrl
       }));
 
       setSessions(formattedSessions);
@@ -94,10 +96,17 @@ const Sessions = () => {
     }
   };
 
-  const handleStartSession = async (sessionId) => {
+  const handleStartSession = async (session) => {
     try {
-      setUpdatingSession(sessionId);
-      await nurseAPI.updateSessionStatus(sessionId, 'in_progress');
+      setUpdatingSession(session._id);
+      // Update session status to in_progress
+      await nurseAPI.updateNurseSessionStatus(session._id, 'in_progress');
+
+      // Open Zoom meeting in new tab if it's a video session
+      if (session.sessionMode === 'video' && session.zoomStartUrl) {
+        window.open(session.zoomStartUrl, '_blank', 'noopener,noreferrer');
+      }
+
       toast.success('Session started successfully');
       await fetchSessions();
     } catch (error) {
@@ -108,6 +117,22 @@ const Sessions = () => {
     }
   };
 
+  const handleCompleteSession = async (session) => {
+    try {
+      setUpdatingSession(session._id);
+      // Update session status to completed
+      await nurseAPI.updateNurseSessionStatus(session._id, 'completed');
+      toast.success('Session completed successfully');
+      await fetchSessions();
+    } catch (error) {
+      console.error('Error completing session:', error);
+      toast.error('Failed to complete session');
+    } finally {
+      setUpdatingSession(null);
+    }
+  };
+
+  // Update the formatSessionType function to handle all session types
   const formatSessionType = (type) => {
     if (!type) return 'Monthly Check-in';
     return type.split('_').map(word => 
@@ -261,7 +286,7 @@ const Sessions = () => {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Session Type</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mode</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th> */}
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -289,7 +314,7 @@ const Sessions = () => {
                       <div className="flex items-center space-x-2">
                         {session.status === 'scheduled' && session.sessionMode === 'video' && (
                           <button
-                            onClick={() => handleStartSession(session._id)}
+                            onClick={() => handleStartSession(session)}
                             disabled={updatingSession === session._id}
                             className={`flex items-center gap-1 ${
                               updatingSession === session._id
@@ -306,6 +331,37 @@ const Sessions = () => {
                               </>
                             )}
                           </button>
+                        )}
+                        {session.status === 'in_progress' && session.sessionMode === 'video' && (
+                          <>
+                            <button
+                              onClick={() => window.open(session.zoomStartUrl, '_blank', 'noopener,noreferrer')}
+                              className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-md font-medium"
+                            >
+                              <Video className="w-4 h-4" />
+                              Join Meeting
+                            </button>
+                            <button
+                              onClick={() => handleCompleteSession(session)}
+                              disabled={updatingSession === session._id}
+                              className={`flex items-center gap-1 ${
+                                updatingSession === session._id
+                                  ? 'bg-gray-400 cursor-not-allowed'
+                                  : 'bg-green-500 hover:bg-green-600'
+                              } text-white px-3 py-1.5 rounded-md font-medium`}
+                            >
+                              {updatingSession === session._id ? (
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                              ) : (
+                                <>
+                                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                                  </svg>
+                                  Complete
+                                </>
+                              )}
+                            </button>
+                          </>
                         )}
                         {session.aiReviewed && (
                           <button

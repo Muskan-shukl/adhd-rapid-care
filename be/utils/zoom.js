@@ -20,16 +20,17 @@ async function getZoomAccessToken() {
 }
 
 // Function to create a Zoom meeting
-async function createZoomMeeting({ topic, startTime }) {
+async function createZoomMeeting({ topic, startTime, duration = 30 }) {
+  try {
   const accessToken = await getZoomAccessToken();
 
   const response = await axios.post(
     'https://api.zoom.us/v2/users/me/meetings',
     {
       topic,
-      type: 2,
+      type: 2, // Scheduled meeting
       start_time: startTime,
-      duration: 30,
+      duration,
       timezone: 'Asia/Kolkata',
       settings: {
         join_before_host: true,
@@ -47,6 +48,10 @@ async function createZoomMeeting({ topic, startTime }) {
     }
   );
   return response.data;
+  } catch (error) {
+    console.error('Error creating Zoom meeting:', error.response?.data || error.message);
+    throw new Error(error.response?.data?.message || error.message);
+  }
 }
 
 module.exports = { createZoomMeeting }; 

@@ -157,7 +157,11 @@ const SessionCard = ({ session, totalSessions }) => {
         {/* Action Buttons */}
         <div className="flex gap-3 mt-4">
           <button
-            onClick={() => navigate('/patient/sessions')}
+            onClick={() => {
+              if (session.sessionMode === 'video' && session.zoomJoinUrl) {
+                window.open(session.zoomJoinUrl, '_blank', 'noopener,noreferrer');
+              }
+            }}
             disabled={!isJoinButtonActive()}
             className={`flex-1 py-2 px-4 rounded text-sm font-medium ${
               isJoinButtonActive()
@@ -165,7 +169,15 @@ const SessionCard = ({ session, totalSessions }) => {
                 : 'bg-gray-200 text-gray-500 cursor-not-allowed'
             }`}
           >
-            Join {session.sessionMode} Session
+            <div className="flex items-center justify-center gap-2">
+              {session.sessionMode === 'video' && (
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" 
+                    d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              )}
+              Join {session.sessionMode} Session
+            </div>
           </button>
           
           {/* Only show reschedule button when session is expired */}
@@ -1045,28 +1057,30 @@ const PatientDashboard = () => {
             console.log('Sessions response:', response);
             
             if (response?.sessions && Array.isArray(response.sessions)) {
-              // Sort sessions by date and time
-              const sortedSessions = response.sessions.sort((a, b) => {
-                const dateA = new Date(a.date);
-                const timeA = a.startTime.split(' ')[0].split(':');
-                const periodA = a.startTime.split(' ')[1];
-                let hoursA = parseInt(timeA[0]);
-                if (periodA === 'PM' && hoursA !== 12) hoursA += 12;
-                else if (periodA === 'AM' && hoursA === 12) hoursA = 0;
-                dateA.setHours(hoursA, parseInt(timeA[1]), 0, 0);
+              // Filter out completed sessions and sort remaining ones
+              const activeSessions = response.sessions
+                .filter(session => session.status !== 'completed')
+                .sort((a, b) => {
+                  const dateA = new Date(a.date);
+                  const timeA = a.startTime.split(' ')[0].split(':');
+                  const periodA = a.startTime.split(' ')[1];
+                  let hoursA = parseInt(timeA[0]);
+                  if (periodA === 'PM' && hoursA !== 12) hoursA += 12;
+                  else if (periodA === 'AM' && hoursA === 12) hoursA = 0;
+                  dateA.setHours(hoursA, parseInt(timeA[1]), 0, 0);
 
-                const dateB = new Date(b.date);
-                const timeB = b.startTime.split(' ')[0].split(':');
-                const periodB = b.startTime.split(' ')[1];
-                let hoursB = parseInt(timeB[0]);
-                if (periodB === 'PM' && hoursB !== 12) hoursB += 12;
-                else if (periodB === 'AM' && hoursB === 12) hoursB = 0;
-                dateB.setHours(hoursB, parseInt(timeB[1]), 0, 0);
+                  const dateB = new Date(b.date);
+                  const timeB = b.startTime.split(' ')[0].split(':');
+                  const periodB = b.startTime.split(' ')[1];
+                  let hoursB = parseInt(timeB[0]);
+                  if (periodB === 'PM' && hoursB !== 12) hoursB += 12;
+                  else if (periodB === 'AM' && hoursB === 12) hoursB = 0;
+                  dateB.setHours(hoursB, parseInt(timeB[1]), 0, 0);
 
-                return dateA - dateB;
-              });
+                  return dateA - dateB;
+                });
 
-              setSessions(sortedSessions);
+              setSessions(activeSessions);
             }
           } catch (e) {
             console.error('Error fetching nurse sessions:', e);
