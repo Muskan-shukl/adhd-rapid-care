@@ -659,7 +659,7 @@ month. <span className="text-green-500 underline cursor-pointer">See here</span>
                     </li>
                     <li className="flex items-start">
                         <span className="text-blue-200 mr-2">•</span>
-                      <div>Weekly and monthly AI Reports <span className='text-blue-200'>$79 per month</span></div>
+                      <div>Weekly and monthly AI Reports</div>
                     </li>
                     <li className="flex items-start">
                       <span className="text-blue-200 mr-2">•</span>
@@ -674,7 +674,7 @@ month. <span className="text-green-500 underline cursor-pointer">See here</span>
                 
                 {/* Right Column - Pricing */}
                 <div className="text-right">
-                  <div className="text-blue-200 font-semibold">Total Cost</div>
+                  <div className="text-blue-200 font-semibold">Total Cost $79 per month</div>
                 </div>
               </div>
             </div>
