@@ -333,7 +333,7 @@ const Sessions = () => {
                                 ) : (
                                   <>
                                     <Video className="w-4 h-4" />
-                                    Start Session
+                                      Start Video Session
                                   </>
                                 )}
                               </button>

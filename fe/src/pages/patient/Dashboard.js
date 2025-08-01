@@ -1287,7 +1287,7 @@ const PatientDashboard = () => {
       {/* Welcome Header */}
       <div className="mb-8">
         <h1 className="text-2xl text-gray-800 font-medium mb-1">
-          Welcome back, {patientProfile?.name || 'Patient'}
+          Welcome back, {patientProfile?.name?.split(' ')[0] || 'Patient'}
         </h1>
         <p className="text-gray-600 text-sm">
           Here's your care overview

@@ -266,7 +266,9 @@ const NurseDashboard = () => {
     <div className=" ">
       {/* Top Stats */}
       <div className="mb-6 md:mb-8">
-        <h2 className="text-xl md:text-2xl font-semibold text-gray-800">Welcome back, Nurse {user?.name}</h2>
+        <h2 className="text-xl md:text-2xl font-semibold text-gray-800">
+          Welcome back, Nurse {user?.name?.split(' ')[0]?.charAt(0)?.toUpperCase() + user?.name?.split(' ')[0]?.slice(1) || 'User'}
+        </h2>
         <p className="text-gray-600 mt-2">{formattedDate}</p>
       </div>
 
@@ -378,7 +380,7 @@ const NurseDashboard = () => {
                             } text-white text-sm px-3 py-1.5 rounded-md font-medium`}
                           >
                             <Video className="w-4 h-4 text-white" />
-                            Start Session
+                            Start Video Session
                           </button>
                         </div>
                       )}
