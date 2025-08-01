@@ -76,13 +76,14 @@ function CarePlan() {
           <div className="flex flex-col items-center">
             <Calendar className="h-16 w-16 mb-6 text-green-200" strokeWidth={1.5} />
             <h1 className="text-4xl md:text-5xl font-bold mb-4">ADHD Care Plan</h1>
-            <p className="text-xl text-green-100 max-w-4xl mx-auto mb-8">Monthly Subscription Monitoring Care Plan – ZERO COST TO YOU</p>
+            <p className="text-xl text-green-100 max-w-4xl mx-auto mb-8">For ADHD patients already diagnosed and medicated - $79 per 
+month</p>
             
             {/* Bulk Billed Card */}
             <div className="w-full max-w-3xl mx-auto">
               <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg ">
-                <h2 className="text-3xl font-bold mb-2 text-center">Bulk Billed</h2>
-                <p className="text-green-100 text-center">We bill Medicare $129.95 direct - You Pay Nothing!</p>
+                <h2 className="text-3xl font-bold mb-2 text-center">Unique weekly SMS monitoring</h2>
+                <p className="text-green-100 text-center">Plus, monthly personal session with ADHD trained qualified nurse</p>
               </div>
             </div>
           </div>
@@ -141,32 +142,32 @@ function CarePlan() {
           {/* Additional Benefits and Pricing Card */}
           <div className="">
             <div className="bg-white rounded-2xl p-10 shadow-lg">
-              <div className="grid md:grid-cols-3 gap-8">
+              <div className="grid md:grid-cols-3 gap-12">
                 {/* Escalation if needed */}
-                <div className="text-center md:border-r md:border-gray-200 md:pr-8 pb-8 md:pb-0">
+                <div className="text-center md:border-r md:border-gray-200 md:pr-12 pb-8 md:pb-0">
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="w-6 h-6 text-green-600" />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">Escalation if needed</h3>
-                  <p className="text-gray-600 text-sm">Direct access to specialists when required</p>
+                  <h3 className="text-lg font-bold text-gray-900 mb-4">Escalation if needed</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">Direct access to specialists when required</p>
                 </div>
 
                 {/* Personalised & private service */}
-                <div className="text-center md:border-r md:border-gray-200 md:px-8 pb-8 md:pb-0">
+                <div className="text-center md:border-r md:border-gray-200 md:px-12 pb-8 md:pb-0">
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="w-6 h-6 text-green-600" />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">Personalised & private service</h3>
-                  <p className="text-gray-600 text-sm">Tailored care that respects your privacy</p>
+                  <h3 className="text-lg font-bold text-gray-900 mb-4">Personalised & private service</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">Tailored care that respects your privacy</p>
                 </div>
 
                 {/* Pricing */}
-                <div className="text-center md:pl-8">
+                <div className="text-center md:pl-12">
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="w-6 h-6 text-green-600" />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">$79 per month (or $20 per week)</h3>
-                  <p className="text-gray-600 text-sm">Subscription - automatically renews until cancelled</p>
+                  <h3 className="text-lg font-bold text-gray-900 mb-4">$79 per month (or $20 per week)</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">Subscription - automatically renews until cancelled</p>
                 </div>
               </div>
             </div>
@@ -421,7 +422,7 @@ function CarePlan() {
         <div className="max-w-6xl mx-auto text-center">
           {/* Header */}
           <div className="mb-16">
-            <h2 className="text-4xl font-bold mb-4">Choose Your Plan</h2>
+            <h2 className="text-4xl font-bold mb-4">Your Plan</h2>
             <p className="text-xl text-green-100">Select the payment option that works best for you</p>
           </div>
 
@@ -437,7 +438,7 @@ function CarePlan() {
                   onClick={() => handlePlanSelection('weekly')}
                   disabled={loading === 'weekly'}
                 >
-                  {loading === 'weekly' ? 'Processing...' : 'Choose Weekly Plan'}
+                  {loading === 'weekly' ? 'Processing...' : 'Pay Weekly – Start Now'}
                 </button>
               </div>
             </div>
@@ -453,13 +454,14 @@ function CarePlan() {
               
               <div className="text-center">
                 <h3 className="text-3xl font-bold mb-2">$79/month</h3>
-                <p className="text-green-100 mb-8">Best value option</p>
+                <p className="text-green-100 mb-8">Single monthly 
+payment</p>
                 <button 
                   className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => handlePlanSelection('monthly')}
                   disabled={loading === 'monthly'}
                 >
-                  {loading === 'monthly' ? 'Processing...' : 'Choose Monthly Plan'}
+                  {loading === 'monthly' ? 'Processing...' : 'Pay Monthly – Start Now'}
                 </button>
               </div>
             </div>
@@ -473,7 +475,7 @@ function CarePlan() {
               </div>
               <h3 className="text-2xl font-bold mb-4">Our Qualified ADHD Nurses</h3>
               <p className="text-green-100 text-lg leading-relaxed">
-                All our nurses are highly qualified mental health professionals with specialized ADHD training. 
+                All our nurses are highly qualified professionals with specialized ADHD training. 
                 You can trust in their expertise and dedication to your care.
               </p>
             </div>
