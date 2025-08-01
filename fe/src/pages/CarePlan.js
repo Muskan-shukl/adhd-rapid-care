@@ -185,7 +185,7 @@ month</p>
               </div>
             </div>
             <h2 className="text-4xl font-bold text-gray-900 mb-4">Smart SMS Monitoring</h2>
-            <p className="text-xl text-blue-600 mb-8">Regular, structured monitoring every week</p>
+            <p className="text-xl mb-8" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</p>
             <p className="text-lg text-gray-600 max-w-4xl mx-auto mb-12">
               Never slip through the cracks again. While other services leave you waiting months between appointments, 
               our revolutionary SMS monitoring keeps you connected <strong>every single week.</strong>
@@ -197,44 +197,48 @@ month</p>
             <div className="bg-blue-50 rounded-2xl p-10 shadow-lg">
               <h3 className="text-2xl font-bold text-blue-800 mb-8 text-center">How it works:</h3>
               
-              <div className="grid md:grid-cols-2 gap-8">
-                {/* Left Column */}
-                <div className="space-y-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                    <div>
-                      <h4 className="font-bold text-gray-900 mb-1">Weekly check-ins</h4>
-                      <p className="text-sm text-gray-600">via simple SMS questions</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-4">
-                    <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                    <div>
-                      <h4 className="font-bold text-gray-900 mb-1">Personalized insights</h4>
-                      <p className="text-sm text-gray-600">delivered to your dedicated nurse</p>
-                    </div>
-                  </div>
-                </div>
+                             <div className="grid md:grid-cols-2 gap-8">
+                 {/* Left Column */}
+                 <div className="space-y-6">
+                   <div className="flex items-start gap-4">
+                    <div class="bg-blue-100 p-3 rounded-full mt-1"><div class="w-4 h-4 bg-blue-600 rounded-full"></div></div>
+                    {/* <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div> */}
+                     <div>
+                       <h4 className="font-bold text-gray-900 mb-1">Weekly check-ins</h4>
+                       <p className="text-sm text-gray-600">via simple SMS questions</p>
+                     </div>
+                   </div>
+                   
+                   <div className="flex items-start gap-4">
+                    {/* <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div> */}
+                    <div class="bg-blue-100 p-3 rounded-full mt-1"><div class="w-4 h-4 bg-blue-600 rounded-full"></div></div>
+                     <div>
+                       <h4 className="font-bold text-gray-900 mb-1">Personalized insights</h4>
+                       <p className="text-sm text-gray-600">delivered to your dedicated nurse</p>
+                     </div>
+                   </div>
+                 </div>
 
-                {/* Right Column */}
-                <div className="space-y-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                    <div>
-                      <h4 className="font-bold text-gray-900 mb-1">AI analysis</h4>
-                      <p className="text-sm text-gray-600">tracks your patterns and progress</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-4">
-                    <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                    <div>
-                      <h4 className="font-bold text-gray-900 mb-1">Proactive support</h4>
-                      <p className="text-sm text-gray-600">when you need it most</p>
-                    </div>
-                  </div>
-                </div>
+                 {/* Right Column */}
+                 <div className="space-y-6">
+                   <div className="flex items-start gap-4">
+                    {/* <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div> */}
+                    <div class="bg-blue-100 p-3 rounded-full mt-1"><div class="w-4 h-4 bg-blue-600 rounded-full"></div></div>
+                     <div>
+                       <h4 className="font-bold text-gray-900 mb-1">AI analysis</h4>
+                       <p className="text-sm text-gray-600">tracks your patterns and progress</p>
+                     </div>
+                   </div>
+                   
+                   <div className="flex items-start gap-4">
+                    {/* <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div> */}
+                    <div class="bg-blue-100 p-3 rounded-full mt-1"><div class="w-4 h-4 bg-blue-600 rounded-full"></div></div>
+                     <div>
+                       <h4 className="font-bold text-gray-900 mb-1">Proactive support</h4>
+                       <p className="text-sm text-gray-600">when you need it most</p>
+                     </div>
+                   </div>
+                 </div>
                              </div>
              </div>
            </div>
@@ -387,7 +391,7 @@ month</p>
             {/* Private Health Insurance Card */}
             <div className="bg-green-50 rounded-2xl p-8 shadow-lg border border-green-200">
               <div className="flex justify-center mb-6">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                <div className=" flex items-center justify-center">
                   <CheckCircle className="w-8 h-8 text-green-600" />
                 </div>
               </div>
@@ -400,8 +404,8 @@ month</p>
             {/* Medicare Card */}
             <div className="bg-red-50 rounded-2xl p-8 shadow-lg border border-red-200">
               <div className="flex justify-center mb-6">
-                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
-                  <div className="w-8 h-8 text-red-600 font-bold text-2xl">×</div>
+                <div className=" flex items-center justify-center">
+                  <div className="w-8 h-8 text-red-600 font-bold text-2xl">✕</div>
                 </div>
               </div>
               <h3 className="text-2xl font-bold text-red-800 mb-4 text-center">Medicare</h3>
