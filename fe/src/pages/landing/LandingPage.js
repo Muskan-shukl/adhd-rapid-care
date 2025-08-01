@@ -50,7 +50,7 @@ const LandingPage = () => {
             <div className="flex justify-center mb-8">
               <div className="grid md:grid-cols-2 gap-8 max-w-2xl w-full">
                 {/* ADHD Assessment Card */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center aspect-square flex flex-col">
+                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center aspect-square flex flex-col" style={{ aspectRatio: '1' }}>
                   <h3 className="font-semibold text-lg text-gray-900 mb-4 mt-2">
                     ADHD Assessment<br />& Diagnosis
                   </h3>
@@ -62,11 +62,11 @@ const LandingPage = () => {
                 </div>
 
                 {/* Ongoing Monitoring Card */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center aspect-square flex flex-col">
+                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center aspect-square flex flex-col" style={{ aspectRatio: '1' }}>
                   <h3 className="font-semibold text-lg text-gray-900 mb-4 mt-2">
                     Ongoing Monitoring<br />& Care
                   </h3>
-                  <p className="text-green-600 mb-6 font-medium">No cost to you</p>
+                  <p className="text-green-600 mb-6 font-medium">With live SMS monitoring</p>
                   <div className="flex-grow"></div>
                   <button
                     className="text-white px-6 py-2 rounded-lg font-semibold mb-2" style={{ backgroundColor: 'rgb(30, 95, 116)' }}

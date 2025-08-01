@@ -394,7 +394,8 @@ function AboutADHD() {
 
           {/* Solution Box */}
           <div className="mt-8 bg-blue-50 border-l-4 border-blue-600 p-6 rounded">
-            <h3 className="text-xl font-bold text-blue-800 mb-3 ">ADHDRapidCare Solution</h3>
+            <h3 className="text-xl font-bold text-blue-800 mb-3 "><span style={{color: lightBlue}}>ADHD</span>
+            <span style={{color: marineBlue}}>RapidCare</span> Solution</h3>
             <p className="text-blue-800 font-semibold text-lg">
               In late 2025 ADHDRapidCare will be offering a solution to all these
 costs and time issues with its advanced Assessment and Diagnosis 
@@ -657,7 +658,7 @@ month. <span className="text-green-500 underline cursor-pointer">See here</span>
                       <span>Weekly Smart SMS Monitoring</span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-blue-200 mr-2">•</span>
+                        <span className="text-blue-200 mr-2">•</span>
                       <div>Weekly and monthly AI Reports <span className='text-blue-200'>$79 per month</span></div>
                     </li>
                     <li className="flex items-start">
