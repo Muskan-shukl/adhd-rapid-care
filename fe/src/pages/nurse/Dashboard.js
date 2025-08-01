@@ -55,18 +55,21 @@ const NurseDashboard = () => {
       setAssignedPatients(patientsResponse.patients);
 
       // Validate and format sessions data
-      const validSessions = sessionsResponse.sessions.map(session => ({
-        _id: session._id,
-        startTime: session.startTime || 'N/A',
-        endTime: session.endTime || 'N/A',
-        patientName: session.patientId?.name || 'Unknown Patient',
-        sessionType: session.sessionType || 'Regular Session',
-        status: session.status || 'scheduled',
-        sessionMode: session.sessionMode || 'video',
-        aiReviewed: session.aiReviewed || false,
-        zoomStartUrl: session.zoomStartUrl,
-        zoomJoinUrl: session.zoomJoinUrl
-      }));
+      const validSessions = sessionsResponse.sessions
+        .filter(session => session.status !== 'completed') // Filter out completed sessions
+        .map(session => ({
+          _id: session._id,
+          startTime: session.startTime || 'N/A',
+          endTime: session.endTime || 'N/A',
+          patientName: session.patientId?.name || 'Unknown Patient',
+          sessionType: session.sessionType || 'Regular Session',
+          status: session.status || 'scheduled',
+          sessionMode: session.sessionMode || 'video',
+          aiReviewed: session.aiReviewed || false,
+          zoomStartUrl: session.zoomStartUrl,
+          zoomJoinUrl: session.zoomJoinUrl,
+          monthlyAssessmentCompleted: session.monthlyAssessmentCompleted || false
+        }));
 
       setTodaySessions(validSessions);
     } catch (error) {
@@ -356,34 +359,40 @@ const NurseDashboard = () => {
 
                       {/* Show different buttons based on session status */}
                       {session.status === 'scheduled' && session.sessionMode === 'video' && (
-                        <button
-                          onClick={() => handleStartSession(session)}
-                          className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
-                        >
-                          <Video className="w-4 h-4 text-white" />
-                          Start Session
-                        </button>
+                        <div className="flex flex-col gap-2">
+                          {!session.monthlyAssessmentCompleted && (
+                            <div className="text-sm text-red-600">
+                              * Monthly assessment not completed
+                            </div>
+                          )}
+                          <button
+                            onClick={() => {
+                              if (!session.monthlyAssessmentCompleted) return;
+                              handleStartSession(session);
+                            }}
+                            disabled={!session.monthlyAssessmentCompleted}
+                            className={`flex items-center gap-1 ${
+                              !session.monthlyAssessmentCompleted 
+                                ? 'bg-gray-400 cursor-not-allowed' 
+                                : 'bg-blue-500 hover:bg-blue-600'
+                            } text-white text-sm px-3 py-1.5 rounded-md font-medium`}
+                          >
+                            <Video className="w-4 h-4 text-white" />
+                            Start Session
+                          </button>
+                        </div>
                       )}
 
                       {session.status === 'in_progress' && session.sessionMode === 'video' && (
-                        <>
-                          <button
-                            onClick={() => window.open(session.zoomStartUrl, '_blank', 'noopener,noreferrer')}
-                            className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
-                          >
-                            <Video className="w-4 h-4 text-white" />
-                            Join Meeting
-                          </button>
-                          <button
-                            onClick={() => handleCompleteSession(session)}
-                            className="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
-                          >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                            </svg>
-                            Complete
-                          </button>
-                        </>
+                        <button
+                          onClick={() => handleCompleteSession(session)}
+                          className="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
+                        >
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                          </svg>
+                          Complete
+                        </button>
                       )}
 
                       {session.aiReviewed && (

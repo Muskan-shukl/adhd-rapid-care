@@ -84,7 +84,8 @@ const Sessions = () => {
         sessionMode: session.sessionMode || 'video',
         aiReviewed: session.aiReviewed || false,
         zoomStartUrl: session.zoomStartUrl,
-        zoomJoinUrl: session.zoomJoinUrl
+        zoomJoinUrl: session.zoomJoinUrl,
+        monthlyAssessmentCompleted: session.monthlyAssessmentCompleted || false
       }));
 
       setSessions(formattedSessions);
@@ -286,7 +287,7 @@ const Sessions = () => {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Session Type</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mode</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th> */}
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -311,44 +312,44 @@ const Sessions = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <div className="flex items-center space-x-2">
-                        {session.status === 'scheduled' && session.sessionMode === 'video' && (
-                          <button
-                            onClick={() => handleStartSession(session)}
-                            disabled={updatingSession === session._id}
-                            className={`flex items-center gap-1 ${
-                              updatingSession === session._id
-                                ? 'bg-gray-400 cursor-not-allowed'
-                                : 'bg-blue-500 hover:bg-blue-600'
-                            } text-white px-3 py-1.5 rounded-md font-medium`}
-                          >
-                            {updatingSession === session._id ? (
-                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                            ) : (
-                              <>
-                                <Video className="w-4 h-4" />
-                                Start Session
-                              </>
-                            )}
-                          </button>
-                        )}
-                        {session.status === 'in_progress' && session.sessionMode === 'video' && (
-                          <>
-                            <button
-                              onClick={() => window.open(session.zoomStartUrl, '_blank', 'noopener,noreferrer')}
-                              className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-md font-medium"
-                            >
-                              <Video className="w-4 h-4" />
-                              Join Meeting
-                            </button>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center space-x-2">
+                          {session.status === 'scheduled' && session.sessionMode === 'video' && (
+                            <div className="flex flex-col">
+                              <button
+                                onClick={() => {
+                                  if (!session.monthlyAssessmentCompleted) return;
+                                  handleStartSession(session);
+                                }}
+                                disabled={!session.monthlyAssessmentCompleted || updatingSession === session._id}
+                                className={`flex items-center gap-1 ${
+                                  !session.monthlyAssessmentCompleted || updatingSession === session._id
+                                    ? 'bg-gray-400 cursor-not-allowed'
+                                    : 'bg-blue-500 hover:bg-blue-600'
+                                } text-white px-3 py-1.5 rounded-md font-medium`}
+                              >
+                                {updatingSession === session._id ? (
+                                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                ) : (
+                                  <>
+                                    <Video className="w-4 h-4" />
+                                    Start Session
+                                  </>
+                                )}
+                              </button>
+                              {!session.monthlyAssessmentCompleted && (
+                                <div className="text-sm text-red-600 mt-1">
+                                  * Monthly assessment not completed
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {session.status === 'in_progress' && session.sessionMode === 'video' && (
                             <button
                               onClick={() => handleCompleteSession(session)}
                               disabled={updatingSession === session._id}
-                              className={`flex items-center gap-1 ${
-                                updatingSession === session._id
-                                  ? 'bg-gray-400 cursor-not-allowed'
-                                  : 'bg-green-500 hover:bg-green-600'
-                              } text-white px-3 py-1.5 rounded-md font-medium`}
+                              className="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-md font-medium disabled:bg-gray-400 disabled:cursor-not-allowed"
                             >
                               {updatingSession === session._id ? (
                                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
@@ -361,16 +362,17 @@ const Sessions = () => {
                                 </>
                               )}
                             </button>
-                          </>
-                        )}
-                        {session.aiReviewed && (
-                          <button
-                            onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}
-                            className="px-3 py-1 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
-                          >
-                            AI Results
-                          </button>
-                        )}
+                          )}
+
+                          {session.aiReviewed && (
+                            <button
+                              onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}
+                              className="px-3 py-1 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
+                            >
+                              AI Results
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </td>
                   </tr>
