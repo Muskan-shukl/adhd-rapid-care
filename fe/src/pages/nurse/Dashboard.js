@@ -162,6 +162,26 @@ const NurseDashboard = () => {
     ).join(' ');
   };
 
+  const checkSessionActive = (session) => {
+    const now = new Date();
+    const sessionDate = new Date(session.date);
+    const [time, period] = session.startTime.split(' ');
+    const [hours, minutes] = time.split(':');
+    let sessionHours = parseInt(hours);
+
+    if (period === 'PM' && sessionHours !== 12) {
+      sessionHours += 12;
+    } else if (period === 'AM' && sessionHours === 12) {
+      sessionHours = 0;
+    }
+
+    sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
+    const timeDiff = sessionDate.getTime() - now.getTime();
+    const minutesDiff = Math.floor(timeDiff / (1000 * 60));
+
+    return minutesDiff <= 10 && minutesDiff > -session.durationMinutes;
+  };
+
   // Add this function to handle opening the popup
   const handleViewProfile = (patient, e) => {
     e.preventDefault();
@@ -353,6 +373,11 @@ const NurseDashboard = () => {
                           * Monthly assessment not completed
                         </div>
                       )}
+                      {!checkSessionActive(session) && (
+                        <div className="text-sm text-gray-600">
+                          * Session will be active 10 minutes before start time
+                        </div>
+                      )}
                     </div>
                   
                     <div className="flex items-center gap-2">
@@ -371,15 +396,24 @@ const NurseDashboard = () => {
                       {/* Show different buttons based on session status */}
                       {session.status === 'scheduled' && session.sessionMode === 'video' && (
                         <div className="flex flex-col gap-2">
-                         
                           <button
                             onClick={() => {
-                              if (!session.monthlyAssessmentCompleted) return;
+                              const isActive = checkSessionActive(session);
+                              if (!isActive) return;
+                              if (session.totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail && !session.monthlyAssessmentCompleted) return;
                               handleStartSession(session);
                             }}
-                            disabled={!session.monthlyAssessmentCompleted}
+                            disabled={!checkSessionActive(session) || 
+                                     (session.totalSessions > 1 && 
+                                      session.sessionType === 'monthly_checkin' && 
+                                      session.sendMail && 
+                                      !session.monthlyAssessmentCompleted)}
                             className={`flex items-center gap-1 ${
-                              !session.monthlyAssessmentCompleted 
+                              !checkSessionActive(session) || 
+                              (session.totalSessions > 1 && 
+                               session.sessionType === 'monthly_checkin' && 
+                               session.sendMail && 
+                               !session.monthlyAssessmentCompleted)
                                 ? 'bg-gray-400 cursor-not-allowed' 
                                 : 'bg-blue-500 hover:bg-blue-600'
                             } text-white text-sm px-3 py-1.5 rounded-md font-medium`}
