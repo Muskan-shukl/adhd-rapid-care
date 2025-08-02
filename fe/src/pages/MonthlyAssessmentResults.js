@@ -15,6 +15,10 @@ import { sessionAPI } from "../services/api";
 import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import moment from 'moment';
+import { Tooltip as ReactTooltip } from 'react-tooltip';
+import 'react-tooltip/dist/react-tooltip.css';
+import { FaQuestion } from 'react-icons/fa';
+
 // Register ChartJS components
 ChartJS.register(
   CategoryScale,
@@ -208,7 +212,16 @@ const MonthlyAssessmentResults = () => {
           <div className="grid grid-cols-3 gap-6 mb-6">
             {/* Risk Level */}
             <div className="bg-white rounded-lg p-6 shadow">
-              <h2 className="text-base font-semibold mb-6">Risk Level</h2>
+                <h2 className="text-base font-semibold mb-6 flex items-center gap-2">
+                  Risk Level
+                  <span
+                    className="w-4 h-4 border border-black rounded-full flex items-center justify-center"
+                    data-tooltip-id="risk-tooltip"
+                    data-tooltip-content="Patient risk level 0-100. Green = stable, Yellow = monitor, Red = needs attention"
+                  >
+                    <FaQuestion className="text-black" size={8} />
+                  </span>
+                </h2>
               <div className="flex flex-col items-center">
                 <div className="relative w-32 h-32 mb-2">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
@@ -266,7 +279,16 @@ const MonthlyAssessmentResults = () => {
 
             {/* Data Completeness */}
             <div className="bg-white rounded-lg p-6 shadow">
-              <h2 className="text-base font-semibold mb-6">Data Completeness</h2>
+                <h2 className="text-base font-semibold mb-6 flex items-center gap-2">
+                  Data Completeness
+                  <span
+                    className="w-4 h-4 border border-black rounded-full flex items-center justify-center"
+                    data-tooltip-id="risk-tooltip"
+                    data-tooltip-content="Patient risk level 0-100. Green = stable, Yellow = monitor, Red = needs attention"
+                  >
+                    <FaQuestion className="text-black" size={8} />
+                  </span>
+                </h2>
               <div className="space-y-4">
                 <div>
                   <div className="w-full bg-gray-100 rounded-full h-2">
@@ -408,7 +430,10 @@ const MonthlyAssessmentResults = () => {
             
           </div>
       </div>
-    )}
+      )}
+      <ReactTooltip id="risk-tooltip" />
+      <ReactTooltip id="data-tooltip" />
+
     </>
 
   );

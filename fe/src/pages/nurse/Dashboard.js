@@ -7,6 +7,9 @@ import { toast } from 'react-toastify';
 import { getImageUrl } from '../../utils/imageUtils';
 import PatientDetailsPopup from '../../components/PatientDetailsPopup';
 import SessionNotesDialog from '../../components/SessionNotesDialog';
+import { FaQuestion } from 'react-icons/fa';
+import { Tooltip } from 'react-tooltip';
+import 'react-tooltip/dist/react-tooltip.css';
 
 const NurseDashboard = () => {
   const user = JSON.parse(localStorage.getItem("user")) || { name: "User" };
@@ -296,13 +299,24 @@ const NurseDashboard = () => {
               </div>
 
               {/* Subscription Status */}
-              <div>
-                <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                  patient.subscription_status === 'active' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                }`}>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`px-2 py-1 text-xs font-medium rounded-full ${patient.subscription_status === 'active'
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-yellow-100 text-yellow-800'
+                    }`}
+                >
                   {patient.subscription_status || 'Active'}
                 </span>
+                <FaQuestion
+                  size={14}
+                  className="text-gray-600 border border-gray-600 rounded-full p-0.5 cursor-pointer"
+                  data-tooltip-id={`subscription-tooltip-${patient._id}`}
+                  data-tooltip-content=" ready for sessions"
+                />
+                <Tooltip id={`subscription-tooltip-${patient._id}`} place="top" effect="solid" />
               </div>
+
 
              
 
@@ -352,12 +366,25 @@ const NurseDashboard = () => {
               <CalendarDays className="w-5 h-5" />
             </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{dashboardStats.todaySessions}</p>
+
+          {/* Number + ❓ */}
+          <div className="flex items-center gap-1">
+            <p className="text-2xl font-bold text-gray-900">{dashboardStats.todaySessions}</p>
+            <FaQuestion
+              size={14}
+              className="text-gray-600 border border-gray-600 rounded-full p-0.5 cursor-pointer"
+              data-tooltip-id="sessions-tooltip"
+              data-tooltip-content="Sessions completed today"
+            />
+            <Tooltip id="sessions-tooltip" place="top" effect="solid" />
+          </div>
+
           <div className="flex items-center justify-between mt-1">
             <span className="text-sm text-gray-500">Sessions Today</span>
-            <span className="text-sm text-green-600 font-medium">+2 from yesterday</span>
+            
           </div>
         </div>
+
 
         {/* <div className="rounded-2xl p-4 border border-gray-200 shadow-md bg-yellow-50">
           <div className="w-fit mb-3">
@@ -378,12 +405,24 @@ const NurseDashboard = () => {
               <Users className="w-5 h-5" />
             </span>
           </div>
-          <span className="text-2xl font-bold text-gray-900">{dashboardStats.assignedPatientsCount}</span>
+
+          {/* Number + ❓ icon */}
+          <div className="flex items-center gap-1">
+            <span className="text-2xl font-bold text-gray-900">{dashboardStats.assignedPatientsCount}</span>
+            <FaQuestion
+              size={14}
+              className="text-gray-600 border border-gray-600 rounded-full p-0.5 cursor-pointer"
+              data-tooltip-id="assigned-patients-tooltip"
+              data-tooltip-content="Total patients currently assigned to you"
+            />
+            <Tooltip id="assigned-patients-tooltip" place="top" effect="solid" />
+          </div>
+
           <div className="flex items-center justify-between mt-1">
             <div className="text-sm text-gray-500">Active Patients</div>
-            <span className="text-sm text-purple-600 font-medium">All on track</span>
           </div>
         </div>
+
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
@@ -449,32 +488,51 @@ const NurseDashboard = () => {
 
                       {/* Show Start Video Session button for scheduled sessions */}
                       {session.status === 'scheduled' && session.sessionMode === 'video' && (
-                        <button
-                          onClick={() => {
-                            const isActive = checkSessionActive(session);
-                            if (!isActive) return;
-                            if (session.totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail && !session.monthlyAssessmentCompleted) return;
-                            handleStartSession(session);
-                          }}
-                          disabled={!checkSessionActive(session) || 
-                                   (session.totalSessions > 1 && 
-                                    session.sessionType === 'monthly_checkin' && 
-                                    session.sendMail && 
-                                    !session.monthlyAssessmentCompleted)}
-                          className={`flex items-center gap-1 ${
-                            !checkSessionActive(session) || 
-                            (session.totalSessions > 1 && 
-                             session.sessionType === 'monthly_checkin' && 
-                             session.sendMail && 
-                             !session.monthlyAssessmentCompleted)
-                              ? 'bg-gray-400 cursor-not-allowed' 
-                              : 'bg-blue-500 hover:bg-blue-600'
-                          } text-white text-sm px-3 py-1.5 rounded-md font-medium`}
-                        >
-                          <Video className="w-4 h-4 text-white" />
-                          Start Video Session
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => {
+                              const isActive = checkSessionActive(session);
+                              if (!isActive) return;
+                              if (
+                                session.totalSessions > 1 &&
+                                session.sessionType === 'monthly_checkin' &&
+                                session.sendMail &&
+                                !session.monthlyAssessmentCompleted
+                              )
+                                return;
+                              handleStartSession(session);
+                            }}
+                            disabled={
+                              !checkSessionActive(session) ||
+                              (session.totalSessions > 1 &&
+                                session.sessionType === 'monthly_checkin' &&
+                                session.sendMail &&
+                                !session.monthlyAssessmentCompleted)
+                            }
+                            className={`flex items-center gap-1 ${!checkSessionActive(session) ||
+                                (session.totalSessions > 1 &&
+                                  session.sessionType === 'monthly_checkin' &&
+                                  session.sendMail &&
+                                  !session.monthlyAssessmentCompleted)
+                                ? 'bg-gray-400 cursor-not-allowed'
+                                : 'bg-blue-500 hover:bg-blue-600'
+                              } text-white text-sm px-3 py-1.5 rounded-md font-medium`}
+                          >
+                            <Video className="w-4 h-4 text-white" />
+                            Start Video Session
+                          </button>
+
+                        
+                          <FaQuestion
+                            size={14}
+                            className="text-gray-600 border border-gray-600 rounded-full p-0.5 cursor-pointer"
+                            data-tooltip-id={`start-session-tooltip-${session._id}`}
+                            data-tooltip-content="Click 'Start Session' when beginning, 'Complete Session' when finished. This tracks time for payroll."
+                          />
+                          <Tooltip id={`start-session-tooltip-${session._id}`} place="top" effect="solid" />
+                        </div>
                       )}
+
 
                       {/* Show Complete Session button for in-progress sessions */}
                       {session.status === 'in_progress' && session.sessionMode === 'video' && showingAddNotesFor !== session._id && (
@@ -513,12 +571,21 @@ const NurseDashboard = () => {
 
                       {/* Show AI Results button if available */}
                       {session.aiReviewed && (
-                        <button
-                          onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}
-                          className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded-md hover:bg-purple-200 transition-colors"
-                        >
-                          AI Results
-                        </button>
+                        <>
+                          <button
+                            onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}
+                            className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded-md hover:bg-purple-200 transition-colors"
+                          >
+                            AI Results
+                          </button>
+                          <FaQuestion
+                            size={14}
+                            className="ml-2 text-gray-600 border border-gray-600 rounded-full p-0.5 cursor-pointer"
+                            data-tooltip-id={`ai-analysis-tooltip-${session._id}`}
+                            data-tooltip-content="Click to view patient insights before starting session. Only appears when monthly assessment is completed."
+                          />
+                          <Tooltip id={`ai-analysis-tooltip-${session._id}`} place="top" effect="solid" />
+                        </>
                       )}
                     </div>
                   </div>
