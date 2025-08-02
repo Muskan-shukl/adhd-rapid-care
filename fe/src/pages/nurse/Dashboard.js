@@ -37,8 +37,23 @@ const NurseDashboard = () => {
   const [savingNotes, setSavingNotes] = useState(false);
   const [showingAddNotesFor, setShowingAddNotesFor] = useState(null); // Track which session should show Add Notes button
 
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  // Add a function to refresh data periodically
+  useEffect(() => {
+    // Refresh data every 30 seconds to catch status updates
+    const interval = setInterval(() => {
+      fetchDashboardData();
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const fetchDashboardData = async () => {
     try {
+      setLoading(true);
       const user = tokenManager.getUser();
       if (!user || !user.id) {
         toast.error('User information not found');
@@ -68,7 +83,7 @@ const NurseDashboard = () => {
           _id: session._id,
           startTime: session.startTime || 'N/A',
           endTime: session.endTime || 'N/A',
-          patientName: session.patientName || session.patientId?.name || 'Unknown Patient', // Try patientName first
+          patientName: session.patientName || session.patientId?.name || 'Unknown Patient',
           sessionType: session.sessionType || 'Regular Session',
           status: session.status || 'scheduled',
           sessionMode: session.sessionMode || 'video',
@@ -77,8 +92,15 @@ const NurseDashboard = () => {
           zoomJoinUrl: session.zoomJoinUrl,
           monthlyAssessmentCompleted: session.monthlyAssessmentCompleted || false,
           sendMail: session.sendMail || false,
-          totalSessions: session.totalSessions || 1
-        }));
+          totalSessions: session.totalSessions || 1,
+          date: session.date
+        }))
+        .sort((a, b) => {
+          // Sort by date and time
+          const dateA = new Date(a.date + ' ' + a.startTime);
+          const dateB = new Date(b.date + ' ' + b.startTime);
+          return dateA - dateB;
+        });
 
       setTodaySessions(validSessions);
     } catch (error) {
@@ -88,10 +110,6 @@ const NurseDashboard = () => {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
 
   useEffect(() => {
     // Filter patients based on search query
