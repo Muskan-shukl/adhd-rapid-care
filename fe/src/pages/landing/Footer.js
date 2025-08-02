@@ -81,7 +81,7 @@ continuous support by qualified professionals.
                 </Link>
               </li>
               <li>
-                <Link to="/our-team" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/legal" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Legal
                 </Link>
               </li>

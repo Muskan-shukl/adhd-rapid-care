@@ -33,6 +33,10 @@ import CarePlan from './pages/CarePlan';
 import AboutADHD from './pages/AboutADHD';
 import Medications from './pages/Medications';
 import Costs from './pages/Costs';
+import AboutUs from './pages/AboutUs';
+import Legal from './pages/Legal';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsofService from './pages/TermsofService';
 
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
@@ -68,6 +72,10 @@ function App() {
           <Route path="/about-adhd" element={<AboutADHD />} />
           <Route path="/medications" element={<Medications />} />
           <Route path="/costs" element={<Costs />} />
+          <Route path="/about-us" element={<AboutUs />} />
+          <Route path="/legal" element={<Legal />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms-of-service" element={<TermsofService />} />
           
           {/* Payment Protected Routes */}
           <Route path="/nurses/list" element={
