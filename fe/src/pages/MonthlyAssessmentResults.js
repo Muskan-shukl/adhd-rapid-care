@@ -162,8 +162,7 @@ const MonthlyAssessmentResults = () => {
               <div className="flex items-start gap-3">
                 {/* Profile Image */}
                 <img 
-                  src={patient?.patientId?.profileImage} 
-                  alt={patient?.patientId?.name}
+                    src={`https://adhdrapidcare-be.algofolks.com${patient?.patientId?.profileImage}`}                  alt={patient?.patientId?.name}
                   className="w-10 h-10 rounded-full object-cover"
                 />
                 
