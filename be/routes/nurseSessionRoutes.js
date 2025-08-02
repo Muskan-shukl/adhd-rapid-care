@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const nurseSessionController = require('../controllers/nurseSessionController');
 const { protect } = require('../middlewares/authMiddleware');
 const {
     bookNurseSession,
@@ -34,6 +35,9 @@ router.get('/nurse/:nurseId/dashboard', protect, getNurseDashboardStats);
 
 // Get nurse's assigned patients
 router.get('/nurse/:nurseId/patients', protect, getNurseAssignedPatients);
+
+// Add session notes
+router.post('/:sessionId/notes', protect, nurseSessionController.addSessionNotes);
 
 // Get session by ID
 router.get('/:id', protect, getNurseSessionById);

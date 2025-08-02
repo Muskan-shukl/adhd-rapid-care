@@ -6,6 +6,7 @@ import { tokenManager } from '../../services/tokenManager';
 import { toast } from 'react-toastify';
 import { getImageUrl } from '../../utils/imageUtils';
 import PatientDetailsPopup from '../../components/PatientDetailsPopup';
+import SessionNotesDialog from '../../components/SessionNotesDialog';
 
 const NurseDashboard = () => {
   const user = JSON.parse(localStorage.getItem("user")) || { name: "User" };
@@ -29,6 +30,12 @@ const NurseDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredPatients, setFilteredPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
+  const [showNotesPopup, setShowNotesPopup] = useState(false);
+  const [selectedSession, setSelectedSession] = useState(null);
+  const [showingNotesFor, setShowingNotesFor] = useState(null); // Track which session is showing notes
+  const [sessionNotes, setSessionNotes] = useState('');
+  const [savingNotes, setSavingNotes] = useState(false);
+  const [showingAddNotesFor, setShowingAddNotesFor] = useState(null); // Track which session should show Add Notes button
 
   const fetchDashboardData = async () => {
     try {
@@ -142,16 +149,35 @@ const NurseDashboard = () => {
   };
 
   const handleCompleteSession = async (session) => {
-    try {
-      // Update session status to completed
-      await nurseAPI.updateNurseSessionStatus(session._id, 'completed');
+    // Don't mark as completed yet, just show the Add Notes button
+    setShowingAddNotesFor(session._id);
+  };
 
-      // Refresh the dashboard data
+  const handleSaveNotes = async () => {
+    if (!selectedSession) return;
+
+    try {
+      setSavingNotes(true);
+
+      // First mark the session as completed
+      await nurseAPI.updateNurseSessionStatus(selectedSession._id, 'completed');
+
+      // Then save the notes
+      await nurseAPI.addSessionNotes(selectedSession._id, {
+        notes: sessionNotes.trim()
+      });
+
+      setShowNotesPopup(false);
+      setSelectedSession(null);
+      setSessionNotes('');
+      setShowingAddNotesFor(null);
       fetchDashboardData();
-      toast.success('Session completed successfully');
+      toast.success('Session completed and notes saved successfully');
     } catch (error) {
-      console.error('Error completing session:', error);
+      console.error('Error saving notes:', error);
       toast.error('Failed to complete session. Please try again.');
+    } finally {
+      setSavingNotes(false);
     }
   };
 
@@ -389,7 +415,7 @@ const NurseDashboard = () => {
                         </div>
                       )}
                     </div>
-                  
+
                     <div className="flex items-center gap-2">
                       <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
                         session.status === 'completed' ? 'bg-green-100 text-green-800' :
@@ -403,38 +429,37 @@ const NurseDashboard = () => {
                         ).join(' ')}
                       </span>
 
-                      {/* Show different buttons based on session status */}
+                      {/* Show Start Video Session button for scheduled sessions */}
                       {session.status === 'scheduled' && session.sessionMode === 'video' && (
-                        <div className="flex flex-col gap-2">
-                          <button
-                            onClick={() => {
-                              const isActive = checkSessionActive(session);
-                              if (!isActive) return;
-                              if (session.totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail && !session.monthlyAssessmentCompleted) return;
-                              handleStartSession(session);
-                            }}
-                            disabled={!checkSessionActive(session) || 
-                                     (session.totalSessions > 1 && 
-                                      session.sessionType === 'monthly_checkin' && 
-                                      session.sendMail && 
-                                      !session.monthlyAssessmentCompleted)}
-                            className={`flex items-center gap-1 ${
-                              !checkSessionActive(session) || 
-                              (session.totalSessions > 1 && 
-                               session.sessionType === 'monthly_checkin' && 
-                               session.sendMail && 
-                               !session.monthlyAssessmentCompleted)
-                                ? 'bg-gray-400 cursor-not-allowed' 
-                                : 'bg-blue-500 hover:bg-blue-600'
-                            } text-white text-sm px-3 py-1.5 rounded-md font-medium`}
-                          >
-                            <Video className="w-4 h-4 text-white" />
-                            Start Video Session
-                          </button>
-                        </div>
+                        <button
+                          onClick={() => {
+                            const isActive = checkSessionActive(session);
+                            if (!isActive) return;
+                            if (session.totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail && !session.monthlyAssessmentCompleted) return;
+                            handleStartSession(session);
+                          }}
+                          disabled={!checkSessionActive(session) || 
+                                   (session.totalSessions > 1 && 
+                                    session.sessionType === 'monthly_checkin' && 
+                                    session.sendMail && 
+                                    !session.monthlyAssessmentCompleted)}
+                          className={`flex items-center gap-1 ${
+                            !checkSessionActive(session) || 
+                            (session.totalSessions > 1 && 
+                             session.sessionType === 'monthly_checkin' && 
+                             session.sendMail && 
+                             !session.monthlyAssessmentCompleted)
+                              ? 'bg-gray-400 cursor-not-allowed' 
+                              : 'bg-blue-500 hover:bg-blue-600'
+                          } text-white text-sm px-3 py-1.5 rounded-md font-medium`}
+                        >
+                          <Video className="w-4 h-4 text-white" />
+                          Start Video Session
+                        </button>
                       )}
 
-                      {session.status === 'in_progress' && session.sessionMode === 'video' && (
+                      {/* Show Complete Session button for in-progress sessions */}
+                      {session.status === 'in_progress' && session.sessionMode === 'video' && showingAddNotesFor !== session._id && (
                         <button
                           onClick={() => handleCompleteSession(session)}
                           className="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
@@ -442,10 +467,33 @@ const NurseDashboard = () => {
                           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                           </svg>
-                          Complete
+                          Complete Session
                         </button>
                       )}
 
+                      {/* Show Add Session Notes button after clicking Complete */}
+                      {showingAddNotesFor === session._id && (
+                        <button
+                          onClick={() => {
+                            setSelectedSession(session);
+                            setShowNotesPopup(true);
+                          }}
+                          className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md font-medium"
+                        >
+                          <StickyNote className="w-4 h-4" />
+                          Add Session Notes
+                        </button>
+                      )}
+
+                      {/* Show Notes Added indicator for completed sessions with notes */}
+                      {session.status === 'completed' && session.sessionNotes?.content && (
+                        <div className="flex items-center gap-1 text-green-600">
+                          <StickyNote className="w-4 h-4" />
+                          <span className="text-xs">Notes Added</span>
+                        </div>
+                      )}
+
+                      {/* Show AI Results button if available */}
                       {session.aiReviewed && (
                         <button
                           onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}
@@ -518,6 +566,63 @@ const NurseDashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Notes Popup */}
+      {showNotesPopup && selectedSession && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-lg w-full mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-gray-900">Add Session Notes</h2>
+              <button
+                onClick={() => {
+                  setShowNotesPopup(false);
+                  setSelectedSession(null);
+                  setSessionNotes('');
+                  setShowingAddNotesFor(null);
+                }}
+                className="text-gray-400 hover:text-gray-500"
+              >
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <textarea
+              value={sessionNotes}
+              onChange={(e) => setSessionNotes(e.target.value)}
+              placeholder="Enter your session notes here..."
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              rows="6"
+            />
+
+            <div className="flex justify-end gap-3 mt-4">
+              <button
+                onClick={() => {
+                  setShowNotesPopup(false);
+                  setSelectedSession(null);
+                  setSessionNotes('');
+                  setShowingAddNotesFor(null);
+                }}
+                className="px-4 py-2 text-gray-700 hover:text-gray-900"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveNotes}
+                disabled={savingNotes || !sessionNotes.trim()}
+                className={`px-6 py-2 rounded-lg font-medium ${
+                  savingNotes || !sessionNotes.trim()
+                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}
+              >
+                {savingNotes ? 'Saving...' : 'Submit'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

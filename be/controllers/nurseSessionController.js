@@ -889,3 +889,40 @@ exports.submitSessionFeedback = async (req, res) => {
   }
 };
 
+// Add session notes
+exports.addSessionNotes = async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { notes } = req.body;
+
+    if (!notes || !notes.trim()) {
+      return res.status(400).json({ error: 'Notes cannot be empty' });
+    }
+
+    const session = await NurseSession.findById(sessionId);
+    if (!session) {
+      return res.status(404).json({ error: 'Session not found' });
+    }
+
+    if (session.status !== 'completed') {
+      return res.status(400).json({ error: 'Can only add notes to completed sessions' });
+    }
+
+    session.sessionNotes = {
+      content: notes.trim(),
+      addedAt: new Date()
+    };
+
+    await session.save();
+
+    res.json({
+      message: 'Session notes added successfully',
+      session
+    });
+
+  } catch (error) {
+    console.error('Error adding session notes:', error);
+    res.status(500).json({ error: 'Failed to add session notes' });
+  }
+};
+
