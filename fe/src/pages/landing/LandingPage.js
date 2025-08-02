@@ -2,6 +2,7 @@ import React from 'react';
 import Header from "./Header";
 import Footer from "./Footer"
 import { useNavigate } from 'react-router-dom';
+import { Brain } from 'lucide-react';
 
 const LandingPage = () => {
   const marineBlue = '#1e5f74' // Dark marine blue color
@@ -19,7 +20,7 @@ const LandingPage = () => {
           <div>TRUSTED</div>
           <div>CLINIC</div>
         </div>
-
+        
 
         {/* Centered container */}
         <div className="flex justify-center">
@@ -40,7 +41,9 @@ const LandingPage = () => {
             <p className="text-lg text-gray-500 mb-8 font-normal">
               Personal ongoing care – AI enhanced
             </p>
-
+<div className="absolute top-16 right-40 opacity-50 pointer-events-none z-0 text-white text-5xl font-bold ">
+          <Brain className="h-32 w-32"  />
+        </div>
             {/* Select text - centered */}
             <p className="text-lg text-gray-700 mb-8">
               Select
@@ -62,7 +65,7 @@ const LandingPage = () => {
                 </div>
 
                 {/* Ongoing Monitoring Card */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center aspect-square flex flex-col" style={{ aspectRatio: '1' }}>
+                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center aspect-square flex flex-col cursor-pointer" style={{ aspectRatio: '1' }} onClick={() => navigate('/care-plan')}>
                   <h3 className="font-semibold text-lg text-gray-900 mb-4 mt-2">
                     Ongoing Monitoring<br />& Care
                   </h3>

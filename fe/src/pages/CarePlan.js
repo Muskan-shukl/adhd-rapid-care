@@ -377,7 +377,7 @@ month</p>
       </section>
 
       {/* Insurance & Rebates Section */}
-      <section className="py-20 px-4 bg-gray-50">
+      <section id="insurance-rebates" className="py-20 px-4 bg-gray-50">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <div className="flex justify-center mb-6">
@@ -397,7 +397,8 @@ month</p>
               </div>
               <h3 className="text-2xl font-bold text-green-800 mb-4 text-center">Private Health Insurance</h3>
               <p className="text-gray-700 text-lg leading-relaxed">
-                You can claim this service back through your private health insurance. Check with your provider for specific rebate amounts.
+                You can claim the cost of your Care Plan back through your private health
+insurance. Check with your provider for specific rebate amounts.
               </p>
             </div>
 

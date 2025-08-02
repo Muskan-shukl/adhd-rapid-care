@@ -20,7 +20,8 @@ const Footer = () => {
               </span>
             </div>
             <p className="text-gray-600 text-sm mb-4">
-              Fast, accurate ADHD diagnosis with ongoing support. Led by internationally recognized medical experts.
+              The future of ADHD care - rapid diagnosis, weekly AI monitoring, and 
+continuous support by qualified professionals.
             </p>
             <div className="space-y-2">
               <h3 className="font-semibold text-gray-800 mb-2">Contact</h3>
@@ -36,24 +37,36 @@ const Footer = () => {
             <h3 className="font-semibold text-gray-800 mb-4">Services</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/adhd-assessment" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                {/* <Link to="/adhd-assessment" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   ADHD Assessment
-                </Link>
+                </Link> */}
+                <div className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                  ADHD Assessment
+                </div>
               </li>
               <li>
-                <Link to="/psychiatric-consultation" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                {/* <Link to="/psychiatric-consultation" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Psychiatric Consultation
-                </Link>
+                </Link> */}
+                <div className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                  Psychiatric Consultation
+                </div>
               </li>
               <li>
-                <Link to="/treatment-planning" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                {/* <Link to="/treatment-planning" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Treatment Planning
-                </Link>
+                </Link> */}
+                <div className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                  Treatment Planning
+                </div>
               </li>
               <li>
-                <Link to="/ongoing-monitoring" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                {/* <Link to="/ongoing-monitoring" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Ongoing Monitoring
-                </Link>
+                </Link> */}
+                <div className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                  Ongoing Monitoring
+                </div>
               </li>
             </ul>
           </div>
@@ -69,7 +82,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link to="/our-team" className="text-gray-600 hover:text-[#1e5f74] text-sm">
-                  Our Team
+                  Legal
                 </Link>
               </li>
               <li>
@@ -105,7 +118,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/medicare-insurance-rebates" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/care-plan#insurance-rebates" className="text-gray-600 hover:text-[#1e5f74] text-sm">
                   Medicare & Insurance Rebates
                 </Link>
               </li>

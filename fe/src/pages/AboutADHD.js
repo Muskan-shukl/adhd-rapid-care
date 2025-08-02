@@ -580,8 +580,8 @@ to $600+ per hour
 
           <div className="bg-green-50 border-l-4 border-green-600 p-6 rounded mb-6">
             <p className="text-green-800 font-semibold text-lg">
-              Note: ADHDRapidCare offers this full service for $79 per 
-month. <span className="text-green-500 underline cursor-pointer">See here</span>
+              Note: ADHDRapidCare offers a full-service Care Plan for $79 per month 
+month. <span className="text-green-500 underline cursor-pointer" onClick={() => navigate('/care-plan')}>See here</span>
             </p>
           </div>
 
@@ -673,14 +673,14 @@ month. <span className="text-green-500 underline cursor-pointer">See here</span>
                 </div>
                 
                 {/* Right Column - Pricing */}
-                <div className="text-right">
-                  <div className="text-blue-200 font-semibold">Total Cost $79 per month</div>
+                <div className="text-right flex items-center justify-center">
+                  <div className="text-blue-200 font-semibold text-xl">Total Cost $79 per month</div>
                 </div>
               </div>
             </div>
             <div className="flex justify-center gap-4">
               
-              <button className="bg-green-600  text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors" onClick={() => navigate('/costs')}>
+              <button className="bg-green-600  text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors" onClick={() => navigate('/care-plan')}>
                 View details HERE
               </button>
             </div>

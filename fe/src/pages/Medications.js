@@ -624,7 +624,7 @@ our ongoing AI enhanced, ADHD Care Plan.
               </button> */}
               <button 
                 className="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors"
-                onClick={() => navigate('/costs')}
+                onClick={() => navigate('/care-plan')}
               >
                 View details HERE
               </button>

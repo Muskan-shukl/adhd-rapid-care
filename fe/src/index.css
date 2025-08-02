@@ -66,3 +66,7 @@ input[type="password"]::-webkit-input-password-reveal,
 input[type="password"]::-webkit-input-password-reveal-button {
   display: none;
 }
+
+html {
+  scroll-behavior: smooth;
+}
