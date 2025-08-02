@@ -27,6 +27,7 @@ const SessionCard = ({ session, totalSessions }) => {
   const [isSessionExpired, setIsSessionExpired] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [isSessionActive, setIsSessionActive] = useState(false);
+  const [sessionStatus, setSessionStatus] = useState(session.status);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -50,7 +51,19 @@ const SessionCard = ({ session, totalSessions }) => {
       sessionEndDate.setMinutes(sessionEndDate.getMinutes() + session.durationMinutes);
 
       // Check if session is expired (current time is past session end time)
-      setIsSessionExpired(now > sessionEndDate);
+      const hasExpired = now > sessionEndDate;
+      setIsSessionExpired(hasExpired);
+
+      // Update session status to missed if expired and status was scheduled
+      if (hasExpired && session.status === 'scheduled') {
+        setSessionStatus('missed');
+        // Update session status in backend
+        try {
+          nurseAPI.updateNurseSessionStatus(session._id, 'missed');
+        } catch (error) {
+          console.error('Error updating session status:', error);
+        }
+      }
 
       // Check if we're within 10 minutes of session start and before session end
       const timeDiff = sessionDate.getTime() - now.getTime();
@@ -88,7 +101,7 @@ const SessionCard = ({ session, totalSessions }) => {
       const response = await paymentAPI.createReschedulePayment({
         sessionId: session._id,
         priceId: 'price_1RogckFRtxUdrNGCh7YjtRWn',
-        amount: 1000 // $10 in cents
+        amount: 2000 // $20 in cents
       });
 
       if (response?.url) {
@@ -105,8 +118,8 @@ const SessionCard = ({ session, totalSessions }) => {
   };
 
   const isJoinButtonActive = () => {
-    // First check if session is expired
-    if (isSessionExpired) return false;
+    // Check if session is missed or expired
+    if (sessionStatus === 'missed' || isSessionExpired) return false;
 
     // Then check if session is active (within 10 minutes of start time)
     if (!isSessionActive) return false;
@@ -188,8 +201,15 @@ const SessionCard = ({ session, totalSessions }) => {
           </div>
         )}
 
+        {/* Session Status Message */}
+        {sessionStatus === 'missed' && (
+          <div className="mt-2 text-sm text-red-600">
+            * You missed this session. Please reschedule ($20).
+          </div>
+        )}
+
         {/* Session Timing Message */}
-        {!isSessionActive && !isSessionExpired && (
+        {!isSessionActive && !isSessionExpired && sessionStatus === 'scheduled' && (
           <div className="mt-2 text-sm text-gray-600">
             * Join button will be active 10 minutes before the session
           </div>
@@ -228,7 +248,7 @@ const SessionCard = ({ session, totalSessions }) => {
             </div>
           </button>
 
-          {isSessionExpired && (
+          {(sessionStatus === 'missed' || isSessionExpired) && (
             <button
               onClick={handleReschedule}
               disabled={isProcessingPayment}
@@ -247,7 +267,7 @@ const SessionCard = ({ session, totalSessions }) => {
                   Processing...
                 </div>
               ) : (
-                'Reschedule ($10)'
+                'Reschedule ($20)'
               )}
             </button>
           )}
