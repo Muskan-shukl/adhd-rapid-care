@@ -729,6 +729,8 @@ exports.updateSessionTimeSlot = async (req, res) => {
             session.date = sessionDate;
         }
         session.scheduledAt = startDateTime;
+        // Set status back to scheduled when rescheduling
+        session.status = 'scheduled';
         await session.save();
 
         // Populate and format the response
@@ -769,10 +771,7 @@ exports.updateSessionTimeSlot = async (req, res) => {
 
     } catch (error) {
         console.error('Error updating session time slot:', error);
-        res.status(500).json({
-            error: 'Failed to update session time slot',
-            details: process.env.NODE_ENV === 'development' ? error.message : undefined
-        });
+        res.status(500).json({ error: 'Failed to update session time slot' });
     }
 }; 
 

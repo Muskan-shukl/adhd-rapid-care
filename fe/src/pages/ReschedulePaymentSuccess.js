@@ -17,21 +17,31 @@ const ReschedulePaymentSuccess = () => {
         // Get session IDs from URL params
         const params = new URLSearchParams(location.search);
         const stripeSessionId = params.get('session_id');
-        const nurseSessionId = params.get('nurse_session_id');
-
-        if (!stripeSessionId || !nurseSessionId) {
-          toast.error('Missing required session information');
-          navigate('/dashboard');
-          return;
-        }
+        console.log('URL params:', {
+          full: location.search,
+          stripeSessionId,
+          allParams: Object.fromEntries(params.entries())
+        });
 
         // Get payment data using Stripe session ID
         const paymentResponse = await paymentAPI.getPaymentBySessionId(stripeSessionId);
+        console.log('Payment response:', paymentResponse);
         setPaymentData(paymentResponse);
+
+        // Use the session ID from the payment response for nurse session
+        const nurseSessionId = paymentResponse.metadata?.sessionId;
+        console.log('Nurse session ID from payment:', nurseSessionId);
+
+        if (!nurseSessionId) {
+          throw new Error('No nurse session ID found in payment data');
+        }
 
         // Get nurse session details using nurse session ID
         const sessionResponse = await nurseAPI.getNurseSession(nurseSessionId);
+        console.log('Session response:', sessionResponse);
+        
         if (sessionResponse && sessionResponse.session) {
+          console.log('Setting session data:', sessionResponse.session);
           setSession(sessionResponse.session);
           // Set payment completed flag to allow access to nurse list/details
           paymentUtils.setPaymentCompleted();
@@ -52,9 +62,42 @@ const ReschedulePaymentSuccess = () => {
   }, [navigate, location]);
 
   const handleContinue = () => {
-    // Clear payment status since we're done with rescheduling
-    paymentUtils.clearPaymentStatus();
-    navigate('/nurses/list');
+    // Log session data to debug
+    console.log('Current session data:', session);
+    console.log('Doctor ID:', session?.doctor?.id);
+    console.log('Session ID:', session?.id);  // Changed from _id to id
+
+    // Navigate to nurse details with session data for rescheduling
+    if (session?.doctor?.id && session?.id) {  // Changed from _id to id
+      console.log('Navigating to nurse details with data:', {
+        nurseId: session.doctor.id,
+        sessionData: {
+          id: session.id,  // Changed from _id to id
+          currentStartTime: session.startTime,
+          currentEndTime: session.endTime,
+          date: session.date
+        }
+      });
+      navigate(`/nurses/details/${session.doctor.id}`, {
+        state: {
+          isRescheduling: true,
+          sessionToReschedule: {
+            id: session.id,  // Changed from _id to id
+            currentStartTime: session.startTime,
+            currentEndTime: session.endTime,
+            date: session.date
+          }
+        }
+      });
+    } else {
+      // Log why we're falling back
+      console.error('Missing required session data:', {
+        doctorId: session?.doctor?.id,
+        sessionId: session?.id  // Changed from _id to id
+      });
+      toast.error('Could not find nurse details. Redirecting to nurse list.');
+      navigate('/nurses/list');
+    }
   };
 
   const formatDate = (dateString) => {

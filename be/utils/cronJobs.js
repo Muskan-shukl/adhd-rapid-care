@@ -167,7 +167,7 @@ const scheduleCronJobs = () => {
   cron.schedule('0 * * * *', checkReminders);
 
   // Check for missed sessions every 5 minutes
-  cron.schedule('*/5 * * * *', checkMissedSessions);
+  cron.schedule('*/1 * * * *', checkMissedSessions);
 };
 
 module.exports = {
