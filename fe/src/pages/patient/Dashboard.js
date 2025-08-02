@@ -1101,7 +1101,7 @@ const SessionFeedbackCard = ({ session, onSubmit, onSkip }) => {
         <h2 className="text-lg font-semibold text-gray-800">Session Review</h2>
       </div>
       <p className="text-gray-600 mb-6">
-        How was your session on <span className="text-gray-700">{formatDate(session.date)}</span> at <span className="text-gray-700">{session.endTime}</span>?
+        How was your session on <span className="text-gray-700">{formatDate(session.date)}</span> at <span className="text-gray-700">{session.startTime}</span>?
       </p>
 
       {/* Star Rating */}
