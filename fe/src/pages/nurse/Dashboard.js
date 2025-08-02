@@ -61,14 +61,16 @@ const NurseDashboard = () => {
           _id: session._id,
           startTime: session.startTime || 'N/A',
           endTime: session.endTime || 'N/A',
-          patientName: session.patientId?.name || 'Unknown Patient',
+          patientName: session.patientName || session.patientId?.name || 'Unknown Patient', // Try patientName first
           sessionType: session.sessionType || 'Regular Session',
           status: session.status || 'scheduled',
           sessionMode: session.sessionMode || 'video',
           aiReviewed: session.aiReviewed || false,
           zoomStartUrl: session.zoomStartUrl,
           zoomJoinUrl: session.zoomJoinUrl,
-          monthlyAssessmentCompleted: session.monthlyAssessmentCompleted || false
+          monthlyAssessmentCompleted: session.monthlyAssessmentCompleted || false,
+          sendMail: session.sendMail || false,
+          totalSessions: session.totalSessions || 1
         }));
 
       setTodaySessions(validSessions);
@@ -346,7 +348,7 @@ const NurseDashboard = () => {
                       
                       <div className="text-sm text-gray-500">{session.patientName}</div>
                       <div className="text-sm text-gray-500">{formatSessionType(session.sessionType)}</div>
-                      {!session.monthlyAssessmentCompleted && (
+                      {session.totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail && !session.monthlyAssessmentCompleted && (
                         <div className="text-sm text-red-600">
                           * Monthly assessment not completed
                         </div>

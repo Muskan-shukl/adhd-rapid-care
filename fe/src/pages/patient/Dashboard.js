@@ -124,11 +124,11 @@ const SessionCard = ({ session, totalSessions }) => {
     // Then check if session is active (within 10 minutes of start time)
     if (!isSessionActive) return false;
 
-    // For first session, no monthly assessment needed
+    // For first session (when total sessions is 1), no monthly assessment needed
     if (totalSessions === 1) return true;
 
-    // For monthly check-in sessions, require monthly assessment if sendMail is true
-    if (session.sessionType === 'monthly_checkin' && session.sendMail) {
+    // For monthly check-in sessions when there are more sessions, require monthly assessment if sendMail is true
+    if (totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail) {
       return session.monthlyAssessmentCompleted;
     }
 

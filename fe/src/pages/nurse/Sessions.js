@@ -29,6 +29,7 @@ const Sessions = () => {
 
   const fetchSessions = async () => {
     try {
+      setLoading(true);
       const user = tokenManager.getUser();
       if (!user || !user.id) {
         toast.error('User information not found');
@@ -73,7 +74,7 @@ const Sessions = () => {
         _id: session._id,
         startTime: session.startTime || 'N/A',
         endTime: session.endTime || 'N/A',
-        patientName: session.patientId?.name || 'Unknown Patient',
+        patientName:session.patientName || session.patientId?.name || 'Unknown Patient',
         sessionType: session.sessionType || 'monthly_checkin',
         status: session.status || 'scheduled',
         date: new Date(session.date).toLocaleDateString('en-US', {
@@ -85,7 +86,11 @@ const Sessions = () => {
         aiReviewed: session.aiReviewed || false,
         zoomStartUrl: session.zoomStartUrl,
         zoomJoinUrl: session.zoomJoinUrl,
-        monthlyAssessmentCompleted: session.monthlyAssessmentCompleted || false
+        monthlyAssessmentCompleted: session.monthlyAssessmentCompleted || false,
+        totalSessions: session.totalSessions || 1,
+        sendMail: session.sendMail || false,
+        durationMinutes: session.durationMinutes || 10,
+        isSessionActive: checkSessionActive(session)
       }));
 
       setSessions(formattedSessions);
@@ -95,6 +100,26 @@ const Sessions = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const checkSessionActive = (session) => {
+    const now = new Date();
+    const sessionDate = new Date(session.date);
+    const [time, period] = session.startTime.split(' ');
+    const [hours, minutes] = time.split(':');
+    let sessionHours = parseInt(hours);
+
+    if (period === 'PM' && sessionHours !== 12) {
+      sessionHours += 12;
+    } else if (period === 'AM' && sessionHours === 12) {
+      sessionHours = 0;
+    }
+
+    sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
+    const timeDiff = sessionDate.getTime() - now.getTime();
+    const minutesDiff = Math.floor(timeDiff / (1000 * 60));
+
+    return minutesDiff <= 10 && minutesDiff > -session.durationMinutes;
   };
 
   const handleStartSession = async (session) => {
@@ -296,9 +321,14 @@ const Sessions = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-gray-900">{session.date}</div>
                       <div className="text-sm text-gray-500">{session.startTime} - {session.endTime}</div>
-                      {!session.monthlyAssessmentCompleted && (
+                      {session.totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail && !session.monthlyAssessmentCompleted && (
                         <div className="text-sm text-red-600 mt-1">
                           * Monthly assessment not completed
+                        </div>
+                      )}
+                      {!session.isSessionActive && session.status === 'scheduled' && (
+                        <div className="text-sm text-gray-600 mt-1">
+                          * Session will be active 10 minutes before start time
                         </div>
                       )}
                     </td>
@@ -323,12 +353,30 @@ const Sessions = () => {
                             <div className="flex flex-col">
                               <button
                                 onClick={() => {
-                                  if (!session.monthlyAssessmentCompleted) return;
-                                  handleStartSession(session);
+                                  // For first session or non-monthly sessions, only check time
+                                  // For subsequent monthly sessions with sendMail, check both time and assessment
+                                  const canStart = session.totalSessions === 1 || 
+                                                  !session.sendMail || 
+                                                  session.sessionType !== 'monthly_checkin' || 
+                                                  session.monthlyAssessmentCompleted;
+                                  
+                                  if (canStart && session.isSessionActive) {
+                                    handleStartSession(session);
+                                  }
                                 }}
-                                disabled={!session.monthlyAssessmentCompleted || updatingSession === session._id}
+                                disabled={!session.isSessionActive || 
+                                          (session.totalSessions > 1 && 
+                                           session.sessionType === 'monthly_checkin' && 
+                                           session.sendMail && 
+                                           !session.monthlyAssessmentCompleted) || 
+                                          updatingSession === session._id}
                                 className={`flex items-center gap-1 ${
-                                  !session.monthlyAssessmentCompleted || updatingSession === session._id
+                                  !session.isSessionActive || 
+                                  (session.totalSessions > 1 && 
+                                   session.sessionType === 'monthly_checkin' && 
+                                   session.sendMail && 
+                                   !session.monthlyAssessmentCompleted) || 
+                                  updatingSession === session._id
                                     ? 'bg-gray-400 cursor-not-allowed'
                                     : 'bg-blue-500 hover:bg-blue-600'
                                 } text-white px-3 py-1.5 rounded-md font-medium`}
