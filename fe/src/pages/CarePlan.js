@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { paymentAPI, handleAPIError } from '../services/api';
 import Footer from "./landing/Footer"
@@ -17,6 +17,19 @@ function CarePlan() {
   const lightBlue = '#5fb3d4';
   const originalGreen = '#22c55e';
   const originalGreenDark = '#16a34a';
+
+  // Handle hash-based scrolling
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash) {
+      const element = document.querySelector(hash);
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
+    }
+  }, []);
 
   const plans = [
     {
