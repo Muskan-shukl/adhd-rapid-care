@@ -101,7 +101,7 @@ const SessionCard = ({ session, totalSessions }) => {
       const response = await paymentAPI.createReschedulePayment({
         sessionId: session._id,
         priceId: 'price_1RogckFRtxUdrNGCh7YjtRWn',
-        amount: 1000 // $20 in cents
+        amount: 1000 // $10 in cents
       });
 
       if (response?.url) {
@@ -202,11 +202,11 @@ const SessionCard = ({ session, totalSessions }) => {
         )}
 
         {/* Session Status Message */}
-        {sessionStatus === 'missed' && (
+        {/* {sessionStatus === 'missed' && (
           <div className="mt-2 text-sm text-red-600">
             * You missed this session. Please reschedule ($20).
           </div>
-        )}
+        )} */}
 
         {/* Session Timing Message */}
         {!isSessionActive && !isSessionExpired && sessionStatus === 'scheduled' && (

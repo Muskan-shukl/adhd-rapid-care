@@ -471,7 +471,7 @@ exports.updateSessionStatus = async (req, res) => {
         const { sessionId } = req.params;
         const { status } = req.body;
 
-        const validStatuses = ['scheduled', 'in_progress', 'completed', 'cancelled'];
+        const validStatuses = ['scheduled', 'in_progress', 'completed', 'cancelled', 'missed'];
         if (!validStatuses.includes(status)) {
             return res.status(400).json({
                 error: 'Invalid status',

@@ -3,6 +3,7 @@ const moment = require('moment-timezone');
 const User = require('../models/user');
 const WeeklyMonitoring = require('../models/WeeklyMonitoring');
 const twilioService = require('./twilioService');
+const NurseSession = require('../models/NurseSession');
 
 // Start weekly monitoring every Monday at 9 AM in each patient's timezone
 const startWeeklyMonitoring = async () => {
@@ -81,6 +82,82 @@ const checkReminders = async () => {
   }
 };
 
+// Check for missed sessions
+const checkMissedSessions = async () => {
+  try {
+    console.log('\n=== 🔍 CHECKING FOR MISSED SESSIONS ===');
+    console.log('Current time:', new Date().toLocaleString());
+    
+    const now = new Date();
+    
+    // Find all scheduled sessions that have passed their end time
+    const scheduledSessions = await NurseSession.find({ 
+      status: 'scheduled',
+      date: { $lte: now } // Date is today or in the past
+    });
+
+    console.log(`Found ${scheduledSessions.length} scheduled sessions to check`);
+
+    let missedCount = 0;
+    for (const session of scheduledSessions) {
+      console.log('\nChecking session:', {
+        id: session._id,
+        date: session.date,
+        endTime: session.endTime,
+        currentStatus: session.status
+      });
+
+      const sessionDate = new Date(session.date);
+      const [time, period] = session.endTime.split(' '); // Split "1:00 PM" into ["1:00", "PM"]
+      const [hours, minutes] = time.split(':'); // Split "1:00" into ["1", "00"]
+      let sessionHours = parseInt(hours);
+
+      // Convert to 24-hour format
+      if (period === 'PM' && sessionHours !== 12) {
+        sessionHours += 12;
+      } else if (period === 'AM' && sessionHours === 12) {
+        sessionHours = 0;
+      }
+
+      sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
+      
+      console.log('Session end time:', sessionDate.toLocaleString());
+      console.log('Current time:', now.toLocaleString());
+      console.log('Has session ended?', sessionDate < now);
+
+      // If session end time has passed
+      if (sessionDate < now) {
+        console.log(`✏️ Marking session ${session._id} as missed (ended at ${session.endTime})`);
+        try {
+          const updatedSession = await NurseSession.findByIdAndUpdate(
+            session._id, 
+            { 
+              status: 'missed',
+              updatedAt: new Date()
+            },
+            { new: true } // Return the updated document
+          );
+          console.log('✅ Session updated successfully:', {
+            id: updatedSession._id,
+            newStatus: updatedSession.status
+          });
+          missedCount++;
+        } catch (updateError) {
+          console.error('❌ Failed to update session:', updateError);
+        }
+      } else {
+        console.log('⏳ Session has not ended yet');
+      }
+    }
+
+    console.log('\n=== SUMMARY ===');
+    console.log(`✅ Updated ${missedCount} missed sessions out of ${scheduledSessions.length} checked`);
+    console.log('================\n');
+  } catch (error) {
+    console.error('❌ Error in missed sessions check:', error);
+  }
+};
+
 // Schedule cron jobs
 const scheduleCronJobs = () => {
   // Run every minute to handle different timezones
@@ -88,6 +165,9 @@ const scheduleCronJobs = () => {
   
   // Run every hour for reminders
   cron.schedule('0 * * * *', checkReminders);
+
+  // Check for missed sessions every 5 minutes
+  cron.schedule('*/5 * * * *', checkMissedSessions);
 };
 
 module.exports = {

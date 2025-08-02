@@ -379,7 +379,11 @@ const NurseDashboard = () => {
                           * Monthly assessment not completed
                         </div>
                       )}
-                      {!checkSessionActive(session) && (
+                      {session.status === 'missed' ? (
+                        <div className="text-sm text-red-600">
+                          * Session expired
+                        </div>
+                      ) : !checkSessionActive(session) && session.status === 'scheduled' && (
                         <div className="text-sm text-gray-600">
                           * Session will be active 10 minutes before start time
                         </div>

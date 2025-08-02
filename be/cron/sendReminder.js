@@ -56,7 +56,9 @@ module.exports = async function sendReminder() {
 // Check for missed sessions every 5 minutes
 cron.schedule('*/5 * * * *', async () => {
     try {
-        console.log('🔍 Checking for missed sessions...');
+        console.log('\n=== 🔍 CHECKING FOR MISSED SESSIONS ===');
+        console.log('Current time:', new Date().toLocaleString());
+        
         const now = new Date();
         
         // Find all scheduled sessions that have passed their end time
@@ -65,33 +67,64 @@ cron.schedule('*/5 * * * *', async () => {
             date: { $lte: now } // Date is today or in the past
         });
 
+        console.log(`Found ${scheduledSessions.length} scheduled sessions to check`);
+
         let missedCount = 0;
         for (const session of scheduledSessions) {
+            console.log('\nChecking session:', {
+                id: session._id,
+                date: session.date,
+                endTime: session.endTime,
+                currentStatus: session.status
+            });
+
             const sessionDate = new Date(session.date);
-            const [hours, minutes] = session.endTime.split(':');
-            const period = session.endTime.includes('PM') ? 'PM' : 'AM';
-            
+            const [time, period] = session.endTime.split(' '); // Split "1:00 PM" into ["1:00", "PM"]
+            const [hours, minutes] = time.split(':'); // Split "1:00" into ["1", "00"]
+            let sessionHours = parseInt(hours);
+
             // Convert to 24-hour format
-            let hour = parseInt(hours);
-            if (period === 'PM' && hour !== 12) hour += 12;
-            if (period === 'AM' && hour === 12) hour = 0;
+            if (period === 'PM' && sessionHours !== 12) {
+                sessionHours += 12;
+            } else if (period === 'AM' && sessionHours === 12) {
+                sessionHours = 0;
+            }
+
+            sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
             
-            sessionDate.setHours(hour, parseInt(minutes), 0);
-            
+            console.log('Session end time:', sessionDate.toLocaleString());
+            console.log('Current time:', now.toLocaleString());
+            console.log('Has session ended?', sessionDate < now);
+
             // If session end time has passed
             if (sessionDate < now) {
-                await NurseSession.findByIdAndUpdate(session._id, { 
-                    status: 'missed',
-                    updatedAt: new Date()
-                });
-                missedCount++;
+                console.log(`✏️ Marking session ${session._id} as missed (ended at ${session.endTime})`);
+                try {
+                    const updatedSession = await NurseSession.findByIdAndUpdate(
+                        session._id, 
+                        { 
+                            status: 'missed',
+                            updatedAt: new Date()
+                        },
+                        { new: true } // Return the updated document
+                    );
+                    console.log('✅ Session updated successfully:', {
+                        id: updatedSession._id,
+                        newStatus: updatedSession.status
+                    });
+                    missedCount++;
+                } catch (updateError) {
+                    console.error('❌ Failed to update session:', updateError);
+                }
+            } else {
+                console.log('⏳ Session has not ended yet');
             }
         }
 
-        if (missedCount > 0) {
-            console.log(`✅ Updated ${missedCount} missed sessions`);
-        }
+        console.log('\n=== SUMMARY ===');
+        console.log(`✅ Updated ${missedCount} missed sessions out of ${scheduledSessions.length} checked`);
+        console.log('================\n');
     } catch (error) {
-        console.error('❌ Error updating missed sessions:', error);
+        console.error('❌ Error in missed sessions cron job:', error);
     }
 });
