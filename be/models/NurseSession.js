@@ -78,6 +78,17 @@ const NurseSessionSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  sessionNotes: {
+    content: {
+      type: String,
+      trim: true,
+      default: null
+    },
+    addedAt: {
+      type: Date,
+      default: null
+    }
+  },
   feedback: {
     rating: {
       type: Number,

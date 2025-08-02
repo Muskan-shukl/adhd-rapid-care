@@ -1109,6 +1109,11 @@ export const nurseAPI = {
       throw error;
     }
   },
+
+  addSessionNotes: async (sessionId, data) => {
+    const res = await axiosInstance.post(`/nurse-sessions/${sessionId}/notes`, data);
+    return res.data;
+  },
 };
 
 
