@@ -75,14 +75,14 @@ const PatientDetailsPopup = ({ patient, onClose }) => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                {/* <div className="flex items-center gap-3">
                   <AlertCircle className="w-5 h-5 text-gray-400" />
                   <div>
                     <p className="text-sm text-gray-500">Emergency Contact</p>
                     <p className="text-gray-900">{patient.emergencyContact?.name || 'Not provided'}</p>
                     <p className="text-gray-600 text-sm">{patient.emergencyContact?.phone || 'No phone provided'}</p>
                   </div>
-                </div>
+                </div> */}
 
                 
               </div>
@@ -113,14 +113,14 @@ const PatientDetailsPopup = ({ patient, onClose }) => {
                   </span>
                 </div>
 
-                <div>
+                {/* <div>
                   <p className="text-sm text-gray-500 mb-2">Subscription Status</p>
                   <span className={`px-3 py-1 text-sm font-medium rounded-full ${
                     patient.subscription_status === 'active' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
                   }`}>
                     {patient.subscription_status || 'Inactive'}
                   </span>
-                </div>
+                </div> */}
 
               
 
