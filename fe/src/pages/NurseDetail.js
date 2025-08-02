@@ -5,6 +5,7 @@ import { FaChevronLeft, FaChevronRight, FaArrowLeft } from "react-icons/fa";
 import { availabilityAPI, bookingAPI, nurseAPI } from "../services/api";
 import { tokenManager } from "../services/tokenManager";
 import { toast } from 'react-toastify';
+import { paymentUtils } from '../utils/paymentUtils';
 
 function SlotsSkeleton() {
   return (
@@ -161,6 +162,9 @@ const NurseDetails = () => {
             endTime: endTime,
             date: date
           });
+
+          // Clear session_payment_status after successful reschedule
+          paymentUtils.clearPaymentStatus();
 
           toast.success('Session rescheduled successfully');
           navigate('/dashboard');
