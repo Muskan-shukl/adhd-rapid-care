@@ -6,6 +6,21 @@ import { CheckCircleIcon, ExclamationCircleIcon, CreditCardIcon } from '@heroico
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-toastify';
 
+// Helper function to get correct image URL
+const getProfileImageUrl = (imagePath) => {
+  if (!imagePath || typeof imagePath !== 'string') {
+    return "/images/default-avatar.png";
+  }
+  if (imagePath.startsWith('https')) {
+    return imagePath;
+  }
+  const baseUrl = process.env.REACT_APP_BASE_URL || 'http://localhost:5000';
+  if (imagePath.startsWith('/')) {
+    return `${baseUrl}${imagePath}`;
+  }
+  return `${baseUrl}/${imagePath}`;
+};
+
 // Define SessionCard component before PatientDashboard
 const SessionCard = ({ session, totalSessions }) => {
   const [isSessionExpired, setIsSessionExpired] = useState(false);
@@ -330,7 +345,7 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
       </div>
       <div className="flex items-center space-x-3 mb-4">
         <img
-          src={nurse.profileImage || "/images/default-avatar.png"}
+          src={getProfileImageUrl(nurse.profileImage)}
           alt={nurse.name}
           className="w-12 h-12 rounded-full object-cover bg-gray-100"
           onError={(e) => {
@@ -1277,9 +1292,10 @@ const PatientDashboard = () => {
     <div className="">
       {/* Welcome Header */}
       <div className="mb-8">
-        <h1 className="text-2xl text-gray-800 font-medium mb-1">
-          Welcome back, {patientProfile?.name?.split(' ')[0] || 'Patient'}
-        </h1>
+       <h1> Welcome back, {patientProfile?.name
+          ? patientProfile.name.split(' ')[0].charAt(0).toUpperCase() + patientProfile.name.split(' ')[0].slice(1).toLowerCase()
+          : 'Patient'}
+      </h1>
         <p className="text-gray-600 text-sm">
           Here's your care overview
         </p>

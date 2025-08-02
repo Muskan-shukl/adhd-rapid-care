@@ -183,9 +183,12 @@ PatientProfileSchema.methods.updateCarePlanOnboardingStatus = async function() {
             completed_at: { $exists: true, $ne: null }
         });
         
-        // Check if payment is completed for this user
+        // Check if payment is completed for this user - check both profile ID and user ID
         const paymentCompleted = await Payment.findOne({
-            patient: this._id,  // Use profile ID here too
+            $or: [
+                { patient: this._id },  // Check by profile ID
+                { 'metadata.patientId': this._id.toString() }  // Check by patient ID in metadata
+            ],
             status: 'completed'
         });
         
@@ -218,10 +221,12 @@ PatientProfileSchema.methods.updateCarePlanOnboardingStatus = async function() {
             console.log(`⏰ Updated preferred appointment times for patient profile ${this._id}`);
         }
         
-        return this.save();
+        await this.save();
+        console.log('✅ Patient profile saved successfully');
+        return this;
     } catch (error) {
         console.error('Error updating care plan onboarding status:', error);
-        return this;
+        throw error; // Throw the error to be handled by the caller
     }
 };
 

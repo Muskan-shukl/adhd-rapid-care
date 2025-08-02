@@ -24,7 +24,9 @@ const PaymentSuccess = () => {
 
     const processPaymentSuccess = async () => {
       try {
+        console.log('Processing payment success with session ID:', sessionId);
         const response = await authAPI.getPaymentSuccessData(sessionId);
+        console.log('Payment success response:', response);
         tokenManager.setTokens(response.access_token);
         tokenManager.setUser(response.user);
         setUserData(response.user);
@@ -33,6 +35,7 @@ const PaymentSuccess = () => {
         paymentUtils.setPaymentCompleted();
       } catch (error) {
         console.error('❌ Payment success processing failed:', error);
+        console.error('Error response:', error.response?.data);
         setError(error.response?.data?.error || 'Failed to process payment success');
       } finally {
         setLoading(false);

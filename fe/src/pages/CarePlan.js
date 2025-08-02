@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { paymentAPI, handleAPIError } from '../services/api';
 import Footer from "./landing/Footer"
 import AboutHeader from "./AboutHeader"
 import { Brain, Calendar, MessageSquare, Shield, Heart, CheckCircle, Clock, Users, Smartphone, BarChart3, Video, User, ArrowRight, Star, FileText } from 'lucide-react';
-import { paymentAPI, handleAPIError } from '../services/api';
 import Header from './landing/Header';
 
 function CarePlan() {
