@@ -681,12 +681,34 @@ exports.updateSessionTimeSlot = async (req, res) => {
             return res.status(404).json({ error: 'Session not found' });
         }
 
+        // Log the current session state
+        console.log('Updating session:', {
+            id: sessionId,
+            currentStatus: session.status,
+            currentStartTime: session.startTime,
+            currentEndTime: session.endTime,
+            currentDate: session.date,
+            newStartTime: startTime,
+            newEndTime: endTime,
+            newDate: date
+        });
+
         // Convert times to 24-hour format for comparison
         const slotStart24h = convertTo24Hour(startTime);
         const slotEnd24h = convertTo24Hour(endTime);
 
         // Parse the session date
         const sessionDate = date ? new Date(date) : session.date;
+
+        // Validate that the new time is in the future
+        const now = new Date();
+        const newSessionDateTime = new Date(sessionDate);
+        const [hours, minutes] = slotStart24h.split(':');
+        newSessionDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+
+        if (newSessionDateTime <= now) {
+            return res.status(400).json({ error: 'Cannot reschedule to a past time' });
+        }
 
         try {
             // Check if the selected time slot is within nurse's availability
@@ -729,9 +751,20 @@ exports.updateSessionTimeSlot = async (req, res) => {
             session.date = sessionDate;
         }
         session.scheduledAt = startDateTime;
+        
         // Set status back to scheduled when rescheduling
+        const oldStatus = session.status;
         session.status = 'scheduled';
         await session.save();
+
+        console.log('Session updated successfully:', {
+            id: sessionId,
+            oldStatus,
+            newStatus: session.status,
+            newStartTime: session.startTime,
+            newEndTime: session.endTime,
+            newDate: session.date
+        });
 
         // Populate and format the response
         await session.populate([
