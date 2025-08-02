@@ -5,6 +5,7 @@ import { tokenManager } from '../../services/tokenManager';
 import { CheckCircleIcon, ExclamationCircleIcon, CreditCardIcon } from '@heroicons/react/24/solid';
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-toastify';
+import SessionFeedbackDialog from '../../components/SessionFeedbackDialog';
 
 // Helper function to get correct image URL
 const getProfileImageUrl = (imagePath) => {
@@ -25,10 +26,11 @@ const getProfileImageUrl = (imagePath) => {
 const SessionCard = ({ session, totalSessions }) => {
   const [isSessionExpired, setIsSessionExpired] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [isSessionActive, setIsSessionActive] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const checkSessionExpiry = () => {
+    const checkSessionStatus = () => {
       const sessionDate = new Date(session.date);
       const [time, period] = session.startTime.split(' ');
       const [hours, minutes] = time.split(':');
@@ -43,11 +45,21 @@ const SessionCard = ({ session, totalSessions }) => {
       sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
       const now = new Date();
 
-      setIsSessionExpired(now > sessionDate);
+      // Calculate session end time
+      const sessionEndDate = new Date(sessionDate);
+      sessionEndDate.setMinutes(sessionEndDate.getMinutes() + session.durationMinutes);
+
+      // Check if session is expired (current time is past session end time)
+      setIsSessionExpired(now > sessionEndDate);
+
+      // Check if we're within 10 minutes of session start and before session end
+      const timeDiff = sessionDate.getTime() - now.getTime();
+      const minutesDiff = Math.floor(timeDiff / (1000 * 60));
+      setIsSessionActive(minutesDiff <= 10 && now < sessionEndDate);
     };
 
-    checkSessionExpiry();
-    const interval = setInterval(checkSessionExpiry, 60000);
+    checkSessionStatus();
+    const interval = setInterval(checkSessionStatus, 30000); // Check every 30 seconds
     return () => clearInterval(interval);
   }, [session]);
 
@@ -80,7 +92,6 @@ const SessionCard = ({ session, totalSessions }) => {
       });
 
       if (response?.url) {
-        // Redirect to Stripe checkout
         window.location.href = response.url;
       } else {
         throw new Error('Failed to create payment session');
@@ -94,12 +105,25 @@ const SessionCard = ({ session, totalSessions }) => {
   };
 
   const isJoinButtonActive = () => {
-    if (totalSessions === 1) return !isSessionExpired;
-    return session.monthlyAssessmentCompleted && !isSessionExpired;
+    // First check if session is expired
+    if (isSessionExpired) return false;
+
+    // Then check if session is active (within 10 minutes of start time)
+    if (!isSessionActive) return false;
+
+    // For first session, no monthly assessment needed
+    if (totalSessions === 1) return true;
+
+    // For monthly check-in sessions, require monthly assessment if sendMail is true
+    if (session.sessionType === 'monthly_checkin' && session.sendMail) {
+      return session.monthlyAssessmentCompleted;
+    }
+
+    // For other sessions or when sendMail is false
+    return true;
   };
 
   const handleMonthlyAssessment = () => {
-    // Open in new tab
     window.open(`/monthly-assessment/${session._id}`, '_blank');
   };
 
@@ -148,7 +172,9 @@ const SessionCard = ({ session, totalSessions }) => {
           </svg>
           <span className="text-sm">{session.sessionMode} Session</span>
         </div>
-        {session.sendMail && totalSessions > 1 && !session.monthlyAssessmentCompleted && !isSessionExpired && (
+
+        {/* Monthly Assessment Warning */}
+        {totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail && !session.monthlyAssessmentCompleted && !isSessionExpired && (
           <div className="mt-2">
             <div className="text-sm text-red-600 mb-2">
               * Monthly assessment must be completed before joining the session
@@ -162,10 +188,17 @@ const SessionCard = ({ session, totalSessions }) => {
           </div>
         )}
 
+        {/* Session Timing Message */}
+        {!isSessionActive && !isSessionExpired && (
+          <div className="mt-2 text-sm text-gray-600">
+            * Join button will be active 10 minutes before the session
+          </div>
+        )}
+
         {/* Session Expired Message */}
         {isSessionExpired && (
           <div className="mt-2 text-sm text-red-600">
-            * This session has expired. Please pay $10 to reschedule.
+            * This session has expired
           </div>
         )}
 
@@ -178,10 +211,11 @@ const SessionCard = ({ session, totalSessions }) => {
               }
             }}
             disabled={!isJoinButtonActive()}
-            className={`flex-1 py-2 px-4 rounded text-sm font-medium ${isJoinButtonActive()
+            className={`flex-1 py-2 px-4 rounded text-sm font-medium ${
+              isJoinButtonActive()
                 ? 'bg-blue-600 text-white hover:bg-blue-700'
                 : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-              }`}
+            }`}
           >
             <div className="flex items-center justify-center gap-2">
               {session.sessionMode === 'video' && (
@@ -194,15 +228,15 @@ const SessionCard = ({ session, totalSessions }) => {
             </div>
           </button>
 
-          {/* Only show reschedule button when session is expired */}
           {isSessionExpired && (
             <button
               onClick={handleReschedule}
               disabled={isProcessingPayment}
-              className={`py-2 px-4 rounded text-sm font-medium ${isProcessingPayment
+              className={`py-2 px-4 rounded text-sm font-medium ${
+                isProcessingPayment
                   ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                   : 'bg-white text-blue-600 border border-blue-600 hover:bg-blue-50'
-                }`}
+              }`}
             >
               {isProcessingPayment ? (
                 <div className="flex items-center">
@@ -358,14 +392,7 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
           <p className="text-sm text-gray-600">{nurse.email}</p>
         </div>
       </div>
-      {canBookSession && (
-        <button
-          onClick={() => navigate('/monthly-assessment')}
-          className="w-full mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          Complete Monthly Check-in
-        </button>
-      )}
+     
     </div>
   );
 };
@@ -1033,6 +1060,7 @@ const PatientDashboard = () => {
   const [latestPayment, setLatestPayment] = useState(null);
   const [payment, setPayment] = useState(null);
   const [sessions, setSessions] = useState([]);
+  const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -1335,12 +1363,56 @@ const PatientDashboard = () => {
             navigate={navigate}
             canBookSession={status.diagnosisSubmitted}
           />
+          {sessions.length > 0 && sessions[0].status === 'completed' && (
+            <div className="bg-white rounded-lg p-6 shadow-lg">
+              <div className="flex items-center mb-4">
+                <div className="bg-yellow-100 p-2 rounded-lg mr-3">
+                  <svg className="w-6 h-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-800">Session Review</h2>
+                  <p className="text-sm text-gray-500">Share your feedback about your latest session</p>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowFeedbackDialog(true)}
+                  className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Submit Review
+                </button>
+                <button
+                  onClick={() => {
+                    // Remove the session from the list
+                    setSessions(sessions.filter(s => s._id !== sessions[0]._id));
+                  }}
+                  className="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors"
+                >
+                  Skip
+                </button>
+              </div>
+            </div>
+          )}
           {/* <WeeklyCheckIn /> */}
         </div>
       </div>
 
       {/* Full Width Alert at Bottom */}
       {/* <MonthlyAssessmentAlert /> */}
+
+      {/* Feedback Dialog */}
+      {showFeedbackDialog && (
+        <SessionFeedbackDialog
+          sessionId={sessions[0]?._id}
+          onClose={() => setShowFeedbackDialog(false)}
+          onSubmit={() => {
+            // Remove the session from the list after submitting feedback
+            setSessions(sessions.filter(s => s._id !== sessions[0]._id));
+          }}
+        />
+      )}
     </div>
   );
 };
