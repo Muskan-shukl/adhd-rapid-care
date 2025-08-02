@@ -176,10 +176,16 @@ const NurseDashboard = () => {
     }
 
     sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
-    const timeDiff = sessionDate.getTime() - now.getTime();
-    const minutesDiff = Math.floor(timeDiff / (1000 * 60));
 
-    return minutesDiff <= 10 && minutesDiff > -session.durationMinutes;
+    // Get current time and session time in minutes since midnight
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const sessionMinutes = sessionHours * 60 + parseInt(minutes);
+    
+    // Calculate difference in minutes
+    const minutesDiff = sessionMinutes - currentMinutes;
+
+    // Active if within 10 minutes before start time
+    return minutesDiff <= 10 && minutesDiff >= 0;
   };
 
   // Add this function to handle opening the popup

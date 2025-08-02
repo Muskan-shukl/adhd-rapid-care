@@ -101,7 +101,7 @@ const SessionCard = ({ session, totalSessions }) => {
       const response = await paymentAPI.createReschedulePayment({
         sessionId: session._id,
         priceId: 'price_1RogckFRtxUdrNGCh7YjtRWn',
-        amount: 2000 // $20 in cents
+        amount: 1000 // $20 in cents
       });
 
       if (response?.url) {
@@ -267,7 +267,7 @@ const SessionCard = ({ session, totalSessions }) => {
                   Processing...
                 </div>
               ) : (
-                'Reschedule ($20)'
+                'Reschedule ($10)'
               )}
             </button>
           )}
