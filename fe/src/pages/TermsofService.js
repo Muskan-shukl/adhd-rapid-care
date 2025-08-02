@@ -4,101 +4,268 @@ import Footer from './landing/Footer';
 import Header from './landing/Header';
 
 const TermsofService = () => {
-    const coreValues = [
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-12 h-12 text-blue-600 mx-auto mb-2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <circle cx="12" cy="12" r="6"></circle>
-                    <circle cx="12" cy="12" r="2"></circle>
-                </svg>
-            ),
-            label: "Mission",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock w-12 h-12 text-green-600 mx-auto mb-2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            ),
-            label: "Fast Service",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-award w-12 h-12 text-purple-600 mx-auto mb-2" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path><circle cx="12" cy="8" r="6"></circle></svg>
-            ),
-            label: "Quality",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart w-12 h-12 text-red-600 mx-auto mb-2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
-            ),
-            label: "Care",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users w-12 h-12 text-orange-600 mx-auto mb-2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
-            ),
-            label: "Expert Team",
-
-        }
-    ];
-
+   
     return (
-       <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-white">
             <Header />
-            {/* Blue Header */}
-            <div className="bg-blue-600 py-16">
+            {/* Solid Black Header */}
+            <div className="py-16">
                 <div className="container mx-auto px-4">
-                    <h1 className="text-4xl md:text-5xl font-bold text-white text-center">
-                        About Us
+                    <h1 className="text-3xl md:text-4xl font-bold text-center mb-2">
+                        TERMS OF SERVICE
                     </h1>
+                    <p className="text-3xl md:text-4xl font-bold text-center mb-2">
+                        Effective Date: August 2025
+                    </p>
                 </div>
             </div>
 
-            {/* Core Values Section */}
-            <div className="container mx-auto px-4 py-12">
-                <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12 mb-16">
-                    {coreValues.map((value, index) => (
-                        <div key={index} className="flex flex-col items-center text-center">
-                            <div className="mb-3">
-                                {typeof value.icon === 'string' ? (
-                                    <div className="text-4xl md:text-5xl">{value.icon}</div>
-                                ) : (
-                                    value.icon
-                                )}
-                            </div>
-                            <span className='text-sm text-gray-600'>
-                                {value.label}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-
+            <div className="container mx-auto px-4 mb-8">
                 {/* Content Section */}
                 <div className="max-w-4xl mx-auto space-y-6">
-                    <div className="max-w-4xl mx-auto px-4 py-12">
-                        <div class="flex items-start">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-brain w-6 h-6 text-blue-600 mr-4 mt-1 flex-shrink-0" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg>
-                            <div class="text-lg text-gray-700 leading-relaxed">
-                                <p class="mb-6">ADHDRapidCare was created to solve the long-standing failures in ADHD
-                                    diagnosis and care -long wait times, high costs, and inadequate follow-up
-                                    support. These issues have left thousands of Australians without access to the
-                                    help they need.</p>
-                                <p class="mb-6">Our solution is both powerful and truly groundbreaking.</p>
-                                <p class="mb-6">We are the first service in the world to offer weekly AI-enhanced ADHD
-                                    monitoring via SMS, giving patients real-time support between appointments.
-                                    Combined with monthly specialist nurse consultations and rapid access to
-                                    escalation when needed, our Care Plan offers a level of ongoing support that is
-                                    genuinely unparalleled.</p>
-                                <p class="mb-6">We work only with qualified, highly trained ADHD clinicians and nurses,
-                                    supported by cutting-edge AI systems that ensure faster turnaround, better
-                                    insights, and consistent care. Our platform was developed in consultation with
-                                    world renowned medical experts in ADHD and digital health innovation.</p>
-                                <p>The result is an affordable, world-class service that provides continuous ADHD
-                                    care - something no traditional clinic currently offers.</p>
+                    <div className="max-w-4xl mx-auto px-4">
+                        <div className="text-sm text-gray-700 leading-relaxed space-y-4">
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">1. Agreement to Terms</h2>
+                                <p className="mb-4">By accessing or using the services provided by ADHDRapidCare, you agree to be legally bound by these Terms of Service, our Privacy Policy, and all applicable laws and regulations. If you do not agree with any part of these terms, you must discontinue use immediately.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">2. Service Description</h2>
+                                <p className="mb-2"><strong>Core Services Include:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>ADHD assessment and diagnosis via telehealth, enhanced by AI-supported analysis</li>
+                                    <li>Psychiatric consultation and medication management</li>
+                                    <li>Ongoing monitoring through nurse consultations supported by AI-tracked data</li>
+                                    <li>Weekly AI-powered SMS check-ins and progress tracking</li>
+                                    <li>Generation of AI-derived clinical insights reviewed by licensed professionals</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Service Delivery Includes:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Secure video consultations with licensed psychiatrists or mental health nurses</li>
+                                    <li>Secure messaging portal and document access</li>
+                                    <li>Automated SMS-based monitoring system</li>
+                                    <li>Electronic prescription services (where applicable)</li>
+                                    <li>Clinical reports and documentation via practitioner-reviewed AI systems</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">3. Eligibility and Requirements</h2>
+                                <p className="mb-2"><strong>Patient Eligibility:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Australian residents aged 18+ (minors require parental or guardian consent)</li>
+                                    <li>Ability to meaningfully participate in telehealth sessions</li>
+                                    <li>Proficiency in English for effective communication</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Technical Requirements:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Internet-connected device (smartphone, tablet, or computer) with camera/microphone</li>
+                                    <li>SMS capability for monitoring participation</li>
+                                    <li>Stable internet connection and updated browser</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">4. Account Registration and Security</h2>
+                                <p className="mb-2">To use our services, you must:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Provide accurate and complete personal and medical information</li>
+                                    <li>Maintain secure login credentials</li>
+                                    <li>Keep your account information up to date</li>
+                                    <li>Use your account only for your own care</li>
+                                </ul>
+                                <p className="mb-4">You are solely responsible for any activity under your account.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">5. Payments, Subscriptions, and Fees</h2>
+                                <p className="mb-2"><strong>Assessment Services:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>One-time payment of the prescribed amount required prior to receiving service</li>
+                                    <li>Includes comprehensive assessment, diagnosis, and treatment planning</li>
+                                    <li>Additional fees may apply for extended sessions or complex cases</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Care Plan Subscriptions:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>$79/month or $20/week subscription billed automatically</li>
+                                    <li>Ongoing billing continues until cancelled</li>
+                                    <li>30 days written notice required for cancellation</li>
+                                    <li>No refunds for unused portions of subscription periods</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Additional Fees:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Missed appointments without 24-hour notice: full session fee applies</li>
+                                    <li>Rebooking missed appointments: $10 fee</li>
+                                    <li>Additional consultations during billing period: charged separately</li>
+                                    <li>Special documentation or administrative tasks: may incur additional fees</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Payment Methods:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Credit/debit cards, bank transfers</li>
+                                    <li>All fees are charged in Australian Dollars (AUD)</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">6. Appropriate Use of Services</h2>
+                                <p className="mb-2">You agree to:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Provide accurate information for both clinical and AI-assisted analysis</li>
+                                    <li>Attend scheduled appointments and follow practitioner advice</li>
+                                    <li>Respond to SMS check-ins for effective monitoring</li>
+                                    <li>Use services for personal healthcare purposes only</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Prohibited Activities Include:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Providing false or misleading information</li>
+                                    <li>Attempting to obtain controlled substances fraudulently</li>
+                                    <li>Abusing communication channels or violating practitioner boundaries</li>
+                                    <li>Sharing your account or using services on behalf of others</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">7. Clinical Care Standards</h2>
+                                <p className="mb-2">All ADHDRapidCare practitioners:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Are registered with AHPRA</li>
+                                    <li>Have specialized experience in ADHD assessment and care</li>
+                                    <li>Carry appropriate insurance and engage in regular supervision</li>
+                                </ul>
+                                
+                                <p className="mb-2">Care is delivered according to:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Best-practice clinical protocols</li>
+                                    <li>Documentation and record-keeping standards</li>
+                                    <li>Monitoring for safety and adverse effects</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">8. Use of AI Technology</h2>
+                                <p className="mb-4">Our services incorporate AI systems to enhance clinical support. These include:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Processing of assessment and monitoring data</li>
+                                    <li>Generation of risk scores and clinical trend reports</li>
+                                    <li>Predictive modeling and treatment optimization support</li>
+                                    <li>SMS trend analysis for real-time care monitoring</li>
+                                </ul>
+                                
+                                <p className="mb-4">All AI-generated content is reviewed by qualified clinicians before influencing care decisions.</p>
+                                
+                                <p className="mb-2"><strong>Limitations:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>AI outputs are not diagnoses</li>
+                                    <li>AI systems may be affected by data quality, algorithmic bias, or system errors</li>
+                                    <li>Patients have the right to request non-AI assessment upon written request</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">9. Platform Use and System Limitations</h2>
+                                <p className="mb-2"><strong>Platform Availability:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Services are offered on an "as-is, as-available" basis</li>
+                                    <li>We do not guarantee uninterrupted access or uptime</li>
+                                    <li>Scheduled maintenance and technical issues may cause temporary interruptions</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Dependencies:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>SMS monitoring relies on third-party telecom carriers</li>
+                                    <li>Electronic prescriptions depend on pharmacy/government systems</li>
+                                    <li>Video consultations require adequate user-side internet and device compatibility</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">10. Intellectual Property</h2>
+                                <p className="mb-4">All content, materials, AI models, software, and branding on the ADHDRapidCare platform are the exclusive property of ADHDRapidCare Pty Ltd. You may not copy, distribute, or repurpose any part of the platform without express written permission. A limited license is granted for personal healthcare use only.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">11. Privacy and Data Use</h2>
+                                <p className="mb-4">We collect, use, and protect your data in accordance with our Privacy Policy. Key highlights include:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Collection of clinical, personal, and technical data</li>
+                                    <li>Use of AI to analyze de-identified data for commercial research purposes</li>
+                                    <li>Commercial use rights for anonymised datasets</li>
+                                    <li>Strict security protocols and storage policies</li>
+                                </ul>
+                                <p className="mb-4">For full details, see our full Privacy Policy document.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">12. Limitation of Liability</h2>
+                                <p className="mb-4">To the fullest extent permitted by law, ADHDRapidCare is not liable for:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Diagnostic outcomes or medication effects</li>
+                                    <li>Treatment results, delays, or unmet expectations</li>
+                                    <li>Technical failures, third-party service outages, or data loss</li>
+                                    <li>AI-generated misinterpretations or recommendations</li>
+                                    <li>Missed SMS monitoring or patient-side technical issues</li>
+                                    <li>Indirect, consequential, or special damages</li>
+                                </ul>
+                                <p className="mb-4">Maximum liability is capped at the amount paid for services in the 12 months preceding any claim.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">13. Termination</h2>
+                                <p className="mb-2"><strong>By You:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Cancel subscription with 30 days written notice</li>
+                                    <li>Data will be retained per our Privacy Policy</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>By Us:</strong></p>
+                                <p className="mb-2">We may suspend or terminate access if:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Terms or policies are breached</li>
+                                    <li>Fees are unpaid</li>
+                                    <li>Clinical or safety concerns arise</li>
+                                    <li>Required by law or regulation</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">14. Dispute Resolution</h2>
+                                <p className="mb-2">Disputes will be resolved through:</p>
+                                <ol className="list-decimal pl-6 mb-4 space-y-1">
+                                    <li>Direct communication with our support team</li>
+                                    <li>Escalation to our Clinical Director if unresolved</li>
+                                    <li>External mediation where appropriate</li>
+                                    <li>Legal proceedings, if necessary, under Australian jurisdiction</li>
+                                </ol>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">15. Governing Law</h2>
+                                <p className="mb-4">These Terms are governed by the laws of New South Wales, Australia, and any applicable Commonwealth legislation. All legal proceedings will be handled within Australian courts.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">16. Modifications</h2>
+                                <p className="mb-4">We may modify these Terms at any time. Continued use of our platform after changes indicates acceptance of the revised terms. The current version will always be available on our website.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">17. Contact Information</h2>
+                                <p className="mb-2"><strong>Customer Support:</strong> admin@adhdrapidcare.com.au</p>
+                                <p className="mb-2"><strong>Legal Inquiries:</strong> admin@adhdrapidcare.com.au</p>
+                                <p className="mb-4"><strong>Complaints:</strong> Clinical complaints may be escalated to the Health Care Complaints Commission or AHPRA if unresolved internally.</p>
+                            </div>
+
+                            <div className="mt-8 pt-4 border-t border-gray-300">
+                                <p className="font-semibold mb-1">ADHDRapidCare Pty Ltd</p>
+                                <p className="mb-1">ABN: [Insert ABN]</p>
+                                <p>Legal Contact: admin@adhdrapidcare.com.au</p>
                             </div>
                         </div>
                     </div>

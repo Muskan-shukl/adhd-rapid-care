@@ -3,101 +3,201 @@ import AboutHeader from "./AboutHeader";
 import Footer from './landing/Footer';
 import Header from './landing/Header';
 const Legal = () => {
-    const coreValues = [
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-12 h-12 text-blue-600 mx-auto mb-2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <circle cx="12" cy="12" r="6"></circle>
-                    <circle cx="12" cy="12" r="2"></circle>
-                </svg>
-            ),
-            label: "Mission",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock w-12 h-12 text-green-600 mx-auto mb-2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            ),
-            label: "Fast Service",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-award w-12 h-12 text-purple-600 mx-auto mb-2" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path><circle cx="12" cy="8" r="6"></circle></svg>
-            ),
-            label: "Quality",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart w-12 h-12 text-red-600 mx-auto mb-2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
-            ),
-            label: "Care",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users w-12 h-12 text-orange-600 mx-auto mb-2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
-            ),
-            label: "Expert Team",
-
-        }
-    ];
-
+   
     return (
         <div className="min-h-screen bg-white">
             <Header />
-            {/* Blue Header */}
-            <div className="bg-blue-600 py-16">
+            {/* Solid Black Header */}
+            <div className="py-16">
                 <div className="container mx-auto px-4">
-                    <h1 className="text-4xl md:text-5xl font-bold text-white text-center">
-                        About Us
+                    <h1 className="text-3xl md:text-4xl font-bold text-center mb-2">
+                        LEGAL TERMS & DISCLAIMERS
                     </h1>
+                    <p className="text-3xl md:text-4xl font-bold text-center mb-2">
+                        Effective Date: August 2025
+                    </p>
                 </div>
             </div>
 
-            {/* Core Values Section */}
-            <div className="container mx-auto px-4 py-12">
-                <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12 mb-16">
-                    {coreValues.map((value, index) => (
-                        <div key={index} className="flex flex-col items-center text-center">
-                            <div className="mb-3">
-                                {typeof value.icon === 'string' ? (
-                                    <div className="text-4xl md:text-5xl">{value.icon}</div>
-                                ) : (
-                                    value.icon
-                                )}
-                            </div>
-                            <span className='text-sm text-gray-600'>
-                                {value.label}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-
+            <div className="container mx-auto px-4 mb-8">
                 {/* Content Section */}
                 <div className="max-w-4xl mx-auto space-y-6">
-                    <div className="max-w-4xl mx-auto px-4 py-12">
-                        <div class="flex items-start">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-brain w-6 h-6 text-blue-600 mr-4 mt-1 flex-shrink-0" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg>
-                            <div class="text-lg text-gray-700 leading-relaxed">
-                                <p class="mb-6">ADHDRapidCare was created to solve the long-standing failures in ADHD
-                                    diagnosis and care -long wait times, high costs, and inadequate follow-up
-                                    support. These issues have left thousands of Australians without access to the
-                                    help they need.</p>
-                                <p class="mb-6">Our solution is both powerful and truly groundbreaking.</p>
-                                <p class="mb-6">We are the first service in the world to offer weekly AI-enhanced ADHD
-                                    monitoring via SMS, giving patients real-time support between appointments.
-                                    Combined with monthly specialist nurse consultations and rapid access to
-                                    escalation when needed, our Care Plan offers a level of ongoing support that is
-                                    genuinely unparalleled.</p>
-                                <p class="mb-6">We work only with qualified, highly trained ADHD clinicians and nurses,
-                                    supported by cutting-edge AI systems that ensure faster turnaround, better
-                                    insights, and consistent care. Our platform was developed in consultation with
-                                    world renowned medical experts in ADHD and digital health innovation.</p>
-                                <p>The result is an affordable, world-class service that provides continuous ADHD
-                                    care - something no traditional clinic currently offers.</p>
+                    <div className="max-w-4xl mx-auto px-4">
+                        <div className="text-sm text-gray-700 leading-relaxed space-y-4">
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">1. Important Medical Information</h2>
+                                <p className="mb-4">ADHDRapidCare provides telehealth mental health services through qualified psychiatrists and mental health nurses. These services are designed to supplement—not replace—the relationship between you and your primary healthcare providers.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">2. Medical Disclaimer</h2>
+                                <p className="mb-2"><strong>No Emergency Services:</strong></p>
+                                <p className="mb-4">Our platform is not designed for medical emergencies. If you are experiencing a psychiatric emergency, suicidal thoughts, or any life-threatening condition, immediately contact emergency services (000 in Australia) or present to your nearest emergency department.</p>
+                                
+                                <p className="mb-2"><strong>Clinical Limitations:</strong></p>
+                                <p className="mb-2">Our telehealth practitioners cannot:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Conduct physical examinations or laboratory tests</li>
+                                    <li>Provide immediate emergency intervention</li>
+                                    <li>Guarantee diagnostic accuracy without physical assessment</li>
+                                    <li>Monitor all medication side effects in real time</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">3. Artificial Intelligence (AI) Use Disclaimer</h2>
+                                <p className="mb-2"><strong>AI-Assisted Services:</strong></p>
+                                <p className="mb-4">Our platform uses AI to support various stages of assessment, monitoring, and clinical decision support. All AI-generated data is reviewed by qualified professionals before treatment decisions are made.</p>
+                                
+                                <p className="mb-2"><strong>AI Limitations Include:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>AI analysis is not a diagnosis</li>
+                                    <li>AI may misinterpret inputs or miss relevant clinical detail</li>
+                                    <li>Algorithms are based on population data, not individual variation</li>
+                                    <li>AI systems may contain bias and are continuously evolving</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Liability Exclusion for AI Use:</strong></p>
+                                <p className="mb-2">ADHDRapidCare, its practitioners, and its technology partners shall not be liable for:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>AI-generated inaccuracies</li>
+                                    <li>Clinical outcomes influenced by AI analysis</li>
+                                    <li>System bugs, technical malfunctions, or data errors</li>
+                                    <li>Misinterpretation of AI-generated insights</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">4. ADHD Assessment and Care Limitations</h2>
+                                <p className="mb-4">Diagnosis relies on patient-reported data and clinical judgment. Conditions mimicking ADHD or comorbid disorders may not be detected via telehealth alone. Further testing or referrals may be required.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">5. Medication Prescribing</h2>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Prescriptions are based solely on the information you provide</li>
+                                    <li>Inaccurate disclosure may lead to inappropriate treatment</li>
+                                    <li>Stimulant medications carry serious risks and require ongoing review</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">6. Professional Standards</h2>
+                                <p className="mb-2">All clinicians are:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Registered with AHPRA</li>
+                                    <li>Qualified in psychiatry or mental health nursing</li>
+                                    <li>Covered by professional indemnity insurance</li>
+                                    <li>Bound by applicable ethical standards</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">7. Technology Platform & System Disclaimers</h2>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>No guarantee of uninterrupted access or perfect video/audio quality</li>
+                                    <li>Compatibility may vary across devices and operating systems</li>
+                                    <li>SMS delivery relies on external telecom providers and may fail</li>
+                                    <li>AI monitoring and electronic systems may be affected by outages, upgrades, or user-side issues</li>
+                                    <li>All electronic systems carry inherent data transmission risks despite encryption</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">8. Informed Consent & Acknowledgement</h2>
+                                <p className="mb-2">By using our services, you consent to:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>All telehealth limitations and risks</li>
+                                    <li>AI analysis of your clinical and monitoring data</li>
+                                    <li>Secure electronic transmission and storage of health data</li>
+                                    <li>Recording of sessions for training or quality assurance</li>
+                                    <li>SMS-based monitoring and trend detection systems</li>
+                                    <li>Possible requirement for physical follow-up if deemed necessary</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">9. Age and Capacity Requirements</h2>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Services for patients aged 18+ (minors must have guardian consent)</li>
+                                    <li>Patients must be capable of understanding and engaging in their care</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">10. Billing & Subscription Terms</h2>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Full payment required before assessment services commence</li>
+                                    <li>No refunds after services have started, except as required by law</li>
+                                    <li>Subscription billed monthly ($79) or weekly ($20), auto-renewing until cancelled</li>
+                                    <li>30-day written notice required for cancellation</li>
+                                    <li>Missed appointment fees and rescheduling charges apply</li>
+                                    <li>Medicare rebates are not available, but private insurance rebates may apply</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">11. Limitation of Liability</h2>
+                                <p className="mb-2">To the fullest extent permitted by law, ADHDRapidCare is not liable for:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Diagnostic errors or treatment outcomes</li>
+                                    <li>Medication side effects or failures</li>
+                                    <li>AI-generated inaccuracies</li>
+                                    <li>SMS monitoring system failures or delays</li>
+                                    <li>Technology malfunctions, data loss, or downtime</li>
+                                    <li>Third-party service provider failures (telecom, cloud, payment, pharmacy)</li>
+                                    <li>Any indirect, consequential, or special damages (incl. lost income or emotional distress)</li>
+                                </ul>
+                                <p className="mb-4"><strong>Maximum Liability Cap:</strong><br />
+                                Liability is limited to the amount paid for services in the 12 months prior to any claim.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">12. Intellectual Property</h2>
+                                <p className="mb-4">All content, software, systems, and materials presented on the ADHDRapidCare platform are owned by ADHDRapidCare Pty Ltd. You are granted a limited license for personal use only. Reuse, copying, redistribution, or commercial exploitation is prohibited without written consent.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">13. Dispute Resolution</h2>
+                                <p className="mb-2">If a dispute arises:</p>
+                                <ol className="list-decimal pl-6 mb-4 space-y-1">
+                                    <li>Contact our team to resolve the matter directly.</li>
+                                    <li>If unresolved, submit a formal written complaint.</li>
+                                    <li>If still unresolved, the dispute will be referred to mediation.</li>
+                                    <li>As a final step, legal action may be taken in Australian courts.</li>
+                                </ol>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">14. Governing Law</h2>
+                                <p className="mb-4">These legal terms are governed by the laws of New South Wales, Australia, and applicable Commonwealth laws. Disputes will be handled under the jurisdiction of Australian courts.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">15. Force Majeure</h2>
+                                <p className="mb-4">We are not responsible for service interruptions due to events beyond our control, including but not limited to: natural disasters, war, system failures, government restrictions, or pandemics.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">16. Indemnification</h2>
+                                <p className="mb-2">You agree to indemnify and hold harmless ADHDRapidCare and its practitioners for claims resulting from:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Inaccurate personal/medical data provided</li>
+                                    <li>Non-compliance with clinical instructions</li>
+                                    <li>Misuse of prescribed medication</li>
+                                    <li>Breach of terms or laws during your use of our services</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">17. Modification of Terms</h2>
+                                <p className="mb-4">We may modify these legal terms at any time. Continued use of the platform implies acceptance of the updated terms. The latest version will always be accessible on our website.</p>
+                            </div>
+
+                            <div className="mt-8 pt-4 border-t border-gray-300">
+                                <p className="font-semibold mb-1">ADHDRapidCare Pty Ltd</p>
+                                <p className="mb-1">ABN: [Insert ABN]</p>
+                                <p>Legal Contact: admin@adhdrapidcare.com.au</p>
                             </div>
                         </div>
                     </div>

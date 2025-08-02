@@ -4,101 +4,244 @@ import Footer from './landing/Footer';
 import Header from './landing/Header';
 
 const PrivacyPolicy = () => {
-    const coreValues = [
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-12 h-12 text-blue-600 mx-auto mb-2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <circle cx="12" cy="12" r="6"></circle>
-                    <circle cx="12" cy="12" r="2"></circle>
-                </svg>
-            ),
-            label: "Mission",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock w-12 h-12 text-green-600 mx-auto mb-2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            ),
-            label: "Fast Service",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-award w-12 h-12 text-purple-600 mx-auto mb-2" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path><circle cx="12" cy="8" r="6"></circle></svg>
-            ),
-            label: "Quality",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart w-12 h-12 text-red-600 mx-auto mb-2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
-            ),
-            label: "Care",
-
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users w-12 h-12 text-orange-600 mx-auto mb-2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
-            ),
-            label: "Expert Team",
-
-        }
-    ];
-
+   
     return (
-       <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-white">
             <Header />
-            {/* Blue Header */}
-            <div className="bg-blue-600 py-16">
+            {/* Solid Black Header */}
+            <div className="py-16">
                 <div className="container mx-auto px-4">
-                    <h1 className="text-4xl md:text-5xl font-bold text-white text-center">
-                        About Us
+                    <h1 className="text-3xl md:text-4xl font-bold text-center mb-2">
+                        PRIVACY POLICY
                     </h1>
+                    <p className="text-3xl md:text-4xl font-bold text-center mb-2">
+                        Effective Date: August 2025
+                    </p>
                 </div>
             </div>
 
-            {/* Core Values Section */}
-            <div className="container mx-auto px-4 py-12">
-                <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12 mb-16">
-                    {coreValues.map((value, index) => (
-                        <div key={index} className="flex flex-col items-center text-center">
-                            <div className="mb-3">
-                                {typeof value.icon === 'string' ? (
-                                    <div className="text-4xl md:text-5xl">{value.icon}</div>
-                                ) : (
-                                    value.icon
-                                )}
-                            </div>
-                            <span className='text-sm text-gray-600'>
-                                {value.label}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-
+            <div className="container mx-auto px-4 mb-8">
                 {/* Content Section */}
                 <div className="max-w-4xl mx-auto space-y-6">
-                    <div className="max-w-4xl mx-auto px-4 py-12">
-                        <div class="flex items-start">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-brain w-6 h-6 text-blue-600 mr-4 mt-1 flex-shrink-0" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg>
-                            <div class="text-lg text-gray-700 leading-relaxed">
-                                <p class="mb-6">ADHDRapidCare was created to solve the long-standing failures in ADHD
-                                    diagnosis and care -long wait times, high costs, and inadequate follow-up
-                                    support. These issues have left thousands of Australians without access to the
-                                    help they need.</p>
-                                <p class="mb-6">Our solution is both powerful and truly groundbreaking.</p>
-                                <p class="mb-6">We are the first service in the world to offer weekly AI-enhanced ADHD
-                                    monitoring via SMS, giving patients real-time support between appointments.
-                                    Combined with monthly specialist nurse consultations and rapid access to
-                                    escalation when needed, our Care Plan offers a level of ongoing support that is
-                                    genuinely unparalleled.</p>
-                                <p class="mb-6">We work only with qualified, highly trained ADHD clinicians and nurses,
-                                    supported by cutting-edge AI systems that ensure faster turnaround, better
-                                    insights, and consistent care. Our platform was developed in consultation with
-                                    world renowned medical experts in ADHD and digital health innovation.</p>
-                                <p>The result is an affordable, world-class service that provides continuous ADHD
-                                    care - something no traditional clinic currently offers.</p>
+                    <div className="max-w-4xl mx-auto px-4">
+                        <div className="text-sm text-gray-700 leading-relaxed space-y-4">
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">1. Overview</h2>
+                                <p className="mb-4">ADHDRapidCare is committed to protecting your privacy while delivering high-quality telehealth services. This Privacy Policy explains how we collect, use, store, and share your information. We comply with the Australian Privacy Principles (APPs), the Privacy Act 1988 and all applicable Health Records and Information Privacy Acts in the jurisdictions in which we operate.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">2. Information We Collect</h2>
+                                <p className="mb-2"><strong>Personal Information:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Full name, date of birth, contact details</li>
+                                    <li>Address, emergency contact information</li>
+                                    <li>Government identifiers (e.g., Medicare number, healthcare card details)</li>
+                                    <li>Payment and billing information</li>
+                                    <li>Insurance and healthcare provider details</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Medical Information:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>ADHD assessment responses</li>
+                                    <li>Medical and psychiatric history</li>
+                                    <li>Current medications and dosages</li>
+                                    <li>Treatment goals and preferences</li>
+                                    <li>Consultation notes and clinical observations</li>
+                                    <li>Prescription records and medication monitoring data</li>
+                                    <li>Relevant family medical history</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Ongoing Monitoring Data:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Weekly SMS check-in responses on symptoms, side effects, and medication use</li>
+                                    <li>Mood, focus, and energy ratings (daily or weekly)</li>
+                                    <li>Sleep patterns and quality indicators</li>
+                                    <li>Side effect reports</li>
+                                    <li>Treatment adherence and functional improvement metrics</li>
+                                    <li>Progress tracking against treatment goals</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Technical and Usage Information:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Website navigation, usage patterns, and analytics</li>
+                                    <li>Device and IP address data</li>
+                                    <li>Communication logs (emails, SMS, platform messages)</li>
+                                    <li>Session recordings (where applicable)</li>
+                                    <li>Login activity and engagement metrics</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">3. How We Collect Information</h2>
+                                <p className="mb-2"><strong>Direct Collection:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Online registration forms and questionnaires</li>
+                                    <li>Video consultations and clinical interactions</li>
+                                    <li>Patient portal submissions</li>
+                                    <li>Phone or email communication with support</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Automated Collection:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Weekly SMS monitoring responses</li>
+                                    <li>Platform usage tracking</li>
+                                    <li>Medication adherence reporting (manual or automated)</li>
+                                    <li>Periodic clinical outcome assessments</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Third-Party Sources:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Referring healthcare providers</li>
+                                    <li>Insurance verification services</li>
+                                    <li>Pharmacy prescription systems</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">4. How We Use Your Information</h2>
+                                <p className="mb-2"><strong>For Clinical Care:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Assessment, diagnosis, treatment, and care planning</li>
+                                    <li>Medication prescribing and monitoring</li>
+                                    <li>Symptom tracking and progress evaluations</li>
+                                    <li>Quality assurance, clinical supervision, and record keeping</li>
+                                    <li>Appointment management, billing, and insurance processing</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>AI Processing and Analysis:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Risk scoring and clinical flagging from assessment responses</li>
+                                    <li>Pattern analysis from clinical notes and transcripts</li>
+                                    <li>Machine learning analysis of treatment effectiveness</li>
+                                    <li>Predictive modelling for symptom changes</li>
+                                    <li>Automated clinical report generation (practitioner-reviewed)</li>
+                                    <li>SMS monitoring trend detection and alerts</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Business Operations:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Customer service and technical support</li>
+                                    <li>Platform improvement and feature development</li>
+                                    <li>Regulatory reporting and compliance</li>
+                                    <li>Staff training and operational analytics</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">5. Commercial Use and Data Sharing</h2>
+                                <p className="mb-4">By using our services, you explicitly consent to the following:</p>
+                                
+                                <p className="mb-2"><strong>Commercial Use of De-identified Data:</strong> We may license, sell, or otherwise commercially use de-identified medical and monitoring data, including:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>ADHD assessment results and diagnostic outcomes</li>
+                                    <li>Weekly SMS data and trend patterns</li>
+                                    <li>Treatment progress and effectiveness metrics</li>
+                                    <li>Symptom improvement trajectories</li>
+                                    <li>AI-generated predictive insights and trend models</li>
+                                    <li>Aggregated machine learning outputs from population analysis</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Permitted Applications:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Clinical and pharmaceutical research</li>
+                                    <li>AI/ML model training and development</li>
+                                    <li>Population health analysis</li>
+                                    <li>Academic publication and industry collaboration</li>
+                                    <li>Development of medical software and devices</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Recipients May Include:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Pharmaceutical companies</li>
+                                    <li>Academic institutions</li>
+                                    <li>AI and digital health technology developers</li>
+                                    <li>Government research bodies</li>
+                                    <li>Global health analytics firms</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>De-identification Process:</strong> All personal identifiers (name, contact, Medicare, payment info) are permanently removed. We may retain:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>General demographics (age, gender, region)</li>
+                                    <li>Clinical observations and treatment paths</li>
+                                    <li>AI-generated health trend outputs</li>
+                                </ul>
+                                
+                                <p className="mb-4">We will never sell, rent, or share any personally identifiable information for marketing purposes.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">6. Data Security and Storage</h2>
+                                <p className="mb-2"><strong>Security Measures:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>AES-256 encrypted data storage</li>
+                                    <li>TLS 1.3 encryption in data transmission</li>
+                                    <li>Multi-factor authentication for platform access</li>
+                                    <li>Firewalls, intrusion detection, and third-party penetration testing</li>
+                                    <li>Secure cloud infrastructure with regular backups</li>
+                                </ul>
+                                
+                                <p className="mb-2"><strong>Data Retention Periods:</strong></p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Clinical records: minimum 7 years per standard medical requirements</li>
+                                    <li>SMS monitoring data: retained indefinitely in de-identified form for research</li>
+                                    <li>Personal data: retained 2 years after service termination unless otherwise required</li>
+                                    <li>Commercial data sets: retained indefinitely in anonymised form</li>
+                                </ul>
+                                
+                                <p className="mb-4"><strong>International Data Transfers:</strong> Your information may be processed outside Australia. We ensure appropriate safeguards such as standard contractual clauses or equivalent legal mechanisms are in place.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">7. Your Privacy Rights</h2>
+                                <p className="mb-2">You have the right to:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Access your personal information</li>
+                                    <li>Request correction of inaccurate or outdated information</li>
+                                    <li>File complaints about privacy handling</li>
+                                    <li>Request a summary of third-party data use (excluding de-identified datasets)</li>
+                                </ul>
+                                
+                                <p className="mb-4"><strong>Limitations on Withdrawal of Consent:</strong> Once collected, you cannot withdraw consent for data already used or shared for de-identified commercial purposes.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">8. Cookies and Tracking</h2>
+                                <p className="mb-2">We use cookies and tracking technologies for:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Website functionality and session management</li>
+                                    <li>User experience enhancement</li>
+                                    <li>Fraud detection and security</li>
+                                    <li>Usage analytics and site improvement</li>
+                                    <li>Limited marketing optimisation (non-personalised)</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">9. Third-Party Services</h2>
+                                <p className="mb-2">We may share necessary data with:</p>
+                                <ul className="list-disc pl-6 mb-4 space-y-1">
+                                    <li>Payment processors and banks</li>
+                                    <li>Referred healthcare professionals</li>
+                                    <li>Technology infrastructure providers (e.g., cloud, comms, email)</li>
+                                    <li>Research partners and data processors under strict contractual terms</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">10. Contact & Complaints</h2>
+                                <p className="mb-2"><strong>Privacy Officer</strong></p>
+                                <p className="mb-4">Email: admin@adhdrapidcare.com.au</p>
+                                
+                                <p className="mb-2"><strong>For external complaints:</strong></p>
+                                <p className="mb-4">Office of the Australian Information Commissioner (OAIC)<br />
+                                https://www.oaic.gov.au/</p>
+                            </div>
+
+                            <div className="mt-8 pt-4 border-t border-gray-300">
+                                <p className="font-semibold mb-1">ADHDRapidCare Pty Ltd</p>
+                                <p className="mb-1">ABN: [Insert ABN Here]</p>
+                                <p>Legal Contact: admin@adhdrapidcare.com.au</p>
                             </div>
                         </div>
                     </div>
