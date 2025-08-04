@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Brain } from 'lucide-react';
 
@@ -7,6 +7,26 @@ const Header = () => {
   const marineBlueDark = '#164a5a'; // Even darker for hover states
   const lightBlue = '#5fb3d4'; // Lighter blue for logo
   const navigate = useNavigate();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    // Check if user is logged in
+    const checkLoginStatus = () => {
+      const token = localStorage.getItem('access_token');
+      const user = localStorage.getItem('user');
+      setIsLoggedIn(!!token && !!user);
+    };
+
+    // Check initially
+    checkLoginStatus();
+
+    // Add event listener for storage changes
+    window.addEventListener('storage', checkLoginStatus);
+
+    return () => {
+      window.removeEventListener('storage', checkLoginStatus);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-none bg-white backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -46,23 +66,26 @@ const Header = () => {
 
         {/* See Care Plan Button - Right aligned */}
         <div className="flex items-center space-x-4 ml-auto">
-          
-          <button
+          {!isLoggedIn && (   
+            <>
+         <button
             style={{ background: 'linear-gradient(135deg, #2e86ab, #48cae4)' }}
-          className="hover:opacity-90 text-white px-4 py-1.5 rounded text-sm font-medium ml-auto transition-opacity"
+            className="hover:opacity-90 text-white px-4 py-1.5 rounded text-sm font-medium ml-auto transition-opacity"
             onClick={() => navigate('/care-plan')}
           >
-           Make a Booking
+            Make a Booking
           </button>
-          <button
-          style={{ background: 'linear-gradient(135deg, #2e86ab, #48cae4)' }}
-            className="hover:opacity-90 text-white px-4 py-1.5 rounded text-sm font-medium ml-auto transition-opacity"
-            onClick={() => navigate('/login')}
-          >
-            Login/Join
-          </button>
+          
+            <button
+              style={{ background: 'linear-gradient(135deg, #2e86ab, #48cae4)' }}
+              className="hover:opacity-90 text-white px-4 py-1.5 rounded text-sm font-medium ml-auto transition-opacity"
+              onClick={() => navigate('/login')}
+            >
+              Login/Join
+              </button>
+            </>
+          )}
         </div>
-
       </div>
     </header>
   );
