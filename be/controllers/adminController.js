@@ -657,12 +657,10 @@ exports.getRecentPaymentsDetailed = async (req, res) => {
     const search = req.query.search || '';
     const startDate = req.query.startDate ? new Date(req.query.startDate) : null;
     const endDate = req.query.endDate ? new Date(req.query.endDate) : null;
-    const status = req.query.status;
     const type = req.query.type;
 
-    // Build query
-    const query = {};
-    if (status) query.status = status;
+    // Build query - always include status: 'completed'
+    const query = { status: 'completed' };
     if (type) query.type = type;
     if (startDate || endDate) {
       query.createdAt = {};
