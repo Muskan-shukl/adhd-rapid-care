@@ -415,7 +415,7 @@ exports.getRecentSessions = async (req, res) => {
         path: 'patientId',
         populate: {
           path: 'user',
-          select: 'name email'
+            select: 'name email profileImage'
         }
       })
       .sort({ date: -1, startTime: -1 })
@@ -431,7 +431,7 @@ exports.getRecentSessions = async (req, res) => {
       type: 'Nurse Session',
       name: session.patientId.user.name,
       email: session.patientId.user.email,
-      profileImage: session.nurseId.profileImage,
+        profileImage: session.patientId.profileImage,
       provider: {
         name: session.nurseId.name,
         role: 'nurse'

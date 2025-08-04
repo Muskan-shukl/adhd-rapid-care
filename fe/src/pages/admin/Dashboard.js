@@ -661,18 +661,20 @@ const AdminDashboard = () => {
 
   const getProfileImageUrl = (profileImage) => {
     console.log('getProfileImageUrl called with:', profileImage);
-    if (!profileImage) {
-      const defaultUrl = `https://i.pravatar.cc/40?img=${Math.floor(Math.random() * 70)}`;
-      console.log('No profile image, using default:', defaultUrl);
-      return defaultUrl;
+    
+    if (!profileImage || profileImage === 'null') {
+      return 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
     }
+
     if (profileImage.startsWith('http')) {
-      console.log('Profile image is already a full URL:', profileImage);
       return profileImage;
     }
-    const constructedUrl = `${process.env.REACT_APP_API_URL || 'https://adhdrapidcare-be.algofolks.com'}/uploads/${profileImage}`;
-    console.log('Constructed profile image URL:', constructedUrl);
-    return constructedUrl;
+
+    const baseUrl = process.env.REACT_APP_BASE_URL || 'https://adhdrapidcare-be.algofolks.com';
+    
+    // Remove any duplicate slashes and handle paths correctly
+    const cleanPath = profileImage.startsWith('/') ? profileImage.substring(1) : profileImage;
+    return `${baseUrl}/${cleanPath}`;
   };
 
   // Helper functions for payment data

@@ -216,11 +216,11 @@ const SessionCard = ({ session, totalSessions }) => {
         )}
 
         {/* Session Expired Message */}
-        {isSessionExpired && (
+        {/* {isSessionExpired && (
           <div className="mt-2 text-sm text-red-600">
             * This session has expired
           </div>
-        )}
+        )} */}
 
         {/* Action Buttons */}
         <div className="flex gap-3 mt-4">
@@ -568,11 +568,11 @@ const NextAppointment = ({ nextSession }) => {
         )}
 
         {/* Session Expired Message */}
-        {isSessionExpired && (
+        {/* {isSessionExpired && (
           <div className="mt-2 text-sm text-red-600">
             * This session has expired
           </div>
-        )}
+        )} */}
 
         {/* Action Buttons */}
         <div className="flex gap-3 mt-4">
