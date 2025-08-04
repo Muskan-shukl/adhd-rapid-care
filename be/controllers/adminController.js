@@ -609,6 +609,10 @@ exports.getPaymentSummary = async (req, res) => {
         status: 'failed',
         createdAt: { $gte: start, $lte: end }
       });
+      const pendingPayments = await Payment.countDocuments({
+        status: 'pending',
+        createdAt: { $gte: start, $lte: end }
+      });
       const refunds = await Payment.countDocuments({
         status: 'refunded',
         createdAt: { $gte: start, $lte: end }
@@ -618,6 +622,7 @@ exports.getPaymentSummary = async (req, res) => {
         totalRevenue,
         totalTransactions: completedPayments.length,
         failedPayments,
+        pendingPayments,
         refunds
       };
     };
@@ -638,6 +643,8 @@ exports.getPaymentSummary = async (req, res) => {
       totalTransactionsChange: percentChange(current.totalTransactions, previous.totalTransactions),
       failedPayments: current.failedPayments,
       failedPaymentsChange: percentChange(current.failedPayments, previous.failedPayments),
+      pendingPayments: current.pendingPayments,
+      pendingPaymentsChange: percentChange(current.pendingPayments, previous.pendingPayments),
       refunds: current.refunds,
       refundsChange: percentChange(current.refunds, previous.refunds)
     });
@@ -657,10 +664,13 @@ exports.getRecentPaymentsDetailed = async (req, res) => {
     const search = req.query.search || '';
     const startDate = req.query.startDate ? new Date(req.query.startDate) : null;
     const endDate = req.query.endDate ? new Date(req.query.endDate) : null;
+    const status = req.query.status;
     const type = req.query.type;
 
-    // Build query - always include status: 'completed'
-    const query = { status: 'completed' };
+    // Build query
+    const query = {};
+    // Only set status if provided, otherwise show all statuses
+    if (status) query.status = status;
     if (type) query.type = type;
     if (startDate || endDate) {
       query.createdAt = {};

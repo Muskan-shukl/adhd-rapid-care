@@ -141,7 +141,8 @@ const MonthlyAssessmentResults = () => {
     }
   };
   const getImageUrl = (imagePath) => {
-    if (!imagePath) return 'https://i.pravatar.cc/150?img=1';
+    // Return default image for null, undefined, or "null" string
+    if (!imagePath || imagePath === "null") return 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
     if (imagePath.startsWith('http')) return imagePath;
 
     const baseUrl = process.env.REACT_APP_BASE_URL || 'https://adhdrapidcare-be.algofolks.com';
@@ -169,11 +170,11 @@ const MonthlyAssessmentResults = () => {
                 {/* Profile Image */}
                 <img 
                     src={getImageUrl(patient?.patientId?.user?.profileImage)}
-                    alt={patient?.patientId?.name}
+                    alt={patient?.patientId?.name || 'Patient'}
                     className="w-10 h-10 rounded-full object-cover"
                     onError={(e) => {
                       console.log('Image failed to load:', e);
-                      e.target.src = 'https://i.pravatar.cc/150?img=1';
+                      e.target.src = 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
                     }}
                 />
                 

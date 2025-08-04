@@ -19,6 +19,8 @@ const AdminPayments = () => {
     totalTransactionsChange: 0,
     failedPayments: 0,
     failedPaymentsChange: 0,
+    pendingPayments: 0,
+    pendingPaymentsChange: 0,
     // refunds: 0,
     // refundsChange: 0
   });
@@ -72,6 +74,8 @@ const AdminPayments = () => {
             totalTransactionsChange: response.totalTransactionsChange || response.total_transactions_change || 0,
             failedPayments: response.failedPayments || response.failed_payments || 0,
             failedPaymentsChange: response.failedPaymentsChange || response.failed_payments_change || 0,
+            pendingPayments: response.pendingPayments || response.pending_payments || 0,
+            pendingPaymentsChange: response.pendingPaymentsChange || response.pending_payments_change || 0,
             // refunds: response.refunds || 0,
             // refundsChange: response.refundsChange || response.refunds_change || 0
           });
@@ -82,6 +86,8 @@ const AdminPayments = () => {
             totalTransactionsChange: response.totalTransactionsChange || response.total_transactions_change || 0,
             failedPayments: response.failedPayments || response.failed_payments || 0,
             failedPaymentsChange: response.failedPaymentsChange || response.failed_payments_change || 0,
+            pendingPayments: response.pendingPayments || response.pending_payments || 0,
+            pendingPaymentsChange: response.pendingPaymentsChange || response.pending_payments_change || 0,
             // refunds: response.refunds || 0,
             // refundsChange: response.refundsChange || response.refunds_change || 0
           });
@@ -100,6 +106,8 @@ const AdminPayments = () => {
           totalTransactionsChange: 0,
           failedPayments: 0,
           failedPaymentsChange: 0,
+          pendingPayments: 0,
+          pendingPaymentsChange: 0,
           // refunds: 0,
           // refundsChange: 0
         });
@@ -275,81 +283,57 @@ const AdminPayments = () => {
   return (
     <div className="min-h-screen ">
       {/* Header */}
-         <div className="mb-6 md:mb-8">
-            <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Payment Management</h1>
-            <p className="text-gray-600 mt-2">Stay on top of your payments and billing information to ensure uninterrupted ADHD care.</p>
-</div>
-      {/* Metric cards - Responsive grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
-            <div className="bg-green-50 border border-gray-200 rounded-lg shadow-lg p-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">Total Revenue</h3>
-                <span className={`text-xs px-2 py-1 rounded-full font-medium ${paymentStats.totalRevenueChange >= 0 ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100'}`}>
-                  {paymentStats.totalRevenueChange > 0 ? '+' : ''}{paymentStats.totalRevenueChange}%
-                </span>
-              </div>
-              <p className="text-3xl font-bold text-gray-900">
-                {statsLoading ? (
-                  <div className="h-8 bg-gray-200 rounded animate-pulse w-24"></div>
-                ) : (
-                  new Intl.NumberFormat('en-US', {
-                    style: 'currency',
-                    currency: 'USD',
-                    minimumFractionDigits: 0,
-                    maximumFractionDigits: 0
-                  }).format(paymentStats.totalRevenue)
-                )}
-              </p>
-            </div>
+      <div className="mb-6 md:mb-8">
+        <h1 className="text-xl md:text-2xl font-semibold text-gray-800">Payment Management</h1>
+        <p className="text-gray-600 mt-2">Stay on top of your payments and billing information to ensure uninterrupted ADHD care.</p>
+      </div>
 
-            <div className="bg-blue-50 border border-gray-200 rounded-lg shadow-lg p-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">Total Transactions</h3>
-                <span className={`text-xs px-2 py-1 rounded-full font-medium ${paymentStats.totalTransactionsChange >= 0 ? 'text-blue-600 bg-blue-100' : 'text-red-600 bg-red-100'}`}>
-                  {paymentStats.totalTransactionsChange > 0 ? '+' : ''}{paymentStats.totalTransactionsChange}%
-                </span>
-              </div>
-              <p className="text-3xl font-bold text-gray-900">
-                {statsLoading ? (
-                  <div className="h-8 bg-gray-200 rounded animate-pulse w-16"></div>
-                ) : (
-                  paymentStats.totalTransactions
-                )}
-              </p>
-            </div>
-
-            <div className="bg-red-50 border border-gray-200 rounded-lg shadow-lg p-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">Failed Payments</h3>
-                <span className={`text-xs px-2 py-1 rounded-full font-medium ${paymentStats.failedPaymentsChange >= 0 ? 'text-red-600 bg-red-100' : 'text-green-600 bg-green-100'}`}>
-                  {paymentStats.failedPaymentsChange > 0 ? '+' : ''}{paymentStats.failedPaymentsChange}%
-                </span>
-              </div>
-              <p className="text-3xl font-bold text-gray-900">
-                {statsLoading ? (
-                  <div className="h-8 bg-gray-200 rounded animate-pulse w-12"></div>
-                ) : (
-                  paymentStats.failedPayments
-                )}
-              </p>
-            </div>
-
-            {/* <div className="bg-purple-50 border border-gray-200 rounded-lg shadow-lg p-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-600">Refunds</h3>
-                <span className={`text-xs px-2 py-1 rounded-full font-medium ${paymentStats.refundsChange >= 0 ? 'text-purple-600 bg-purple-100' : 'text-red-600 bg-red-100'}`}>
-                  {paymentStats.refundsChange > 0 ? '+' : ''}{paymentStats.refundsChange}%
-                </span>
-              </div>
-              <p className="text-3xl font-bold text-gray-900">
-                {statsLoading ? (
-                  <div className="h-8 bg-gray-200 rounded animate-pulse w-8"></div>
-                ) : (
-                  paymentStats.refunds
-                )}
-              </p>
-            </div> */}
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {/* Total Revenue Card */}
+        <div className="bg-green-50 border border-gray-200 rounded-lg shadow-lg p-5">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-medium text-gray-600">Total Revenue</h3>
+            <span className={`text-xs px-2 py-1 rounded-full font-medium ${paymentStats.totalRevenueChange >= 0 ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100'}`}>
+              {paymentStats.totalRevenueChange >= 0 ? '+' : ''}{paymentStats.totalRevenueChange}%
+            </span>
           </div>
+          <p className="text-3xl font-bold text-gray-900">${paymentStats.totalRevenue.toFixed(2)}</p>
+        </div>
+
+        {/* Total Transactions Card */}
+        <div className="bg-blue-50 border border-gray-200 rounded-lg shadow-lg p-5">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-medium text-gray-600">Completed Transactions</h3>
+            <span className={`text-xs px-2 py-1 rounded-full font-medium ${paymentStats.totalTransactionsChange >= 0 ? 'text-blue-600 bg-blue-100' : 'text-red-600 bg-red-100'}`}>
+              {paymentStats.totalTransactionsChange >= 0 ? '+' : ''}{paymentStats.totalTransactionsChange}%
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-gray-900">{paymentStats.totalTransactions}</p>
+        </div>
+
+        {/* Failed Payments Card */}
+        <div className="bg-red-50 border border-gray-200 rounded-lg shadow-lg p-5">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-medium text-gray-600">Failed Payments</h3>
+            <span className={`text-xs px-2 py-1 rounded-full font-medium ${paymentStats.failedPaymentsChange <= 0 ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100'}`}>
+              {paymentStats.failedPaymentsChange >= 0 ? '+' : ''}{paymentStats.failedPaymentsChange}%
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-gray-900">{paymentStats.failedPayments}</p>
+        </div>
+
+        {/* Pending Payments Card */}
+        <div className="bg-yellow-50 border border-gray-200 rounded-lg shadow-lg p-5">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-medium text-gray-600">Pending Payments</h3>
+            <span className={`text-xs px-2 py-1 rounded-full font-medium ${paymentStats.pendingPaymentsChange <= 0 ? 'text-green-600 bg-green-100' : 'text-yellow-600 bg-yellow-100'}`}>
+              {paymentStats.pendingPaymentsChange >= 0 ? '+' : ''}{paymentStats.pendingPaymentsChange}%
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-gray-900">{paymentStats.pendingPayments}</p>
+        </div>
+      </div>
 
       {/* Filter Section - Responsive */}
       <div className="space-y-6">
