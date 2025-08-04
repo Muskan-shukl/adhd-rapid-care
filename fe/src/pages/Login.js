@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Brain } from 'lucide-react';
 
 import { Link, useNavigate } from 'react-router-dom';
 import { authAPI, handleAuthSuccess } from '../services/api';
@@ -13,6 +13,9 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  // Color constants matching Header component
+  const marineBlue = '#1e5f74';
+  const lightBlue = '#5fb3d4';
 
   const handleGoogleSuccess = (credentialResponse) => {
     console.log('Google login success:', credentialResponse);
@@ -37,15 +40,15 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!email || !password) {
-      setError('Please fill in all fields');
-      return;
+      if (!email || !password) {
+        setError('Please fill in all fields');
+        return;
     }
 
     setLoading(true);
     try {
-      const response = await authAPI.login(email, password);
-      handleAuthSuccessWithRedirect(response, navigate);
+        const response = await authAPI.login(email, password);
+        handleAuthSuccessWithRedirect(response, navigate);
     } catch (error) {
       console.error('Login error:', error);
       if (error.response && error.response.status === 400) {
@@ -68,6 +71,14 @@ const Login = () => {
           className="w-full max-w-xl bg-white shadow-xl p-8 flex flex-col justify-center min-h-[400px] sm:min-h-[500px] lg:min-h-[600px]"
         >
           <div>
+            {/* Company Logo */}
+          <div className="flex items-center justify-center space-x-2 mb-6">
+            <Brain className="h-8 w-8" style={{color: lightBlue}} />
+            <span className="text-2xl font-bold">
+              <span style={{color: lightBlue}}>ADHD</span>
+              <span style={{color: marineBlue}}>RapidCare</span>
+            </span>
+          </div>
             <h2 className="text-2xl font-semibold text-gray-900 mb-2 text-center">Login</h2>
             <p className="text-gray-600 text-sm mb-6 text-center">Start your ADHD assessment journey online</p>
 
@@ -131,14 +142,14 @@ const Login = () => {
 
 
             {/* Forgot Password Link */}
-            <div className="mt-3 text-right">
-              <Link 
-                to="/forgot-password" 
-                className="text-sm text-blue-600 hover:text-blue-500 font-medium"
-              >
-                Forgot Password?
-              </Link>
-            </div>
+              <div className="mt-3 text-right">
+                <Link 
+                  to="/forgot-password" 
+                  className="text-sm text-blue-600 hover:text-blue-500 font-medium"
+                >
+                  Forgot Password?
+                </Link>
+              </div>
 
             <div className="w-full pt-2">
               <button
@@ -148,6 +159,12 @@ const Login = () => {
               >
                 {loading ? 'Logging in...' : 'Login'}
               </button>
+            </div>
+
+            {/* Join/Sign Up Section */}
+            <div className="mt-4 text-center">
+              <p class="text-sm text-gray-600">
+Don't have an account? <a class="font-medium text-blue-600 hover:text-blue-500" href="/register" data-discover="true">Join now</a></p>
             </div>
 
             {/* Google Sign In */}
