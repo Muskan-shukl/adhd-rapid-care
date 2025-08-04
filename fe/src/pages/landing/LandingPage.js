@@ -21,6 +21,15 @@ const LandingPage = () => {
           <div>CLINIC</div>
         </div>
         
+        {/* Brain drawing image - large and positioned on right half */}
+        <div className="absolute top-0 right-0 w-1/2 h-full opacity-30 pointer-events-none z-0 text-white">
+          {/* <img 
+            src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&h=600&fit=crop&crop=center" 
+            alt="Brain drawing" 
+            className="w-full h-full object-cover object-center"
+          /> */}
+          <Brain className="w-full h-full object-cover object-center"/>
+        </div>
 
         {/* Centered container */}
         <div className="flex justify-center">
@@ -41,15 +50,7 @@ const LandingPage = () => {
             <p className="text-lg text-gray-500 mb-8 font-normal">
               Personal ongoing care – AI enhanced
             </p>
-            <div className="absolute top-64 left-40 opacity-50 pointer-events-none z-0 text-white text-5xl font-bold ">
-          <Brain className="h-40 w-40"  />
-        </div>
-<div className="absolute top-64 right-40 opacity-50 pointer-events-none z-0 text-white text-5xl font-bold ">
-          <Brain className="h-40 w-40"  />
-        </div>
-        <div className="absolute bottom-20 right-20 opacity-50 pointer-events-none z-0 text-white text-5xl font-bold ">
-          <Brain className="h-40 w-40"  />
-        </div>
+
             {/* Select text - centered */}
             <p className="text-lg text-gray-700 mb-8">
               Select
