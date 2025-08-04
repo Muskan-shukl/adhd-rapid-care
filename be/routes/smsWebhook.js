@@ -2,20 +2,7 @@ const express = require('express');
 const router = express.Router();
 const WeeklyMonitoring = require('../models/WeeklyMonitoring');
 const SMSFlowTracker = require('../models/SMSFlowTracker');
-const sendSMS = require('../utils/sendSMS');
 const PatientProfile = require('../models/PatientProfile');
-
-const questions = [
-  { field: 'symptom', type: 'number' },
-  { field: 'mood', type: 'number' },
-  { field: 'focus', type: 'number' },
-  { field: 'sleep', type: 'number' },
-  { field: 'appetite', type: 'number' },
-  { field: 'productivity', type: 'number' },
-  { field: 'adherence', type: 'text' },
-  { field: 'sideEffects', type: 'text' },
-  { field: 'concerns', type: 'text' },
-];
 
 router.post('/reply', async (req, res) => {
   console.log('🔄 Received SMS reply:', req.body);
@@ -28,14 +15,17 @@ router.post('/reply', async (req, res) => {
   const tracker = await SMSFlowTracker.findOne({ patientId: patient._id });
   if (!tracker) return res.send('<Response><Message>No active session found.</Message></Response>');
 
+  console.log('tracker.weeklyMonitoringId: ', tracker.weeklyMonitoringId)
+
   const weekly = await WeeklyMonitoring.findById(tracker.weeklyMonitoringId);
-  console.log('weekly', weekly)
   if (!weekly) return res.send('<Response><Message>Weekly record not found.</Message></Response>');
 
   const numbers = body.split(',').map(n => parseInt(n.trim()));
   if (numbers.length !== 4 || numbers.some(n => isNaN(n) || n < 1 || n > 10)) {
     return res.send('<Response><Message>❗Please reply with 4 numbers between 1 and 10, separated by commas. Example: 7,5,8,6</Message></Response>');
   }
+
+  console.log('weekly.questionSet', weekly.questionSet)
 
   switch (weekly.questionSet) {
     case 1:
@@ -66,8 +56,11 @@ router.post('/reply', async (req, res) => {
 
   try {
     weekly.completedAt = new Date();
+
+    console.log('weekly', weekly)
+
     await weekly.save();
-    // await tracker.deleteOne();
+    await tracker.deleteOne();
     return res.send('<Response><Message>✅ Thanks! Your weekly check-in is complete.</Message></Response>');
   } catch (error) {
     console.error('❌ Error saving WeeklyMonitoring:', error.message);
