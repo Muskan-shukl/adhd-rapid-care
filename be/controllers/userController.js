@@ -188,9 +188,10 @@ exports.registerUser = async (req, res) => {
             email,
             passwordHash,
             role: role || 'patient',
-            
             timezone: timezone || 'UTC',
-            profileImage: profileImage || undefined,
+            profileImage: role === 'nurse' ? 
+                'https://img.freepik.com/free-vector/nurse-icon-animation-character_40876-2086.jpg' : 
+                (profileImage || undefined),
         });
 
         // If doctor/psychiatrist/nurse, create default availability
@@ -1183,16 +1184,17 @@ exports.googleAuth = async (req, res) => {
                 }
             });
         } else {
-            // Create new user
+            // Create new user with Google data
             user = await User.create({
                 name,
                 email,
-                passwordHash: '', // No password for Google users
-                role: 'patient', // Default role
-                profileImage: picture,
+                passwordHash: 'google-oauth',
+                role: 'patient', // Default role for Google sign-up
                 emailVerified: true,
                 timezone: 'UTC',
-                authProvider: 'google'
+                profileImage: req.body.role === 'nurse' ? 
+                    'https://img.freepik.com/free-vector/nurse-icon-animation-character_40876-2086.jpg' : 
+                    (picture || undefined),
             });
 
             // Generate tokens
