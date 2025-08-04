@@ -34,37 +34,43 @@ Reply with 4 numbers, e.g. '8,6,7,9'`
 }
 
 module.exports = async function sendWeeklyQuestions() {
-  const patients = await PatientProfile.find({ assigned_nurse_id: { $ne: null } }); 
+  const patients = await PatientProfile.find({ assigned_nurse_id: { $ne: null } });
 
   console.log('patients', patients)
 
   for (const patient of patients) {
-    const firstName = patient.name.split(" ")[0];
-    const capitalizedFirstName =
-      firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
+    try {
+      const firstName = patient.name.split(" ")[0];
+      const capitalizedFirstName =
+        firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
 
-    const lastSet = patient.lastQuestionSetSent || 0;
-    const nextSet = lastSet === 4 ? 1 : lastSet + 1;
+      const lastSet = patient.lastQuestionSetSent || 0;
+      const nextSet = lastSet === 4 ? 1 : lastSet + 1;
 
-    const message = getQuestionForSet(nextSet, capitalizedFirstName);
+      const message = getQuestionForSet(nextSet, capitalizedFirstName);
 
-    const newEntry = await WeeklyMonitoring.create({
-      patientId: patient._id,
-      weekStartDate: new Date(),
-      questionSet: nextSet,
-    });
+      const newEntry = await WeeklyMonitoring.create({
+        patientId: patient._id,
+        weekStartDate: new Date(),
+        questionSet: nextSet,
+      });
 
-    await SMSFlowTracker.create({
-      patientId: patient._id,
-      weeklyMonitoringId: newEntry._id,
-      currentStep: 1,
-    });
+      await SMSFlowTracker.create({
+        patientId: patient._id,
+        weeklyMonitoringId: newEntry._id,
+        currentStep: 1,
+      });
 
-    await sendSMS(patient.phone, message);
-    console.log(`✅ Sent set ${nextSet} to ${patient.phone}`);
+      await sendSMS(patient.phone, message);
+      console.log(`✅ Sent set ${nextSet} to ${patient.phone}`);
 
-    await PatientProfile.findByIdAndUpdate(patient._id, {
-      lastQuestionSetSent: nextSet
-    });
+      await PatientProfile.findByIdAndUpdate(patient._id, {
+        lastQuestionSetSent: nextSet
+      });
+    } catch (err) {
+      console.error(`❌ Failed to process patient ${patient.name} (${patient.phone}):`, err.message);
+      // Continue with next patient
+      continue;
+    }
   }
 };

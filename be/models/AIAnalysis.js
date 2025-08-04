@@ -46,7 +46,6 @@ const AIAnalysisSchema = new mongoose.Schema({
         percentage: Number,
         quality: {
             type: String,
-            enum: ['Low', 'Medium', 'Good'],
             required: true,
         },
     },
