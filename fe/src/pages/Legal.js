@@ -8,12 +8,12 @@ const Legal = () => {
         <div className="min-h-screen bg-white">
             <Header />
             {/* Solid Black Header */}
-            <div className="py-16">
+            <div className="bg-black py-16">
                 <div className="container mx-auto px-4">
-                    <h1 className="text-3xl md:text-4xl font-bold text-center mb-2">
+                    <h1 className="text-4xl md:text-5xl font-bold text-white text-center">
                         LEGAL TERMS & DISCLAIMERS
                     </h1>
-                    <p className="text-3xl md:text-4xl font-bold text-center mb-2">
+                    <p className="text-sm text-white mt-8">
                         Effective Date: August 2025
                     </p>
                 </div>
@@ -22,8 +22,8 @@ const Legal = () => {
             <div className="container mx-auto px-4 mb-8">
                 {/* Content Section */}
                 <div className="max-w-4xl mx-auto space-y-6">
-                    <div className="max-w-4xl mx-auto px-4">
-                        <div className="text-sm text-gray-700 leading-relaxed space-y-4">
+                    <div className="max-w-4xl mx-auto px-4 py-12">
+                        <div className="text-sm text-gray-700 leading-normal space-y-4">
                             <div>
                                 <h2 className="font-semibold text-base mb-2">1. Important Medical Information</h2>
                                 <p className="mb-4">ADHDRapidCare provides telehealth mental health services through qualified psychiatrists and mental health nurses. These services are designed to supplement—not replace—the relationship between you and your primary healthcare providers.</p>
