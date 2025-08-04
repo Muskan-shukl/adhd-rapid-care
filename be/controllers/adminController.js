@@ -406,7 +406,7 @@ exports.getDashboardStats = async (req, res) => {
 // Get recent sessions
 exports.getRecentSessions = async (req, res) => {
   try {
-    const limit = 10;
+    const limit = 5;
 
     // Get recent nurse sessions
     const nurseSessions = await NurseSession.find()
