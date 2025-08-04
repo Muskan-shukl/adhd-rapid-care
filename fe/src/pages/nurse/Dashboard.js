@@ -291,7 +291,7 @@ const NurseDashboard = () => {
                   size={14}
                   className="text-gray-600 border border-gray-600 rounded-full p-0.5 cursor-pointer"
                   data-tooltip-id={`subscription-tooltip-${patient._id}`}
-                  data-tooltip-content=" ready for sessions"
+                  data-tooltip-content={patient.subscription_status === 'active' ? 'Ready for sessions' : 'Subscription temporarily suspended'}
                 />
                 <Tooltip id={`subscription-tooltip-${patient._id}`} place="top" effect="solid" />
               </div>
