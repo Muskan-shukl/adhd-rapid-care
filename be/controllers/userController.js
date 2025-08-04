@@ -157,7 +157,6 @@ exports.registerUser = async (req, res) => {
         console.log("✅ req.body:", req.body);
         const { name, email, password, role, timezone, profileImage } = req.body;
 
-        
         if (!name || !email || !password) {
             return res.status(400).json({ message: "Name, email and password are required." });
         }
@@ -172,7 +171,6 @@ exports.registerUser = async (req, res) => {
             });
         }
 
-       
         const existingUser = await User.findOne({ email });
         if (existingUser) {
             return res.status(409).json({ message: "User already exists with this email." });
@@ -182,6 +180,11 @@ exports.registerUser = async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const passwordHash = await bcrypt.hash(password, salt);
 
+        // Set default profile image based on role
+        const defaultImage = role === 'nurse' 
+            ? 'https://img.freepik.com/free-vector/nurse-icon-animation-character_40876-2086.jpg'
+            : 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+
         // Create user
         const user = await User.create({
             name,
@@ -189,9 +192,7 @@ exports.registerUser = async (req, res) => {
             passwordHash,
             role: role || 'patient',
             timezone: timezone || 'UTC',
-            profileImage: role === 'nurse' ? 
-                'https://img.freepik.com/free-vector/nurse-icon-animation-character_40876-2086.jpg' : 
-                (profileImage === 'null' || !profileImage ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : profileImage),
+            profileImage: profileImage === 'null' || !profileImage ? defaultImage : profileImage,
         });
 
         // If doctor/psychiatrist/nurse, create default availability
@@ -232,6 +233,7 @@ exports.registerUser = async (req, res) => {
                     dateOfBirth: null,
                     countryCode: null,
                     phone: user.phone,
+                    profileImage: user.profileImage, // Use same image as user
                     emergencyContact: {
                         name: null,
                         phone: null
@@ -258,12 +260,10 @@ exports.registerUser = async (req, res) => {
 
         res.status(201).json({
             user: {
-                
                 id: user._id,
                 name: user.name,
                 email: user.email,
                 role: user.role,
-                
                 timezone: user.timezone,
                 profileImage: user.profileImage,
                 createdAt: user.createdAt
