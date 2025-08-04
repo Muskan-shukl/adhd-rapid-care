@@ -474,7 +474,7 @@ insurance. Check with your provider for specific rebate amounts.
       </section>
 
       {/* Choose Your Plan Section */}
-      <section className="py-20 px-4 text-white" 
+      <section id="pricing" className="py-20 px-4 text-white" 
         style={{
           backgroundImage: 'linear-gradient(to right, #16a34a, #0d9488)'
         }}

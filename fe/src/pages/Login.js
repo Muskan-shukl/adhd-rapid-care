@@ -163,8 +163,9 @@ const Login = () => {
 
             {/* Join/Sign Up Section */}
             <div className="mt-4 text-center">
-              <p class="text-sm text-gray-600">
-Don't have an account? <a class="font-medium text-blue-600 hover:text-blue-500" href="/register" data-discover="true">Join now</a></p>
+              <p className="text-sm text-gray-600">
+                Don't have an account? <Link to="/register?redirect=/care-plan#pricing" className="font-medium text-blue-600 hover:text-blue-500">Join now</Link>
+              </p>
             </div>
 
             {/* Google Sign In */}

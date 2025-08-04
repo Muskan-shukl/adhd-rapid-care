@@ -64,8 +64,13 @@ const Register = () => {
       localStorage.setItem('token_timestamp', Date.now().toString());
     }
 
-    // Call handleAuthSuccess to handle navigation
-    handleAuthSuccess(response, navigate);
+    // Navigate to care plan pricing section if redirectTo is set
+    if (redirectTo && redirectTo.includes('/care-plan')) {
+      navigate('/care-plan#pricing');
+    } else {
+      // Otherwise use default navigation
+      handleAuthSuccess(response, navigate);
+    }
   };
 
   // ✅ Handles form submission
