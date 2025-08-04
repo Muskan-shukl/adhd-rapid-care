@@ -43,9 +43,9 @@ const MonthlyAssessmentResults = () => {
       try {
         setLoading(true);
         const response = await sessionAPI.getAIAnalysis(sessionId);
+ 
         setAIAnalysis(response.data.aiResponse); 
         setPatient(response.data.patient);
-        console.log('Fetched Patient:', patient);
       } catch (error) {
         console.error('Error fetching AI analysis:', error);
       } finally {
@@ -168,9 +168,13 @@ const MonthlyAssessmentResults = () => {
               <div className="flex items-start gap-3">
                 {/* Profile Image */}
                 <img 
-                    src={getImageUrl(`${patient?.patientId?.profileImage}`)}
-                alt={patient?.patientId?.name}
-                  className="w-10 h-10 rounded-full object-cover"
+                    src={getImageUrl(patient?.patientId?.user?.profileImage)}
+                    alt={patient?.patientId?.name}
+                    className="w-10 h-10 rounded-full object-cover"
+                    onError={(e) => {
+                      console.log('Image failed to load:', e);
+                      e.target.src = 'https://i.pravatar.cc/150?img=1';
+                    }}
                 />
                 
                 {/* Patient Info */}
