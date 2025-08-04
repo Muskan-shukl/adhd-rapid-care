@@ -9,6 +9,9 @@ const Calendar = () => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedSessionsForModal, setSelectedSessionsForModal] = useState(null);
+
+  const closeModal = () => setSelectedSessionsForModal(null);
 
   // Calculate current week dates dynamically based on selectedDate
   const weekDates = useMemo(() => {
@@ -124,7 +127,7 @@ const Calendar = () => {
               time: session.startTime,
               duration: session.durationMinutes || 10,
               date: localDate,
-              patient: session.patientId?.name || 'Unknown Patient',
+              patient: session.patientName || session.patientId?.name || 'Unknown Patient',
               email: session.patientId?.email,
               type: session.sessionType === 'monthly_checkin' ? 'Monthly Check-in' : session.sessionType,
               status: session.status,
@@ -258,31 +261,48 @@ const Calendar = () => {
         <div className="font-semibold truncate">{session.patient}</div>
         <div className="text-gray-600 mt-1 truncate">{session.type}</div>
         <div className="text-gray-500 mt-1 truncate">{session.sessionMode}</div>
-        {!session.monthlyAssessmentCompleted && (
+        {/* {!session.monthlyAssessmentCompleted && (
           <div className="text-red-500 mt-1 text-xs">Assessment pending</div>
-        )}
+        )} */}
       </div>
     );
   };
 
   // Update the month view session rendering
-  const renderMonthViewSession = (session) => {
+  const renderMonthViewSessions = (sessions) => {
+    const maxVisible = 2;
+    const safeSessions = Array.isArray(sessions) ? sessions : [];
+    const visibleSessions = safeSessions.slice(0, maxVisible);
+    const extraSessions = safeSessions.length - maxVisible;
+
     return (
-      <div
-        key={session.id}
-        className={`text-xs p-2 rounded-lg font-medium border-l-4 ${getStatusColor(session.status)}`}
-        onClick={() => handleSessionClick(session)}
-      >
-        <div className="font-semibold text-xs">{session.time}</div>
-        <div className="font-medium truncate">{session.patient}</div>
-        <div className="text-xs opacity-75 truncate mt-1">{session.type}</div>
-        <div className="text-xs opacity-75 truncate">{session.sessionMode}</div>
-        {!session.monthlyAssessmentCompleted && (
-          <div className="text-red-500 text-xs">Assessment pending</div>
+      <div>
+        {visibleSessions.map((session) => (
+          <div
+            key={session.id}
+            className={`text-xs p-2 mb-1 rounded-lg font-medium border-l-4 ${getStatusColor(session.status)}`}
+            onClick={() => handleSessionClick(session)}
+          >
+            <div className="font-semibold text-xs">{session.time}</div>
+            <div className="font-medium truncate">{session.patient}</div>
+            <div className="text-xs opacity-75 truncate mt-1">{session.type}</div>
+            <div className="text-xs opacity-75 truncate">{session.sessionMode}</div>
+          </div>
+        ))}
+
+        {extraSessions > 0 && (
+          <button
+            onClick={() => setSelectedSessionsForModal(safeSessions)}
+            className="text-blue-600 text-xs mt-2 underline"
+          >
+            View all ({safeSessions.length})
+          </button>
         )}
       </div>
     );
   };
+
+
 
   // Get sessions for a time range
   const getSessionsInTimeRange = (date, startSlot, nextSlot) => {
@@ -313,13 +333,17 @@ const Calendar = () => {
   const renderWeekViewCell = (date, time, index, totalSlots) => {
     const nextSlot = index < totalSlots - 1 ? timeSlots[index + 1] : null;
     const sessionsInSlot = getSessionsInTimeRange(date, time, nextSlot);
-    
+
+    const maxVisible = 2;
+    const visibleSessions = sessionsInSlot.slice(0, maxVisible);
+    const extraSessions = sessionsInSlot.length - maxVisible;
+
     return (
       <div
         key={`${date.toDateString()}-${time}`}
         className={`bg-white p-2 min-h-[100px] hover:bg-gray-50 transition-colors cursor-pointer border-r border-gray-200`}
       >
-        {sessionsInSlot.map(session => (
+        {visibleSessions.map((session) => (
           <div
             key={session.id}
             className={`p-2 mb-1 rounded text-xs font-medium border ${getStatusColor(session.status)}`}
@@ -329,14 +353,21 @@ const Calendar = () => {
             <div className="font-semibold truncate">{session.patient}</div>
             <div className="text-gray-600 mt-1 truncate">{session.type}</div>
             <div className="text-gray-500 mt-1 truncate">{session.sessionMode}</div>
-            {!session.monthlyAssessmentCompleted && (
-              <div className="text-red-500 mt-1 text-xs">Assessment pending</div>
-            )}
           </div>
         ))}
+
+        {extraSessions > 0 && (
+          <button
+            onClick={() => setSelectedSessionsForModal(sessionsInSlot)}
+            className="text-blue-600 text-xs underline mt-1"
+          >
+             View all ({sessionsInSlot.length})
+          </button>
+        )}
       </div>
     );
   };
+
 
   if (loading) {
     return (
@@ -347,6 +378,7 @@ const Calendar = () => {
   }
 
   return (
+    <>
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -494,8 +526,9 @@ const Calendar = () => {
                         
                         {/* Sessions for this date */}
                         <div className="space-y-1">
-                          {daySessions.map(session => renderMonthViewSession(session))}
+                          {renderMonthViewSessions(daySessions)}
                         </div>
+
                       </div>
                     );
                   })
@@ -506,6 +539,30 @@ const Calendar = () => {
         </div>
       </div>
     </div>
+    {
+    selectedSessionsForModal && (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="bg-white rounded-lg p-6 max-w-md w-full max-h-[80vh] overflow-y-auto">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-semibold">All Sessions</h2>
+            <button onClick={closeModal} className="text-gray-500 hover:text-black">&times;</button>
+          </div>
+          {selectedSessionsForModal.map((session) => (
+            <div
+              key={session.id}
+              className={`text-sm p-2 rounded-lg border-l-4 mb-2 ${getStatusColor(session.status)}`}
+            >
+              <div className="font-semibold">{session.time}</div>
+              <div>{session.patient}</div>
+              <div className="opacity-75">{session.type}</div>
+              <div className="opacity-75">{session.sessionMode}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+</>
   );
 };
 

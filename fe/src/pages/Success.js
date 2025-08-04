@@ -74,7 +74,7 @@ const SuccessPage = () => {
     if (!imagePath) return 'https://i.pravatar.cc/150?img=1';
     if (imagePath.startsWith('http')) return imagePath;
 
-    const baseUrl = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5000';
+    const baseUrl = process.env.REACT_APP_BASE_URL || 'https://adhdrapidcare-be.algofolks.com';
     return imagePath.startsWith('/') ? `${baseUrl}${imagePath}` : `${baseUrl}/${imagePath}`;
   };
 

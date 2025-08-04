@@ -140,7 +140,13 @@ const MonthlyAssessmentResults = () => {
       }
     }
   };
+  const getImageUrl = (imagePath) => {
+    if (!imagePath) return 'https://i.pravatar.cc/150?img=1';
+    if (imagePath.startsWith('http')) return imagePath;
 
+    const baseUrl = process.env.REACT_APP_BASE_URL || 'https://adhdrapidcare-be.algofolks.com';
+    return imagePath.startsWith('/') ? `${baseUrl}${imagePath}` : `${baseUrl}/${imagePath}`;
+  };
   return (
     <>
     {loading ? (
@@ -162,7 +168,8 @@ const MonthlyAssessmentResults = () => {
               <div className="flex items-start gap-3">
                 {/* Profile Image */}
                 <img 
-                    src={`https://adhdrapidcare-be.algofolks.com${patient?.patientId?.profileImage}`}                  alt={patient?.patientId?.name}
+                    src={getImageUrl(`${patient?.patientId?.profileImage}`)}
+                alt={patient?.patientId?.name}
                   className="w-10 h-10 rounded-full object-cover"
                 />
                 

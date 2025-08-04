@@ -333,35 +333,51 @@ exports.getSessionOverview = async (req, res) => {
 // Get today's schedule (all sessions for today with doctor and patient names and start time)
 exports.getTodaySchedule = async (req, res) => {
     try {
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        const todayStr = `${yyyy}-${mm}-${dd}`;
-        
-        console.log('Looking for sessions on date:', todayStr); // Debug log
+        // Get current date in UTC
+        const now = new Date();
 
-        const sessions = await NurseSession.find({ date: todayStr })
+        // Get today's date components in UTC
+        const utcYear = now.getUTCFullYear();
+        const utcMonth = now.getUTCMonth();
+        const utcDate = now.getUTCDate();
+
+        // Build start and end of UTC day
+        const startOfDay = new Date(Date.UTC(utcYear, utcMonth, utcDate, 0, 0, 0, 0));
+        const endOfDay = new Date(Date.UTC(utcYear, utcMonth, utcDate, 23, 59, 59, 999));
+
+        console.log('Looking for sessions on date:', now.toISOString().split('T')[0]);
+        console.log('UTC Range:', startOfDay.toISOString(), '-', endOfDay.toISOString());
+
+        const sessions = await NurseSession.find({
+            date: {
+                $gte: startOfDay,
+                $lte: endOfDay
+            }
+        })
             .populate('nurseId', 'name profileImage')
             .populate('patientId', 'name profileImage')
             .sort({ startTime: 1 });
-            
-        console.log('Found sessions:', sessions.length); // Debug log
-        console.log('Sessions:', sessions); // Debug log
+
+        console.log('Found sessions:', sessions.length);
+        console.log('Sessions:', sessions);
 
         const result = sessions.map(session => ({
-            patientName: session.patientId.name,
-            patientImage:session.patientId.profileImage,
-            doctorName: session.nurseId.name,
-            startTime: session.startTime
+            patientName: session.patientId?.name || 'Unknown',
+            patientImage: session.patientId?.profileImage || null,
+            doctorName: session.nurseId?.name || 'Unknown',
+            startTime: session.startTime,
+            sessionMode: session.sessionMode,
+            sessionType: session.sessionType,
+            status: session.status,
         }));
-        
-        console.log('Formatted result:', result); // Debug log
+
+        console.log('Formatted result:', result);
 
         res.json({
             success: true,
             data: result
         });
+
     } catch (error) {
         console.error('Get today schedule error:', error);
         res.status(500).json({
