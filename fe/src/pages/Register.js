@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authAPI, handleAuthSuccess } from '../services/api';
 import GoogleLoginButton from '../components/GoogleLoginButton';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-
+import { Brain } from 'lucide-react';
 const Register = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -22,7 +22,9 @@ const Register = () => {
   const [formErrors, setFormErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
+  // Color constants matching Header component
+  const marineBlue = '#1e5f74';
+  const lightBlue = '#5fb3d4';
   // ✅ Handles form field changes
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -155,6 +157,14 @@ const Register = () => {
         {/* Registration Card */}
         <div className="max-w-7xl sm:max-w-xl w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
           <div className="px-4 sm:px-6 lg:px-8">
+             {/* Company Logo */}
+          <div className="flex items-center justify-center space-x-2 mb-6">
+            <Brain className="h-8 w-8" style={{color: lightBlue}} />
+            <span className="text-2xl font-bold">
+              <span style={{color: lightBlue}}>ADHD</span>
+              <span style={{color: marineBlue}}>RapidCare</span>
+            </span>
+          </div>
             <h2 className="text-2xl font-semibold text-gray-900 mb-2 text-center">Create Your Account</h2>
             <p className="text-gray-600 text-sm mb-6 text-center">Start your ADHD assessment journey online</p>
 
