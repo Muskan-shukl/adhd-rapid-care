@@ -191,7 +191,7 @@ exports.registerUser = async (req, res) => {
             timezone: timezone || 'UTC',
             profileImage: role === 'nurse' ? 
                 'https://img.freepik.com/free-vector/nurse-icon-animation-character_40876-2086.jpg' : 
-                (profileImage || undefined),
+                (profileImage === 'null' || !profileImage ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : profileImage),
         });
 
         // If doctor/psychiatrist/nurse, create default availability
@@ -1192,9 +1192,9 @@ exports.googleAuth = async (req, res) => {
                 role: 'patient', // Default role for Google sign-up
                 emailVerified: true,
                 timezone: 'UTC',
-                profileImage: req.body.role === 'nurse' ? 
+                profileImage: role === 'nurse' ? 
                     'https://img.freepik.com/free-vector/nurse-icon-animation-character_40876-2086.jpg' : 
-                    (picture || undefined),
+                    (picture === 'null' || !picture ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : picture),
             });
 
             // Generate tokens
