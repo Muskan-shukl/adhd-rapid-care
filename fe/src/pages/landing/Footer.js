@@ -76,22 +76,22 @@ continuous support by qualified professionals.
             <h3 className="font-semibold text-gray-800 mb-4">Company</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/about-us" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/about-us" className="text-gray-600 hover:text-blue-700 text-sm">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link to="/legal" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/legal" className="text-gray-600 hover:text-blue-700 text-sm">
                   Legal
                 </Link>
               </li>
               <li>
-                <Link to="/privacy-policy" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/privacy-policy" className="text-gray-600 hover:text-blue-700 text-sm">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms-of-service" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/terms-of-service" className="text-gray-600 hover:text-blue-700 text-sm">
                   Terms of Service
                 </Link>
               </li>
@@ -103,22 +103,22 @@ continuous support by qualified professionals.
             <h3 className="font-semibold text-gray-800 mb-4">Information</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/about-adhd" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/about-adhd" className="text-gray-600 hover:text-blue-700 text-sm">
                   About ADHD
                 </Link>
               </li>
               <li>
-                <Link to="/care-plan" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/care-plan" className="text-gray-600 hover:text-blue-700 text-sm">
                   Care Plan
                 </Link>
               </li>
               <li>
-                <Link to="/medications" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/medications" className="text-gray-600 hover:text-blue-700 text-sm">
                   Medications
                 </Link>
               </li>
               <li>
-                <Link to="/care-plan#insurance-rebates" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/care-plan#insurance-rebates" className="text-gray-600 hover:text-blue-700 text-sm">
                   Medicare & Insurance Rebates
                 </Link>
               </li>

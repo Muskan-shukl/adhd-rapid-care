@@ -16,6 +16,7 @@ import ComingSoon from './components/ComingSoon';
 import ProtectedRoute from './components/ProtectedRoute';
 import PaymentProtectedRoute from './components/PaymentProtectedRoute';
 import Diagnosis from './components/Diagnosis';
+import ScrollToTop from './components/ScrollToTop';
 // Route Components for other roles
 import PatientRoutes from './routes/PatientRoutes';
 import PsychiatristRoutes from './routes/PsychiatristRoutes';
@@ -48,6 +49,7 @@ function App() {
   return (
     <Router>
       <div className="App">
+        <ScrollToTop />
         <ToastContainer
           position="top-right"
           autoClose={5000}
