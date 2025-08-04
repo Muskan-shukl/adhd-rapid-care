@@ -44,16 +44,6 @@ const NurseDashboard = () => {
     fetchDashboardData();
   }, []);
 
-  // Add a function to refresh data periodically
-  useEffect(() => {
-    // Refresh data every 30 seconds to catch status updates
-    const interval = setInterval(() => {
-      fetchDashboardData();
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, []);
-
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
@@ -63,25 +53,20 @@ const NurseDashboard = () => {
         return;
       }
 
-      // Get today's date in YYYY-MM-DD format
       const today = new Date().toISOString().split('T')[0];
 
-      // Fetch all data in parallel
+      // Initial fetch of all data
       const [statsResponse, sessionsResponse, patientsResponse] = await Promise.all([
         nurseAPI.getNurseDashboardStats(user.id),
         nurseAPI.getNurseSchedule(user.id, { date: today }),
         nurseAPI.getNurseAssignedPatients(user.id)
       ]);
 
-      // Set dashboard stats
       setDashboardStats(statsResponse);
-
-      // Set assigned patients
       setAssignedPatients(patientsResponse.patients);
 
-      // Validate and format sessions data
       const validSessions = sessionsResponse.sessions
-        .filter(session => session.status !== 'completed') // Filter out completed sessions
+        .filter(session => session.status !== 'completed')
         .map(session => ({
           _id: session._id,
           startTime: session.startTime || 'N/A',
@@ -97,18 +82,12 @@ const NurseDashboard = () => {
           sendMail: session.sendMail || false,
           totalSessions: session.totalSessions || 1,
           date: session.date
-        }))
-        .sort((a, b) => {
-          // Sort by date and time
-          const dateA = new Date(a.date + ' ' + a.startTime);
-          const dateB = new Date(b.date + ' ' + b.startTime);
-          return dateA - dateB;
-        });
+        }));
 
       setTodaySessions(validSessions);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
-      toast.error('Failed to load dashboard data');
+      toast.error('Failed to fetch dashboard data');
     } finally {
       setLoading(false);
     }
