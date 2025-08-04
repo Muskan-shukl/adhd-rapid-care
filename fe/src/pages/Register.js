@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authAPI, handleAuthSuccess } from '../services/api';
 import GoogleLoginButton from '../components/GoogleLoginButton';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 
 const Register = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTo = searchParams.get('redirect');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -34,6 +36,34 @@ const Register = () => {
     if (formErrors[name]) {
       setFormErrors(prev => ({ ...prev, [name]: '' }));
     }
+  };
+
+  // Handle successful registration
+  const handleRegistrationSuccess = (response) => {
+    // Store user info for checkout
+    const userData = {
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      // Add any additional user data from response
+      id: response.data?.user?.id || response.user?.id,
+      role: 'patient',
+      profileImage: response.data?.user?.profileImage || response.user?.profileImage
+    };
+
+    // Store user data in localStorage
+    localStorage.setItem('user', JSON.stringify(userData));
+    localStorage.setItem('checkoutUserInfo', JSON.stringify(userData));
+
+    // Store auth token
+    if (response.data?.token || response.token) {
+      const token = response.data?.token || response.token;
+      localStorage.setItem('access_token', token);
+      localStorage.setItem('token_timestamp', Date.now().toString());
+    }
+
+    // Call handleAuthSuccess to handle navigation
+    handleAuthSuccess(response, navigate);
   };
 
   // ✅ Handles form submission
@@ -82,25 +112,26 @@ const Register = () => {
     setLoading(true);
 
     try {
-      const response = await authAPI.register(
-        formData.name,
-        formData.email,
-        formData.password,
-        'patient',
-        formData.timezone
-      );
-      handleAuthSuccess(response, navigate);
+      const userData = {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        phone: formData.phone,
+        timezone: formData.timezone,
+        role: 'patient' // Always register as patient from signup page
+      };
+
+      console.log('Registering with data:', userData);
+      const response = await authAPI.register(userData);
+      console.log('Registration response:', response);
+
+      handleRegistrationSuccess(response);
     } catch (error) {
       console.error('Registration error:', error);
-      if (error.response && error.response.data) {
-        const message = error.response.data.message?.toLowerCase();
-        if (message?.includes('email')) {
-          setFormErrors({ email: 'Email already exists' });
-        } else {
-          setError(error.response.data.message || 'Registration failed. Please try again.');
-        }
+      if (error.response?.data?.message?.toLowerCase()?.includes('email')) {
+        setFormErrors({ email: 'Email already exists' });
       } else {
-        setError(error.message || 'Registration failed. Please try again.');
+        setError(error.response?.data?.message || error.message || 'Registration failed. Please try again.');
       }
     } finally {
       setLoading(false);

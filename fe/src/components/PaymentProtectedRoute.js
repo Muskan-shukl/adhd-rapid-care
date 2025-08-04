@@ -7,7 +7,7 @@ const PaymentProtectedRoute = ({ children }) => {
 
   if (!isPaymentCompleted) {
     // Redirect to payment page if payment is not completed
-    return <Navigate to="/payment" replace />;
+    return <Navigate to="/care-plan" replace />;
   }
 
   return children;

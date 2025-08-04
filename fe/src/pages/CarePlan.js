@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { paymentAPI, handleAPIError } from '../services/api';
+import { paymentAPI, handleAPIError, patientAPI } from '../services/api';
 import Footer from "./landing/Footer"
 import AboutHeader from "./AboutHeader"
 import { Brain, Calendar, MessageSquare, Shield, Heart, CheckCircle, Clock, Users, Smartphone, BarChart3, Video, User, ArrowRight, Star, FileText } from 'lucide-react';
@@ -10,6 +10,7 @@ function CarePlan() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [patientProfile, setPatientProfile] = useState(null);
 
   // Colors
   const marineBlue = '#1e5f74';
@@ -17,6 +18,19 @@ function CarePlan() {
   const lightBlue = '#5fb3d4';
   const originalGreen = '#22c55e';
   const originalGreenDark = '#16a34a';
+
+  // Fetch patient profile on mount
+  useEffect(() => {
+    const fetchPatientProfile = async () => {
+      try {
+        const response = await patientAPI.getMyProfile();
+        setPatientProfile(response.data);
+      } catch (err) {
+        console.error('Error fetching patient profile:', err);
+      }
+    };
+    fetchPatientProfile();
+  }, []);
 
   // Handle hash-based scrolling
   useEffect(() => {
@@ -54,14 +68,56 @@ function CarePlan() {
       setError('');
 
       const plan = plans.find(p => p.id === planId);
-      const paymentResult = await paymentAPI.createCheckoutSession({
+
+      // Get stored user info for checkout
+      const storedUserInfo = localStorage.getItem('checkoutUserInfo');
+      const userInfo = storedUserInfo ? JSON.parse(storedUserInfo) : null;
+
+      // Get logged in user info as fallback
+      const loggedInUser = JSON.parse(localStorage.getItem('user'));
+
+      // Get auth token
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        throw new Error('No authentication token found. Please log in again.');
+      }
+
+      // Prepare user info for checkout, prioritizing patient profile data
+      const checkoutInfo = {
         priceId: plan.priceId,
         successUrl: `${process.env.FRONTEND_URL || 'https://adhd.algofolks.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-        cancelUrl: `${window.location.origin}/payment/cancel`
+        cancelUrl: `${window.location.origin}/payment/cancel`,
+        // Use patient profile data first, then fall back to stored info or logged in user info
+        name: patientProfile?.name || userInfo?.name || loggedInUser?.name,
+        email: patientProfile?.email || userInfo?.email || loggedInUser?.email,
+        phone: patientProfile?.phone || userInfo?.phone || loggedInUser?.phone,
+        userId: patientProfile?.user || userInfo?.id || loggedInUser?.id,
+        // Add additional profile data if available
+        countryCode: patientProfile?.countryCode,
+        dateOfBirth: patientProfile?.dateOfBirth,
+        emergencyContact: patientProfile?.emergencyContact
+      };
+
+      // Validate required fields
+      if (!checkoutInfo.email || !checkoutInfo.name) {
+        throw new Error('Missing required user information. Please ensure your profile is complete.');
+      }
+
+      console.log('Creating checkout session with info:', {
+        ...checkoutInfo,
+        email: 'REDACTED',
+        phone: checkoutInfo.phone ? 'REDACTED' : undefined,
+        userId: checkoutInfo.userId
       });
+
+      const paymentResult = await paymentAPI.createCheckoutSession(checkoutInfo);
+
+      // Clear stored user info after creating checkout session
+      localStorage.removeItem('checkoutUserInfo');
 
       window.location.href = paymentResult.url;
     } catch (err) {
+      console.error('Payment initialization error:', err);
       setError(handleAPIError(err, 'Payment initialization failed. Please try again.'));
       setLoading(false);
     }

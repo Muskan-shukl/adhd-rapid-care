@@ -8,7 +8,19 @@ const jwt = require('jsonwebtoken');
 
 exports.createCheckoutSession = async (req, res) => {
     try {
-        const { priceId, successUrl, cancelUrl, bookingData } = req.body;
+        const { 
+            priceId, 
+            successUrl, 
+            cancelUrl, 
+            bookingData, 
+            email, 
+            name, 
+            phone, 
+            userId,
+            countryCode,
+            dateOfBirth,
+            emergencyContact 
+        } = req.body;
 
         if (!priceId) {
             return res.status(400).json({ error: 'Missing Stripe priceId' });
@@ -24,28 +36,20 @@ exports.createCheckoutSession = async (req, res) => {
         let metadata = {
             priceId: priceId,
             sessionId: '',
-            phone: req.body.phone // Add phone to metadata
+            phone: phone,
+            userId: userId,
+            subscriptionType: '',
+            customerName: name,
+            customerEmail: email,
+            countryCode: countryCode,
+            dateOfBirth: dateOfBirth,
+            emergencyContact: emergencyContact ? JSON.stringify(emergencyContact) : null
         };
+
         let patientProfile = null;
-        if (bookingData) {
-            try {
-                const parsed = typeof bookingData === 'string' ? JSON.parse(bookingData) : bookingData;
-                Object.keys(parsed).forEach(key => {
-                    metadata[`booking_${key}`] = typeof parsed[key] === 'object' ? JSON.stringify(parsed[key]) : String(parsed[key]);
-                });
-                // Try to get userId from bookingData
-                if (parsed.patientId) {
-                  patientProfile = await PatientProfile.findOne({ user: parsed.patientId });
-                }
-            } catch (e) {
-                metadata.bookingData = typeof bookingData === 'string' ? bookingData : JSON.stringify(bookingData);
-            }
+        if (userId) {
+            patientProfile = await PatientProfile.findOne({ user: userId });
         }
-        if (req.body.userId && !patientProfile) {
-          patientProfile = await PatientProfile.findOne({ user: req.body.userId });
-        }
-        if (req.body.email) metadata.customer_email = req.body.email;
-        if (req.body.name) metadata.customer_name = req.body.name;
 
         // Determine payment type based on priceId
         let paymentType = 'custom_price'; // default
@@ -55,9 +59,11 @@ exports.createCheckoutSession = async (req, res) => {
         if (priceId === 'price_1RmE7QFRtxUdrNGCJ44NM9fJ') {
             paymentType = 'monthly_subscription';
             isSubscription = true;
+            metadata.subscriptionType = 'monthly_subscription';
         } else if (priceId === 'price_1RnJRDFRtxUdrNGCKCvbUIug') {
             paymentType = 'weekly_subscription';
             isSubscription = true;
+            metadata.subscriptionType = 'weekly_subscription';
         }
         
         console.log(`Creating ${isSubscription ? paymentType : 'custom payment'} checkout session with priceId: ${priceId}`);
@@ -77,17 +83,10 @@ exports.createCheckoutSession = async (req, res) => {
             metadata: metadata,
             phone_number_collection: {
                 enabled: true
-            }
+            },
+            billing_address_collection: 'auto',
+            customer_email: email
         };
-
-        // For subscriptions, add additional configuration
-        if (isSubscription) {
-            // Optional: Collect billing address for subscriptions
-            // sessionConfig.billing_address_collection = 'required';
-            
-            // Note: automatic_tax requires business address to be configured in Stripe dashboard
-            // sessionConfig.automatic_tax = { enabled: true };
-        }
 
         const session = await stripe.checkout.sessions.create(sessionConfig);
         
@@ -105,38 +104,33 @@ exports.createCheckoutSession = async (req, res) => {
             status: 'pending',
             metadata: {
                 ...metadata,
-                sessionId: session.id,
-                patientId: patientProfile ? patientProfile._id.toString() : undefined,
-                userId: req.body.userId || (patientProfile ? patientProfile.user.toString() : undefined)
+                paymentIntentId: null,
+                clientSecret: null,
+                subscriptionType: metadata.subscriptionType
             }
         });
-        
+
+        console.log('Payment record created:', {
+            id: payment._id,
+            status: payment.status,
+            paymentIntentId: session.id,
+            metadata: {
+                ...payment.metadata,
+                customerEmail: 'REDACTED',
+                phone: 'REDACTED'
+            }
+        });
+
         console.log(`✅ ${paymentType} checkout session created:`, {
             sessionId: session.id,
             patientId: patientProfile ? patientProfile._id : 'Not available yet',
-            userId: req.body.userId || (patientProfile ? patientProfile.user : 'Not available')
+            userId: userId || 'Not available'
         });
-        
-        return res.json({
-            url: session.url,
-            sessionId: session.id
-        });
-    } catch (err) {
-        console.error('[Stripe Checkout Error]', err.message);
-        console.error('Full error:', err);
-        
-        // More specific error messages
-        let errorMessage = 'Failed to create checkout session';
-        if (err.message.includes('No such price')) {
-            errorMessage = 'Invalid pricing plan selected. Please try again or contact support.';
-        } else if (err.message.includes('API key')) {
-            errorMessage = 'Payment system configuration error. Please contact support.';
-        }
-        
-        res.status(500).json({ 
-            error: errorMessage,
-            details: process.env.NODE_ENV === 'development' ? err.message : undefined
-        });
+
+        res.json({ url: session.url });
+    } catch (error) {
+        console.error('❌ Error creating checkout session:', error);
+        res.status(500).json({ error: error.message });
     }
 };
 
@@ -260,7 +254,33 @@ exports.handleWebhook = async (req, res) => {
                         return;
                     }
 
-                    // Rest of the existing webhook code for other payment types
+                    // For subscription payments, update patient status
+                    if (session.metadata?.subscriptionType?.includes('subscription')) {
+                        const payment = await Payment.findOne({ stripePaymentIntentId: session.id });
+                        
+                        if (payment && payment.patient) {
+                            // Update patient status to active
+                            const patientUpdate = await PatientProfile.findByIdAndUpdate(
+                                payment.patient,
+                                { 
+                                    $set: {
+                                        status: 'active',
+                                        subscription_status: 'active',
+                                        lastPaymentSuccess: new Date()
+                                    }
+                                },
+                                { new: true }
+                            );
+
+                            console.log('✅ Patient status updated to active:', {
+                                patientId: patientUpdate._id,
+                                status: patientUpdate.status,
+                                subscriptionStatus: patientUpdate.subscription_status
+                            });
+                        }
+                    }
+
+                    // Rest of the existing webhook code...
                     if (!phone) {
                         console.error('❌ No phone number found in session data');
                         return;

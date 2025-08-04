@@ -8,10 +8,22 @@ import moment from 'moment'; // Added for moment.js
 // ============================================================================
 
 export const handleAuthSuccess = (response, navigate) => {
-  tokenManager.setTokens(response.access_token, response.refresh_token);
+  // Set tokens if available
+  if (response.access_token && response.refresh_token) {
+    tokenManager.setTokens(response.access_token, response.refresh_token);
+  }
 
-  const user = response.user || response.admin;
-  const userWithRole = { ...user, role: user.role || 'admin' };
+  // Get user data from the correct location in response
+  const userData = response.data?.user || response.user || response;
+  console.log('Auth Success - User Data:', userData);
+
+  // Set default role as patient if not specified
+  const userWithRole = {
+    ...userData,
+    role: userData.role || 'patient'
+  };
+  
+  // Store user info
   tokenManager.setUser(userWithRole);
   
   // Check for pending booking after login
@@ -23,14 +35,26 @@ export const handleAuthSuccess = (response, navigate) => {
     return;
   }
 
-  if (userWithRole.role === 'admin') {
-    navigate('/admin/dashboard');
-  } else if (userWithRole.role === 'psychiatrist') {
-    navigate('/psy/dashboard');
-  } else if (userWithRole.role === 'nurse') {
-    navigate('/nurse/dashboard');
-  } else {
-    navigate("/dashboard");
+  // For new patient registrations, go to care plan page
+  const isNewRegistration = !response.data?.existingUser && userWithRole.role === 'patient';
+  if (isNewRegistration) {
+    navigate('/care-plan');
+    return;
+  }
+
+  // Navigate based on role for other cases
+  switch(userWithRole.role) {
+    case 'admin':
+      navigate('/admin/dashboard');
+      break;
+    case 'psychiatrist':
+      navigate('/psy/dashboard');
+      break;
+    case 'nurse':
+      navigate('/nurse/dashboard');
+      break;
+    default:
+      navigate("/dashboard");
   }
 };
 
@@ -71,8 +95,10 @@ export const canProceedWithBooking = () => {
 // ============================================================================
 
 export const authAPI = {
-  register: async (name, email, password, role = 'patient', timezone = 'UTC', profileImage, ) => {
-    const res = await axiosInstance.post('/users/signup', { name, email, password, role, timezone, profileImage, });
+  register: async (userData) => {
+    console.log('Registering with data:', userData);
+    const res = await axiosInstance.post('/users/signup', userData);
+    console.log('Register API Response:', res.data);
     return res.data;
   },
 
@@ -608,14 +634,23 @@ export const bookingAPI = {
 // ============================================================================
 
 export const paymentAPI = {
-  createCheckoutSession: async ({ priceId, successUrl, cancelUrl, bookingData }) => {
-    const res = await axiosInstance.post('/payments/create-checkout-session', {
-      priceId,
-      successUrl,
-      cancelUrl,
-      bookingData
-    });
-    return res.data;
+  createCheckoutSession: async (data) => {
+    try {
+      // Get auth token
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        throw new Error('No authentication token found');
+      }
+
+      // Set auth header
+      axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+      const res = await axiosInstance.post('/payments/create-checkout-session', data);
+      return res.data;
+    } catch (error) {
+      console.error('Error creating checkout session:', error);
+      throw error;
+    }
   },
   getLatestPaymentForPatient: async (userId) => {
     const res = await axiosInstance.get(`/payments/patient/${userId}/latest`);
