@@ -580,7 +580,7 @@ to $600+ per hour
 
           <div className="bg-green-50 border-l-4 border-green-600 p-6 rounded mb-6">
             <p className="text-green-800 font-semibold text-lg">
-              Note: ADHDRapidCare offers a full-service Care Plan for $79 per month 
+              Note: ADHDRapidCare offers a full-service Care Plan for $79 per 
 month. <span className="text-green-500 underline cursor-pointer" onClick={() => navigate('/care-plan')}>See here</span>
             </p>
           </div>
