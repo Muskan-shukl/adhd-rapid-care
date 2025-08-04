@@ -2,6 +2,7 @@
 import axiosInstance from './axiosInstance';
 import { tokenManager } from './tokenManager'; 
 import moment from 'moment'; // Added for moment.js
+import axios from 'axios'; // Added for axios
 
 // ============================================================================
 // AUTHENTICATION & NAVIGATION HELPERS
@@ -636,15 +637,6 @@ export const bookingAPI = {
 export const paymentAPI = {
   createCheckoutSession: async (data) => {
     try {
-      // Get auth token
-      const token = localStorage.getItem('access_token');
-      if (!token) {
-        throw new Error('No authentication token found');
-      }
-
-      // Set auth header
-      axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-
       const res = await axiosInstance.post('/payments/create-checkout-session', data);
       return res.data;
     } catch (error) {

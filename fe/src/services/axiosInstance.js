@@ -48,9 +48,11 @@ axiosInstance.interceptors.response.use(
                 
             } catch (refreshError) {
                 console.error('❌ Token refresh failed:', refreshError);
-                // Refresh failed, clear tokens and redirect to login
                 tokenManager.clearTokens();
-                window.location.href = '/';
+                // Only redirect to landing page if not on care-plan
+                if (!window.location.pathname.includes('/care-plan')) {
+                    window.location.href = '/';
+                }
                 return Promise.reject(refreshError);
             }
         }
