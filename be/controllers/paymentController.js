@@ -437,7 +437,8 @@ exports.handleWebhook = async (req, res) => {
                 console.log('❌ Webhook: Payment failed for intent:', paymentIntent.id);
                 
                 try {
-                    await Payment.findOneAndUpdate(
+                    // Update payment status
+                    const payment = await Payment.findOneAndUpdate(
                         { 'metadata.paymentIntentId': paymentIntent.id },
                         { 
                             status: 'failed',
@@ -445,8 +446,20 @@ exports.handleWebhook = async (req, res) => {
                                 ...paymentIntent.metadata,
                                 failedAt: new Date().toISOString()
                             }
-                        }
+                        },
+                        { new: true }
                     );
+
+                    // Only update subscription status for subscription payments
+                    if (payment && payment.patient && 
+                        (payment.type === 'monthly_subscription' || payment.type === 'weekly_subscription')) {
+                        await PatientProfile.findByIdAndUpdate(
+                            payment.patient,
+                            { subscription_status: 'paused' }
+                        );
+                        console.log('✅ Patient subscription status updated to paused');
+                    }
+
                     console.log('✅ Payment status updated to failed');
                 } catch (failError) {
                     console.error('❌ Error updating failed payment status:', failError);
