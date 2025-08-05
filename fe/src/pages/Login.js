@@ -72,7 +72,7 @@ const Login = () => {
         >
           <div>
             {/* Company Logo */}
-          <div className="flex items-center justify-center space-x-2 mb-8">
+          <div className="flex items-center justify-center space-x-2 mb-14">
             <Brain className="h-8 w-8" style={{color: lightBlue}} />
             <span className="text-2xl font-bold">
               <span style={{color: lightBlue}}>ADHD</span>

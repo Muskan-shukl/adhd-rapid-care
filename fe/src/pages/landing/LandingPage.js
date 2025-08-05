@@ -22,17 +22,15 @@ const LandingPage = () => {
         </div>
         
         {/* Brain drawing image - large and positioned on right half */}
-        <div className="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none z-0 text-white">
-          <img 
-            src="/images/brain%20drawing.jpg" 
+        <div className="absolute top-0 right-0 w-1/2 h-full opacity-20 pointer-events-none z-5 text-white">          <img 
+            src="/images/brain.png" 
             alt="Brain drawing" 
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-center blur-md"
           />
-          {/* <Brain className="w-full h-full object-cover object-center"/> */}
         </div>
 
         {/* Centered container */}
-        <div className="flex justify-center">
+        <div className="flex justify-center relative" style={{ zIndex: 1 }}>
           <div className="w-full max-w-4xl text-center px-4">
             {/* Badge - centered */}
             <div className="flex justify-center mb-6">

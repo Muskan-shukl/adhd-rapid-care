@@ -37,36 +37,24 @@ continuous support by <br /> qualified professionals.
             <h3 className="font-semibold text-gray-800 mb-4">Services</h3>
             <ul className="space-y-2">
               <li>
-                {/* <Link to="/adhd-assessment" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/adhd-assessment" className="text-gray-600 hover:text-blue-700 text-sm">
                   ADHD Assessment
-                </Link> */}
-                <div className="text-gray-600 hover:text-[#1e5f74] text-sm">
-                  ADHD Assessment
-                </div>
+                </Link>
               </li>
               <li>
-                {/* <Link to="/psychiatric-consultation" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/psychiatric-consultation" className="text-gray-600 hover:text-blue-700 text-sm">
                   Psychiatric Consultation
-                </Link> */}
-                <div className="text-gray-600 hover:text-[#1e5f74] text-sm">
-                  Psychiatric Consultation
-                </div>
+                </Link>
               </li>
               <li>
-                {/* <Link to="/treatment-planning" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/treatment-planning" className="text-gray-600 hover:text-blue-700 text-sm">
                   Treatment Planning
-                </Link> */}
-                <div className="text-gray-600 hover:text-[#1e5f74] text-sm">
-                  Treatment Planning
-                </div>
+                </Link>
               </li>
               <li>
-                {/* <Link to="/ongoing-monitoring" className="text-gray-600 hover:text-[#1e5f74] text-sm">
+                <Link to="/ongoing-monitoring" className="text-gray-600 hover:text-blue-700 text-sm">
                   Ongoing Monitoring
-                </Link> */}
-                <div className="text-gray-600 hover:text-[#1e5f74] text-sm">
-                  Ongoing Monitoring
-                </div>
+                </Link>
               </li>
             </ul>
           </div>
