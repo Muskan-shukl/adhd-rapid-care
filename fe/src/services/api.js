@@ -36,14 +36,7 @@ export const handleAuthSuccess = (response, navigate) => {
     return;
   }
 
-  // For new patient registrations, go to care plan page
-  const isNewRegistration = !response.data?.existingUser && userWithRole.role === 'patient';
-  if (isNewRegistration) {
-    navigate('/care-plan');
-    return;
-  }
-
-  // Navigate based on role for other cases
+  // Navigate based on role
   switch(userWithRole.role) {
     case 'admin':
       navigate('/admin/dashboard');
