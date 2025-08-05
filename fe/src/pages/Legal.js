@@ -11,7 +11,7 @@ const Legal = () => {
             <div className="bg-black py-16">
                 <div className="container mx-auto px-4">
                     <h1 className="text-4xl md:text-5xl font-bold text-white text-center">
-                        LEGAL TERMS & DISCLAIMERS
+                        Legal
                     </h1>
                     <p className="text-sm text-white mt-8">
                         Effective Date: August 2025
@@ -154,7 +154,7 @@ const Legal = () => {
 
                             <div>
                                 <h2 className="font-semibold text-base mb-2">12. Intellectual Property</h2>
-                                <p className="mb-4">All content, software, systems, and materials presented on the ADHDRapidCare platform are owned by ADHDRapidCare Pty Ltd. You are granted a limited license for personal use only. Reuse, copying, redistribution, or commercial exploitation is prohibited without written consent.</p>
+                                <p className="mb-4">All content, software, systems, and materials presented on the ADHDRapidCare platform are owned by ADHD Rapid Care Pty Ltd. You are granted a limited license for personal use only. Reuse, copying, redistribution, or commercial exploitation is prohibited without written consent.</p>
                             </div>
 
                             <div>
@@ -195,7 +195,7 @@ const Legal = () => {
                             </div>
 
                             <div className="mt-8 pt-4 border-t border-gray-300">
-                                <p className="font-semibold mb-1">ADHDRapidCare Pty Ltd</p>
+                                <p className="font-semibold mb-1">ADHD Rapid Care Pty Ltd</p>
                                 <p className="mb-1">ACN: 689674995</p>
                                 <p>Legal Contact: admin@adhdrapidcare.com.au</p>
                             </div>

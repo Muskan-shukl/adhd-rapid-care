@@ -239,7 +239,7 @@ const PrivacyPolicy = () => {
                             </div>
 
                             <div className="mt-8 pt-4 border-t border-gray-300">
-                                <p className="font-semibold mb-1">ADHDRapidCare Pty Ltd</p>
+                                <p className="font-semibold mb-1">ADHD Rapid Care Pty Ltd</p>
                                 <p className="mb-1">ACN: 689674995</p>
                                 <p>Legal Contact: admin@adhdrapidcare.com.au</p>
                             </div>

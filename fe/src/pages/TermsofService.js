@@ -187,7 +187,7 @@ const TermsofService = () => {
 
                             <div>
                                 <h2 className="font-semibold text-base mb-2">10. Intellectual Property</h2>
-                                <p className="mb-4">All content, materials, AI models, software, and branding on the ADHDRapidCare platform are the exclusive property of ADHDRapidCare Pty Ltd. You may not copy, distribute, or repurpose any part of the platform without express written permission. A limited license is granted for personal healthcare use only.</p>
+                                <p className="mb-4">All content, materials, AI models, software, and branding on the ADHDRapidCare platform are the exclusive property of ADHD Rapid Care Pty Ltd. You may not copy, distribute, or repurpose any part of the platform without express written permission. A limited license is granted for personal healthcare use only.</p>
                             </div>
 
                             <div>
@@ -263,7 +263,7 @@ const TermsofService = () => {
                             </div>
 
                             <div className="mt-8 pt-4 border-t border-gray-300">
-                                <p className="font-semibold mb-1">ADHDRapidCare Pty Ltd</p>
+                                <p className="font-semibold mb-1">ADHD Rapid Care Pty Ltd</p>
                                 <p className="mb-1">ACN: 689674995</p>
                                 <p>Legal Contact: admin@adhdrapidcare.com.au</p>
                             </div>

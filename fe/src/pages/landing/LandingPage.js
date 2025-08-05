@@ -22,13 +22,13 @@ const LandingPage = () => {
         </div>
         
         {/* Brain drawing image - large and positioned on right half */}
-        <div className="absolute top-0 right-0 w-1/2 h-full opacity-30 pointer-events-none z-0 text-white">
-          {/* <img 
-            src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&h=600&fit=crop&crop=center" 
+        <div className="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none z-0 text-white">
+          <img 
+            src="/images/brain%20drawing.jpg" 
             alt="Brain drawing" 
             className="w-full h-full object-cover object-center"
-          /> */}
-          <Brain className="w-full h-full object-cover object-center"/>
+          />
+          {/* <Brain className="w-full h-full object-cover object-center"/> */}
         </div>
 
         {/* Centered container */}

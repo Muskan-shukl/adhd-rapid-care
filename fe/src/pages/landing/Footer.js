@@ -20,8 +20,8 @@ const Footer = () => {
               </span>
             </div>
             <p className="text-gray-600 text-sm mb-4">
-              The future of ADHD care - rapid diagnosis, weekly AI monitoring, and 
-continuous support by qualified professionals.
+              The future of ADHD care - rapid <br /> diagnosis, weekly AI monitoring,<br /> and 
+continuous support by <br /> qualified professionals.
             </p>
             <div className="space-y-2">
               <h3 className="font-semibold text-gray-800 mb-2">Contact</h3>

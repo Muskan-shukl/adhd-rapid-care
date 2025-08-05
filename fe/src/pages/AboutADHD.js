@@ -490,7 +490,7 @@ service with a guaranteed turn-around of 14 days.
                 reasons.
               </p>
               <p className="text-orange-800">
-                For ongoing ADHD Care, see the <a className="text-orange-600 underline hover:text-orange-800 font-semibold">ADHDRapidCare  Monthly Care 
+                For ongoing ADHD Care, see the <a href="/care-plan" className="text-orange-600 underline hover:text-orange-800 font-semibold">ADHDRapidCare  Monthly Care 
 Plan</a> now.
               </p>
             </div>

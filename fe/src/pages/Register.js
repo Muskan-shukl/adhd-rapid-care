@@ -163,7 +163,7 @@ const Register = () => {
         <div className="max-w-7xl sm:max-w-xl w-full bg-white shadow-xl p-8 flex flex-col justify-center min-h-[600px]">
           <div className="px-4 sm:px-6 lg:px-8">
              {/* Company Logo */}
-          <div className="flex items-center justify-center space-x-2 mb-6">
+          <div className="flex items-center justify-center space-x-2 mb-8">
             <Brain className="h-8 w-8" style={{color: lightBlue}} />
             <span className="text-2xl font-bold">
               <span style={{color: lightBlue}}>ADHD</span>
@@ -444,7 +444,7 @@ const Register = () => {
                   />
                 </div>
                 <div>
-                  <p className="text-base font-semibold">Personalized Care Plans</p>
+                  <p className="text-base font-semibold">Personalised Care Plans</p>
                   <p className="text-sm text-white/80">Tailored treatment for your unique needs</p>
                 </div>
               </div>
