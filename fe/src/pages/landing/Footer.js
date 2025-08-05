@@ -35,26 +35,26 @@ continuous support by <br /> qualified professionals.
           {/* Services */}
           <div className="col-span-1">
             <h3 className="font-semibold text-gray-800 mb-4">Services</h3>
-            <ul className="space-y-2">
+            <ul className="space-y-4">
               <li>
-                <Link to="/adhd-assessment" className="text-gray-600 hover:text-blue-700 text-sm">
+                <div className="text-gray-600 text-sm">
                   ADHD Assessment
-                </Link>
+                </div>
               </li>
               <li>
-                <Link to="/psychiatric-consultation" className="text-gray-600 hover:text-blue-700 text-sm">
+                <div className="text-gray-600 text-sm">
                   Psychiatric Consultation
-                </Link>
+                </div>
               </li>
               <li>
-                <Link to="/treatment-planning" className="text-gray-600 hover:text-blue-700 text-sm">
+                <div className="text-gray-600 text-sm">
                   Treatment Planning
-                </Link>
+                </div>
               </li>
               <li>
-                <Link to="/ongoing-monitoring" className="text-gray-600 hover:text-blue-700 text-sm">
+                <div className="text-gray-600 text-sm">
                   Ongoing Monitoring
-                </Link>
+                </div>
               </li>
             </ul>
           </div>
@@ -62,24 +62,24 @@ continuous support by <br /> qualified professionals.
           {/* Company */}
           <div className="col-span-1">
             <h3 className="font-semibold text-gray-800 mb-4">Company</h3>
-            <ul className="space-y-2">
+            <ul className="space-y-4">
               <li>
-                <Link to="/about-us" className="text-gray-600 hover:text-blue-700 text-sm">
+                <Link to="/about-us" className="text-gray-600 hover:text-blue-700 text-sm block">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link to="/legal" className="text-gray-600 hover:text-blue-700 text-sm">
+                <Link to="/legal" className="text-gray-600 hover:text-blue-700 text-sm block">
                   Legal
                 </Link>
               </li>
               <li>
-                <Link to="/privacy-policy" className="text-gray-600 hover:text-blue-700 text-sm">
+                <Link to="/privacy-policy" className="text-gray-600 hover:text-blue-700 text-sm block">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms-of-service" className="text-gray-600 hover:text-blue-700 text-sm">
+                <Link to="/terms-of-service" className="text-gray-600 hover:text-blue-700 text-sm block">
                   Terms of Service
                 </Link>
               </li>
@@ -89,24 +89,24 @@ continuous support by <br /> qualified professionals.
           {/* Information */}
           <div className="col-span-1">
             <h3 className="font-semibold text-gray-800 mb-4">Information</h3>
-            <ul className="space-y-2">
+            <ul className="space-y-4">
               <li>
-                <Link to="/about-adhd" className="text-gray-600 hover:text-blue-700 text-sm">
+                <Link to="/about-adhd" className="text-gray-600 hover:text-blue-700 text-sm block">
                   About ADHD
                 </Link>
               </li>
               <li>
-                <Link to="/care-plan" className="text-gray-600 hover:text-blue-700 text-sm">
+                <Link to="/care-plan" className="text-gray-600 hover:text-blue-700 text-sm block">
                   Care Plan
                 </Link>
               </li>
               <li>
-                <Link to="/medications" className="text-gray-600 hover:text-blue-700 text-sm">
+                <Link to="/medications" className="text-gray-600 hover:text-blue-700 text-sm block">
                   Medications
                 </Link>
               </li>
               <li>
-                <Link to="/care-plan#insurance-rebates" className="text-gray-600 hover:text-blue-700 text-sm">
+                <Link to="/care-plan#insurance-rebates" className="text-gray-600 hover:text-blue-700 text-sm block">
                   Medicare & Insurance Rebates
                 </Link>
               </li>
