@@ -6,7 +6,13 @@ const paymentController = require('../controllers/paymentController');
 router.post('/create-checkout-session', paymentController.createCheckoutSession);
 
 // POST /api/payments/webhook - Stripe webhook handler
-router.post('/webhook', paymentController.handleWebhook);
+router.post(
+    '/webhook',
+    express.raw({ type: 'application/json' }),
+    paymentController.handleWebhook
+);
+
+// GET /api/payments/session-user/:sessionId
 router.get('/session-user/:sessionId', paymentController.getUserBySessionId);
 
 // GET /api/payments/patient/:userId/latest

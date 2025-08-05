@@ -94,32 +94,43 @@ exports.createCheckoutSession = async (req, res) => {
         metadata.sessionId = session.id;
         await stripe.checkout.sessions.update(session.id, { metadata });
         
-        // Save payment record
+        // Create payment record
         const payment = await Payment.create({
             patient: patientProfile ? patientProfile._id : undefined,
             amountCents: isSubscription ? (priceId === 'price_1RmE7QFRtxUdrNGCJ44NM9fJ' ? 7900 : 2000) : null,
             currency: 'AUD',
             type: paymentType,
-            stripePaymentIntentId: session.id,
+            stripeCheckoutSessionId: session.id,
             status: 'pending',
             metadata: {
                 ...metadata,
+                sessionId: session.id,
                 paymentIntentId: null,
                 clientSecret: null,
-                subscriptionType: metadata.subscriptionType
+                subscriptionType: metadata.subscriptionType,
+                userId: metadata.userId // Make sure we store userId in metadata
             }
         });
 
         console.log('Payment record created:', {
             id: payment._id,
             status: payment.status,
-            paymentIntentId: session.id,
+            sessionId: session.id,
             metadata: {
                 ...payment.metadata,
                 customerEmail: 'REDACTED',
                 phone: 'REDACTED'
             }
         });
+
+        // If this is a patient's first payment, set their subscription status to pending
+        if (patientProfile) {
+            await PatientProfile.findByIdAndUpdate(
+                patientProfile._id,
+                { subscription_status: 'pending' },
+                { new: true }
+            );
+        }
 
         console.log(`✅ ${paymentType} checkout session created:`, {
             sessionId: session.id,
@@ -255,28 +266,75 @@ exports.handleWebhook = async (req, res) => {
                     }
 
                     // For subscription payments, update patient status
-                    if (session.metadata?.subscriptionType?.includes('subscription')) {
-                        const payment = await Payment.findOne({ stripePaymentIntentId: session.id });
+                    if (session.metadata?.subscriptionType?.includes('subscription') && 
+                        !session.metadata?.type?.includes('reschedule_payment')) {
                         
-                        if (payment && payment.patient) {
-                            // Update patient status to active
-                            const patientUpdate = await PatientProfile.findByIdAndUpdate(
-                                payment.patient,
-                                { 
-                                    $set: {
-                                        status: 'active',
-                                        subscription_status: 'active',
-                                        lastPaymentSuccess: new Date()
-                                    }
-                                },
-                                { new: true }
-                            );
+                        try {
+                            // Find payment by checkout session ID
+                            const payment = await Payment.findOne({ stripeCheckoutSessionId: session.id });
+                            
+                            if (!payment) {
+                                console.log('❌ Payment not found for session:', session.id);
+                                return;
+                            }
 
-                            console.log('✅ Patient status updated to active:', {
-                                patientId: patientUpdate._id,
-                                status: patientUpdate.status,
-                                subscriptionStatus: patientUpdate.subscription_status
+                            // Find patient profile by email or userId
+                            const email = session.customer_details?.email;
+                            const userId = session.metadata?.userId;
+                            
+                            let patientProfile = await PatientProfile.findOne({
+                                $or: [
+                                    { email: email },
+                                    { user: userId }
+                                ]
                             });
+
+                            console.log('Found patient profile:', patientProfile ? {
+                                id: patientProfile._id,
+                                email: patientProfile.email,
+                                user: patientProfile.user
+                            } : 'Not found');
+
+                            if (patientProfile) {
+                                // Update payment with patient ID if not set
+                                if (!payment.patient) {
+                                    const updatedPayment = await Payment.findByIdAndUpdate(
+                                        payment._id,
+                                        { 
+                                            patient: patientProfile._id,
+                                            metadata: {
+                                                ...payment.metadata,
+                                                patientId: patientProfile._id.toString()
+                                            }
+                                        },
+                                        { new: true }
+                                    );
+                                    console.log('✅ Linked payment to patient:', {
+                                        paymentId: updatedPayment._id,
+                                        patientId: patientProfile._id
+                                    });
+                                }
+
+                                // Update subscription status for subscription payments
+                                if (payment.type === 'monthly_subscription' || payment.type === 'weekly_subscription') {
+                                    const updatedPatient = await PatientProfile.findByIdAndUpdate(
+                                        patientProfile._id,
+                                        { subscription_status: 'active' },
+                                        { new: true }
+                                    );
+                                    console.log('✅ Updated subscription status:', {
+                                        patientId: updatedPatient._id,
+                                        status: updatedPatient.subscription_status
+                                    });
+                                }
+                            } else {
+                                console.log('❌ No patient profile found for:', {
+                                    email: email,
+                                    userId: userId
+                                });
+                            }
+                        } catch (error) {
+                            console.error('Error updating patient and payment:', error);
                         }
                     }
 
@@ -320,6 +378,31 @@ exports.handleWebhook = async (req, res) => {
                                     assignedPsychiatrist: null
                                 });
                                 console.log('✅ Patient profile created with phone:', patientProfile.phone);
+
+                                // Link payment to the newly created patient profile
+                                const payment = await Payment.findOne({ stripeCheckoutSessionId: session.id });
+                                if (payment) {
+                                    await Payment.findByIdAndUpdate(
+                                        payment._id,
+                                        { 
+                                            patient: patientProfile._id,
+                                            metadata: {
+                                                ...payment.metadata,
+                                                patientId: patientProfile._id.toString()
+                                            }
+                                        }
+                                    );
+                                    console.log('✅ Linked payment to new patient:', patientProfile._id);
+
+                                    // Update subscription status if this is a subscription payment
+                                    if (payment.type === 'monthly_subscription' || payment.type === 'weekly_subscription') {
+                                        await PatientProfile.findByIdAndUpdate(
+                                            patientProfile._id,
+                                            { subscription_status: 'active' }
+                                        );
+                                        console.log('✅ Updated subscription status to active for new patient');
+                                    }
+                                }
                             } catch (profileError) {
                                 console.error('❌ Failed to create patient profile:', profileError);
                             }
@@ -366,24 +449,22 @@ exports.handleWebhook = async (req, res) => {
                             const subscription = await stripe.subscriptions.retrieve(subscriptionId);
                             console.log('📋 Subscription details:', JSON.stringify(subscription, null, 2));
                             
-                            // Update payment record with subscription and patient details
-                            const amountCents = subscription.items.data[0].price.id === 'price_1RmE7QFRtxUdrNGCJ44NM9fJ' ? 7900 : 2000;
+                            // Find payment by checkout session ID
+                            const payment = await Payment.findOne({ stripeCheckoutSessionId: session.id });
                             
-                            const paymentUpdate = await Payment.findOneAndUpdate(
-                                { stripePaymentIntentId: session.id },
+                            if (payment) {
+                                // Update payment record with subscription details
+                            const paymentUpdate = await Payment.findByIdAndUpdate(
+                                payment._id,
                                 {
                                     stripeSubscriptionId: subscriptionId,
                                     status: 'completed',
                                     completedAt: new Date(),
-                                    amountCents: amountCents,
-                                    patient: patientProfile ? patientProfile._id : undefined,
                                     metadata: {
-                                        ...session.metadata,
+                                        ...payment.metadata,
                                         subscriptionId,
                                         subscriptionStatus: subscription.status,
-                                        updatedAt: new Date().toISOString(),
-                                        patientId: patientProfile ? patientProfile._id.toString() : undefined,
-                                        userId: user ? user._id.toString() : undefined
+                                        updatedAt: new Date().toISOString()
                                     }
                                 },
                                 { new: true }
@@ -391,9 +472,12 @@ exports.handleWebhook = async (req, res) => {
                             
                             console.log('✅ Payment record updated:', {
                                 paymentId: paymentUpdate._id,
-                                patientId: patientProfile ? patientProfile._id : 'Not available',
-                                userId: user ? user._id : 'Not available'
+                                    status: paymentUpdate.status,
+                                    subscriptionId: paymentUpdate.stripeSubscriptionId
                             });
+                            } else {
+                                console.error('❌ Payment not found for session:', session.id);
+                            }
                         } catch (subError) {
                             console.error('❌ Error processing subscription:', subError);
                         }
@@ -405,6 +489,89 @@ exports.handleWebhook = async (req, res) => {
                         message: error.message,
                         stack: error.stack
                     });
+                }
+                break;
+            }
+
+            case 'checkout.session.expired':
+            case 'payment_intent.payment_failed':
+            case 'charge.failed': {
+                const session = event.data.object;
+                const paymentIntentId = session.payment_intent || session.id;
+                const customerEmail = session.billing_details?.email || session.customer_details?.email;
+
+                console.log('❌ Payment failed event:', {
+                    type: event.type,
+                    id: session.id,
+                    paymentIntent: paymentIntentId,
+                    email: customerEmail
+                });
+
+                try {
+                    // Find the most recent pending payment
+                    const payment = await Payment.findOne({
+                        status: 'pending'
+                    }).sort({ createdAt: -1 });
+
+                    if (!payment) {
+                        console.log('❌ No pending payment found');
+                        return;
+                    }
+
+                    console.log('Found pending payment:', {
+                        id: payment._id,
+                        type: payment.type,
+                        patient: payment.patient,
+                        status: payment.status,
+                        metadata: payment.metadata
+                    });
+
+                    // Find patient by email if payment doesn't have patient ID
+                    if (!payment.patient && customerEmail) {
+                        const patientProfile = await PatientProfile.findOne({ email: customerEmail });
+                        if (patientProfile) {
+                            // Link payment to patient
+                            await Payment.findByIdAndUpdate(
+                                payment._id,
+                                { 
+                                    patient: patientProfile._id,
+                                    metadata: {
+                                        ...payment.metadata,
+                                        patientId: patientProfile._id.toString()
+                                    }
+                                }
+                            );
+                            console.log('✅ Linked payment to existing patient:', patientProfile._id);
+                            payment.patient = patientProfile._id; // Update local payment object
+                        }
+                    }
+
+                    // Update payment status
+                    await Payment.findByIdAndUpdate(
+                        payment._id,
+                        { 
+                            status: 'failed',
+                            stripePaymentIntentId: paymentIntentId,
+                            metadata: {
+                                ...payment.metadata,
+                                failedAt: new Date().toISOString(),
+                                paymentIntentId: paymentIntentId
+                            }
+                        }
+                    );
+                    console.log('✅ Updated payment status to failed');
+
+                    // Update patient subscription status if we have a patient ID
+                    if (payment.patient && 
+                        (payment.type === 'monthly_subscription' || payment.type === 'weekly_subscription')) {
+                        await PatientProfile.findByIdAndUpdate(
+                            payment.patient,
+                            { subscription_status: 'paused' }
+                        );
+                        console.log('✅ Updated subscription status to paused for patient:', payment.patient);
+                    }
+                } catch (error) {
+                    console.error('Error updating payment status:', error);
                 }
                 break;
             }
@@ -428,41 +595,6 @@ exports.handleWebhook = async (req, res) => {
                     console.log('✅ Subscription status updated');
                 } catch (subError) {
                     console.error('❌ Error updating subscription status:', subError);
-                }
-                break;
-            }
-
-            case 'payment_intent.payment_failed': {
-                const paymentIntent = event.data.object;
-                console.log('❌ Webhook: Payment failed for intent:', paymentIntent.id);
-                
-                try {
-                    // Update payment status
-                    const payment = await Payment.findOneAndUpdate(
-                        { 'metadata.paymentIntentId': paymentIntent.id },
-                        { 
-                            status: 'failed',
-                            metadata: {
-                                ...paymentIntent.metadata,
-                                failedAt: new Date().toISOString()
-                            }
-                        },
-                        { new: true }
-                    );
-
-                    // Only update subscription status for subscription payments
-                    if (payment && payment.patient && 
-                        (payment.type === 'monthly_subscription' || payment.type === 'weekly_subscription')) {
-                        await PatientProfile.findByIdAndUpdate(
-                            payment.patient,
-                            { subscription_status: 'paused' }
-                        );
-                        console.log('✅ Patient subscription status updated to paused');
-                    }
-
-                    console.log('✅ Payment status updated to failed');
-                } catch (failError) {
-                    console.error('❌ Error updating failed payment status:', failError);
                 }
                 break;
             }

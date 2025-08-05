@@ -8,8 +8,9 @@ const PaymentSchema = new mongoose.Schema({
     type: String,
     enum: ['monthly_subscription', 'weekly_subscription', 'custom_price', 'reschedule_payment']
   },
-  stripePaymentIntentId: String,
-  stripeSubscriptionId: String, // For subscription payments
+    stripeCheckoutSessionId: String,  // Store Checkout Session ID
+  stripePaymentIntentId: String,    // Store Payment Intent ID
+  stripeSubscriptionId: String,      // For subscription payments
   afterpayOrderId: String,
   status: {
     type: String,
@@ -27,9 +28,9 @@ const PaymentSchema = new mongoose.Schema({
 
 // Index for faster queries
 PaymentSchema.index({ patient: 1 });
+PaymentSchema.index({ stripeCheckoutSessionId: 1 });
 PaymentSchema.index({ stripePaymentIntentId: 1 });
 PaymentSchema.index({ stripeSubscriptionId: 1 });
-PaymentSchema.index({ afterpayOrderId: 1 });
 PaymentSchema.index({ status: 1 });
 PaymentSchema.index({ type: 1 });
 PaymentSchema.index({ 'metadata.sessionId': 1 });
