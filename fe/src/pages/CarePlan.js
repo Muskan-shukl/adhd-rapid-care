@@ -43,22 +43,19 @@ function CarePlan() {
 
       const plan = plans.find(p => p.id === planId);
 
-      // Get stored user info for checkout
-      const storedUserInfo = localStorage.getItem('checkoutUserInfo');
-      const userInfo = storedUserInfo ? JSON.parse(storedUserInfo) : null;
-
-      // Get logged in user info as fallback
-      const loggedInUser = localStorage.getItem('user');
+      // Get logged in user info
+      const loggedInUserStr = localStorage.getItem('user');
+      const loggedInUser = loggedInUserStr ? JSON.parse(loggedInUserStr) : null;
 
       // Prepare user info for checkout, prioritizing patient profile data
       const checkoutInfo = {
         priceId: plan.priceId,
         successUrl: `${process.env.FRONTEND_URL || 'https://adhd.algofolks.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${window.location.origin}/payment/cancel`,
-        name: patientProfile?.name || userInfo?.name || loggedInUser?.name,
-        email: patientProfile?.email || userInfo?.email || loggedInUser?.email,
-        phone: patientProfile?.phone || userInfo?.phone || loggedInUser?.phone,
-        userId: patientProfile?.user || userInfo?.id || loggedInUser?.id,
+        name: patientProfile?.name || loggedInUser?.name,
+        email: patientProfile?.email || loggedInUser?.email,
+        phone: patientProfile?.phone || loggedInUser?.phone,
+        userId: patientProfile?.user || loggedInUser?._id || loggedInUser?.id,
         countryCode: patientProfile?.countryCode,
         dateOfBirth: patientProfile?.dateOfBirth,
         emergencyContact: patientProfile?.emergencyContact
