@@ -169,7 +169,7 @@ const MonthlyAssessmentResults = () => {
               <div className="flex items-start gap-3">
                 {/* Profile Image */}
                 <img 
-                    src={getImageUrl(patient?.patientId?.user?.profileImage)}
+                    src={getImageUrl(patient?.patientId?.profileImage)}
                     alt={patient?.patientId?.name || 'Patient'}
                     className="w-10 h-10 rounded-full object-cover"
                     onError={(e) => {
