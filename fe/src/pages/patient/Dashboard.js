@@ -205,11 +205,11 @@ const SessionCard = ({ session, totalSessions }) => {
         )}
 
         {/* Session Status Message */}
-        {/* {sessionStatus === 'missed' && (
+        {sessionStatus === 'missed' && (
           <div className="mt-2 text-sm text-red-600">
-            * You missed this session. Please reschedule ($20).
+            * This expired session will only be visible here for 24 hours after the missed appointment time.
           </div>
-        )} */}
+        )}
 
         {/* Session Timing Message */}
         {!isSessionActive && !isSessionExpired && sessionStatus === 'scheduled' && (
@@ -1235,8 +1235,8 @@ const PatientDashboard = () => {
 
   useEffect(() => {
     const fetchDashboardData = async () => {
-      setLoading(true);
       try {
+        setLoading(true);
         const currentUser = tokenManager.getUser();
         const userId = currentUser?._id || currentUser?.id;
 
@@ -1274,9 +1274,28 @@ const PatientDashboard = () => {
               );
               setLatestCompletedSession(completedSession);
 
-              // Filter out completed sessions and sort remaining ones
+              // Filter sessions and handle missed sessions within 24 hours
+              const now = new Date();
+              const twentyFourHoursAgo = new Date(now.getTime() - (24 * 60 * 60 * 1000));
+
               const activeSessions = response.sessions
-                .filter(session => session.status !== 'completed')
+                .filter(session => {
+                  // If session is missed, check if it's within 24 hours
+                  if (session.status === 'missed') {
+                    const sessionDate = new Date(session.date);
+                    const [time, period] = session.endTime.split(' ');
+                    const [hours, minutes] = time.split(':');
+                    let sessionHours = parseInt(hours);
+                    
+                    if (period === 'PM' && sessionHours !== 12) sessionHours += 12;
+                    else if (period === 'AM' && sessionHours === 12) sessionHours = 0;
+                    
+                    sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
+                    return sessionDate > twentyFourHoursAgo;
+                  }
+                  // Show all non-completed sessions
+                  return session.status !== 'completed';
+                })
                 .sort((a, b) => {
                   const dateA = new Date(a.date);
                   const timeA = a.startTime.split(' ')[0].split(':');
