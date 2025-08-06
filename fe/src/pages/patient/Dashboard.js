@@ -419,6 +419,37 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
   );
 };
 
+// Add Contact Information component
+const ContactInformation = () => {
+  return (
+    <div className="bg-white rounded-lg p-6 shadow-lg">
+      <h2 className="text-lg font-semibold text-gray-900 mb-4">Contact Information</h2>
+      <div className="space-y-4">
+        <div>
+          <h3 className="text-sm font-medium text-gray-900">Support Email</h3>
+          <a 
+            href="mailto:support@adhdrapidcare.com" 
+            className="text-blue-600 hover:text-blue-800 text-sm flex items-center mt-1"
+          >
+            <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            support@adhdrapidcare.com
+          </a>
+        </div>
+        <div>
+          <h3 className="text-sm font-medium text-gray-900">Business Hours</h3>
+          <p className="text-sm text-gray-600 mt-1">Monday - Friday: 9:00 AM - 5:00 PM EST</p>
+        </div>
+        <div>
+          <h3 className="text-sm font-medium text-gray-900">Response Time</h3>
+          <p className="text-sm text-gray-600 mt-1">We aim to respond to all inquiries within 24 hours during business days.</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const NextAppointment = ({ nextSession }) => {
   const [isSessionExpired, setIsSessionExpired] = useState(false);
   const [totalSessions, setTotalSessions] = useState(0);
@@ -841,7 +872,22 @@ const SubscriptionCard = ({ payment, loading }) => {
           <p className="text-gray-900">{getNextBillingDate()}</p>
         </div>
 
-
+        {/* Cancel Subscription Button */}
+       
+          <div className="pt-2">
+            <button
+              onClick={() => {
+                // TODO: Implement cancel subscription functionality
+                if (window.confirm('Are you sure you want to cancel your subscription? This will stop future billing but you will still have access until the end of your current billing period.')) {
+                  // Handle cancellation
+                }
+              }}
+              className="w-full flex items-center justify-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+            >
+              Cancel Subscription
+            </button>
+          </div>
+       
       </div>
     </div>
   );
@@ -1495,6 +1541,7 @@ const PatientDashboard = () => {
             navigate={navigate}
             canBookSession={status.diagnosisSubmitted}
           />
+          <ContactInformation />
           {latestCompletedSession && (
             <SessionFeedbackCard
               session={latestCompletedSession}

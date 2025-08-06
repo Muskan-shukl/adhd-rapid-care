@@ -8,6 +8,7 @@ import Profile from "../pages/patient/Profile"
 import AssessmentResults from "../pages/patient/AssessmentResults";
 // import Diagnosis from "../pages/patient/Diagnosis";
 import Layout from "../pages/patient/Layout";
+import Sessions from '../pages/patient/Sessions';
 // Coming Soon Component
 import ComingSoon from "../components/ComingSoon";
 
@@ -17,6 +18,7 @@ const PatientRoutes = () => {
       <Routes>
         <Route path="/" element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<PatientDashboard />} />
+        <Route path="sessions" element={<Sessions />} />
         <Route path="assessment" element={<Assessment />} />
         <Route path="profile" element={<Profile />} />
         {/* <Route path="diagnosis" element={<Diagnosis />} /> */}

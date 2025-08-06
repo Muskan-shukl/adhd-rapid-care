@@ -1043,9 +1043,24 @@ export const nurseAPI = {
   },
 
   // Get nurse sessions for a patient
-  getPatientNurseSessions: async (patientId) => {
+  getPatientNurseSessions: async (patientId, params = {}) => {
     try {
-      const res = await axiosInstance.get(`/nurse-sessions/patient/${patientId}`);
+      const queryParams = new URLSearchParams();
+      
+      // Add pagination parameters
+      if (params.page) queryParams.append('page', params.page);
+      if (params.limit) queryParams.append('limit', params.limit);
+      
+      // Add filters
+      if (params.status && params.status !== 'All') {
+        queryParams.append('status', params.status.toLowerCase());
+      }
+      if (params.search) {
+        queryParams.append('search', params.search);
+      }
+
+      const url = `/nurse-sessions/patient/${patientId}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const res = await axiosInstance.get(url);
       return res.data;
     } catch (error) {
       console.error('Error fetching patient nurse sessions:', error);

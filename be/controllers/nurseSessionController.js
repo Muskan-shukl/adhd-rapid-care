@@ -272,19 +272,26 @@ exports.getPatientNurseSessions = async (req, res) => {
         const { patientId } = req.params;
         const { status, limit = 10, page = 1 } = req.query;
 
+        if (!patientId) {
+            return res.status(400).json({ error: 'Patient ID is required' });
+        }
+
         const query = { patientId };
         if (status) query.status = status;
 
         const sessions = await NurseSession.find(query)
-            .populate('nurseId', 'name email')
+            .populate('nurseId', 'name email profileImage role')
             .sort({ scheduledAt: -1 })
             .limit(limit * 1)
             .skip((page - 1) * limit);
 
+        // Check and update any missed sessions
+        const updatedSessions = await checkAndUpdateMissedSessions(sessions);
+
         const total = await NurseSession.countDocuments(query);
 
         res.json({
-            sessions,
+            sessions: updatedSessions,
             pagination: {
                 currentPage: parseInt(page),
                 totalPages: Math.ceil(total / limit),
@@ -294,7 +301,7 @@ exports.getPatientNurseSessions = async (req, res) => {
 
     } catch (error) {
         console.error('Error fetching patient nurse sessions:', error);
-        res.status(500).json({ error: 'Failed to fetch nurse sessions' });
+        res.status(500).json({ error: 'Failed to fetch nurse sessions', details: error.message });
     }
 };
 

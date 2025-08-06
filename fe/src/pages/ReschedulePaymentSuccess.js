@@ -132,7 +132,7 @@ const ReschedulePaymentSuccess = () => {
         </h2>
 
         <p className="text-gray-600 mb-8">
-          Your payment has been processed successfully. You can now select a new time slot for your session.
+          Your payment has been processed successfully. You can now choose a new time for your session.
         </p>
 
         {session && (
