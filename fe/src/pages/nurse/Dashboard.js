@@ -79,8 +79,8 @@ const NurseDashboard = () => {
           zoomStartUrl: session.zoomStartUrl,
           zoomJoinUrl: session.zoomJoinUrl,
           monthlyAssessmentCompleted: session.monthlyAssessmentCompleted || false,
+          totalSessions: 2, // Set to 2 to show monthly assessment requirement
           sendMail: session.sendMail || false,
-          totalSessions: session.totalSessions || 1,
           date: session.date
         }));
 
@@ -436,7 +436,7 @@ const NurseDashboard = () => {
                       
                       <div className="text-sm text-gray-500">{session.patientName}</div>
                       <div className="text-sm text-gray-500">{formatSessionType(session.sessionType)}</div>
-                      {session.totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail && !session.monthlyAssessmentCompleted && (
+                      {session.sessionType === 'monthly_checkin' && !session.monthlyAssessmentCompleted && session.status === 'scheduled' && (
                         <div className="text-sm text-red-600">
                           * Monthly assessment not completed
                         </div>
@@ -469,26 +469,26 @@ const NurseDashboard = () => {
                             onClick={() => {
                               const isActive = checkSessionActive(session);
                               if (!isActive) return;
-                              if (
-                                session.totalSessions > 1 &&
-                                session.sessionType === 'monthly_checkin' &&
-                                session.sendMail &&
-                                !session.monthlyAssessmentCompleted
-                              )
-                                return;
-                              handleStartSession(session);
+                              
+                              // For first session, only check time
+                              // For other sessions, check monthly assessment if it's a monthly check-in
+                              const canStart = session.totalSessions === 1 || 
+                                             session.sessionType !== 'monthly_checkin' ||
+                                             session.monthlyAssessmentCompleted;
+                              
+                              if (canStart) {
+                                handleStartSession(session);
+                              }
                             }}
                             disabled={
                               !checkSessionActive(session) ||
                               (session.totalSessions > 1 &&
                                 session.sessionType === 'monthly_checkin' &&
-                                session.sendMail &&
                                 !session.monthlyAssessmentCompleted)
                             }
                             className={`flex items-center gap-1 ${!checkSessionActive(session) ||
                                 (session.totalSessions > 1 &&
                                   session.sessionType === 'monthly_checkin' &&
-                                  session.sendMail &&
                                   !session.monthlyAssessmentCompleted)
                                 ? 'bg-gray-400 cursor-not-allowed'
                                 : 'bg-blue-500 hover:bg-blue-600'

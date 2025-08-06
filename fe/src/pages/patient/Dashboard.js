@@ -124,15 +124,14 @@ const SessionCard = ({ session, totalSessions }) => {
     // Then check if session is active (within 10 minutes of start time)
     if (!isSessionActive) return false;
 
-    // For first session (when total sessions is 1), no monthly assessment needed
+    // For first session, only check time
     if (totalSessions === 1) return true;
 
-    // For monthly check-in sessions when there are more sessions, require monthly assessment if sendMail is true
-    if (totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail) {
+    // For sessions after first session, check monthly assessment if required
+    if (session.sessionType === 'monthly_checkin') {
       return session.monthlyAssessmentCompleted;
     }
 
-    // For other sessions or when sendMail is false
     return true;
   };
 
@@ -186,8 +185,12 @@ const SessionCard = ({ session, totalSessions }) => {
           <span className="text-sm">{session.sessionMode} Session</span>
         </div>
 
-        {/* Monthly Assessment Warning */}
-        {totalSessions > 1 && session.sessionType === 'monthly_checkin' && session.sendMail && !session.monthlyAssessmentCompleted && !isSessionExpired && (
+        {/* Monthly Assessment Warning - Only show for non-first sessions when sendMail is true */}
+        {totalSessions > 1 && 
+         session.sessionType === 'monthly_checkin' && 
+         session.sendMail && 
+         !session.monthlyAssessmentCompleted && 
+         !isSessionExpired && (
           <div className="mt-2">
             <div className="text-sm text-red-600 mb-2">
               * Monthly assessment must be completed before joining the session
