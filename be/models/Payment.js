@@ -14,7 +14,7 @@ const PaymentSchema = new mongoose.Schema({
   afterpayOrderId: String,
   status: {
     type: String,
-    enum: ['pending', 'completed', 'failed', 'refunded', 'partially_refunded'],
+    enum: ['pending', 'completed', 'failed', 'cancelled', 'cancellation_pending'],
     default: 'pending'
   },
   invoiceUrl: String,

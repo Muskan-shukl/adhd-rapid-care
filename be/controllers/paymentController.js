@@ -576,26 +576,125 @@ exports.handleWebhook = async (req, res) => {
                 break;
             }
 
-            case 'customer.subscription.updated':
-            case 'customer.subscription.deleted': {
+            case 'customer.subscription.deleted':
+            case 'customer.subscription.canceled': {
                 const subscription = event.data.object;
                 console.log(`🔄 Webhook: Subscription ${event.type.split('.').pop()}:`, subscription.id);
-                
-                try {
-                    await Payment.findOneAndUpdate(
-                        { stripeSubscriptionId: subscription.id },
-                        { 
-                            status: subscription.status === 'active' ? 'completed' : 'cancelled',
+
+                // Find payment by subscription ID
+                const payment = await Payment.findOne({ stripeSubscriptionId: subscription.id });
+                if (!payment) {
+                    console.log('❌ No payment found for subscription:', subscription.id);
+                    return res.json({ received: true });
+                }
+
+                // Find patient profile
+                const patientProfile = await PatientProfile.findById(payment.patient);
+                if (!patientProfile) {
+                    console.log('❌ No patient profile found for payment:', payment._id);
+                    return res.json({ received: true });
+                }
+
+                console.log('Found records to update:', {
+                    paymentId: payment._id,
+                    patientId: patientProfile._id,
+                    currentStatus: patientProfile.subscription_status
+                });
+
+                // Update payment status
+                await Payment.findByIdAndUpdate(
+                    payment._id,
+                    { 
+                        status: 'cancelled',
+                        metadata: {
+                            ...payment.metadata,
+                            cancelledAt: new Date().toISOString(),
+                            previousStatus: payment.status,
+                            stripeStatus: subscription.status,
+                            cancelReason: subscription.cancellation_details?.reason || 'Subscription cancelled'
+                        }
+                    }
+                );
+
+                // Update patient profile status
+                await PatientProfile.findByIdAndUpdate(
+                    patientProfile._id,
+                    { subscription_status: 'cancelled' }
+                );
+
+                console.log('✅ Successfully updated payment and profile status to cancelled');
+                break;
+            }
+
+            case 'customer.subscription.updated': {
+                const subscription = event.data.object;
+                console.log('🔄 Webhook: Subscription updated:', subscription.id);
+
+                // Find payment by subscription ID
+                const payment = await Payment.findOne({ stripeSubscriptionId: subscription.id });
+                if (!payment) {
+                    console.log('❌ No payment found for subscription:', subscription.id);
+                    return res.json({ received: true });
+                }
+
+                // Find patient profile
+                const patientProfile = await PatientProfile.findById(payment.patient);
+                if (!patientProfile) {
+                    console.log('❌ No patient profile found for payment:', payment._id);
+                    return res.json({ received: true });
+                }
+
+                console.log('Processing subscription update:', {
+                    cancel_at_period_end: subscription.cancel_at_period_end,
+                    status: subscription.status,
+                    current_period_end: new Date(subscription.current_period_end * 1000)
+                });
+
+                // Handle cancellation at period end
+                if (subscription.cancel_at_period_end) {
+                    await Payment.findByIdAndUpdate(
+                        payment._id,
+                        {
+                            status: 'cancellation_pending',
                             metadata: {
-                                subscriptionStatus: subscription.status,
-                                updatedAt: new Date().toISOString()
+                                ...payment.metadata,
+                                currentPeriodEnd: new Date(subscription.current_period_end * 1000).toISOString(),
+                                stripeStatus: subscription.status
                             }
                         }
                     );
-                    console.log('✅ Subscription status updated');
-                } catch (subError) {
-                    console.error('❌ Error updating subscription status:', subError);
+
+                    await PatientProfile.findByIdAndUpdate(
+                        patientProfile._id,
+                        { subscription_status: 'cancellation_pending' }
+                    );
+
+                    console.log('✅ Updated status to cancellation_pending');
                 }
+
+                // Handle other status changes
+                if (subscription.status === 'unpaid' || subscription.status === 'past_due') {
+                    await Payment.findByIdAndUpdate(
+                        payment._id,
+                        {
+                            status: 'failed',
+                            metadata: {
+                                ...payment.metadata,
+                                stripeStatus: subscription.status,
+                                lastFailedAt: new Date().toISOString()
+                            }
+                        }
+                    );
+
+                    await PatientProfile.findByIdAndUpdate(
+                        patientProfile._id,
+                        { subscription_status: 'cancelled' }
+                    );
+
+                    console.log('✅ Updated status to failed/cancelled due to payment issues');
+                }
+
+                console.log('✅ Subscription status updated');
                 break;
             }
 
@@ -847,6 +946,297 @@ exports.getLatestPaymentForPatient = async (req, res) => {
     console.error('Error fetching latest payment:', err);
     res.status(500).json({ error: 'Failed to fetch latest payment' });
   }
+};
+
+// Cancel subscription
+exports.cancelSubscription = async (req, res) => {
+    try {
+        const userId = req.user._id;
+
+        // Find patient profile
+        const patientProfile = await PatientProfile.findOne({ user: userId });
+        if (!patientProfile) {
+            return res.status(404).json({ error: 'Patient profile not found' });
+        }
+
+        // Check if subscription status is either active or paused
+        if (!['active', 'paused'].includes(patientProfile.subscription_status)) {
+            return res.status(400).json({ error: 'Can only cancel active or paused subscriptions' });
+        }
+
+        // Find active subscription payment
+        const activeSubscription = await Payment.findOne({
+            patient: patientProfile._id,
+            type: { $in: ['monthly_subscription', 'weekly_subscription'] },
+            status: 'completed',
+            stripeSubscriptionId: { $exists: true }
+        }).sort({ createdAt: -1 });
+
+        if (!activeSubscription) {
+            console.log('Searching for subscription with details:', {
+                patientId: patientProfile._id,
+                subscriptionStatus: patientProfile.subscription_status
+            });
+            
+            // Log all recent payments for this patient for debugging
+            const recentPayments = await Payment.find({
+                patient: patientProfile._id,
+                type: { $in: ['monthly_subscription', 'weekly_subscription'] }
+            }).sort({ createdAt: -1 });
+            
+            console.log('Recent payments found:', recentPayments.map(p => ({
+                id: p._id,
+                status: p.status,
+                type: p.type,
+                stripeSubId: p.stripeSubscriptionId
+            })));
+
+            return res.status(404).json({ error: 'No active or paused subscription found' });
+        }
+
+        console.log('Found active subscription:', {
+            paymentId: activeSubscription._id,
+            stripeSubId: activeSubscription.stripeSubscriptionId,
+            status: activeSubscription.status
+        });
+
+        try {
+            // Get subscription from Stripe
+            let stripeSubscription;
+            try {
+                stripeSubscription = await stripe.subscriptions.retrieve(activeSubscription.stripeSubscriptionId);
+                console.log('Retrieved Stripe subscription:', {
+                    id: stripeSubscription.id,
+                    status: stripeSubscription.status,
+                    currentPeriodEnd: new Date(stripeSubscription.current_period_end * 1000)
+                });
+            } catch (stripeRetrieveError) {
+                console.error('Error retrieving Stripe subscription:', {
+                    error: stripeRetrieveError.message,
+                    type: stripeRetrieveError.type,
+                    code: stripeRetrieveError.code
+                });
+                
+                // If subscription not found in Stripe, mark as cancelled locally
+                if (stripeRetrieveError.code === 'resource_missing') {
+                    await PatientProfile.findByIdAndUpdate(
+                        patientProfile._id,
+                        { subscription_status: 'cancelled' }
+                    );
+                    await Payment.findByIdAndUpdate(
+                        activeSubscription._id,
+                        { 
+                            status: 'cancelled',
+                            metadata: {
+                                ...activeSubscription.metadata,
+                                cancelledAt: new Date().toISOString(),
+                                cancelReason: 'Subscription not found in Stripe'
+                            }
+                        }
+                    );
+                    return res.json({ 
+                        message: 'Subscription marked as cancelled (not found in Stripe)',
+                        previousStatus: activeSubscription.status
+                    });
+                }
+                throw stripeRetrieveError;
+            }
+
+            // If subscription is already cancelled or past_due in Stripe, cancel immediately
+            if (['canceled', 'past_due', 'unpaid'].includes(stripeSubscription.status)) {
+                console.log('Subscription already cancelled or problematic in Stripe:', stripeSubscription.status);
+                
+                // Update patient profile status
+                await PatientProfile.findByIdAndUpdate(
+                    patientProfile._id,
+                    { subscription_status: 'cancelled' }
+                );
+
+                // Update payment record
+                await Payment.findByIdAndUpdate(
+                    activeSubscription._id,
+                    { 
+                        status: 'cancelled',
+                        metadata: {
+                            ...activeSubscription.metadata,
+                            cancelledAt: new Date().toISOString(),
+                            previousStatus: activeSubscription.status,
+                            stripeStatus: stripeSubscription.status
+                        }
+                    }
+                );
+
+                return res.json({ 
+                    message: 'Subscription has been cancelled',
+                    previousStatus: activeSubscription.status,
+                    stripeStatus: stripeSubscription.status
+                });
+            }
+
+            console.log('Attempting to schedule subscription cancellation');
+
+            // For active subscriptions, schedule cancellation at period end
+            let updatedSubscription;
+            try {
+                // Store cancellation info in our database instead of Stripe metadata
+                await Payment.findByIdAndUpdate(
+                    activeSubscription._id,
+                    {
+                        metadata: {
+                            ...activeSubscription.metadata,
+                            cancelRequestedBy: userId.toString(),
+                            cancelRequestedAt: new Date().toISOString()
+                        }
+                    }
+                );
+
+                // Update Stripe subscription without metadata
+                updatedSubscription = await stripe.subscriptions.update(
+                    activeSubscription.stripeSubscriptionId,
+                    {
+                        cancel_at_period_end: true
+                    }
+                );
+                console.log('Successfully scheduled subscription cancellation');
+            } catch (updateError) {
+                console.error('Failed to schedule cancellation:', {
+                    error: updateError.message,
+                    type: updateError.type,
+                    code: updateError.code
+                });
+                throw updateError;
+            }
+
+            // Update patient profile status
+            await PatientProfile.findByIdAndUpdate(
+                patientProfile._id,
+                { subscription_status: 'cancellation_pending' }
+            );
+
+            // Update payment record
+            await Payment.findByIdAndUpdate(
+                activeSubscription._id,
+                { 
+                    status: 'cancellation_pending',
+                    metadata: {
+                        ...activeSubscription.metadata,
+                        cancelRequestedAt: new Date().toISOString(),
+                        previousStatus: activeSubscription.status,
+                        currentPeriodEnd: new Date(updatedSubscription.current_period_end * 1000).toISOString(),
+                        stripeStatus: updatedSubscription.status
+                    }
+                }
+            );
+
+            console.log('Successfully updated local records for cancellation');
+
+            res.json({ 
+                message: 'Subscription will be cancelled at the end of the current billing period',
+                previousStatus: activeSubscription.status,
+                currentPeriodEnd: new Date(updatedSubscription.current_period_end * 1000).toISOString()
+            });
+
+        } catch (stripeError) {
+            console.error('Stripe error while canceling subscription:', {
+                error: stripeError.message,
+                type: stripeError.type,
+                code: stripeError.code,
+                decline_code: stripeError.decline_code,
+                raw: stripeError
+            });
+            
+            // If Stripe update fails, try immediate cancellation
+            try {
+                console.log('Attempting immediate cancellation as fallback');
+                
+                // Cancel subscription without metadata
+                const cancelledSubscription = await stripe.subscriptions.cancel(
+                    activeSubscription.stripeSubscriptionId
+                );
+                
+                console.log('Successfully cancelled subscription immediately');
+
+                // Update patient profile status
+                await PatientProfile.findByIdAndUpdate(
+                    patientProfile._id,
+                    { subscription_status: 'cancelled' }
+                );
+
+                // Store cancellation info in our database
+                await Payment.findByIdAndUpdate(
+                    activeSubscription._id,
+                    { 
+                        status: 'cancelled',
+                        metadata: {
+                            ...activeSubscription.metadata,
+                            cancelledAt: new Date().toISOString(),
+                            previousStatus: activeSubscription.status,
+                            immediatelyCancelled: true,
+                            stripeStatus: cancelledSubscription.status,
+                            cancelError: stripeError.message,
+                            cancelRequestedBy: userId.toString()
+                        }
+                    }
+                );
+
+                res.json({ 
+                    message: 'Subscription has been cancelled immediately',
+                    previousStatus: activeSubscription.status,
+                    stripeStatus: cancelledSubscription.status
+                });
+            } catch (finalError) {
+                console.error('Final error while canceling subscription:', {
+                    error: finalError.message,
+                    type: finalError.type,
+                    code: finalError.code,
+                    decline_code: finalError.decline_code,
+                    raw: finalError
+                });
+
+                // If both attempts fail, try to determine if subscription exists
+                try {
+                    const subCheck = await stripe.subscriptions.retrieve(activeSubscription.stripeSubscriptionId);
+                    throw new Error(`Subscription exists but could not be cancelled. Current status: ${subCheck.status}`);
+                } catch (checkError) {
+                    if (checkError.code === 'resource_missing') {
+                        // If subscription doesn't exist in Stripe, mark as cancelled locally
+                        await PatientProfile.findByIdAndUpdate(
+                            patientProfile._id,
+                            { subscription_status: 'cancelled' }
+                        );
+                        await Payment.findByIdAndUpdate(
+                            activeSubscription._id,
+                            { 
+                                status: 'cancelled',
+                                metadata: {
+                                    ...activeSubscription.metadata,
+                                    cancelledAt: new Date().toISOString(),
+                                    cancelReason: 'Subscription not found in Stripe after cancellation attempts',
+                                    cancelRequestedBy: userId.toString()
+                                }
+                            }
+                        );
+                        return res.json({ 
+                            message: 'Subscription marked as cancelled (not found in Stripe)',
+                            previousStatus: activeSubscription.status
+                        });
+                    }
+                    throw checkError;
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Error in subscription cancellation:', {
+            error: error.message,
+            type: error.type,
+            code: error.code,
+            stack: error.stack
+        });
+        res.status(500).json({ 
+            error: 'Failed to cancel subscription',
+            details: error.message
+        });
+    }
 };
 
 

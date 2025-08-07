@@ -745,7 +745,27 @@ const LatestPayment = ({ payment }) => {
   );
 };
 
-const SubscriptionCard = ({ payment, loading }) => {
+const SubscriptionCard = ({ payment, loading, patientProfile }) => {
+  const [isCanceling, setIsCanceling] = useState(false);
+
+  const handleCancelSubscription = async () => {
+    if (!window.confirm('Are you sure you want to cancel your subscription? This will stop future billing but you will still have access until the end of your current billing period.')) {
+      return;
+    }
+
+    try {
+      setIsCanceling(true);
+      await paymentAPI.cancelSubscription();
+      toast.success('Your subscription has been cancelled and will end at the end of the current billing period.');
+      window.location.reload(); // Refresh to show updated status
+    } catch (error) {
+      console.error('Error canceling subscription:', error);
+      toast.error(error.response?.data?.error || 'Failed to cancel subscription. Please try again.');
+    } finally {
+      setIsCanceling(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="bg-white rounded-lg p-6 shadow-lg animate-pulse">
@@ -825,28 +845,31 @@ const SubscriptionCard = ({ payment, loading }) => {
     return `ADHD Care Plan - ${amount}/${interval}`;
   };
 
-  // Get subscription status
+  // Get subscription status from patient profile
   const getSubscriptionStatus = () => {
-    if (!payment?.status) return { text: 'Inactive', style: 'bg-yellow-100 text-yellow-800' };
+    const status = patientProfile?.subscription_status || 'pending';
 
-    switch (payment.status.toLowerCase()) {
-      case 'completed':
+    switch (status.toLowerCase()) {
+      case 'active':
         return { text: 'Active', style: 'bg-green-100 text-green-800' };
       case 'pending':
         return { text: 'Pending', style: 'bg-yellow-100 text-yellow-800' };
-      case 'failed':
-        return { text: 'Failed', style: 'bg-red-100 text-red-800' };
+      case 'paused':
+        return { text: 'Paused', style: 'bg-yellow-100 text-yellow-800' };
       case 'cancelled':
         return { text: 'Cancelled', style: 'bg-gray-100 text-gray-800' };
       default:
         return {
-          text: payment.status.charAt(0).toUpperCase() + payment.status.slice(1),
+          text: status.charAt(0).toUpperCase() + status.slice(1),
           style: 'bg-gray-100 text-gray-800'
         };
     }
   };
 
   const status = getSubscriptionStatus();
+
+  // Show cancel button only for active subscriptions
+  const showCancelButton = ['active', 'paused'].includes(status.text?.toLowerCase());
 
   return (
     <div className="bg-white rounded-lg p-6 shadow-lg">
@@ -872,22 +895,28 @@ const SubscriptionCard = ({ payment, loading }) => {
           <p className="text-gray-900">{getNextBillingDate()}</p>
         </div>
 
-        {/* Cancel Subscription Button */}
-       
+        {/* Cancel Subscription Button - Only show for active subscriptions */}
+        {showCancelButton && (
           <div className="pt-2">
             <button
-              onClick={() => {
-                // TODO: Implement cancel subscription functionality
-                if (window.confirm('Are you sure you want to cancel your subscription? This will stop future billing but you will still have access until the end of your current billing period.')) {
-                  // Handle cancellation
-                }
-              }}
-              className="w-full flex items-center justify-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+              onClick={handleCancelSubscription}
+              disabled={isCanceling}
+              className="w-full flex items-center justify-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50"
             >
-              Cancel Subscription
+              {isCanceling ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-red-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Canceling...
+                </>
+              ) : (
+                'Cancel Subscription'
+              )}
             </button>
           </div>
-       
+        )}
       </div>
     </div>
   );
@@ -1554,7 +1583,7 @@ const PatientDashboard = () => {
         </div>
 
         <div className="space-y-6">
-          <SubscriptionCard payment={latestPayment} loading={loading} />
+          <SubscriptionCard payment={latestPayment} loading={loading} patientProfile={patientProfile} />
           <NurseDetails
             nurse={assignedNurse}
             navigate={navigate}

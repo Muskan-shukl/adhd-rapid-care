@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const paymentController = require('../controllers/paymentController');
+const { protect } = require('../middlewares/authMiddleware');
 
 // POST /api/payments/create-checkout-session
 router.post('/create-checkout-session', paymentController.createCheckoutSession);
@@ -23,5 +24,8 @@ router.post('/create-reschedule-session', paymentController.createRescheduleSess
 
 // GET /api/payments/session/:sessionId
 router.get('/session/:sessionId', paymentController.getPaymentBySessionId);
+
+// Cancel subscription
+router.post('/cancel-subscription', protect, paymentController.cancelSubscription);
 
 module.exports = router;
