@@ -653,7 +653,17 @@ export const paymentAPI = {
   getPaymentBySessionId: async (sessionId) => {
     const res = await axiosInstance.get(`/payments/session/${sessionId}`);
     return res.data;
-  }
+  },
+
+  cancelSubscription: async () => {
+    try {
+      const res = await axiosInstance.post('/payments/cancel-subscription');
+      return res.data;
+    } catch (error) {
+      console.error('Error canceling subscription:', error);
+      throw error;
+    }
+  },
 };
 
 // ============================================================================

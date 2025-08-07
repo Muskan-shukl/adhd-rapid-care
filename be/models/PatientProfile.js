@@ -127,8 +127,8 @@ const PatientProfileSchema = new mongoose.Schema({
     },
     subscription_status: {
         type: String,
-        enum: ['pending', 'active', 'paused', 'cancelled'],
-        default: 'pending',
+        enum: ['pending', 'active', 'paused', 'cancelled', 'cancellation_pending'],
+        default: 'pending'
     },
     
     // Session preferences
