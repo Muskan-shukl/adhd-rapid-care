@@ -32,12 +32,7 @@ const LandingPage = () => {
         {/* Centered container */}
         <div className="flex justify-center relative" style={{ zIndex: 1 }}>
           <div className="w-full max-w-6xl text-center px-4">
-            {/* Badge - centered */}
-            <div className="flex justify-center mb-6">
-              <span className="inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium border-gray-200" style={{ backgroundColor: `${marineBlue}20`, color: marineBlue }}>
-                100% Telehealth with groundbreaking support
-              </span>
-            </div>
+            
 
             {/* Main Heading - centered */}
             {/* <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
@@ -52,7 +47,12 @@ const LandingPage = () => {
              Australia’s First Specialist ADHD Care Clinic Focused 
 on Ongoing Support
             </p>
-
+{/* Badge - centered */}
+            <div className="flex justify-center mb-6">
+              <span className="inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium border-gray-200" style={{ backgroundColor: `${marineBlue}20`, color: marineBlue }}>
+                100% Telehealth with groundbreaking support
+              </span>
+            </div>
             {/* Select text - centered */}
             <p className="text-lg text-gray-700 mb-8">
               Select
