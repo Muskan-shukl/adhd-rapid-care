@@ -132,13 +132,33 @@ function CarePlan() {
 Plan</p>
             
             {/* Bulk Billed Card */}
-            <div className="w-full max-w-3xl mx-auto">
+            <div className="w-full max-w-3xl mx-auto mb-8">
               <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg ">
                 <h2 className="text-3xl font-bold mb-2 text-center">Unique SMS check-ins + monthly nurse sessions – AI 
 enhanced</h2>
                 <p className="text-green-100 text-center">$79 per month or $20 per week</p>
               </div>
             </div>
+            
+            <div className='w-full max-w-3xl mx-auto'>
+            <h1 className="text-3xl font-bold mb-4 text-center">Start My Monitoring plan</h1>
+            <div className="flex justify-center space-x-4">
+            <button 
+                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  onClick={() => handlePlanSelection('weekly')}
+                  disabled={loading === 'weekly'}
+                >
+                  {loading === 'weekly' ? 'Processing...' : 'Join Weekly – $20/wee'}
+                </button>
+                <button 
+                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  onClick={() => handlePlanSelection('monthly')}
+                  disabled={loading === 'monthly'}
+                >
+                  {loading === 'monthly' ? 'Processing...' : 'Join Monthly – $79/month'}
+                </button>
+                </div>
+                </div>
           </div>
         </div>
       </section>
@@ -235,8 +255,8 @@ enhanced</h2>
         <div className="max-w-4xl mx-auto text-center">
           {/* Header */}
           <div className="mb-16">
-            <h2 className="text-4xl font-bold mb-4">Join Today</h2>
-           <button class="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors">Join Today</button>
+            {/* <h2 className="text-4xl font-bold mb-4">Join Today</h2> */}
+           <button class=" bg-white text-green-600 rounded-lg py-3 px-14 font-semibold hover:bg-gray-50 transition-colors" onClick={() => navigate('/login')}>Join Today</button>
             {/* <p className="text-xl text-green-100">Select the payment option that works best for you</p> */}
           </div>
 
@@ -352,25 +372,6 @@ payment</p>
 
            {/* Additional Content Blocks */}
            <div className="max-w-4xl mx-auto mt-12 space-y-12">
-               <div className="cta-section text-center">
-  <div className="flex justify-center space-x-4">
-    <button
-  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 w-full rounded"
-  onClick={() => handlePlanSelection('weekly')}
-  disabled={loading === 'weekly'}
->
-  {loading === 'weekly' ? 'Processing...' : 'Join Weekly – $20/week'}
-</button>
-
-<button
-  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 w-full rounded"
-  onClick={() => handlePlanSelection('monthly')}
-  disabled={loading === 'monthly'}
->
-  {loading === 'monthly' ? 'Processing...' : 'Join Monthly – $79/month'}
-</button>
-  </div>
-</div>
              {/* Light Green Block */}
              <div className="bg-green-50 rounded-2xl p-8 shadow-lg">
                <p className="text-gray-800 text-lg leading-relaxed">
