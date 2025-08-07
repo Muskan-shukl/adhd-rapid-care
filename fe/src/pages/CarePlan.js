@@ -227,7 +227,61 @@ enhanced</h2>
           </div>
         </div>
       </section>
+<section id="pricing" className="py-20 px-4 text-white" 
+        style={{
+          backgroundImage: 'linear-gradient(to right, #16a34a, #0d9488)'
+        }}
+      >
+        <div className="max-w-4xl mx-auto text-center">
+          {/* Header */}
+          <div className="mb-16">
+            <h2 className="text-4xl font-bold mb-4">Join Today</h2>
+           <button class="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors">Join Today</button>
+            {/* <p className="text-xl text-green-100">Select the payment option that works best for you</p> */}
+          </div>
 
+          {/* Pricing Cards */}
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-16">
+            {/* Weekly Plan Card */}
+            <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm">
+              <div className="text-center">
+                <h3 className="text-3xl font-bold mb-2">$20/week</h3>
+                <p className="text-green-100 mb-8">Flexible weekly payment</p>
+                <button 
+                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  onClick={() => handlePlanSelection('weekly')}
+                  disabled={loading === 'weekly'}
+                >
+                  {loading === 'weekly' ? 'Processing...' : 'Pay Weekly – Start Now'}
+                </button>
+              </div>
+            </div>
+
+            {/* Monthly Plan Card */}
+            <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm relative">
+              {/* Best Value Badge */}
+              <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                <div className="bg-yellow-400 text-gray-900 px-4 py-1 rounded-full text-sm font-bold">
+                  BEST VALUE
+                </div>
+              </div>
+              
+              <div className="text-center">
+                <h3 className="text-3xl font-bold mb-2">$79/month</h3>
+                <p className="text-green-100 mb-8">Single monthly 
+payment</p>
+                <button 
+                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  onClick={() => handlePlanSelection('monthly')}
+                  disabled={loading === 'monthly'}
+                >
+                  {loading === 'monthly' ? 'Processing...' : 'Pay Monthly – Start Now'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       {/* Smart SMS Monitoring Section */}
       <section className="py-20 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
@@ -298,13 +352,32 @@ enhanced</h2>
 
            {/* Additional Content Blocks */}
            <div className="max-w-4xl mx-auto mt-12 space-y-12">
+               <div className="cta-section text-center">
+  <div className="flex justify-center space-x-4">
+    <button
+  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 w-full rounded"
+  onClick={() => handlePlanSelection('weekly')}
+  disabled={loading === 'weekly'}
+>
+  {loading === 'weekly' ? 'Processing...' : 'Join Weekly – $20/week'}
+</button>
+
+<button
+  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 w-full rounded"
+  onClick={() => handlePlanSelection('monthly')}
+  disabled={loading === 'monthly'}
+>
+  {loading === 'monthly' ? 'Processing...' : 'Join Monthly – $79/month'}
+</button>
+  </div>
+</div>
              {/* Light Green Block */}
              <div className="bg-green-50 rounded-2xl p-8 shadow-lg">
                <p className="text-gray-800 text-lg leading-relaxed">
                  The result? Your monthly nurse session becomes a <strong>powerful focused discussion</strong> - not generic questions, but targeted support based on <strong>your real-world data</strong>.
                </p>
                <p className="text-gray-800 text-lg leading-relaxed mt-4">
-                 This is healthcare that <strong>actually keeps</strong> up with your life. Finally, someone who notices when you're struggling before you <strong>have to</strong> ask for help.
+                 This is healthcare that <strong>actually keeps</strong> up with your life. Finally, someone who notices when you're struggling — before you <strong>have to</strong> ask for help.
                </p>
              </div>
 
