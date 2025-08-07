@@ -128,14 +128,15 @@ function CarePlan() {
           <div className="flex flex-col items-center">
             <Calendar className="h-16 w-16 mb-6 text-green-200" strokeWidth={1.5} />
             <h1 className="text-4xl md:text-5xl font-bold mb-4">ADHD Care Plan</h1>
-            <p className="text-xl text-green-100 max-w-4xl mx-auto mb-8">For ADHD patients already diagnosed and medicated - $79 per 
-month</p>
+            <p className="text-xl text-green-100 max-w-4xl mx-auto mb-8">The World’s First Weekly ADHD Monitoring 
+Plan</p>
             
             {/* Bulk Billed Card */}
             <div className="w-full max-w-3xl mx-auto">
               <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg ">
-                <h2 className="text-3xl font-bold mb-2 text-center">Unique weekly SMS monitoring</h2>
-                <p className="text-green-100 text-center">Plus, monthly personal session with ADHD trained qualified nurse</p>
+                <h2 className="text-3xl font-bold mb-2 text-center">Unique SMS check-ins + monthly nurse sessions – AI 
+enhanced</h2>
+                <p className="text-green-100 text-center">$79 per month or $20 per week</p>
               </div>
             </div>
           </div>
@@ -146,7 +147,7 @@ month</p>
       <section className="py-20 px-4 bg-gray-50">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Care Plan Features</h2>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">What You Get Every Week</h2>
             <p className="text-xl text-gray-600 max-w-4xl mx-auto">
               Comprehensive ADHD care designed for your ongoing comfort and success.
             </p>
@@ -236,7 +237,7 @@ month</p>
                 <Smartphone className="w-8 h-8 text-blue-600" />
               </div>
             </div>
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Smart SMS Monitoring</h2>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">SmartCheck™ – Weekly Monitoring via SMS</h2>
             <p className="text-xl mb-8" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</p>
             <p className="text-lg text-gray-600 max-w-4xl mx-auto mb-12">
               Never slip through the cracks again. While other services leave you waiting months between appointments, 
@@ -324,7 +325,7 @@ month</p>
       <section className="py-20 px-4 bg-gray-50">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Ongoing Monitoring is Essential</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Ongoing Monitoring is Essential</h2>
             <p className="text-xl text-gray-600 max-w-5xl mx-auto mb-8">
               Once patients are diagnosed and begin treatment, ongoing monitoring is essential for legal, clinical,
               and safety reasons.
@@ -388,7 +389,7 @@ month</p>
             <div className="mx-auto mb-6 flex items-center justify-center">
               <FileText className="w-16 h-16 text-purple-600" />
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Pre-Consultation Symptom Check-in</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Your Check-In Before We Check In</h2>
             <p className="text-gray-600 text-lg mb-16">
               Each month before your monthly meeting you will complete a short AI-guided form, which will take 
               you 5-10 minutes. This will be available to the nurse before they meet with you.
@@ -435,7 +436,7 @@ month</p>
             <div className="flex justify-center mb-6">
               <Shield className="w-16 h-16 text-blue-600" />
             </div>
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Insurance & Rebates</h2>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Do I Get a Rebate?</h2>
           </div>
 
           {/* Two Cards Grid */}

@@ -31,22 +31,26 @@ const LandingPage = () => {
 
         {/* Centered container */}
         <div className="flex justify-center relative" style={{ zIndex: 1 }}>
-          <div className="w-full max-w-4xl text-center px-4">
+          <div className="w-full max-w-6xl text-center px-4">
             {/* Badge - centered */}
             <div className="flex justify-center mb-6">
               <span className="inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium border-gray-200" style={{ backgroundColor: `${marineBlue}20`, color: marineBlue }}>
-                Australia's first specialist telehealth ADHD care clinic.
+                100% Telehealth with groundbreaking support
               </span>
             </div>
 
             {/* Main Heading - centered */}
-            <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+            {/* <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
               Specialist <span style={{ color: marineBlue }}>ADHD</span> Care Clinic
+            </h1> */}
+             <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+              Already Diagnosed with <span style={{ color: marineBlue }}>ADHD</span> ? 
             </h1>
 
             {/* Updated Subtitle - matching reference "Fast private diagnosis + FREE ongoing care for life" styling exactly */}
             <p className="text-lg text-gray-500 mb-8 font-normal">
-              Personal ongoing care – AI enhanced
+             Australia’s First Specialist ADHD Care Clinic Focused 
+on Ongoing Support
             </p>
 
             {/* Select text - centered */}
@@ -58,30 +62,35 @@ const LandingPage = () => {
             <div className="flex justify-center mb-8">
               <div className="grid md:grid-cols-2 gap-8 max-w-2xl w-full">
                 {/* ADHD Assessment Card */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center aspect-square flex flex-col" style={{ aspectRatio: '1' }}>
+                <div className="bg-gray-50 rounded-xl border border-gray-200 shadow-sm p-8 text-center aspect-square flex flex-col" style={{ aspectRatio: '1' }}>
                   <h3 className="font-semibold text-lg text-gray-900 mb-4 mt-2">
-                    ADHD Assessment<br />& Diagnosis
+                    Assessment & Diagnosis
                   </h3>
-                  <p className="text-green-600 mb-6 font-medium">14 Day Guarantee</p>
+                  <p className="text-green-600 mb-4 font-medium">Coming Early 
+2026</p>
+<p className="text-gray-600 mb-4 ">Full diagnostic 
+service + report</p>
                   <div className="flex-grow"></div>
-                  <div  className="text-white px-4 py-2 rounded-full text-sm font-semibold mb-2" style={{ backgroundColor: 'rgb(30, 95, 116)' }}>
+                  {/* <div  className="text-white px-4 py-2 rounded-full text-sm font-semibold mb-2" style={{ backgroundColor: 'rgb(30, 95, 116)' }}>
                     Coming Soon
-                  </div>
+                  </div> */}
                 </div>
 
                 {/* Ongoing Monitoring Card */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center aspect-square flex flex-col cursor-pointer" style={{ aspectRatio: '1' }} onClick={() => navigate('/care-plan')}>
+                <div className="bg-white rounded-xl border-2  shadow-sm p-8 text-center aspect-square flex flex-col cursor-pointer" style={{ aspectRatio: '1',borderColor: 'rgb(30, 95, 116)' }} onClick={() => navigate('/care-plan')}>
                   <h3 className="font-semibold text-lg text-gray-900 mb-4 mt-2">
-                    Ongoing Monitoring<br />& Care
+                   Care Plan
                   </h3>
-                  <p className="text-green-600 mb-6 font-medium">With live SMS monitoring</p>
+                  <p className="text-green-600 mb-4 font-medium">Available NOW</p>
+                  <p className="text-gray-600 mb-4 ">Weekly monitoring + nurse support + reports</p>
+                  <p className="text-gray-600 mb-4 ">$20/week (or $79/month)</p>
                   <div className="flex-grow"></div>
                   <button
                     className="text-white px-6 py-2 rounded-lg font-semibold mb-2" style={{ backgroundColor: 'rgb(30, 95, 116)' }}
                     // style={{ backgroundColor: marineBlue, '&:hover': { backgroundColor: marineBlueDark } }}
                     onClick={() => navigate('/care-plan')}
                   >
-                    See Care Plan
+                    Explore the Care Plan
                   </button>
                 </div>
               </div>
