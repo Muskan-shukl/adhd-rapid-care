@@ -140,24 +140,48 @@ enhanced</h2>
               </div>
             </div>
             
-            <div className='w-full max-w-3xl mx-auto'>
-            <h1 className="text-3xl font-bold mb-4 text-center">Start My Monitoring plan</h1>
-            <div className="flex justify-center space-x-4">
-            <button 
-                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+            <div className='w-full max-w-xl mx-auto'>
+            {/* <h1 className="text-3xl font-bold mb-4 text-center">Start My Monitoring plan</h1> */}
+            {/* Pricing Cards */}
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {/* Weekly Plan Card */}
+            <div className="bg-white bg-opacity-20 rounded-2xl p-6 shadow-lg backdrop-blur-sm">
+              <div className="text-center">
+                <h3 className="text-2xl font-bold mb-2">$20/week</h3>
+                <p className="text-green-100 mb-4">Flexible weekly payment</p>
+                <button 
+                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => handlePlanSelection('weekly')}
                   disabled={loading === 'weekly'}
                 >
-                  {loading === 'weekly' ? 'Processing...' : 'Join Weekly – $20/wee'}
+                  {loading === 'weekly' ? 'Processing...' : 'Pay Weekly – Start Now'}
                 </button>
+              </div>
+            </div>
+
+            {/* Monthly Plan Card */}
+            <div className="bg-white bg-opacity-20 rounded-2xl p-6 shadow-lg backdrop-blur-sm relative">
+              {/* Best Value Badge */}
+              <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                <div className="bg-yellow-400 text-gray-900 px-4 py-1 rounded-full text-sm font-bold">
+                  BEST VALUE
+                </div>
+              </div>
+              
+              <div className="text-center">
+                <h3 className="text-2xl font-bold mb-2">$79/month</h3>
+                <p className="text-green-100 mb-4">Single monthly 
+payment</p>
                 <button 
-                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => handlePlanSelection('monthly')}
                   disabled={loading === 'monthly'}
                 >
-                  {loading === 'monthly' ? 'Processing...' : 'Join Monthly – $79/month'}
+                  {loading === 'monthly' ? 'Processing...' : 'Pay Monthly – Start Now'}
                 </button>
-                </div>
+              </div>
+            </div>
+          </div>
                 </div>
           </div>
         </div>
