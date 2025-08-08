@@ -137,11 +137,11 @@ Plan</p>
                 <h2 className="text-3xl font-bold mb-2 text-center text-blue-600">Unique SMS check-ins + monthly nurse sessions – AI 
 enhanced</h2>
                 <p className="text-green-100 text-center mb-2">$79 per month or $20 per week</p>
-                <p className="text-green-100 text-center">Finally, someone who notices when you’re struggling — before you have to ask for help.</p>
               </div>
             </div>
             
             <div className='w-full max-w-xl mx-auto'>
+               <p className="text-green-100 text-center mb-4">Finally, someone who notices when you’re struggling — before you have to ask for help.</p>
             <p className="text-xl text-green-100 max-w-4xl text-center mx-auto mb-8">Start My Monitoring plan</p>
             {/* Pricing Cards */}
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
