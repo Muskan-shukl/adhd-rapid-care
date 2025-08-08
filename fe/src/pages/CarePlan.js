@@ -141,7 +141,7 @@ enhanced</h2>
             </div>
             
             <div className='w-full max-w-xl mx-auto'>
-            {/* <h1 className="text-3xl font-bold mb-4 text-center">Start My Monitoring plan</h1> */}
+            <p className="text-xl text-green-100 max-w-4xl text-center mx-auto mb-8">Start My Monitoring plan</p>
             {/* Pricing Cards */}
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {/* Weekly Plan Card */}
