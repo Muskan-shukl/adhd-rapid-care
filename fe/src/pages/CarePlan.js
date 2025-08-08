@@ -134,9 +134,10 @@ Plan</p>
             {/* Bulk Billed Card */}
             <div className="w-full max-w-3xl mx-auto mb-8">
               <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg ">
-                <h2 className="text-3xl font-bold mb-2 text-center">Unique SMS check-ins + monthly nurse sessions – AI 
+                <h2 className="text-3xl font-bold mb-2 text-center text-blue-600">Unique SMS check-ins + monthly nurse sessions – AI 
 enhanced</h2>
-                <p className="text-green-100 text-center">$79 per month or $20 per week</p>
+                <p className="text-green-100 text-center mb-2">$79 per month or $20 per week</p>
+                <p className="text-green-100 text-center">Finally, someone who notices when you’re struggling — before you have to ask for help.</p>
               </div>
             </div>
             
@@ -285,14 +286,14 @@ payment</p>
           </div>
 
           {/* Pricing Cards */}
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-16">
+         <div className="grid md:grid-cols-2 gap-8 max-w-xl mx-auto">
             {/* Weekly Plan Card */}
-            <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm">
+            <div className="bg-white bg-opacity-20 rounded-2xl p-6 shadow-lg backdrop-blur-sm">
               <div className="text-center">
-                <h3 className="text-3xl font-bold mb-2">$20/week</h3>
-                <p className="text-green-100 mb-8">Flexible weekly payment</p>
+                <h3 className="text-2xl font-bold mb-2">$20/week</h3>
+                <p className="text-green-100 mb-4">Flexible weekly payment</p>
                 <button 
-                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => handlePlanSelection('weekly')}
                   disabled={loading === 'weekly'}
                 >
@@ -302,7 +303,7 @@ payment</p>
             </div>
 
             {/* Monthly Plan Card */}
-            <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm relative">
+            <div className="bg-white bg-opacity-20 rounded-2xl p-6 shadow-lg backdrop-blur-sm relative">
               {/* Best Value Badge */}
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                 <div className="bg-yellow-400 text-gray-900 px-4 py-1 rounded-full text-sm font-bold">
@@ -311,11 +312,11 @@ payment</p>
               </div>
               
               <div className="text-center">
-                <h3 className="text-3xl font-bold mb-2">$79/month</h3>
-                <p className="text-green-100 mb-8">Single monthly 
+                <h3 className="text-2xl font-bold mb-2">$79/month</h3>
+                <p className="text-green-100 mb-4">Single monthly 
 payment</p>
                 <button 
-                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => handlePlanSelection('monthly')}
                   disabled={loading === 'monthly'}
                 >
@@ -583,14 +584,14 @@ insurance. Check with your provider for specific rebate amounts.
           </div>
 
           {/* Pricing Cards */}
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-16">
+         <div className="grid md:grid-cols-2 gap-8 max-w-xl mx-auto mb-16">
             {/* Weekly Plan Card */}
-            <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm">
+            <div className="bg-white bg-opacity-20 rounded-2xl p-6 shadow-lg backdrop-blur-sm">
               <div className="text-center">
-                <h3 className="text-3xl font-bold mb-2">$20/week</h3>
-                <p className="text-green-100 mb-8">Flexible weekly payment</p>
+                <h3 className="text-2xl font-bold mb-2">$20/week</h3>
+                <p className="text-green-100 mb-4">Flexible weekly payment</p>
                 <button 
-                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => handlePlanSelection('weekly')}
                   disabled={loading === 'weekly'}
                 >
@@ -600,7 +601,7 @@ insurance. Check with your provider for specific rebate amounts.
             </div>
 
             {/* Monthly Plan Card */}
-            <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm relative">
+            <div className="bg-white bg-opacity-20 rounded-2xl p-6 shadow-lg backdrop-blur-sm relative">
               {/* Best Value Badge */}
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                 <div className="bg-yellow-400 text-gray-900 px-4 py-1 rounded-full text-sm font-bold">
@@ -609,11 +610,11 @@ insurance. Check with your provider for specific rebate amounts.
               </div>
               
               <div className="text-center">
-                <h3 className="text-3xl font-bold mb-2">$79/month</h3>
-                <p className="text-green-100 mb-8">Single monthly 
+                <h3 className="text-2xl font-bold mb-2">$79/month</h3>
+                <p className="text-green-100 mb-4">Single monthly 
 payment</p>
                 <button 
-                  className="w-full bg-white text-green-600 rounded-lg py-3 font-semibold hover:bg-gray-50 transition-colors"
+                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => handlePlanSelection('monthly')}
                   disabled={loading === 'monthly'}
                 >
@@ -624,7 +625,7 @@ payment</p>
           </div>
 
           {/* Our Qualified ADHD Nurses */}
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-xl mx-auto">
             <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg backdrop-blur-sm">
               <div className="flex justify-center mb-6">
                 <Users className="w-16 h-16 text-white" />

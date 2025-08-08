@@ -16,7 +16,7 @@ const LandingPage = () => {
       <Header />
       <section className="relative py-20 md:py-32" style={{ background: 'linear-gradient(135deg, #e0f2fe 0%, #b3e5fc 100%)' }}>
         {/* White transparent "Trusted Clinic" background text - keep left positioned */}
-        <div className="absolute top-20 left-8 text-5xl text-white opacity-70 pointer-events-none z-0 leading-tight">
+        <div className="absolute top-1/2 left-8 -translate-y-1/2 text-5xl text-white opacity-70 pointer-events-none z-0 leading-tight">
           <div>TRUSTED</div>
           <div>CLINIC</div>
         </div>
