@@ -819,7 +819,7 @@ exports.updateSessionTimeSlot = async (req, res) => {
 exports.getNurseAssignedPatients = async (req, res) => {
     try {
         const { nurseId } = req.params;
-        const { search = '', status, sortBy = 'name', sortOrder = 'asc', page = 1, limit = 10 } = req.query;
+        const { search = '', subscription_status, sortBy = 'name', sortOrder = 'asc', page = 1, limit = 10 } = req.query;
 
         // Build filter
         const filter = { assigned_nurse_id: nurseId };
@@ -829,8 +829,8 @@ exports.getNurseAssignedPatients = async (req, res) => {
                 { email: { $regex: search, $options: 'i' } }
             ];
         }
-        if (status) {
-            filter.status = status;
+        if (subscription_status) {
+            filter.subscription_status = subscription_status;
         }
 
         // Fetch patients with pagination
