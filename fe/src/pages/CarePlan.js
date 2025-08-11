@@ -134,8 +134,8 @@ Plan</p>
             {/* Bulk Billed Card */}
             <div className="w-full max-w-3xl mx-auto mb-8">
               <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg">
-                <h2 className="text-3xl mb-2 text-center text-blue-600">Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
-                  <p className="text-green-100 text-center mb-2">Finally, someone who notices when you're
+                <h2 className="text-3xl mb-5 text-center text-blue-800">Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
+                  <p className="text-white text-center mb-2">Finally, someone who notices when you're
                     struggling — before you have to ask for help</p>
               </div>
             </div>
@@ -279,7 +279,7 @@ Plan</p>
           <div className="max-w-4xl mx-auto text-center">
             {/* Header */}
             <div className="mb-16">
-              <button class="  text-green-600  py-3 px-14 font-semibold text-4xl" onClick={() => navigate('/login')}>Join Today</button>
+                <button class="  text-green-600  py-3 px-14 font-semibold text-4xl" onClick={() => navigate('/login')}>Start My Monitoring Plan</button>
             </div>
 
             {/* Pricing Cards */}
@@ -343,22 +343,22 @@ Plan</p>
             </div>
           </div> */}
           
-          <div className="grid md:grid-cols-2 gap-12 items-center mb-5">
+          <div className="grid md:grid-cols-2 gap-8 items-center mb-5">
             {/* Left side - Image */}
-            <div className="flex justify-center">
+            <div className="flex justify-start">
               <img 
                 src="/images/SmartCheck.png" 
                 alt="SmartCheck Monitoring" 
                 className="w-full max-w-md h-auto"
-                style={{ maxHeight: '400px', objectFit: 'contain' }}
+                style={{ maxHeight: '400px', objectFit: 'contain', marginLeft: '0' }}
               />
             </div>
 
             {/* Right side - Text */}
-            <div>
+            <div className='mr-12'>
               <h2 className="text-4xl font-bold text-gray-900 mb-6">SmartCheck™ – Weekly Monitoring via SMS</h2>
-              <h3 className="text-xl mb-6" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</h3>
-              <p className="text-lg text-gray-600">
+              <h3 className="text-xl mb-4" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</h3>
+              <p className="text-lg text-gray-600 ">
                 Never slip through the cracks again. While other services leave you waiting months between appointments, 
                 our revolutionary SMS monitoring keeps you connected <strong>every single week</strong>.
               </p>
@@ -370,51 +370,55 @@ Plan</p>
             <div className="bg-blue-50 rounded-2xl p-10 shadow-lg">
               <h3 className="text-2xl font-bold text-blue-800 mb-8 text-center">How it works:</h3>
               
-                             <div className="grid md:grid-cols-2 gap-8">
-                 {/* Left Column */}
-                 <div className="space-y-6">
-                   <div className="flex items-start gap-4">
-                    <div class="bg-blue-100 p-3 rounded-full mt-1"><div class="w-4 h-4 bg-blue-600 rounded-full"></div></div>
-                    {/* <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div> */}
-                     <div>
-                       <h4 className="font-bold text-gray-900 mb-1">Weekly check-ins</h4>
-                       <p className="text-sm text-gray-600">via simple SMS questions</p>
-                     </div>
-                   </div>
-                   
-                   <div className="flex items-start gap-4">
-                    {/* <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div> */}
-                    <div class="bg-blue-100 p-3 rounded-full mt-1"><div class="w-4 h-4 bg-blue-600 rounded-full"></div></div>
-                     <div>
-                       <h4 className="font-bold text-gray-900 mb-1">Personalized insights</h4>
-                       <p className="text-sm text-gray-600">delivered to your dedicated nurse</p>
-                     </div>
-                   </div>
-                 </div>
+              <div className="grid md:grid-cols-2 gap-8">
+                {/* Left Column */}
+                <div className="space-y-6">
+                  <div className="flex items-start gap-4">
+                    <div className="bg-blue-100 p-3 rounded-full mt-1">
+                      <div className="w-4 h-4 bg-blue-600 rounded-full"></div>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-1">Weekly check-ins</h4>
+                      <p className="text-sm text-gray-600">via simple SMS questions</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-start gap-4">
+                    <div className="bg-blue-100 p-3 rounded-full mt-1">
+                      <div className="w-4 h-4 bg-blue-600 rounded-full"></div>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-1">Personalized insights</h4>
+                      <p className="text-sm text-gray-600">delivered to your dedicated nurse</p>
+                    </div>
+                  </div>
+                </div>
 
-                 {/* Right Column */}
-                 <div className="space-y-6">
-                   <div className="flex items-start gap-4">
-                    {/* <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div> */}
-                    <div class="bg-blue-100 p-3 rounded-full mt-1"><div class="w-4 h-4 bg-blue-600 rounded-full"></div></div>
-                     <div>
-                       <h4 className="font-bold text-gray-900 mb-1">AI analysis</h4>
-                       <p className="text-sm text-gray-600">tracks your patterns and progress</p>
-                     </div>
-                   </div>
-                   
-                   <div className="flex items-start gap-4">
-                    {/* <div className="w-3 h-3 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div> */}
-                    <div class="bg-blue-100 p-3 rounded-full mt-1"><div class="w-4 h-4 bg-blue-600 rounded-full"></div></div>
-                     <div>
-                       <h4 className="font-bold text-gray-900 mb-1">Proactive support</h4>
-                       <p className="text-sm text-gray-600">when you need it most</p>
-                     </div>
-                   </div>
-                 </div>
-                             </div>
-             </div>
-           </div>
+                {/* Right Column */}
+                <div className="space-y-6">
+                  <div className="flex items-start gap-4">
+                    <div className="bg-blue-100 p-3 rounded-full mt-1">
+                      <div className="w-4 h-4 bg-blue-600 rounded-full"></div>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-1">AI analysis</h4>
+                      <p className="text-sm text-gray-600">tracks your patterns</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-start gap-4">
+                    <div className="bg-blue-100 p-3 rounded-full mt-1">
+                      <div className="w-4 h-4 bg-blue-600 rounded-full"></div>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-1">Proactive support</h4>
+                      <p className="text-sm text-gray-600">when you need it most</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
            {/* Additional Content Blocks */}
            <div className="max-w-4xl mx-auto mt-12 space-y-12">
