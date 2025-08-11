@@ -134,12 +134,14 @@ Plan</p>
             {/* Bulk Billed Card */}
             <div className="w-full max-w-3xl mx-auto mb-5">
               <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg">
-                <h2 className="text-3xl mb-2 text-center text-blue-300">Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
-                <p className="text-green-100 text-center mb-2">$79 per month or $20 per week</p>
+                <h2 className="text-3xl mb-2 text-center text-blue-600">Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
+                  <p className="text-green-100 text-center mb-2">Finally, someone who notices when you're
+                    struggling — before you have to ask for help</p>
               </div>
             </div>
             
-            <div className='w-full max-w-2xl mx-auto  '>
+            <div className='w-full max-w-2xl mx-auto'>
+                <p className="text-green-100 text-center  whitespace-nowrap">Start My Monitoring Plan</p>
               <p className="text-green-100 text-center mb-8 whitespace-nowrap">Finally, someone who notices when you're struggling — before you have to ask for help.</p>
             </div>
 
@@ -151,7 +153,7 @@ Plan</p>
                 <h3 className="text-2xl font-bold mb-2">$20/week</h3>
                 <p className="text-green-100 mb-4">Flexible weekly payment</p>
                 <button 
-                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors px-2"
+                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => handlePlanSelection('weekly')}
                   disabled={loading === 'weekly'}
                 >
@@ -173,7 +175,7 @@ Plan</p>
                   <h3 className="text-2xl font-bold mb-2">$79/month</h3>
                   <p className="text-green-100 mb-4">Single monthly payment</p>
                   <button 
-                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
+                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors px-3"
                     onClick={() => handlePlanSelection('monthly')}
                     disabled={loading === 'monthly'}
                   >
@@ -272,12 +274,12 @@ Plan</p>
       </section>
         <section
           id="pricing"
-          className="py-20 px-4 text-gray-900 " // Changed background
+          className="pb-20 px-4 text-gray-900 " // Changed background
         >
           <div className="max-w-4xl mx-auto text-center">
             {/* Header */}
             <div className="mb-16">
-              <button class=" bg-white text-green-600 rounded-lg py-3 px-14 font-semibold hover:bg-gray-50 transition-colors" onClick={() => navigate('/login')}>Join Today</button>
+              <button class=" bg-white text-green-600 rounded-lg py-3 px-14 font-semibold hover:bg-gray-50 transition-colors text-5xl" onClick={() => navigate('/login')}>Join Today</button>
             </div>
 
             {/* Pricing Cards */}
@@ -288,7 +290,7 @@ Plan</p>
                   <h3 className="text-2xl font-bold mb-2 text-gray-900">$20/week</h3>
                   <p className="text-gray-600 mb-4">Flexible weekly payment</p>
                   <button
-                    className="w-full bg-green-600 text-white rounded-lg py-2 font-semibold hover:bg-green-700 transition-colors"
+                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                     onClick={() => handlePlanSelection('weekly')}
                     disabled={loading === 'weekly'}
                   >
@@ -310,7 +312,7 @@ Plan</p>
                   <h3 className="text-2xl font-bold mb-2 text-gray-900">$79/month</h3>
                   <p className="text-gray-600 mb-4">Single monthly payment</p>
                   <button
-                    className="w-full bg-green-600 text-white rounded-lg py-2 font-semibold hover:bg-green-700 transition-colors"
+                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                     onClick={() => handlePlanSelection('monthly')}
                     disabled={loading === 'monthly'}
                   >
@@ -325,18 +327,34 @@ Plan</p>
       {/* Smart SMS Monitoring Section */}
       <section className="py-20 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="flex justify-center mb-6">
+          <div className="text-center mb-6">
+            <div className="flex justify-center ">
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
                 <Smartphone className="w-8 h-8 text-blue-600" />
+                </div>
               </div>
+              </div>
+          <h2 className="text-4xl font-bold text-gray-900 mb-12 text-center">SmartCheck™ – Weekly Monitoring via SMS</h2>
+          
+          <div className="grid md:grid-cols-2 gap-12 items-center mb-5">
+            {/* Left side - Image */}
+            <div className="flex justify-center">
+              <img 
+                src="/images/SmartCheck.png" 
+                alt="SmartCheck Monitoring" 
+                className="w-full max-w-md h-auto"
+                style={{ maxHeight: '400px', objectFit: 'contain' }}
+              />
             </div>
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">SmartCheck™ – Weekly Monitoring via SMS</h2>
-            <p className="text-xl mb-8" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</p>
-            <p className="text-lg text-gray-600 max-w-4xl mx-auto mb-12">
-              Never slip through the cracks again. While other services leave you waiting months between appointments, 
-              our revolutionary SMS monitoring keeps you connected <strong>every single week.</strong>
-            </p>
+
+            {/* Right side - Text */}
+            <div>
+              <h3 className="text-xl mb-6" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</h3>
+              <p className="text-lg text-gray-600">
+                Never slip through the cracks again. While other services leave you waiting months between appointments, 
+                our revolutionary SMS monitoring keeps you connected <strong>every single week</strong>.
+              </p>
+            </div>
           </div>
 
           {/* How it works card */}
@@ -574,12 +592,12 @@ insurance. Check with your provider for specific rebate amounts.
         <div className="max-w-6xl mx-auto text-center">
           {/* Header */}
           <div className="mb-16">
-            <h2 className="text-4xl font-bold mb-4">Your Plan</h2>
+            <h2 className="text-5xl font-bold mb-4">Your Plan</h2>
             <p className="text-xl text-green-100">Select the payment option that works best for you</p>
           </div>
 
           {/* Pricing Cards */}
-         <div className="grid md:grid-cols-2 gap-8 max-w-xl mx-auto mb-16">
+          <div className="grid md:grid-cols-2 gap-8 max-w-xl mx-auto mb-16">
             {/* Weekly Plan Card */}
             <div className="bg-white bg-opacity-20 rounded-2xl p-6 shadow-lg backdrop-blur-sm">
               <div className="text-center">
@@ -606,8 +624,7 @@ insurance. Check with your provider for specific rebate amounts.
               
               <div className="text-center">
                 <h3 className="text-2xl font-bold mb-2">$79/month</h3>
-                <p className="text-green-100 mb-4">Single monthly 
-payment</p>
+                <p className="text-green-100 mb-4">Single monthly payment</p>
                 <button 
                   className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => handlePlanSelection('monthly')}
