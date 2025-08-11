@@ -132,7 +132,7 @@ function CarePlan() {
 Plan</p>
             
             {/* Bulk Billed Card */}
-            <div className="w-full max-w-3xl mx-auto mb-5">
+            <div className="w-full max-w-3xl mx-auto mb-8">
               <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg">
                 <h2 className="text-3xl mb-2 text-center text-blue-600">Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
                   <p className="text-green-100 text-center mb-2">Finally, someone who notices when you're
@@ -141,8 +141,8 @@ Plan</p>
             </div>
             
             <div className='w-full max-w-2xl mx-auto'>
-                <p className="text-green-100 text-center  whitespace-nowrap">Start My Monitoring Plan</p>
-              <p className="text-green-100 text-center mb-8 whitespace-nowrap">Finally, someone who notices when you're struggling — before you have to ask for help.</p>
+                <p className="text-green-100 text-center mb-8  whitespace-nowrap">Start My Monitoring Plan</p>
+
             </div>
 
             {/* Pricing Cards */}
@@ -270,71 +270,72 @@ Plan</p>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+          </div>
+      
         <section
           id="pricing"
-          className="pb-20 px-4 text-gray-900 " // Changed background
+          className="pt-10 px-4 text-gray-900 " // Changed background
         >
           <div className="max-w-4xl mx-auto text-center">
             {/* Header */}
             <div className="mb-16">
-              <button class=" bg-white text-green-600 rounded-lg py-3 px-14 font-semibold hover:bg-gray-50 transition-colors text-5xl" onClick={() => navigate('/login')}>Join Today</button>
+              <button class="  text-green-600  py-3 px-14 font-semibold text-5xl" onClick={() => navigate('/login')}>Join Today</button>
             </div>
 
             {/* Pricing Cards */}
             <div className="grid md:grid-cols-2 gap-8 max-w-xl mx-auto">
-              {/* Weekly Plan Card */}
-              <div className="bg-gray-100 rounded-2xl p-6 shadow-lg">
-                <div className="text-center">
-                  <h3 className="text-2xl font-bold mb-2 text-gray-900">$20/week</h3>
-                  <p className="text-gray-600 mb-4">Flexible weekly payment</p>
-                  <button
-                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
-                    onClick={() => handlePlanSelection('weekly')}
-                    disabled={loading === 'weekly'}
-                  >
-                    {loading === 'weekly' ? 'Processing...' : 'Pay Weekly – Start Now'}
-                  </button>
-                </div>
+            {/* Weekly Plan Card */}
+            <div className="bg-green-600 rounded-2xl p-6 shadow-lg backdrop-blur-sm">
+              <div className="text-center">
+                <h3 className="text-2xl font-bold mb-2">$20/week</h3>
+                <p className="text-green-100 mb-4">Flexible weekly payment</p>
+                <button 
+                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
+                  onClick={() => handlePlanSelection('weekly')}
+                  disabled={loading === 'weekly'}
+                >
+                  {loading === 'weekly' ? 'Processing...' : 'Pay Weekly – Start Now'}
+                </button>
               </div>
+            </div>
 
               {/* Monthly Plan Card */}
-              <div className="bg-gray-100 rounded-2xl p-6 shadow-lg relative">
+              <div className="bg-green-600 rounded-2xl p-6 shadow-lg backdrop-blur-sm relative">
                 {/* Best Value Badge */}
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                   <div className="bg-yellow-400 text-gray-900 px-4 py-1 rounded-full text-sm font-bold">
                     BEST VALUE
                   </div>
                 </div>
-
+                
                 <div className="text-center">
-                  <h3 className="text-2xl font-bold mb-2 text-gray-900">$79/month</h3>
-                  <p className="text-gray-600 mb-4">Single monthly payment</p>
-                  <button
-                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
+                  <h3 className="text-2xl font-bold mb-2">$79/month</h3>
+                  <p className="text-green-100 mb-4">Single monthly payment</p>
+                  <button 
+                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors px-3"
                     onClick={() => handlePlanSelection('monthly')}
                     disabled={loading === 'monthly'}
                   >
                     {loading === 'monthly' ? 'Processing...' : 'Pay Monthly – Start Now'}
                   </button>
-                </div>
-              </div>
+            </div>
+          </div>
             </div>
           </div>
         </section>
+      </section>
+      
 
       {/* Smart SMS Monitoring Section */}
       <section className="py-20 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-6">
+          {/* <div className="text-center mb-6">
             <div className="flex justify-center ">
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
                 <Smartphone className="w-8 h-8 text-blue-600" />
-                </div>
               </div>
-              </div>
-          <h2 className="text-4xl font-bold text-gray-900 mb-12 text-center">SmartCheck™ – Weekly Monitoring via SMS</h2>
+            </div>
+          </div> */}
           
           <div className="grid md:grid-cols-2 gap-12 items-center mb-5">
             {/* Left side - Image */}
@@ -349,6 +350,7 @@ Plan</p>
 
             {/* Right side - Text */}
             <div>
+              <h2 className="text-4xl font-bold text-gray-900 mb-6">SmartCheck™ – Weekly Monitoring via SMS</h2>
               <h3 className="text-xl mb-6" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</h3>
               <p className="text-lg text-gray-600">
                 Never slip through the cracks again. While other services leave you waiting months between appointments, 
@@ -626,7 +628,7 @@ insurance. Check with your provider for specific rebate amounts.
                 <h3 className="text-2xl font-bold mb-2">$79/month</h3>
                 <p className="text-green-100 mb-4">Single monthly payment</p>
                 <button 
-                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
+                  className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors px-3"
                   onClick={() => handlePlanSelection('monthly')}
                   disabled={loading === 'monthly'}
                 >
