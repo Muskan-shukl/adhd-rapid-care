@@ -225,7 +225,7 @@ const NurseDashboard = () => {
     <div className="bg-white shadow rounded-lg p-4">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
         <h2 className="text-lg font-semibold text-gray-800">Assigned Patients</h2>
-        <div className="flex items-center gap-2 w-full md:w-auto">
+        <div className="flex items-center gap-4 w-full md:w-auto">
           <input
             type="text"
             placeholder="Search patients..."
@@ -233,6 +233,12 @@ const NurseDashboard = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full md:w-64 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
+          <Link 
+            to="/nurse/patients"
+            className="text-blue-600 hover:text-blue-800 text-sm font-medium whitespace-nowrap"
+          >
+            View All
+          </Link>
         </div>
       </div>
 
@@ -241,7 +247,6 @@ const NurseDashboard = () => {
         <div>Patient Name</div>
         <div>Diagnosis Status</div>
         <div>Subscription</div>
-      
         <div>Actions</div>
       </div>
 
@@ -252,7 +257,7 @@ const NurseDashboard = () => {
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
           </div>
         ) : filteredPatients.length > 0 ? (
-          filteredPatients.map((patient) => (
+          filteredPatients.slice(0, 5).map((patient) => (
             <div key={patient._id} className="grid md:grid-cols-4 gap-4 p-4 border rounded-lg items-center">
               {/* Patient Name & Image */}
               <div className="flex items-center gap-3">
@@ -347,7 +352,7 @@ const NurseDashboard = () => {
           </div>
 
           {/* Number + ❓ */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 relative">
             <p className="text-2xl font-bold text-gray-900">{dashboardStats.todaySessions}</p>
             <FaQuestion
               size={14}
@@ -355,12 +360,17 @@ const NurseDashboard = () => {
               data-tooltip-id="sessions-tooltip"
               data-tooltip-content="Sessions completed today"
             />
-            <Tooltip id="sessions-tooltip" place="top" effect="solid" />
+            <Tooltip 
+              id="sessions-tooltip" 
+              place="top" 
+              effect="solid" 
+              className="z-[9999]"
+              style={{ zIndex: 9999 }}
+            />
           </div>
 
           <div className="flex items-center justify-between mt-1">
             <span className="text-sm text-gray-500">Sessions Today</span>
-            
           </div>
         </div>
 

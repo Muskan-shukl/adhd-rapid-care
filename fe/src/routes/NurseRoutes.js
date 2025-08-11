@@ -8,6 +8,8 @@ import NurseSettings from '../pages/nurse/Settings';
 import NurseCalendar from '../pages/nurse/Calendar';
 import ComingSoon from '../components/ComingSoon';
 import Sessions from '../pages/nurse/Sessions';
+import Patients from '../pages/nurse/Patients';
+
 const NurseRoutes = () => {
   return (
     <Layout>
@@ -17,6 +19,7 @@ const NurseRoutes = () => {
       <Route path="settings" element={<NurseSettings />} /> {/* ✅ */}
         <Route path="calendar" element={<NurseCalendar />} />
         <Route path="sessions" element={<Sessions />} />
+        <Route path="patients" element={<Patients />} />
        <Route path="*" element={<ComingSoon 
              title="Coming Soon"
              subtitle="Nurse feature under development"

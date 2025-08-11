@@ -1147,7 +1147,21 @@ export const nurseAPI = {
   // Get nurse's assigned patients
   getNurseAssignedPatients: async (nurseId, params = {}) => {
     try {
-      const response = await axiosInstance.get(`/nurse-sessions/nurse/${nurseId}/patients`, { params });
+      const queryParams = new URLSearchParams();
+      
+      // Add pagination parameters
+      if (params.page) queryParams.append('page', params.page);
+      if (params.limit) queryParams.append('limit', params.limit);
+      
+      // Add filters
+      if (params.search) queryParams.append('search', params.search);
+      if (params.diagnosis) queryParams.append('diagnosis', params.diagnosis);
+      if (params.subscription_status && params.subscription_status !== 'all') {
+        queryParams.append('subscription_status', params.subscription_status);
+      }
+
+      const url = `/nurse-sessions/nurse/${nurseId}/patients${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const response = await axiosInstance.get(url);
       return response.data;
     } catch (error) {
       handleAPIError(error);
