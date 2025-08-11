@@ -141,7 +141,7 @@ Plan</p>
             </div>
             
             <div className='w-full max-w-2xl mx-auto'>
-                <p className="text-green-100 text-center mb-8  whitespace-nowrap">Start My Monitoring Plan</p>
+                <p className="text-green-100 text-center mb-8  whitespace-nowrap text-xl">Start My Monitoring Plan</p>
 
             </div>
 
@@ -279,13 +279,13 @@ Plan</p>
           <div className="max-w-4xl mx-auto text-center">
             {/* Header */}
             <div className="mb-16">
-              <button class="  text-green-600  py-3 px-14 font-semibold text-5xl" onClick={() => navigate('/login')}>Join Today</button>
+              <button class="  text-green-600  py-3 px-14 font-semibold text-4xl" onClick={() => navigate('/login')}>Join Today</button>
             </div>
 
             {/* Pricing Cards */}
             <div className="grid md:grid-cols-2 gap-8 max-w-xl mx-auto">
             {/* Weekly Plan Card */}
-            <div className="bg-green-600 rounded-2xl p-6 shadow-lg backdrop-blur-sm">
+                <div className=" rounded-2xl p-6 shadow-lg backdrop-blur-sm" style={{ backgroundColor: '#40AD91' }}>
               <div className="text-center">
                 <h3 className="text-2xl font-bold mb-2">$20/week</h3>
                 <p className="text-green-100 mb-4">Flexible weekly payment</p>
@@ -300,7 +300,7 @@ Plan</p>
             </div>
 
               {/* Monthly Plan Card */}
-              <div className="bg-green-600 rounded-2xl p-6 shadow-lg backdrop-blur-sm relative">
+                <div className=" rounded-2xl p-6 shadow-lg backdrop-blur-sm relative" style={{ backgroundColor: '#40AD91' }}>
                 {/* Best Value Badge */}
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                   <div className="bg-yellow-400 text-gray-900 px-4 py-1 rounded-full text-sm font-bold">
