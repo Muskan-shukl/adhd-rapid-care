@@ -19,6 +19,7 @@ const diagnosisHistoryRoutes = require('./routes/diagnosisHistoryRoutes.js');
 const nurseSessionRoutes = require('./routes/nurseSessionRoutes');
 const weeklyMonitoringRoutes = require('./routes/weeklyMonitoringRoutes');
 const monthlyAssessmentRoutes = require('./routes/monthlyAssessmentRoutes');
+const courseRoutes = require('./routes/courseRoutes');
 const { scheduleCronJobs } = require('./utils/cronJobs');
 const cron = require('node-cron');
 const { runMonthlyAssessment } = require('./cron/montlyAssessment');
@@ -78,6 +79,7 @@ const upload = multer({
 
 // Routes
 app.use("/api/users", userRoutes);
+app.use("/api/course", courseRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/patients", patientRoutes);
 app.use("/api/availability", availabilityRoutes);
