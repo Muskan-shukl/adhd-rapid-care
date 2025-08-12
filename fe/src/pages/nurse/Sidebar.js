@@ -154,6 +154,17 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
         </svg>
       ),
     },
+    {
+  label: 'ADHACourse',
+  path: '/nurse/adhacourse',
+  icon: (
+    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      {/* book/course icon */}
+      <path d="M6 4a2 2 0 0 0-2 2v12.5a1.5 1.5 0 0 0 2.25 1.3L12 17l5.75 2.8A1.5 1.5 0 0 0 20 18.5V6a2 2 0 0 0-2-2H6zm0 2h12v9.94l-4.75-2.31a2 2 0 0 0-1.5 0L6 15.94V6z" />
+    </svg>
+  ),
+},
+
   ];
   return (
     <>

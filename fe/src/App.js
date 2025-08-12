@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+import { toast } from "react-toastify";
+
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -44,6 +46,7 @@ import './services/tokenRefreshManager';
 import './services/tokenDebugger';
 
 import './App.css';
+import Module from './pages/Module';
 
 function App() {
   return (
@@ -78,6 +81,7 @@ function App() {
           <Route path="/legal" element={<Legal />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsofService />} />
+          <Route path="/module/:id" element={<Module />} />
           
           {/* Payment Protected Routes */}
           <Route path="/nurses/list" element={
@@ -102,7 +106,6 @@ function App() {
           <Route path="/monthly-assessment/:sessionId" element={<MonthlyAssessment />} />
           <Route path="/monthly-assessment-success" element={<MonthlyAssessmentSuccess />} />
           <Route path="/monthly-assessment-result/:sessionId" element={<MonthlyAssessmentResults />} />
-          
           {/* Protected Routes */}
           <Route
             path="/*"
