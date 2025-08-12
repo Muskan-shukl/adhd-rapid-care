@@ -114,15 +114,9 @@ function CarePlan() {
       {/* Hero Section */}
       <section 
         className="text-white py-16" 
-        // style={{ 
-        //   '--tw-gradient-from': '#16a34a',
-        //   '--tw-gradient-to': '#0d9488',
-        //   '--tw-gradient-stops': 'var(--tw-gradient-from), var(--tw-gradient-to)',
-        //   backgroundImage: 'linear-gradient(to right, var(--tw-gradient-stops))'
-        // }}
         style={{
-    backgroundImage: 'linear-gradient(to right, #16a34a, #0d9488)'
-  }}
+          backgroundImage: 'linear-gradient(to right, #A5D6A7, #80CBC4)'
+        }}
       >
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center">
@@ -134,7 +128,7 @@ Plan</p>
             {/* Bulk Billed Card */}
             <div className="w-full max-w-3xl mx-auto mb-8">
               <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg">
-                <h2 className="text-3xl mb-2 text-center text-blue-600">Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
+                <h2 className="text-3xl mb-2 text-center text-blue-500">Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
                   <p className="text-green-100 text-center mb-2">Finally, someone who notices when you're
                     struggling — before you have to ask for help</p>
               </div>
@@ -279,7 +273,7 @@ Plan</p>
           <div className="max-w-4xl mx-auto text-center">
             {/* Header */}
             <div className="mb-16">
-              <button class="  text-green-600  py-3 px-14 font-semibold text-5xl" onClick={() => navigate('/login')}>Join Today</button>
+              <button class="  text-green-600  py-3 px-14 font-semibold text-4xl md:text-5xl " onClick={() => navigate('/login')}>Start My Monitoring Plan</button>
             </div>
 
             {/* Pricing Cards */}
@@ -343,16 +337,17 @@ Plan</p>
               <img 
                 src="/images/SmartCheck.png" 
                 alt="SmartCheck Monitoring" 
-                className="w-full max-w-md h-auto"
-                style={{ maxHeight: '400px', objectFit: 'contain' }}
+                className="w-full max-w-xl md:max-w-[520px] lg:max-w-[560px] object-contain
+                     md:scale-110 lg:scale-125 transform-gpu"
+          style={{ maxHeight: 480 }}
               />
             </div>
 
             {/* Right side - Text */}
             <div>
               <h2 className="text-4xl font-bold text-gray-900 mb-6">SmartCheck™ – Weekly Monitoring via SMS</h2>
-              <h3 className="text-xl mb-6" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</h3>
-              <p className="text-lg text-gray-600">
+              <h3 className="text-2xl mb-6" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</h3>
+              <p className="text-xl text-gray-600">
                 Never slip through the cracks again. While other services leave you waiting months between appointments, 
                 our revolutionary SMS monitoring keeps you connected <strong>every single week</strong>.
               </p>
@@ -360,7 +355,7 @@ Plan</p>
           </div>
 
           {/* How it works card */}
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-4xl mx-auto mt-24">
             <div className="bg-blue-50 rounded-2xl p-10 shadow-lg">
               <h3 className="text-2xl font-bold text-blue-800 mb-8 text-center">How it works:</h3>
               
@@ -588,7 +583,7 @@ insurance. Check with your provider for specific rebate amounts.
       {/* Choose Your Plan Section */}
       <section id="pricing" className="py-20 px-4 text-white" 
         style={{
-          backgroundImage: 'linear-gradient(to right, #16a34a, #0d9488)'
+          backgroundImage: 'linear-gradient(to right, #A5D6A7, #80CBC4)'
         }}
       >
         <div className="max-w-6xl mx-auto text-center">
