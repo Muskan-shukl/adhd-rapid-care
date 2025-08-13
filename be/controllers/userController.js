@@ -6,6 +6,8 @@ const { OAuth2Client } = require('google-auth-library');
 const User = require("../models/user");
 const PatientProfile = require("../models/PatientProfile");
 const Availability = require('../models/Availability');
+const {isNurseCertified} = require("./courseController")
+
 
 // Initialize Google OAuth client
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -579,9 +581,17 @@ exports.filterUsers = async (req, res) => {
         .limit(parseInt(limit));
 
         const totalPages = Math.ceil(totalUsers / parseInt(limit));
-
+        const updatedUsers = await Promise.all(
+        users.map(async (doc) => {
+            const u = doc.toObject?.() ?? doc;              // Mongoose Doc -> POJO
+            return {
+            ...u,
+            isCertified: await isNurseCertified(String(u._id)) // or your fn name
+            };
+        })
+        );
         res.json({
-            users,
+            users:updatedUsers,
             filter: {
                 role,
                 email,
@@ -1231,7 +1241,6 @@ exports.googleAuth = async (req, res) => {
             } else {
                 console.log(`ℹ️ No patient profile created for Google user: ${user.name} (${user.email}) with role: ${user.role}`);
             }
-
             return res.status(201).json({
                 message: "Account created successfully with Google",
                 access_token,
@@ -1248,12 +1257,10 @@ exports.googleAuth = async (req, res) => {
         }
 
     } catch (error) {
-        console.error("Google OAuth error:", error);
-        
+        console.error("Google OAuth error:", error); 
         if (error.message && error.message.includes('Token used too early')) {
             return res.status(400).json({ message: "Invalid Google token. Please try again." });
         }
-        
         res.status(500).json({ message: "Google authentication failed" });
     }
 };

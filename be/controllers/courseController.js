@@ -98,6 +98,19 @@ async function getCourseSubscription(
     : created;
 }
 
+
+exports.isNurseCertified=async(usserId)=>{
+  try{
+    let doc = await CourseCertificate.findOne({usserId})
+    if(doc){
+      return true
+    }
+    return false
+  }catch(err){
+    console.log("Error in chekkin is nurse certificed")
+  }
+} 
+
 const createCertificate = async (userId) => {
   try {
     if (!Types.ObjectId.isValid(userId)) {
@@ -169,7 +182,6 @@ async function completeCurrentAndGoNext(userId,moduleId) {
       message: "Course Upgraded successfully"
     };;
 }
-
 
 async function seedCourseModulesQuestions() {
   try {
