@@ -96,7 +96,6 @@ app.use('/api/diagnosis-history', diagnosisHistoryRoutes);
 app.use('/api/nurse-sessions', nurseSessionRoutes);
 app.use('/api/weekly-monitoring', weeklyMonitoringRoutes);
 app.use('/api/monthly-assessments', monthlyAssessmentRoutes);
-
 app.use('/api/sms-webhook', smsWebhookRouter);
 
 // cron.schedule('0 9 * * MON', async () => {

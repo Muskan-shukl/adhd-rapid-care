@@ -2,29 +2,24 @@ const mongoose = require('mongoose');
 const { Schema, Types } = mongoose;
 
 
-const ProgressEntrySchema = new Schema({
-  moduleId:  { type: Types.ObjectId, ref: 'CourseModule', required: true },
-  enteredOn: { type: Date, default: Date.now },
-  assessment: {
-    attemptId: { type: Types.ObjectId, ref: 'Attempt' },
-    attempts:  { type: Number, default: 0 },
-    percent:   { type: Number, min: 0, max: 100 },
-    passed:    { type: Boolean, default: false },
-    passedOn:  { type: Date }
+const ProgressEntrySchema = new Schema(
+  {
+    moduleId:   { type: Types.ObjectId, ref: 'CourseModule',unique:true, required: true },
+    status:     { type: String, enum: ['locked','live','completed'], default: 'locked' },
+    openedAt:   { type: Date },
+    startedAt:  { type: Date },
+    completedAt:{ type: Date, alias: 'finishedOn' }
   },
-
-  status: { type: String, enum: ['locked','open','in_progress','completed'], default: 'in_progress' }
-}, { _id: false });
-
+  { _id: false }
+);
 
 const CourseSubscriptionSchema = new Schema({
   userId:   { type: Types.ObjectId, ref: 'User', required: true, index: true },
-  courseId: { type: Types.ObjectId, ref: 'Course', required: true, index: true },
+  courseId: { type: Types.ObjectId, ref: 'Course', required: true, index: true,unique:true},
+  assignOn: { type: Date, default: Date.now },
   progress: { type: [ProgressEntrySchema], default: [] },
   isCompleted: { type: Boolean, default: false },
-  progressPercent: { type: Number, default: 0, min: 0, max: 100 },
-  subscribedAt: { type: Date, default: Date.now }
+  CertificateId: { type: Types.ObjectId, ref: 'Certificate'}
 }, { timestamps: true });
-
 
 module.exports = mongoose.model('CourseSubscription', CourseSubscriptionSchema);

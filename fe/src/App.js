@@ -46,7 +46,8 @@ import './services/tokenRefreshManager';
 import './services/tokenDebugger';
 
 import './App.css';
-import Module from './pages/Module';
+import CourseModule from './pages/CourseModule';
+import CourseModuleAssement from './pages/CourseModuleAssement';
 
 function App() {
   return (
@@ -81,7 +82,9 @@ function App() {
           <Route path="/legal" element={<Legal />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsofService />} />
-          <Route path="/module/:id" element={<Module />} />
+          <Route path="/nurse/course/:id" element={<CourseModule />} />
+          <Route path="/nurse/assement/:id" element={<CourseModuleAssement />} />
+          
           
           {/* Payment Protected Routes */}
           <Route path="/nurses/list" element={

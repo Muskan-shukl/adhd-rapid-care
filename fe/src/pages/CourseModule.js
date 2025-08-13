@@ -1,0 +1,128 @@
+import React,{useEffect,useState} from 'react';
+import { Clock, FileText, Brain, Network, Search, Users, Check, ArrowRight } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import axiosInstance from '../services/axiosInstance';
+import DOMPurify from 'dompurify';
+import { useNavigate } from 'react-router-dom';
+
+
+function CourseModule() {
+  const { id } = useParams();
+  const handleStartQuiz = () => {
+    navigate(`/nurse/assement/${id}`);
+  };
+  
+  const getModuleData = (moduleId) => {
+    const moduleData = {
+      1: {
+        title: "ADHD Fundamentals & Neurobiology",
+        duration: "30 minutes",
+        moduleNumber: "1 of 8"
+      },
+      2: {
+        title: "Assessment & Diagnosis",
+        duration: "25 minutes",
+        moduleNumber: "2 of 8"
+      },
+      3: {
+        title: "Treatment Strategies",
+        duration: "35 minutes",
+        moduleNumber: "3 of 8"
+      },
+      4: {
+        title: "Patient Communication",
+        duration: "20 minutes",
+        moduleNumber: "4 of 8"
+      },
+      5: {
+        title: "Ongoing Care Management",
+        duration: "30 minutes",
+        moduleNumber: "5 of 8"
+      }
+    };
+    return moduleData[moduleId] || moduleData[1];
+  };
+
+  const [module,setModule] = useState({title:"",duration:""})
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchModule = async () => {
+        try {
+          const res = await axiosInstance.get(`/course/module/${id}`);
+          setModule(res.data.data.module);
+        } catch (error) {
+          console.error("Error fetching course:", error);
+        }
+      };
+      fetchModule();
+    }, []);
+
+
+  const currentModule = getModuleData(1);
+  const progressPercentage = Math.round((parseInt(id) / 8) * 100);
+
+
+  return (
+    <div className="bg-white min-h-screen">
+      <div className=" mx-auto px-4 py-8">
+        {/* Top Section - Header */}
+        <div className="flex hidden flex-col lg:flex-row gap-8 items-start mb-12 bg-blue-50 p-8 rounded-lg">
+          {/* Left Side - Module Info */}
+          <div className="flex-1">
+            <h1 className="text-2xl font-semibold text-gray-900 ">
+              Module : {module.title} 
+            </h1>
+
+            <div className="flex items-center gap-6 mb-4">
+              <div className="flex items-center gap-2 text-gray-600">
+                <Clock className="w-5 h-5" />
+                <span className="font-medium">{module.duration}</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-600">
+                <FileText className="w-5 h-5" />
+                <span className="font-medium">{currentModule.moduleNumber}</span>
+              </div>
+            </div>
+            
+            {/* Progress Bar */}
+            <div className="w-full max-w-md mb-6">
+              <div className="w-full bg-blue-100 rounded-full h-2">
+                <div 
+                  className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                  style={{ width: 80 }}
+                ></div>
+              </div>
+            </div>
+
+          </div>
+          
+          {/* Right Side - Brain Image */}
+         <div className="lg:w-96 lg:h-64 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
+  <img
+    src="/images/FRAME (38).png"
+    alt="Brain & Neuron Models"
+    className="w-full h-full object-cover"   // use object-contain if you don't want cropping
+  />
+</div>
+        </div>
+        <>
+          <div className='w-full' dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(module.content) }} />
+        </>
+        {
+          <div className="mb-12">
+              <div className="text-center pt-4">
+                <button 
+                onClick={handleStartQuiz}
+                className="bg-blue-500 hover:bg-blue-600 text-white font-medium px-8 py-3 rounded-lg transition-colors duration-200">
+                Start Quiz
+                </button>
+              </div>
+          </div>
+        }
+    </div>
+    </div>
+  );
+}
+
+export default CourseModule;

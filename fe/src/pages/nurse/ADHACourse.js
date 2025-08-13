@@ -1,51 +1,12 @@
-import React from 'react';
-import { Download, Clock, CheckCircle } from 'lucide-react';
+import React,{useState,useEffect} from 'react';
+import { Download, Clock, CheckCircle, MoveUpLeft, Radio } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import axiosInstance from '../../services/axiosInstance';
 
 function ADHACourse() {
   const navigate = useNavigate();
 
-  const modules = [
-    {
-      id: 1,
-      title: "Understanding ADHD Fundamentals",
-      duration: "15 mins",
-      description: "Learn the basic concepts, symptoms, and diagnostic criteria for ADHD in clinical settings.",
-      status: "completed",
-      statusText: "completed",
-      actionText: "Review",
-      actionColor: "bg-green-500 hover:bg-green-600"
-    },
-    {
-      id: 2,
-      title: "Assessment & Diagnosis",
-      duration: "20 mins",
-      description: "Master the assessment tools and diagnostic procedures for ADHD patients.",
-      status: "completed",
-      statusText: "completed",
-      actionText: "Review",
-      actionColor: "bg-green-500 hover:bg-green-600"
-    },
-    {
-      id: 3,
-      title: "Treatment Strategies",
-      duration: "25 mins",
-      description: "Explore evidence-based treatment approaches and medication management.",
-      status: "in-progress",
-      statusText: "in progress",
-      actionText: "Continue",
-      actionColor: "bg-blue-500 hover:bg-blue-600"
-    },
-    {
-      id: 4,
-      title: "Patient Communication",
-      duration: "15 mins",
-      description: "Develop effective communication skills for working with ADHD patients.",
-      status: "not-started",
-      statusText: "not started",
-      actionText: "Start",
-      actionColor: "bg-gray-400 hover:bg-gray-500"
-    },
+  const module = [
     {
       id: 5,
       title: "Ongoing Care Management",
@@ -58,13 +19,32 @@ function ADHACourse() {
     }
   ];
 
+  const [modules, setModules] = useState(module)
+  const [courseinfo, setCourseinfo] = useState({title:"", overview:"", description:""})
+
+  useEffect(() => {
+  const fetchCourse = async () => {
+    try {
+      const res = await axiosInstance.get('/course/689c72c6e1032700ff6a9adc');
+
+      const {coursemodules,courseinfo} = res.data.data
+      setCourseinfo(courseinfo)
+      setModules(coursemodules);
+
+    } catch (error) {
+      console.error("Error fetching course:", error);
+    }
+    };
+    fetchCourse();
+  }, []);
+
   const getStatusColor = (status) => {
     switch (status) {
-      case 'completed':
+      case 'complete':
         return 'bg-green-500';
-      case 'in-progress':
+      case 'live':
         return 'bg-blue-500';
-      case 'not-started':
+      case 'locked':
         return 'bg-gray-400';
       default:
         return 'bg-gray-400';
@@ -75,27 +55,36 @@ function ADHACourse() {
     if (status === 'completed') {
       return <CheckCircle className="w-4 h-4 text-green-500" />;
     }
+    if (status === 'live') {
+      return<Radio className="w-4 h-4 text-red-600 animate-pulse" />
+    }
     return null;
   };
 
   const handleModuleClick = (moduleId) => {
-    navigate(`/module/${moduleId}`);
+    navigate(`/nurse/course/${moduleId}`);
+  };
+
+  const handleStartQuiz = (moduleId) => {
+    navigate(`/nurse/assement/${moduleId}`);
   };
 
   const completedModules = modules.filter(module => module.status === 'completed').length;
   const totalModules = modules.length;
   const progressPercentage = Math.round((completedModules / totalModules) * 100);
 
+
   return (
     <div className="bg-white">
-
         {/* Header Section */}
         <div className="mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">
-            ADHD Training Course for Nurses
+            {/* ADHD Training Course for Nurses */}
+            {courseinfo.title}
           </h1>
           <p className="text-gray-600 mt-2">
-            A guided learning program to support ADHD patient care with evidence-based nursing practices.
+            {courseinfo.description}
+            {/* A guided learning program to support ADHD patient care with evidence-based nursing practices. */}
           </p>
           
           {/* Progress Section with Card and Circular Progress */}
@@ -111,7 +100,7 @@ function ADHACourse() {
                     {completedModules} of {totalModules} modules completed
                   </span>
                 </div>
-                <div className="w-full max-w-md">
+                <div className="w-full ">
                   <div className="w-full bg-gray-200 rounded-full h-3">
                     <div 
                       className="bg-blue-500 h-3 rounded-full transition-all duration-300"
@@ -168,22 +157,21 @@ function ADHACourse() {
 
         {/* Course Modules Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {modules.map((module) => (
+          {modules.map((module,i) => (
             <div 
               key={module.id} 
-              className="bg-white rounded-lg shadow-md p-6 border border-gray-100 cursor-pointer hover:shadow-lg transition-all duration-200"
-              onClick={() => handleModuleClick(module.id)}
+              className="bg-white rounded-lg shadow-md p-6 border border-gray-100  hover:shadow-lg transition-all duration-200"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-gray-500 font-medium">
-                    Module {module.id}
+                    Module {i+1}
                   </span>
                   {getStatusIcon(module.status)}
                 </div>
                 <Download className="w-5 h-5 text-gray-400 cursor-pointer hover:text-gray-600" />
               </div>
-              
+
               <h3 className="text-lg font-semibold text-gray-700 mb-3">
                 {module.title}
               </h3>
@@ -194,49 +182,74 @@ function ADHACourse() {
               </div>
               
               <p className="text-gray-600 mb-4 text-sm leading-relaxed">
-                {module.description}
+                {module.description || "Default Description"}
               </p>
               
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className={`w-2 h-2 rounded-full ${getStatusColor(module.status)}`}></div>
                   <span className="text-sm text-gray-600 capitalize">
-                    {module.statusText}
+                    {module.status}
                   </span>
                 </div>
-                
+
+                <div className='flex flex-row gap-3'>
+                {module.status == "live" ?
+                  <button
+                    className={`px-4 py-2 rounded-lg text-white font-medium transition-colors duration-200 ${getStatusColor("live")}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleStartQuiz(module._id);
+                    }}
+                  >
+                    Start Quiz
+                  </button>:""
+                }
+
+
                 <button
-                  className={`px-4 py-2 rounded-lg text-white font-medium transition-colors duration-200 ${module.actionColor}`}
+                  // disabled={ module.status !== "live"}
+                  className={`px-4 py-2 disabled rounded-lg text-white font-medium transition-colors duration-200 ${getStatusColor(module.status)}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleModuleClick(module.id);
+                    handleModuleClick(module._id);
                   }}
                 >
-                  {module.actionText}
+                  {module.status}
                 </button>
+
+
+                </div>
               </div>
+              
+     
             </div>
+
           ))}
         </div>
 
         {/* Certificate Section */}
-        <div className="text-center mt-12 py-8  bg-gray-50">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-200 rounded-full mb-6">
-           <img src="/images/SVG (24).svg" alt="ADHA" className="w-8 h-8" />
-          </div>
-          
-          <h1 className="text-2xl font-semibold text-gray-900">
-            Complete All Modules to Earn Your Certificate
-          </h1>
-          
-          <p className="text-gray-600 mt-2 max-w-md mx-auto text-sm">
-            Finish the remaining {totalModules - completedModules} modules to receive your ADHD Care Certification
-          </p>
-          
-          <button className="bg-gray-200 text-gray-500 px-6 py-3 mt-4 rounded-lg font-medium transition-colors duration-200">
-            Download Certificate
-          </button>
+      {completedModules === totalModules && (
+      <div className="text-center mt-12 py-8 bg-gray-50">
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-200 rounded-full mb-6">
+          <img src="/images/SVG (24).svg" alt="ADHD Certification" className="w-8 h-8" />
         </div>
+        
+        <h1 className="text-2xl font-semibold text-gray-900">
+          Congratulations! You’ve Earned Your Certificate
+        </h1>
+        
+        <p className="text-gray-600 mt-2 max-w-md mx-auto text-sm">
+          You have successfully completed all modules of the ADHD Care Certification program.
+        </p>
+
+        <button className="bg-blue-600 text-white px-6 py-3 mt-4 rounded-lg font-medium hover:bg-blue-700 transition-colors duration-200">
+          Download Certificate
+        </button>
+
+
+      </div>
+        )}
 
     </div>
   );

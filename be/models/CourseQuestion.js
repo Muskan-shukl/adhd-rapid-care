@@ -6,7 +6,6 @@ const QuestionSchema = new Schema({
   moduleId: { type: Types.ObjectId, ref: 'CourseModule', required: true, index: true },
   question: { type: String, required: true },
   
-
   // Fixed 4-option format
   options: {
     a: { type: String, required: true },

@@ -1,11 +1,14 @@
-import React from 'react';
+import React,{useEffect,useState} from 'react';
 import { Clock, FileText, Brain, Network, Search, Users, Check, ArrowRight } from 'lucide-react';
 import { useParams } from 'react-router-dom';
+import axiosInstance from '../services/axiosInstance';
 
-function Module() {
+
+
+function CourseModule() {
   const { id } = useParams();
-  
   // Module data based on ID
+
   const getModuleData = (moduleId) => {
     const moduleData = {
       1: {
@@ -37,7 +40,25 @@ function Module() {
     return moduleData[moduleId] || moduleData[1];
   };
 
-  const currentModule = getModuleData(id);
+  const [module,setModule] = useState({title:"",duration:""})
+
+
+  useEffect(() => {
+    const fetchCourse = async () => {
+        try {
+          const res = await axiosInstance.get(`/course/module/${id}`);
+          setModule(res.data.data.module);
+          console.log(res.data.data.module);
+        } catch (error) {
+          console.error("Error fetching course:", error);
+        }
+      };
+      fetchCourse();
+    }, []);
+  
+
+
+  const currentModule = getModuleData(1);
   const progressPercentage = Math.round((parseInt(id) / 8) * 100);
 
   return (
@@ -50,13 +71,13 @@ function Module() {
           {/* Left Side - Module Info */}
           <div className="flex-1">
             <h1 className="text-2xl font-semibold text-gray-900 ">
-              Module {id}: {currentModule.title}
+              Module : {module.title} 
             </h1>
-            
+
             <div className="flex items-center gap-6 mb-4">
               <div className="flex items-center gap-2 text-gray-600">
                 <Clock className="w-5 h-5" />
-                <span className="font-medium">{currentModule.duration}</span>
+                <span className="font-medium">{module.duration}</span>
               </div>
               <div className="flex items-center gap-2 text-gray-600">
                 <FileText className="w-5 h-5" />
@@ -69,10 +90,11 @@ function Module() {
               <div className="w-full bg-blue-100 rounded-full h-2">
                 <div 
                   className="bg-blue-500 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${progressPercentage}%` }}
+                  style={{ width: 80 }}
                 ></div>
               </div>
             </div>
+
           </div>
           
           {/* Right Side - Brain Image */}
@@ -361,6 +383,8 @@ function Module() {
           </div>
         </div>
 
+        
+
         {/* Assessment Section */}
         <div className="mb-12">
           <h2 className="text-xl font-semibold text-gray-800 mb-6">Assessment</h2>
@@ -542,4 +566,4 @@ function Module() {
   );
 }
 
-export default Module;
+export default CourseModule;
