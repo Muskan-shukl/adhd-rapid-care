@@ -97,7 +97,7 @@ exports.createMonthlyAssessment = async (req, res) => {
         });
 
         // Update nurse session assessment status
-    await updateNurseSessionAssessmentStatus(sessionId, assessment._id);
+        await updateNurseSessionAssessmentStatus(sessionId, assessment._id);
 
         res.status(201).json({
             success: true,

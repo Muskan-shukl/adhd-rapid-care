@@ -16,6 +16,8 @@ const generateAccessToken = (adminId) => {
     );
 };
 
+
+
 // Generate Refresh Token
 const generateRefreshToken = (adminId) => {
     return jwt.sign(

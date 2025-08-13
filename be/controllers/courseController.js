@@ -1841,7 +1841,7 @@ exports.submitAssement = async (req, res) => {
 
     });
 
-    const isPass = true
+    const isPass = questions.length === correctCount
     //user pass then updgrade course
 
     let finalResult = {
