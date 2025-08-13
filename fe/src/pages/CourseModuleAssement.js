@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import axiosInstance from '../services/axiosInstance';
 import AssessmentSubmittedPopup from '../components/SubmitAssementPopup';
+import { useNavigate } from 'react-router-dom';
 
 
 function CourseModuleAssement() {
@@ -21,7 +22,15 @@ function CourseModuleAssement() {
         </>
       )
   });
+
+  const navigate = useNavigate();
   
+  const redirectToCourse = () => {
+      setTimeout(() => {
+        navigate('/nurse/adhacourse');
+      }, 3000);
+  };
+
   useEffect(() => {
     const fetchQuestion = async () => {
       try {
@@ -31,6 +40,7 @@ function CourseModuleAssement() {
         console.error('Error fetching course:', error);
       }
     };
+
     fetchQuestion();
 
     // Put your current 3 questions into state so they're stored
@@ -39,21 +49,22 @@ function CourseModuleAssement() {
         question: "",
         options: []
       }
+
     ]);
   }, [id]);
 
 
   const submitAssement = async (answers) => {
     try {
-      // const answers = {}
       const res = await axiosInstance.post(`/course/module/assement/${id}`, { answers });
       setResult(res.data.data)
+      redirectToCourse()
     } catch (error) {
       console.error("Error fetching course:", error);
     }
   };
     
-
+// /nurse/adhacourse
   const handleSubmit = async(e) => {
     e.preventDefault();
     if (questions.length !== Object.keys(answers).length) {
@@ -63,6 +74,8 @@ function CourseModuleAssement() {
     setOpen(true);
     await submitAssement(answers)
   };
+
+  
 
 
   return (

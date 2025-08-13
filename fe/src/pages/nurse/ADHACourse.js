@@ -25,8 +25,7 @@ function ADHACourse() {
   useEffect(() => {
   const fetchCourse = async () => {
     try {
-      const res = await axiosInstance.get('/course/689c72c6e1032700ff6a9adc');
-
+      const res = await axiosInstance.get('/course/689c787f10e78068c817dfaf');
       const {coursemodules,courseinfo} = res.data.data
       setCourseinfo(courseinfo)
       setModules(coursemodules);
@@ -62,7 +61,7 @@ function ADHACourse() {
   };
 
   const handleModuleClick = (moduleId) => {
-    navigate(`/nurse/course/${moduleId}`);
+    navigate(`/nurse/adhacourse/${moduleId}`);
   };
 
   const handleStartQuiz = (moduleId) => {

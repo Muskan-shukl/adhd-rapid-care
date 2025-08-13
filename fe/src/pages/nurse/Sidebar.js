@@ -156,7 +156,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
     },
     {
   label: 'Course',
-  path: '/nurse/course',
+  path: '/nurse/adhacourse',
   icon: (
     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       {/* book/course icon */}

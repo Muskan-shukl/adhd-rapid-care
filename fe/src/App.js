@@ -82,7 +82,7 @@ function App() {
           <Route path="/legal" element={<Legal />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsofService />} />
-          <Route path="/nurse/course/:id" element={<CourseModule />} />
+          <Route path="/nurse/adhacourse/:id" element={<CourseModule />} />
           <Route path="/nurse/assement/:id" element={<CourseModuleAssement />} />
           
           
