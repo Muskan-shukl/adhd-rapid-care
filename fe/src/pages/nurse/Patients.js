@@ -6,7 +6,6 @@ import { nurseAPI } from '../../services/api';
 import { getImageUrl } from '../../utils/imageUtils';
 import PatientDetailsPopup from '../../components/PatientDetailsPopup';
 import { toast } from 'react-toastify';
-import { useDebounce } from 'use-debounce';
 
 const TableLoader = () => (
   <div className="animate-pulse">
@@ -51,12 +50,9 @@ const Patients = () => {
  
   const [subscriptionFilter, setSubscriptionFilter] = useState('all');
 
-
-  const debouncedSearch = useDebounce(searchText, 600);
-
   useEffect(() => {
     fetchPatients();
-  }, [debouncedSearch[0], pagination.currentPage, subscriptionFilter]);
+  }, [searchText, pagination.currentPage, subscriptionFilter]);
 
   const fetchPatients = async () => {
     try {
@@ -70,7 +66,7 @@ const Patients = () => {
       const response = await nurseAPI.getNurseAssignedPatients(user.id, {
         page: pagination.currentPage,
         limit: pagination.limit,
-        search: debouncedSearch[0],
+        search: searchText,
        
         subscription_status: subscriptionFilter === 'all' ? '' : subscriptionFilter
       });

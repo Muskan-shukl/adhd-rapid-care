@@ -23,12 +23,6 @@ const NurseRoutes = () => {
         <Route path="calendar" element={<NurseCalendar />} />
         <Route path="sessions" element={<Sessions />} />
         <Route path="patients" element={<Patients />} />
-       <Route path="*" element={<ComingSoon 
-             title="Coming Soon"
-             subtitle="Nurse feature under development"
-             description="This nurse feature is currently being developed. Please check back soon for updates!"
-           />} />
-    </Routes>
         <Route path="adhacourse" element={<ADHACourse />} />
         <Route
           path="*"
