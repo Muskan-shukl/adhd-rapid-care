@@ -127,15 +127,18 @@ Plan</p>
             
             {/* Bulk Billed Card */}
             <div className="w-full max-w-3xl mx-auto mb-8">
-              <div className="bg-white bg-opacity-20 rounded-2xl p-8 shadow-lg">
-<<<<<<< HEAD
-                <h2 className="text-3xl mb-5 text-center text-blue-800">Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
-                  <p className="text-white text-center mb-2">Finally, someone who notices when you're
-=======
-                <h2 className="text-3xl mb-2 text-center text-blue-500">Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
-                  <p className="text-green-100 text-center mb-2">Finally, someone who notices when you're
->>>>>>> nursecourse
-                    struggling — before you have to ask for help</p>
+              <div 
+                className="bg-white rounded-2xl p-8 lg:py-8 shadow-lg"
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  backgroundImage: 'linear-gradient(0deg, rgba(165, 214, 167, 0.12), rgba(165, 214, 167, 0.12))'
+                }}
+              >
+                <h2 className="text-3xl mb-2 text-center" style={{ color: '#333333' }}>Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
+               <p className="text-center mb-2 mt-8" style={{ color: 'rgb(67, 160, 71)' }}>
+  Finally, someone who notices when you're struggling — before you have to ask for help
+</p>
+
               </div>
             </div>
             
@@ -277,12 +280,10 @@ Plan</p>
         >
           <div className="max-w-4xl mx-auto text-center">
             {/* Header */}
-            <div className="mb-16">
-<<<<<<< HEAD
-                <button class="  text-green-600  py-3 px-14 font-semibold text-4xl" onClick={() => navigate('/login')}>Start My Monitoring Plan</button>
-=======
-              <button class="  text-green-600  py-3 px-14 font-semibold text-4xl md:text-5xl " onClick={() => navigate('/login')}>Start My Monitoring Plan</button>
->>>>>>> nursecourse
+            <div className="mb-8">
+              <button className="text-green-600 text-center mt-8 whitespace-nowrap text-xl" onClick={() => navigate('/login')}>
+                Start My Monitoring Plan
+              </button>
             </div>
 
             {/* Pricing Cards */}
@@ -348,31 +349,26 @@ Plan</p>
           
           <div className="grid md:grid-cols-2 gap-8 items-center mb-5">
             {/* Left side - Image */}
-            <div className="flex justify-start">
+            <div className="flex justify-center">
               <img 
                 src="/images/SmartCheck.png" 
                 alt="SmartCheck Monitoring" 
-<<<<<<< HEAD
-                className="w-full max-w-md h-auto"
-                style={{ maxHeight: '400px', objectFit: 'contain', marginLeft: '0' }}
-=======
                 className="w-full max-w-xl md:max-w-[520px] lg:max-w-[560px] object-contain
                      md:scale-110 lg:scale-125 transform-gpu"
           style={{ maxHeight: 480 }}
->>>>>>> nursecourse
               />
             </div>
 
             {/* Right side - Text */}
-            <div className='mr-12'>
-              <h2 className="text-4xl font-bold text-gray-900 mb-6">SmartCheck™ – Weekly Monitoring via SMS</h2>
-<<<<<<< HEAD
-              <h3 className="text-xl mb-4" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</h3>
-              <p className="text-lg text-gray-600 ">
-=======
-              <h3 className="text-2xl mb-6" style={{color: 'rgb(30, 95, 116)'}}>Regular, structured monitoring every week</h3>
-              <p className="text-xl text-gray-600">
->>>>>>> nursecourse
+            <div>
+               <h2 className="text-4xl font-bold  mb-6"style={{ color: 'rgb(30, 95, 116)' }}>
+  SmartCheck™
+  <span className="block text-gray-900" >
+    Weekly Monitoring via SMS
+  </span>
+</h2>
+              <h3 className="text-2xl mb-6 text-green-700">Regular, structured monitoring every week</h3>
+              <p className="text-xl text-gray-600 leading-relaxed">
                 Never slip through the cracks again. While other services leave you waiting months between appointments, 
                 our revolutionary SMS monitoring keeps you connected <strong>every single week</strong>.
               </p>
@@ -617,10 +613,13 @@ insurance. Check with your provider for specific rebate amounts.
       >
         <div className="max-w-6xl mx-auto text-center">
           {/* Header */}
-          <div className="mb-16">
-            <h2 className="text-5xl font-bold mb-4">Your Plan</h2>
-            <p className="text-xl text-green-100">Select the payment option that works best for you</p>
+         <div className="">
+            <h2 className="text-5xl font-bold mb-4 text-white">Your Plan</h2>
+            <p className="text-xl text-white font-semibold">Select the payment option that works best for you</p>
+             <p className="text-green-100 text-center mb-8 mt-6 whitespace-nowrap text-xl">Start My Monitoring Plan</p>
+
           </div>
+          
 
           {/* Pricing Cards */}
           <div className="grid md:grid-cols-2 gap-8 max-w-xl mx-auto mb-16">
