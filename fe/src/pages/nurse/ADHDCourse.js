@@ -3,24 +3,112 @@ import { Download, Clock, CheckCircle, MoveUpLeft, Radio } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../services/axiosInstance';
 
+
+
+const CourseOverviewLoader = () => (
+  <div className="bg-white min-h-screen animate-pulse">
+    <div className="mx-auto px-4 py-8">
+      {/* TODO: Header section */}
+      <div className="mb-8">
+        <div className="h-7 w-2/3 bg-gray-200 rounded" />
+        <div className="mt-3 h-4 w-5/6 bg-gray-200 rounded" />
+      </div>
+
+      {/* TODO: Progress row: left card + right circular progress */}
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start justify-between mt-6">
+        {/* Left: Progress card */}
+        <div className="bg-white rounded-lg shadow-md p-4 lg:p-6 border border-gray-100 flex-1 w-full">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+              <div className="h-6 w-24 bg-gray-200 rounded-full" />
+              <div className="h-4 w-48 bg-gray-200 rounded" />
+            </div>
+            <div className="w-full">
+              <div className="w-full bg-gray-200 rounded-full h-3">
+                <div className="bg-gray-300 h-3 rounded-full w-1/3" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Circular progress */}
+        <div className="text-center lg:ml-auto w-full lg:w-auto">
+          <div className="relative inline-block">
+            <div className="w-24 h-24 lg:w-28 lg:h-28 rounded-full bg-gray-200" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="h-6 w-12 bg-gray-200 rounded" />
+            </div>
+          </div>
+          <div className="mt-2 h-4 w-56 bg-gray-200 rounded mx-auto" />
+        </div>
+      </div>
+
+      {/* TODO: Modules grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div
+            key={i}
+            className="bg-white rounded-lg shadow-md p-6 border border-gray-100"
+          >
+            {/* Card header */}
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="h-4 w-20 bg-gray-200 rounded" />
+                <div className="h-4 w-4 bg-gray-200 rounded-full" />
+              </div>
+              <div className="h-5 w-5 bg-gray-200 rounded" />
+            </div>
+
+            {/* Title */}
+            <div className="h-5 w-4/5 bg-gray-200 rounded mb-3" />
+
+            {/* Meta row */}
+            <div className="flex items-center gap-2 text-sm mb-3">
+              <div className="w-4 h-4 bg-gray-300 rounded" />
+              <div className="h-4 w-24 bg-gray-200 rounded" />
+            </div>
+
+            {/* Description lines */}
+            <div className="space-y-2 mb-4">
+              <div className="h-4 w-11/12 bg-gray-200 rounded" />
+              <div className="h-4 w-10/12 bg-gray-200 rounded" />
+              <div className="h-4 w-8/12 bg-gray-200 rounded" />
+            </div>
+
+            {/* Footer actions */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-gray-300 rounded-full" />
+                <div className="h-4 w-20 bg-gray-200 rounded" />
+              </div>
+              <div className="flex gap-3">
+                <div className="h-9 w-28 bg-gray-300 rounded-lg" />
+                <div className="h-9 w-24 bg-gray-300 rounded-lg" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* TODO: Certificate section placeholder */}
+      <div className="text-center mt-12 py-8 bg-gray-50 rounded-lg">
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-200 rounded-full mb-6" />
+        <div className="h-6 w-3/4 bg-gray-200 rounded mx-auto mb-3" />
+        <div className="h-4 w-2/3 bg-gray-200 rounded mx-auto" />
+        <div className="h-10 w-44 bg-gray-300 rounded-lg mx-auto mt-4" />
+      </div>
+    </div>
+  </div>
+);
+
+
 function ADHACourse() {
-  const navigate = useNavigate();
 
-  const module = [
-    {
-      id: 5,
-      title: "Ongoing Care Management",
-      duration: "20 mins",
-      description: "Learn about long-term care planning and patient follow-up strategies.",
-      status: "not-started",
-      statusText: "not started",
-      actionText: "Start",
-      actionColor: "bg-gray-400 hover:bg-gray-500"
-    }
-  ];
-
-  const [modules, setModules] = useState(module)
+  const [modules, setModules] = useState([])
   const [courseinfo, setCourseinfo] = useState({title:"", overview:"", description:""})
+  const [isloading, setIsloading] = useState(true)
+
+  const navigate = useNavigate();
 
   useEffect(() => {
   const fetchCourse = async () => {
@@ -29,7 +117,7 @@ function ADHACourse() {
       const {coursemodules,courseinfo} = res.data.data
       setCourseinfo(courseinfo)
       setModules(coursemodules);
-
+      setIsloading(false)
     } catch (error) {
       console.error("Error fetching course:", error);
     }
@@ -61,7 +149,7 @@ function ADHACourse() {
   };
 
   const handleModuleClick = (moduleId) => {
-    navigate(`/nurse/adhacourse/${moduleId}`);
+    navigate(`/nurse/adhdcourse/${moduleId}`);
   };
 
   const handleStartQuiz = (moduleId) => {
@@ -72,8 +160,8 @@ function ADHACourse() {
   const totalModules = modules.length;
   const progressPercentage = Math.round((completedModules / totalModules) * 100);
 
-
-  return (
+  return isloading ? (<CourseOverviewLoader/>): 
+  (
     <div className="bg-white">
         {/* Header Section */}
         <div className="mb-8">
@@ -85,7 +173,7 @@ function ADHACourse() {
             {courseinfo.description}
             {/* A guided learning program to support ADHD patient care with evidence-based nursing practices. */}
           </p>
-          
+        
           {/* Progress Section with Card and Circular Progress */}
           <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start justify-between mt-6">
             {/* Progress Chip Design */}
@@ -193,35 +281,31 @@ function ADHACourse() {
                 </div>
 
                 <div className='flex flex-row gap-3'>
-                {module.status == "live" ?
+                  {module.status == "live" ?
+                    <button
+                      className={`px-4 py-2 rounded-lg text-white font-medium transition-colors duration-200 ${getStatusColor("live")}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleStartQuiz(module._id);
+                      }}
+                    >
+                      Start Quiz
+                    </button>:""
+                  }
                   <button
-                    className={`px-4 py-2 rounded-lg text-white font-medium transition-colors duration-200 ${getStatusColor("live")}`}
+                    // disabled={ module.status !== "live"}
+                    className={`px-4 py-2 disabled rounded-lg text-white font-medium transition-colors duration-200 ${getStatusColor(module.status)}`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleStartQuiz(module._id);
+                      handleModuleClick(module._id);
                     }}
                   >
-                    Start Quiz
-                  </button>:""
-                }
-
-
-                <button
-                  // disabled={ module.status !== "live"}
-                  className={`px-4 py-2 disabled rounded-lg text-white font-medium transition-colors duration-200 ${getStatusColor(module.status)}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleModuleClick(module._id);
-                  }}
-                >
-                  {module.status}
-                </button>
-
-
+                    {module.status === 'live'?"Explore":module.status}
+                  </button>
                 </div>
               </div>
               
-     
+    
             </div>
 
           ))}
@@ -252,6 +336,7 @@ function ADHACourse() {
 
     </div>
   );
+
 }
 
 export default ADHACourse;

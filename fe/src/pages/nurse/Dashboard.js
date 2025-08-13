@@ -10,8 +10,22 @@ import SessionNotesDialog from '../../components/SessionNotesDialog';
 import { FaQuestion } from 'react-icons/fa';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
+import { useNavigate } from 'react-router-dom';
+
+
+
 
 const NurseDashboard = () => {
+  
+  const navigate = useNavigate();
+  const redirectToCourse = () => {
+    setTimeout(() => {
+      navigate('/nurse/adhdcourse');
+    }, 500);
+  };
+
+
+
   const user = JSON.parse(localStorage.getItem("user")) || { name: "User" };
   const today = new Date();
   const formattedDate = today.toLocaleDateString("en-GB", {
@@ -617,6 +631,13 @@ const NurseDashboard = () => {
           <div className="bg-white shadow rounded-lg p-6">
             <h2 className="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h2>
             <div className="grid grid-cols-1 gap-3 text-sm">
+              <button 
+              className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition"
+              onClick={redirectToCourse}
+              >
+                <img src="/images/SVG (24).svg" alt="Note" className="w-5 h-5 object-contain" />
+                Start Your Course
+              </button>
               <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
                 <img src="/images/SVG (11).svg" alt="Note" className="w-5 h-5 object-contain" />
                 Add Clinical Note
