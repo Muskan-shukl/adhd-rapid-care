@@ -135,7 +135,7 @@ Plan</p>
                 }}
               >
                 <h2 className="text-3xl mb-2 text-center" style={{ color: '#333333' }}>Unique SMS check-ins + monthly nurse sessions - AI enhanced</h2>
-               <p className="text-center mb-2" style={{ color: 'rgb(67, 160, 71)' }}>
+               <p className="text-center mb-2 mt-8" style={{ color: 'rgb(67, 160, 71)' }}>
   Finally, someone who notices when you're struggling — before you have to ask for help
 </p>
 
@@ -281,7 +281,7 @@ Plan</p>
           <div className="max-w-4xl mx-auto text-center">
             {/* Header */}
             <div className="mb-8">
-              <button className="text-green-600 text-center mt-8 whitespace-nowrap font-semibold text-lg" onClick={() => navigate('/login')}>
+              <button className="text-green-600 text-center mt-8 whitespace-nowrap text-xl" onClick={() => navigate('/login')}>
                 Start My Monitoring Plan
               </button>
             </div>
@@ -616,7 +616,7 @@ insurance. Check with your provider for specific rebate amounts.
          <div className="">
             <h2 className="text-5xl font-bold mb-4 text-white">Your Plan</h2>
             <p className="text-xl text-white font-semibold">Select the payment option that works best for you</p>
-             <p className="text-white text-center mb-8 mt-4 whitespace-nowrap font-semibold text-lg">Start My Monitoring Plan</p>
+             <p className="text-green-100 text-center mb-8 mt-6 whitespace-nowrap text-xl">Start My Monitoring Plan</p>
 
           </div>
           
