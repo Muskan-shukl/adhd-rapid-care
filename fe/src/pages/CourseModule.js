@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 
 
 
-  const CourseModuleLoader = () => (
+const CourseModuleLoader = () => (
   <div className="bg-white min-h-screen animate-pulse">
     <div className="mx-auto px-4 py-8">
       {/* Top Section */}

@@ -5,6 +5,10 @@ import ContentLoader from 'react-content-loader';
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
+  const [nurse, setNurse] = useState([]);
+  const [inProgessNurse, setInProgessNurse] = useState([]);
+  const [certiFiedNurse, setCertiFiedNurse] = useState([]);
+  const [showNurseTable, setShowNurseTable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tableLoading, setTableLoading] = useState(false); // Separate loading for table
   const [error, setError] = useState(null);
@@ -15,6 +19,7 @@ const AdminUsers = () => {
     hasNextPage: false,
     hasPrevPage: false
   });
+
 
   // Filter states
   const [activeFilter, setActiveFilter] = useState('All');
@@ -65,14 +70,14 @@ const AdminUsers = () => {
 
 
   const getUserDisplayName = (user) => {
-  if (user.name) return user.name;
-  if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`;
-  if (user.firstName) return user.firstName;
-  return user.email.split('@')[0]; // fallback to email username
-};
+    if (user.name) return user.name;
+    if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`;
+    if (user.firstName) return user.firstName;
+    return user.email.split('@')[0]; // fallback to email username
+  };
 
   // Fetch users data
-  const fetchUsers = async (page = 1, filters = {}, isInitialLoad = false) => {
+  const fetchUsers = async (page = 1, filters = {}, isInitialLoad = false, currentFilterLabel = activeFilter) => {
     try {
       // Only set table loading if it's not the initial load
       if (!isInitialLoad) {
@@ -84,10 +89,30 @@ const AdminUsers = () => {
       if (Object.keys(filters).length > 0) {
         response = await adminAPI.filterUsers({ ...filters, page, limit: 10 });
       } else {
-        response = await adminAPI.getAllUsers(page, 10);
+        response = await adminAPI.getAllUsers(page, 50);
       }
 
       setUsers(response.users);
+      const allNurses = response.users.filter(u => u.role === 'nurse');
+      let nurseList = allNurses;
+
+      // Apply nurse sub-filters if active (use the current filter label at time of request)
+      if (currentFilterLabel === 'Training in Progress') {
+        setShowNurseTable(true);
+      } else if (currentFilterLabel === 'Certified Nurses') {
+        setShowNurseTable(true);
+      } else if (currentFilterLabel === 'Nurses') {
+        setShowNurseTable(true);
+      }
+
+
+      const inProgressNurseList = allNurses.filter(u => u.courseInfo && u.courseInfo.isCompleted === false);
+      const CertifiedNurseList = allNurses.filter(u => u.courseInfo && u.courseInfo.isCompleted === true);
+      
+      setInProgessNurse(inProgressNurseList);
+      setCertiFiedNurse(CertifiedNurseList);
+      
+      setNurse(nurseList);
       setPagination(response.pagination);
 
       // Update filter counts based on current view
@@ -138,53 +163,84 @@ const AdminUsers = () => {
     searchTimeoutRef.current = setTimeout(() => {
       setDebouncedSearchTerm(term);
       const filters = {};
-
+      const nurseFilters = ['Nurses', 'Certified Nurses', 'Training in Progress'];
       if (activeFilter !== 'All') {
         if (activeFilter === 'Patients') filters.role = 'patient';
-        if (activeFilter === 'Doctors') filters.role = 'psychiatrist';
-        if (activeFilter === 'Nurses') filters.role = 'nurse';
+        if (nurseFilters.includes(activeFilter)) filters.role = 'nurse';
         if (activeFilter === 'Admins') filters.role = 'admin';
       }
-
       if (term) filters.email = term;
 
-      fetchUsers(1, filters);
-    }, 500); // 500ms delay
+      // Keep nurse table visible for nurse filters
+      setShowNurseTable(nurseFilters.includes(activeFilter));
+      
+      fetchUsers(1, filters, false, activeFilter);
+    }, 500);
   }, [activeFilter]);
 
+
+  // Handle filter change
+  const handleFilterChange = (filter) => {
+    setActiveFilter(filter);
+    const nurseFilter = ['Nurses', 'Certified Nurses', 'Training in Progress'];
+
+    if (nurseFilter.includes(filter)) {
+
+      setShowNurseTable(true);
+      setSearchTerm('');
+      setDebouncedSearchTerm('');
+
+        if (filter) {
+
+          if (filter === 'Nurses') {
+              const filters = {};
+              if (filter !== 'All') {
+                if (filter === 'Patients') filters.role = 'patient';
+                if (filter === 'Admins') filters.role = 'admin';
+              }
+            fetchUsers(1, filters, false, filter);
+          };
+
+          if (filter === 'Certified Nurses' || filter === 'Training in Progress') {
+            const isCompleted = filter === 'Certified Nurses';
+            const filteredNurses = users.filter(
+              u => u.role === 'nurse' && u.courseInfo?.isCompleted === isCompleted
+            );
+            setNurse(filteredNurses);
+          }
+        }
+
+      return;
+    } else {
+      setShowNurseTable(false);
+      setSearchTerm('');
+      setDebouncedSearchTerm('');
+      const filters = {};
+      if (filter !== 'All') {
+        if (filter === 'Patients') filters.role = 'patient';
+        if (filter === 'Admins') filters.role = 'admin';
+      }
+      fetchUsers(1, filters, false, filter);
+    }
+  };
+
+  
   // Handle search input change
   const handleSearchChange = (term) => {
     setSearchTerm(term);
     debouncedSearch(term);
   };
 
-  // Handle filter change
-  const handleFilterChange = (filter) => {
-    setActiveFilter(filter);
 
-    // Clear search when changing filters
-    setSearchTerm('');
-    setDebouncedSearchTerm('');
-
-    const filters = {};
-    if (filter !== 'All') {
-      if (filter === 'Patients') filters.role = 'patient';
-      if (filter === 'Doctors') filters.role = 'psychiatrist';
-      if (filter === 'Nurses') filters.role = 'nurse';
-      if (filter === 'Admins') filters.role = 'admin';
-    }
-
-    fetchUsers(1, filters);
-  };
 
   // Handle pagination
   const handlePageChange = (page) => {
     const filters = {};
 
     if (activeFilter !== 'All') {
+      const nurseFilters = ['Nurses', 'Certified Nurses', 'Training in Progress'];
       if (activeFilter === 'Patients') filters.role = 'patient';
-      // if (activeFilter === 'Doctors') filters.role = 'psychiatrist';
-      if (activeFilter === 'Nurses') filters.role = 'nurse';
+      if (nurseFilters.includes(activeFilter)) filters.role = 'nurse';
       if (activeFilter === 'Admins') filters.role = 'admin';
     }
 
@@ -202,13 +258,15 @@ const AdminUsers = () => {
     };
   }, []);
 
+
+
   // Helper functions
   const formatDateTime = (datetimeStr) => {
     if (!datetimeStr) return 'Never';
     const date = new Date(datetimeStr);
     const options = {
       day: '2-digit',
-      month: 'long',
+      month: 'short',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
@@ -497,13 +555,15 @@ const AdminUsers = () => {
       <div className="space-y-6">
         <div className="py-4">
           <div className="flex flex-col space-y-4 md:flex-row md:items-center md:justify-between md:space-y-0 md:space-x-4">
+            
             {/* Filter Tabs */}
             <div className="flex items-center space-x-1 bg-white border border-gray-200 rounded-xl p-1 shadow-sm overflow-x-auto">
               {[
                 { label: 'All', count: filterCounts.all, active: activeFilter === 'All' },
                 { label: 'Patients', count: metricCards.patient, active: activeFilter === 'Patients' },
-                // { label: 'Doctors', count: metricCards.psychiatrist, active: activeFilter === 'Doctors' },
                 { label: 'Nurses', count: metricCards.nurse, active: activeFilter === 'Nurses' },
+                { label: 'Certified Nurses', count: certiFiedNurse.length, active: activeFilter === 'Certified Nurses' },
+                { label: 'Training in Progress', count: inProgessNurse.length, active: activeFilter === 'Training in Progress' },
               ].map((tab, idx) => (
                 <button
                   key={idx}
@@ -518,6 +578,7 @@ const AdminUsers = () => {
                 </button>
               ))}
             </div>
+
 
             {/* Search Input with 500ms debounce */}
             <div className="relative w-full md:w-64">
@@ -537,290 +598,402 @@ const AdminUsers = () => {
           </div>
         </div>
 
-        {/* Table Loading State - Only show when tableLoading is true */}
-        {tableLoading ? (
-          <>
-            {/* Mobile Card Loading */}
-            <div className="block md:hidden space-y-4">
-              {[...Array(5)].map((_, index) => (
-                <MobileCardSkeleton key={index} />
-              ))}
-            </div>
-
-            {/* Desktop Table Loading */}
-            <div className="hidden md:block">
-              <div className="space-y-1">
-                {/* Table Header */}
-                <div className="py-4">
-                  <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
-                    <div className="col-span-3 text-left">User</div>
-                    <div className="col-span-2 text-left">Role</div>
-                    <div className="col-span-2 text-left">Status</div>
-                    <div className="col-span-3 text-left">Last Login</div>
-                    {/* <div className="col-span-2 text-left">Actions</div> */}
-                  </div>
-                </div>
-
-                {/* Table Rows Loading */}
-                <div className="space-y-2">
-                  {[...Array(5)].map((_, index) => (
-                    <TableRowSkeleton key={index} />
-                  ))}
-                </div>
+          {/* Table Loading State - Only show when tableLoading is true */}
+          {tableLoading ? (
+            <>
+              {/* Mobile Card Loading */}
+              <div className="block md:hidden space-y-4">
+                {[...Array(5)].map((_, index) => (
+                  <MobileCardSkeleton key={index} />
+                ))}
               </div>
-            </div>
-          </>
-        ) : (
-          <>
-            {/* No Results Message */}
-            {users.length === 0 && searchTerm.trim() !== '' && (
-              <div className="flex flex-col items-center justify-center h-64 text-center">
-                <svg className="w-16 h-16 text-gray-300 mb-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z" />
-                </svg>
-                <h2 className="text-lg font-medium text-gray-700">No users found</h2>
-                <p className="text-sm text-gray-500 mt-1">No matches for "<strong>{searchTerm}</strong>".</p>
-              </div>
-            )}
 
-            {/* Mobile Card View */}
-            {users.length > 0 && (
-  <div className="block md:hidden space-y-4">
-    {users.map((user, index) => {
-      const userStatus = getUserStatus(user);
-      return (
-        <div key={user._id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
-          <div className="flex items-start space-x-3">
-            <img
-              className="h-12 w-12 rounded-full object-cover border-2 border-gray-200 flex-shrink-0"
-              src={getProfileImageUrl(user.profileImage) || getAvatar(user.email)}
-              alt={getUserDisplayName(user)}
-            />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-medium text-gray-900 truncate">
-                  {getUserDisplayName(user)}
-                </h3>
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${userStatus.color === 'green'
-                    ? 'bg-green-100 text-green-800'
-                    : userStatus.color === 'yellow'
-                      ? 'bg-yellow-100 text-yellow-800'
-                      : 'bg-gray-100 text-gray-800'
-                  }`}>
-                  <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${userStatus.color === 'green'
-                      ? 'bg-green-500'
-                      : userStatus.color === 'yellow'
-                        ? 'bg-yellow-500'
-                        : 'bg-gray-500'
-                    }`}></div>
-                  {userStatus.status}
-                </span>
-              </div>
-              <p className="text-sm text-gray-600 mb-2 break-words">{user.email}</p>
-              <div className="flex items-center justify-between">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getRoleColor(user.role)}`}>
-                  {getRoleLabel(user.role)}
-                </span>
-                <div className="flex space-x-2">
-                  <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                  <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                    </svg>
-                  </button>
-                  <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-              <p className="text-xs text-gray-500 mt-2">{formatDateTime(user.lastLogin)}</p>
-            </div>
-          </div>
-        </div>
-      );
-    })}
-  </div>
-)}
-
-            {/* Desktop Table View */}
-            {users.length > 0 && (
-  <div className="hidden md:block">
-    <div className="space-y-1">
-      {/* Table Header */}
-      <div className="py-4">
-        <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
-          <div className="col-span-3 text-left">User</div>
-          <div className="col-span-3 text-left">Role</div>
-          <div className="col-span-3 text-left">Status</div>
-          <div className="col-span-3 text-left">Last Login</div>
-          {/* <div className="col-span-2 text-left">Actions</div> */}
-        </div>
-      </div>
-
-      {/* Table Rows */}
-      <div className="space-y-2">
-        {users.map((user, index) => {
-          const userStatus = getUserStatus(user);
-          return (
-            <div
-              key={user._id}
-              className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
-            >
-              <div className="grid grid-cols-12 gap-4 px-4 py-4">
-                {/* User Info */}
-                <div className="col-span-3 flex items-center">
-                  <img
-                    className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
-                    src={getProfileImageUrl(user.profileImage) || getAvatar(user.email)}
-                    alt={getUserDisplayName(user)}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="font-medium text-sm text-gray-900">
-                      {getUserDisplayName(user)}
+              {/* Desktop Table Loading */}
+              <div className="hidden md:block">
+                <div className="space-y-1">
+                  {/* Table Header */}
+                  <div className="py-4">
+                    <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider text-left bg-gray-100 p-4 rounded-lg">
+                      <div className="col-span-3 text-left">User</div>
+                      <div className="col-span-2 text-left">Role</div>
+                      <div className="col-span-2 text-left">Status</div>
+                      <div className="col-span-3 text-left">Last Login</div>
+                      {/* <div className="col-span-2 text-left">Actions</div> */}
                     </div>
-                    <div className="text-xs text-gray-500 break-words">{user.email}</div>
                   </div>
-                </div>
 
-                {/* Role */}
-                <div className="col-span-3">
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
-                    {getRoleLabel(user.role)}
-                  </span>
-                </div>
-
-                {/* Status */}
-                <div className="col-span-3">
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${userStatus.color === 'green'
-                      ? 'bg-green-100 text-green-800'
-                      : userStatus.color === 'yellow'
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-gray-100 text-gray-800'
-                    }`}>
-                    <div className={`w-1.5 h-1.5 rounded-full mr-2 ${userStatus.color === 'green'
-                        ? 'bg-green-500'
-                        : userStatus.color === 'yellow'
-                          ? 'bg-yellow-500'
-                          : 'bg-gray-500'
-                      }`} />
-                    {userStatus.status}
-                  </span>
-                </div>
-
-                {/* Last Login */}
-                <div className="col-span-3 text-sm text-gray-600">
-                  {formatDateTime(user.lastLogin)}
-                </div>
-
-                {/* Actions */}
-                {/* <div className="col-span-2 flex items-center justify-start space-x-1">
-                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                    </svg>
-                  </button>
-                  <button className="p-1 rounded hover:bg-gray-100 text-gray-400">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
-                    </svg>
-                  </button>
-                </div> */}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  </div>
-)}
-
-
-            {/* Pagination */}
-            {users.length > 0 && (
-              <div className="bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
-                <div className="flex-1 flex justify-between sm:hidden">
-                  <button
-                    onClick={() => handlePageChange(pagination.currentPage - 1)}
-                    disabled={!pagination.hasPrevPage}
-                    className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
-                  <button
-                    onClick={() => handlePageChange(pagination.currentPage + 1)}
-                    disabled={!pagination.hasNextPage}
-                    className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Next
-                  </button>
-                </div>
-                <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-sm text-gray-700">
-                      Showing <span className="font-medium">{(pagination.currentPage - 1) * 10 + 1}</span> to <span className="font-medium">{Math.min(pagination.currentPage * 10, pagination.totalUsers)}</span> of{' '}
-                      <span className="font-medium">{pagination.totalUsers}</span> results
-                    </p>
-                  </div>
-                  <div>
-                    <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
-                      <button
-                        onClick={() => handlePageChange(pagination.currentPage - 1)}
-                        disabled={!pagination.hasPrevPage}
-                        className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <span className="sr-only">Previous</span>
-                        <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                      </button>
-
-                      {/* Page numbers */}
-                      {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
-                        const pageNum = i + 1;
-                        const isActive = pageNum === pagination.currentPage;
-
-                        return (
-                          <button
-                            key={pageNum}
-                            onClick={() => handlePageChange(pageNum)}
-                            className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${isActive
-                                ? 'bg-blue-50 border-blue-500 text-blue-600'
-                                : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                              }`}
-                          >
-                            {pageNum}
-                          </button>
-                        );
-                      })}
-
-                      <button
-                        onClick={() => handlePageChange(pagination.currentPage + 1)}
-                        disabled={!pagination.hasNextPage}
-                        className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <span className="sr-only">Next</span>
-                        <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                        </svg>
-                      </button>
-                    </nav>
+                  {/* Table Rows Loading */}
+                  <div className="space-y-2">
+                    {[...Array(5)].map((_, index) => (
+                      <TableRowSkeleton key={index} />
+                    ))}
                   </div>
                 </div>
               </div>
-            )}
+            </>
+          ) : (
+          <>
+              {/* No Results Message */}
+              {users.length === 0 && searchTerm.trim() !== '' && (
+                <div className="flex flex-col items-center justify-center h-64 text-center">
+                  <svg className="w-16 h-16 text-gray-300 mb-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z" />
+                  </svg>
+                  <h2 className="text-lg font-medium text-gray-700">No users found</h2>
+                  <p className="text-sm text-gray-500 mt-1">No matches for "<strong>{searchTerm}</strong>".</p>
+                </div>
+              )}
+
+              {/* Mobile Card View */}
+              {(showNurseTable ? nurse.length > 0 : users.length > 0) && (
+                <div className="block md:hidden space-y-4">
+                  {(showNurseTable ? nurse : users).map((user, index) => {
+                    const userStatus = getUserStatus(user);
+                    return (
+                      <div key={user._id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+                        <div className="flex items-start space-x-3">
+                          <img
+                            className="h-12 w-12 rounded-full object-cover border-2 border-gray-200 flex-shrink-0"
+                            src={getProfileImageUrl(user.profileImage) || getAvatar(user.email)}
+                            alt={getUserDisplayName(user)}
+                          />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between mb-2">
+                              <h3 className="text-sm font-medium text-gray-900 truncate">
+                                {getUserDisplayName(user)}
+                              </h3>
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${userStatus.color === 'green'
+                                  ? 'bg-green-100 text-green-800'
+                                  : userStatus.color === 'yellow'
+                                    ? 'bg-yellow-100 text-yellow-800'
+                                    : 'bg-gray-100 text-gray-800'
+                                }`}>
+                                <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${userStatus.color === 'green'
+                                    ? 'bg-green-500'
+                                    : userStatus.color === 'yellow'
+                                      ? 'bg-yellow-500'
+                                      : 'bg-gray-500'
+                                  }`}></div>
+                                {userStatus.status}
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-600 mb-2 break-words">{user.email}</p>
+                            <div className="flex items-center justify-between">
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getRoleColor(user.role)}`}>
+                                {getRoleLabel(user.role)}
+                              </span>
+                              <div className="flex space-x-2">
+                                <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
+                                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path fillRule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clipRule="evenodd" />
+                                  </svg>
+                                </button>
+                                <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
+                                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                                  </svg>
+                                </button>
+                                <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
+                                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                                  </svg>
+                                </button>
+                              </div>
+                            </div>
+                            <div className="flex items-center">
+                              <p className="text-xs text-gray-500 mt-2">{formatDateTime(user.lastLogin)}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+
+              {/* Desktop Table View */}
+              {(showNurseTable ? nurse.length > 0 : users.length > 0) &&              
+                (
+                  showNurseTable?
+                  (
+                  <div className="hidden md:block">
+                    <div className="space-y-1">
+                      {/* Table Header */}
+                      <div className="py-4">
+                        <div
+                          className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider bg-gray-100 p-4 rounded-lg"
+                          role="row"
+                        >
+                          <div role="columnheader" className="col-span-4">User</div>
+                          <div role="columnheader" className="col-span-2">Role</div>
+                          <div role="columnheader" className="col-span-2">Status</div>
+                          <div role="columnheader" className="col-span-2">Last Login</div>
+                          <div role="columnheader" className="col-span-2">Training Status</div>
+                        </div>
+                      </div>
+
+                      {/* Table Rows */}
+                      <div className="space-y-2">
+                        {(nurse || []).map((user) => {
+                          const userStatus = getUserStatus(user);
+                          return (
+                            <div
+                              key={user._id}
+                              className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+                            >
+                              <div className="grid grid-cols-12 gap-4 px-4 py-4 items-cente">
+                                {/* User Info (col-span-4) */}
+                                <div className="col-span-4 flex items-center">
+                                  <img
+                                    className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
+                                    src={getProfileImageUrl(user.profileImage) || getAvatar(user.email)}
+                                    alt={getUserDisplayName(user)}
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="font-medium text-sm text-gray-900">
+                                      {getUserDisplayName(user)}
+                                    </div>
+                                    <div className="text-xs text-gray-500 break-words">{user.email}</div>
+                                  </div>
+                                </div>
+
+                                {/* Role (col-span-2) */}
+                                <div className="col-span-2">
+                                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
+                                    {getRoleLabel(user.role)}
+                                  </span>
+                                </div>
+
+                                {/* Status (col-span-2) */}
+                                <div className="col-span-2">
+                                  <span
+                                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+                                      userStatus.color === 'green'
+                                        ? 'bg-green-100 text-green-800'
+                                        : userStatus.color === 'yellow'
+                                        ? 'bg-yellow-100 text-yellow-800'
+                                        : 'bg-gray-100 text-gray-800'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full mr-2 ${
+                                        userStatus.color === 'green'
+                                          ? 'bg-green-500'
+                                          : userStatus.color === 'yellow'
+                                          ? 'bg-yellow-500'
+                                          : 'bg-gray-500'
+                                      }`}
+                                    />
+                                    {userStatus.status}
+                                  </span>
+                                </div>
+
+                                {/* Last Login (col-span-2) */}
+                                <div className="col-span-2 text-xs text-gray-600">
+                                  {formatDateTime(user.lastLogin)}
+                                </div>
+
+                                {/* Training Status (col-span-2) */}
+                                
+                                <div className="col-span-2 flex items-center text-sm text-gray-600">
+                                  {(() => {
+                                    const course = user?.courseInfo;
+
+                                    if (!course || !Array.isArray(course.progress) || course.progress.length === 0) {
+                                      return 'Not Started';
+                                    }
+
+                                    const total = course.progress.length;
+                                    const completedCount = course.progress.filter(
+                                      m => String(m.status).toLowerCase() === 'completed'
+                                    ).length;
+
+                                    if (course.isCompleted || completedCount >= total) {
+                                      return 'Certified';
+                                    }
+
+                                    const allLocked = course.progress.every(
+                                      m => String(m.status).toLowerCase() === 'locked'
+                                    );
+                                    if (completedCount === 0 && allLocked) {
+                                      return 'Not Started';
+                                    }
+
+                                    const currentIndex = Math.min(completedCount + 1, total);
+                                    return `Module ${currentIndex}/${total}`;
+                                  })()}
+                                </div>
+
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+):(
+                  <div className="hidden md:block">
+                    <div className="space-y-1">
+                      {/* Table Header */}
+                      <div className="py-4">
+                        <div
+                          className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-gray-600 uppercase tracking-wider bg-gray-100 p-4 rounded-lg"
+                          role="row"
+                        >
+                          <div role="columnheader" className="col-span-4">User</div>
+                          <div role="columnheader" className="col-span-2">Role</div>
+                          <div role="columnheader" className="col-span-2">Status</div>
+                          <div role="columnheader" className="col-span-4">Last Login</div>
+                        </div>
+                      </div>
+
+                      {/* Table Rows */}
+                      <div className="space-y-2">
+                        {(users || []).map((user) => {
+                          const userStatus = getUserStatus(user);
+                          return (
+                            <div
+                              key={user._id}
+                              className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+                            >
+                              <div className="grid grid-cols-12 gap-4 px-4 py-4">
+                                {/* User Info (col-span-4) */}
+                                <div className="col-span-4 flex items-center">
+                                  <img
+                                    className="h-10 w-10 rounded-full object-cover mr-3 border-2 border-gray-200 flex-shrink-0"
+                                    src={getProfileImageUrl(user.profileImage) || getAvatar(user.email)}
+                                    alt={getUserDisplayName(user)}
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="font-medium text-sm text-gray-900">
+                                      {getUserDisplayName(user)}
+                                    </div>
+                                    <div className="text-xs text-gray-500 break-words">{user.email}</div>
+                                  </div>
+                                </div>
+
+                                {/* Role (col-span-2) */}
+                                <div className="col-span-2">
+                                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
+                                    {getRoleLabel(user.role)}
+                                  </span>
+                                </div>
+
+                                {/* Status (col-span-2) */}
+                                <div className="col-span-2">
+                                  <span
+                                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+                                      userStatus.color === 'green'
+                                        ? 'bg-green-100 text-green-800'
+                                        : userStatus.color === 'yellow'
+                                        ? 'bg-yellow-100 text-yellow-800'
+                                        : 'bg-gray-100 text-gray-800'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full mr-2 ${
+                                        userStatus.color === 'green'
+                                          ? 'bg-green-500'
+                                          : userStatus.color === 'yellow'
+                                          ? 'bg-yellow-500'
+                                          : 'bg-gray-500'
+                                      }`}
+                                    />
+                                    {userStatus.status}
+                                  </span>
+                                </div>
+
+                                {/* Last Login (col-span-4) */}
+                                <div className="col-span-4 text-xs text-gray-600">
+                                  {formatDateTime(user.lastLogin)}
+                                </div>
+
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                  )
+                )
+              }
+
+              {/* Pagination */}
+              {users.length > 0 && (
+                <div className="bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between">
+                  <div className="flex-1 flex justify-between sm:hidden">
+                    <button
+                      onClick={() => handlePageChange(pagination.currentPage - 1)}
+                      disabled={!pagination.hasPrevPage}
+                      className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      onClick={() => handlePageChange(pagination.currentPage + 1)}
+                      disabled={!pagination.hasNextPage}
+                      className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Next
+                    </button>
+                  </div>
+                  <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm text-gray-700">
+                        Showing <span className="font-medium">{(pagination.currentPage - 1) * 10 + 1}</span> to <span className="font-medium">{Math.min(pagination.currentPage * 10, pagination.totalUsers)}</span> of{' '}
+                        <span className="font-medium">{pagination.totalUsers}</span> results
+                      </p>
+                    </div>
+                    <div>
+                      <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                        <button
+                          onClick={() => handlePageChange(pagination.currentPage - 1)}
+                          disabled={!pagination.hasPrevPage}
+                          className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <span className="sr-only">Previous</span>
+                          <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+
+                        {/* Page numbers */}
+                        {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                          const pageNum = i + 1;
+                          const isActive = pageNum === pagination.currentPage;
+
+                          return (
+                            <button
+                              key={pageNum}
+                              onClick={() => handlePageChange(pageNum)}
+                              className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${isActive
+                                  ? 'bg-blue-50 border-blue-500 text-blue-600'
+                                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                                }`}
+                            >
+                              {pageNum}
+                            </button>
+                          );
+                        })}
+
+                        <button
+                          onClick={() => handlePageChange(pagination.currentPage + 1)}
+                          disabled={!pagination.hasNextPage}
+                          className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <span className="sr-only">Next</span>
+                          <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                      </nav>
+                    </div>
+                  </div>
+                </div>
+              )}
           </>
         )}
       </div>

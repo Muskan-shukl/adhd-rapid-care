@@ -4,6 +4,7 @@ import { Brain, Users, TrendingUp, Clock, Heart, Shield, CheckCircle, ArrowLeft,
 import AboutHeader from "./AboutHeader"
 import Footer from './landing/Footer';
 import Header from './landing/Header';
+
 function AboutADHD() {
   const marineBlue = '#1e5f74'; // Dark marine blue color
   const marineBlueDark = '#164a5a'; // Even darker for hover states

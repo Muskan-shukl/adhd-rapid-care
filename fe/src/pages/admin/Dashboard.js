@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
-
+import axiosInstance from '../../services/axiosInstance';
 import { authAPI, adminAPI } from '../../services/api';
 import {
   Chart as ChartJS,
@@ -34,6 +34,7 @@ ChartJS.register(
 
 const AdminDashboard = () => {
   // State for popups
+  const [nurseTrainee,setNurseTrainee] =  useState({trainedCount:0,inTrainingCount:0})
   const [showDoctorModal, setShowDoctorModal] = useState(false);
   const [showNurseModal, setShowNurseModal] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
@@ -146,6 +147,19 @@ const AdminDashboard = () => {
       },
     ],
   };
+
+  useEffect(() => {
+  const fetchNurseTrainingInfo = async () => {
+      try {
+        const res = await axiosInstance.get(`/admin/nurse-training-info`);
+        const {trainedCount,inTrainingCount} = res.data
+        setNurseTrainee({trainedCount,inTrainingCount});
+      } catch (error) {
+        console.error("Error fetching course:", error);
+      }
+    };
+    fetchNurseTrainingInfo();
+  }, []);
 
   // Chart options
   const chartOptions = {
@@ -532,8 +546,7 @@ const AdminDashboard = () => {
       try {
         console.log('🔄 Starting to fetch weekly sessions...');
         setWeeklyLoading(true);
-        setWeeklyError(null);
-        
+        setWeeklyError(null);        
         const response = await adminAPI.getWeeklySessions();
         console.log('✅ Weekly sessions response:', response);
         
@@ -761,8 +774,7 @@ const AdminDashboard = () => {
                     label: "Monthly Revenue",
                   },
                 ].map((item, index) => (
-                  <div key={index} className={`rounded-2xl p-4 shadow-md border border-gray-200 ${item.cardBg}`}
->
+                  <div key={index} className={`rounded-2xl p-4 shadow-md border border-gray-200 ${item.cardBg}`}>
                     <div className="flex items-center justify-between">
                       <div>
                         <div className={`w-6 h-6 ${item.iconBg} rounded-lg flex items-center justify-center mb-2`}>
@@ -960,7 +972,43 @@ const AdminDashboard = () => {
                     </div>
                   </div>
 
-                 
+                  {/* Nurse Status Cards - Below the main stats */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                    <div className="bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-xl p-4 border border-emerald-200">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span className="text-sm text-gray-600">Certified Nurse</span>
+                      </div>
+                      <p className="text-xl font-bold text-emerald-900">
+                        {performanceLoading ? (
+                          <div className="h-6 bg-emerald-200 rounded animate-pulse w-12"></div>
+                        ) : (
+                          
+                            nurseTrainee.trainedCount
+                          
+                        )}
+                      </p>
+                      {/* <p className="text-xs text-emerald-600">Fully qualified & active</p> */}
+                    </div>
+                    
+                    <div className="bg-gradient-to-r from-amber-50 to-amber-100 rounded-xl p-4 border border-amber-200">
+
+                      <div className="flex items-center space-x-2 mb-2">
+                        <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                        <span className="text-sm text-gray-600">In Trainee Nurse</span>
+                      </div>
+                      <p className="text-xl font-bold text-amber-900">
+                        {performanceLoading ? (
+                          <div className="h-6 bg-amber-200 rounded animate-pulse w-12"></div>
+                        ) : (
+                          
+                            nurseTrainee.inTrainingCount
+                          
+                        )}
+                      </p>
+                      {/* <p className="text-xs text-amber-600">Under supervision</p> */}
+                    </div>
+                  </div> 
                 </>
               )}
             </div>
@@ -979,40 +1027,8 @@ const AdminDashboard = () => {
                   </svg>
                     <span>Add Nurse</span>
                   </button>
-                  
-                 
                 </div>
               </div>
-
-              {/* System Status */}
-              {/* <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">System Status</h3>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-sm text-gray-700">All Systems</span>
-                    </div>
-                    <span className="text-sm font-medium text-green-600">Operational</span>
-                  </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                      <span className="text-sm text-gray-700">Database</span>
-                    </div>
-                    <span className="text-sm font-medium text-blue-600">99.9% Uptime</span>
-                  </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                      <span className="text-sm text-gray-700">Maintenance</span>
-                    </div>
-                    <span className="text-sm font-medium text-yellow-600">Scheduled 2AM</span>
-                  </div>
-                </div>
-              </div> */}
             </div>
           </div>
           {/* Recent Activities - Responsive */}

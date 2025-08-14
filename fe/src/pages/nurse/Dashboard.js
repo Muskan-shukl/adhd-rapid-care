@@ -25,7 +25,9 @@ const NurseDashboard = () => {
   };
 
 
-
+  const baseURL =  process.env.REACT_APP_BASE_URL;
+  
+  
   const user = JSON.parse(localStorage.getItem("user")) || { name: "User" };
   const today = new Date();
   const formattedDate = today.toLocaleDateString("en-GB", {
@@ -635,10 +637,29 @@ const NurseDashboard = () => {
               className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition"
               onClick={redirectToCourse}
               >
-                <img src="/images/SVG (24).svg" alt="Note" className="w-5 h-5 object-contain" />
+                <img
+                  src="/images/SVG (24).svg"
+                  className="w-5 h-5"
+                  style={{ filter: 'invert(46%) sepia(66%) saturate(4351%) hue-rotate(207deg) brightness(100%) contrast(98%)' }}
+                />
                 Start Your Course
               </button>
-              <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
+              <button 
+
+              className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition"
+              onClick={redirectToCourse}
+              >
+                <img src="/images/SVG (29).svg" alt="Note" className="w-5 h-5 object-contain" />
+                <a
+                  href={`${baseURL}/pdf/ADHDRapidCare%20Nurse%20Onboarding%20Course.pdf`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View Guide
+                </a>
+              </button>
+     
+              {/* <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
                 <img src="/images/SVG (11).svg" alt="Note" className="w-5 h-5 object-contain" />
                 Add Clinical Note
               </button>
@@ -647,13 +668,13 @@ const NurseDashboard = () => {
                 View All Sessions
               </button>
               <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
-                <img src="/images/SVG (12).svg" alt="Reports" className="w-5 h-5 object-contain" />
+              <img src="/images/SVG (12).svg" alt="Reports" className="w-5 h-5 object-contain" />
                 Download Reports
               </button>
               <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
                 <img src="/images/h216.svg" alt="Admin" className="w-5 h-5 object-contain" />
                 Contact Admin
-              </button>
+              </button> */}
             </div>
           </div>
         </div>

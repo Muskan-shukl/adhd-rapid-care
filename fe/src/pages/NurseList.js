@@ -76,15 +76,16 @@ const DoctorList = () => {
         // Transform API data to match the expected format
         const transformedNurses = nursesData.map((nurse, index) => {
           return {
+            isCertified:nurse.isCertified,
             id: nurse._id,
             name: nurse.name,
             specialization: `${
               nurse.role === "nurse" ? "Nurse" : "Healthcare Professional"
             }`,
-            languages: "English", // Default since this field is not in the new API response
-            gender: "Not specified", // Default since this field is not in the new API response
-            experience: "Experience not specified", // Default since this field is not in the new API response
-            availability: "Available for booking", // Will be updated when availability API is integrated
+            languages: "English",
+            gender: "Not specified",
+            experience: "Experience not specified",
+            availability: "Available for booking",
             description: `${nurse.name} is an experienced ${nurse.role} with a focus on patient care and treatment. Specialized in healthcare and patient support.`,
             image: nurse.profileImage 
               ? (nurse.profileImage.startsWith('https') 
@@ -94,7 +95,9 @@ const DoctorList = () => {
           };
         });
 
-        setDoctors(transformedNurses);
+        
+
+        setDoctors((transformedNurses ?? []).filter(i => i.isCertified === true));
         setTotalPages(response.pagination?.totalPages || 1);
       } catch (err) {
         console.error("Error fetching nurses:", err);
