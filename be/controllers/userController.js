@@ -7,6 +7,7 @@ const User = require("../models/user");
 const PatientProfile = require("../models/PatientProfile");
 const Availability = require('../models/Availability');
 const {isNurseCertified} = require("./courseController")
+const { getNurseCourseInfo} = require("./courseController")
 
 
 // Initialize Google OAuth client
@@ -486,8 +487,18 @@ exports.getAllUsers = async (req, res) => {
 
         const totalPages = Math.ceil(totalUsers / limit);
 
+        const modifiedUsers = await Promise.all(
+            users.map(async (i) => {
+            if (i.role === 'nurse') {
+                const courseInfo = await getNurseCourseInfo(i._id);
+                return { ...i.toObject(),courseInfo };
+            }
+            return i;
+            })
+        );
+
         res.json({
-            users,
+            users:modifiedUsers,
             pagination: {
                 currentPage: page,
                 totalPages,

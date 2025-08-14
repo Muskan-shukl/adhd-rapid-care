@@ -5,8 +5,13 @@ const Session = require('../models/Session');
 const PatientProfile = require('../models/PatientProfile');
 const Payment = require('../models/Payment');
 const NurseSession = require('../models/NurseSession'); // Added NurseSession import
+const { getNurseCourseInfo} = require("./courseController")
+const CourseSubscription = require("../models/CourseSubscription");
+
 const mongoose = require('mongoose');
 
+
+// getNurseCourseInfo
 // Generate Access Token
 const generateAccessToken = (adminId) => {
     return jwt.sign(
@@ -168,11 +173,11 @@ exports.adminRefreshToken = async (req, res) => {
 
 // Admin User Management Functions
 exports.getAllUsers = async (req, res) => {
+
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
         const skip = (page - 1) * limit;
-
         const totalUsers = await User.countDocuments();
         const users = await User.find()
             .select('-passwordHash -refreshToken')
@@ -180,8 +185,21 @@ exports.getAllUsers = async (req, res) => {
             .skip(skip)
             .limit(limit);
 
+
+
+          const modifiedUsers = await Promise.all(
+              users.map(async (i) => {
+                if (i.role === 'nurse') {
+                  const courseInfo = await getNurseCourseInfo(i._id);
+                  return { ...i, courseInfo };
+                }
+                return i;
+              })
+            );
+            
+
         res.json({
-            users,
+            users:modifiedUsers,
             pagination: {
                 totalUsers,
                 currentPage: page,
@@ -190,11 +208,71 @@ exports.getAllUsers = async (req, res) => {
                 hasPrev: page > 1
             }
         });
+        
+
     } catch (error) {
         console.error("Get all users error:", error);
         res.status(500).json({ message: "Server error" });
     }
 };
+
+// GET /admin/nurses/training-info
+exports.getTraineNurseInfo = async (req, res) => {
+  try {
+    const [result] = await CourseSubscription.aggregate([
+      { $lookup: { from: 'users', localField: 'userId', foreignField: '_id', as: 'user' } },
+      { $unwind: '$user' },
+      { $match: { 'user.role': 'nurse' } },
+      {
+        $facet: {
+          trainedCount: [
+            { $match: { isCompleted: true } },
+            { $count: 'count' }
+          ],
+          inTraining: [
+            { $match: { isCompleted: false } },
+            {
+              $project: {
+                _id: 0,
+                userId: 1,
+                courseId: 1,
+                isCompleted: 1,
+                completedModules: {
+                  $size: {
+                    $filter: {
+                      input: { $ifNull: ['$progress', []] },
+                      as: 'p',
+                      cond: { $eq: ['$$p.status', 'completed'] }
+                    }
+                  }
+                },
+                totalModules: { $size: { $ifNull: ['$progress', []] } },
+                user: {
+                  _id: '$user._id',
+                  name: { $ifNull: ['$user.name', ''] },
+                  email: '$user.email',
+                  lastLogin: '$user.lastLogin'
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]);
+
+    const trainedCount = (result.trainedCount[0] && result.trainedCount[0].count) || 0;
+    const inTraining = result.inTraining || [];
+
+    return res.status(200).json({
+      trainedCount,
+      inTrainingCount: inTraining.length,
+      inTraining
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'SERVER_ERROR' });
+  }
+};
+
 
 // Filter users based on various criteria
 exports.filterUsers = async (req, res) => {

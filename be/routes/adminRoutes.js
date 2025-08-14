@@ -16,7 +16,8 @@ const {
     getPerformanceOverview,
     getPaymentSummary,
     getRecentPaymentsDetailed,
-    getAdminSessions
+    getAdminSessions,
+    getTraineNurseInfo
 } = require("../controllers/adminController");
 const { protectAdmin, authorize } = require("../middlewares/authMiddleware");
 
@@ -30,9 +31,12 @@ router.get("/profile", protectAdmin, getAdminProfile);
 
 // Protected admin user management routes (admin only)
 router.get("/users", protectAdmin, getAllUsers);
+router.get("/nurse-training-info",  getTraineNurseInfo);
 router.get("/users/filter", protectAdmin, filterUsers);
 router.get("/users/role/:role", protectAdmin, getUsersByRole);
 router.get("/users/:id", protectAdmin, getUserById);
+
+
 
 // Admin Dashboard Statistics
 router.get('/dashboard/stats', protectAdmin, getDashboardStats);

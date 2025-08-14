@@ -99,9 +99,9 @@ async function getCourseSubscription(
 }
 
 
-exports.isNurseCertified=async(usserId)=>{
+exports.isNurseCertified=async(userId)=>{
   try{
-    let doc = await CourseCertificate.findOne({usserId})
+    let doc = await CourseCertificate.findOne({userId})
     if(doc){
       return true
     }
@@ -110,6 +110,21 @@ exports.isNurseCertified=async(usserId)=>{
     console.log("Error in chekkin is nurse certificed")
   }
 } 
+
+exports.getNurseCourseInfo = async (userId) => {
+  try {
+    const courseInfo = await CourseSubscription.findOne({ userId });
+    if (!courseInfo) {
+      console.warn(`No course subscription found for userId: ${userId}`);
+      return null;
+    }
+    return courseInfo;
+  } catch (err) {
+    console.error("Error in checking if nurse is certified:", err);
+    throw err;
+  }
+};
+
 
 const createCertificate = async (userId) => {
   try {
@@ -1303,6 +1318,639 @@ async function seedCourseModulesQuestions() {
   </section>
 </article>
 `
+      },
+      {
+  courseId: course._id,
+  title: "Communication & Crisis Management",
+  duration: "25 minutes",
+  description: "Learn therapeutic communication techniques, crisis intervention strategies, and relationship-building skills to improve ADHD patient outcomes while maintaining professional boundaries.",
+  content: `
+<article class="mx-auto px-4 py-10 text-slate-800">
+  <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
+    Communication &amp; Crisis Management
+  </h2>
+
+  <!-- Learning Objectives -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Apply therapeutic communication techniques for ADHD populations</li>
+      <li>Implement crisis intervention strategies effectively</li>
+      <li>Build therapeutic relationships that support treatment success</li>
+      <li>Manage challenging communication situations professionally</li>
+    </ul>
+  </section>
+
+  <!-- Therapeutic Communication Foundations -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Therapeutic Communication Foundations</h3>
+    <p class="mb-4">
+      Effective communication with ADHD patients requires understanding how attention difficulties, executive function challenges, 
+      and emotional dysregulation affect information processing and relationship building. Your communication approach significantly 
+      impacts treatment adherence and outcomes.
+    </p>
+    <h4 class="text-base font-semibold text-slate-800 mb-2">ADHD Communication Challenges:</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Difficulty sustaining attention during lengthy explanations</li>
+      <li>Problems organizing and prioritizing complex information</li>
+      <li>Tendency toward emotional overwhelm with too much information</li>
+      <li>History of negative interactions with healthcare providers</li>
+    </ul>
+  </section>
+
+  <!-- Building Therapeutic Relationships -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Building Therapeutic Relationships</h3>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Validation and Understanding</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Acknowledge the real challenges ADHD creates</li>
+      <li>Avoid minimizing difficulties or offering quick fixes</li>
+      <li>Demonstrate understanding of both practical and emotional impacts</li>
+      <li>"It sounds like forgetting important deadlines isn't just frustrating - it's affecting how you see yourself at work."</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Collaboration vs. Direction</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Involve patients in treatment planning decisions</li>
+      <li>Ask about patient priorities and concerns</li>
+      <li>Share decision-making about medication adjustments</li>
+      <li>"What's most important for us to work on first?"</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Consistency and Reliability</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Maintain predictable appointment scheduling</li>
+      <li>Follow through on commitments made during sessions</li>
+      <li>Provide consistent messages about treatment expectations</li>
+      <li>Build trust through reliable professional presence</li>
+    </ul>
+  </section>
+
+  <!-- Communication Techniques for ADHD -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Communication Techniques for ADHD</h3>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Chunk and Check Method</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Present information in small segments</li>
+      <li>Check understanding before proceeding</li>
+      <li>Allow time for questions and clarification</li>
+      <li>"Let me explain how this medication works, then I'll check if you have questions before we talk about side effects."</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Multi-Modal Communication</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Combine verbal explanations with written materials</li>
+      <li>Use visual aids when helpful</li>
+      <li>Provide summary handouts after sessions</li>
+      <li>Send follow-up emails with key points</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Executive Function Support</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Break complex tasks into specific steps</li>
+      <li>Provide written action plans with concrete instructions</li>
+      <li>Help anticipate obstacles and develop solutions</li>
+      <li>"If you forget your morning dose, here's exactly what to do..."</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Attention Accommodation</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Keep explanations concise and focused</li>
+      <li>Use natural pauses and transitions</li>
+      <li>Allow for movement and fidgeting during sessions</li>
+      <li>Check in frequently: "How are you following so far?"</li>
+    </ul>
+  </section>
+
+  <!-- Managing Difficult Conversations -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Managing Difficult Conversations</h3>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Addressing Adherence Problems</h4>
+    <p class="mb-2"><strong>Non-Judgmental Approach:</strong></p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Explore barriers without criticism</li>
+      <li>Problem-solve collaboratively</li>
+      <li>Acknowledge that adherence challenges are common</li>
+      <li>"Help me understand what makes it difficult to take your medication consistently."</li>
+    </ul>
+
+    <p class="mb-2"><strong>Common Adherence Barriers:</strong></p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Forgetting doses due to executive function deficits</li>
+      <li>Side effects affecting quality of life</li>
+      <li>Feeling "not like myself" on medication</li>
+      <li>Financial or insurance issues</li>
+      <li>Stigma or family concerns about medication</li>
+    </ul>
+  </section>
+
+  <!-- Crisis Recognition and Response -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Crisis Recognition and Response</h3>
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Identifying Crisis Situations</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Rapid mood changes or extreme emotional responses</li>
+      <li>Impulsive statements about harming self or others</li>
+      <li>Significant deterioration in functioning</li>
+      <li>Family reports of concerning behavior changes</li>
+      <li>Substance use or risky behaviours</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">De-escalation Strategies</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Ensure safe, private space for discussion</li>
+      <li>Reduce distractions and stimulation</li>
+      <li>Remove potential safety hazards if concerned</li>
+      <li>Use simple, clear language and a calm tone</li>
+      <li>Validate feelings before problem-solving</li>
+    </ul>
+  </section>
+
+  <!-- Suicide Risk Assessment and Management -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Suicide Risk Assessment and Management</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Ask direct questions about self-harm thoughts and plans</li>
+      <li>Address ADHD-specific risk factors like impulsivity</li>
+      <li>Create written safety plans with support contacts</li>
+      <li>Arrange follow-up and involve family where appropriate</li>
+    </ul>
+  </section>
+
+  <!-- Family Communication -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Family Communication</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Educate families on ADHD as a neurobiological condition</li>
+      <li>Teach supportive vs. enabling behaviours</li>
+      <li>Manage their own stress and frustration</li>
+      <li>Set consistent expectations and boundaries</li>
+    </ul>
+  </section>
+
+  <!-- Professional Boundaries -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Professional Boundaries</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Set clear communication policies</li>
+      <li>Apply consistent limits across all patients</li>
+      <li>Maintain professional warmth while keeping boundaries</li>
+      <li>Document any boundary discussions or violations</li>
+    </ul>
+  </section>
+
+  <!-- Crisis Documentation -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Crisis Documentation</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Record exact quotes regarding suicidal or homicidal ideation</li>
+      <li>Document risk assessment findings and reasoning</li>
+      <li>Note safety measures, follow-up plans, and notifications</li>
+      <li>Keep detailed records for legal protection</li>
+    </ul>
+  </section>
+</article>
+`
+      },
+      {
+  courseId: course._id,
+  title: "Documentation & Legal Considerations",
+  duration: "25 minutes",
+  description: "Master comprehensive, legally compliant clinical documentation for ADHD care, including privacy requirements, informed consent, capacity assessments, and risk management strategies to protect patients and healthcare providers.",
+  content: `
+<article class="mx-auto px-4 py-10 text-slate-800">
+  <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
+    Documentation &amp; Legal Considerations
+  </h2>
+
+  <!-- Learning Objectives -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Create comprehensive, legally compliant clinical documentation</li>
+      <li>Understand privacy requirements and appropriate information sharing</li>
+      <li>Navigate consent and capacity issues in ADHD care</li>
+      <li>Implement risk management strategies for legal protection</li>
+    </ul>
+  </section>
+
+  <!-- Critical Role of Clinical Documentation -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">The Critical Role of Clinical Documentation</h3>
+    <p class="mb-4">
+      Quality documentation ensures continuity of care, supports clinical decisions, meets regulatory requirements, facilitates provider communication, and protects both patients and professionals legally. In ADHD care, documentation is especially critical due to controlled substance use and long-term management.
+    </p>
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Documentation Standards:</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Timely: Complete within 24 hours of encounter</li>
+      <li>Accurate: Factual, objective, and specific</li>
+      <li>Complete: All relevant clinical information included</li>
+      <li>Clear: Professional language and logical organization</li>
+      <li>Confidential: Secure storage with appropriate access controls</li>
+    </ul>
+  </section>
+
+  <!-- SOAP Documentation Framework -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">SOAP Documentation Framework</h3>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Subjective</h4>
+    <p class="mb-2">Document patient-reported symptoms, concerns, and experiences in their own words.</p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Symptom changes since last visit</li>
+      <li>Medication effects and side effects</li>
+      <li>Functional improvements or concerns</li>
+      <li>Family or collateral observations</li>
+      <li>Patient questions or concerns</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Objective</h4>
+    <p class="mb-2">Include measurable and observable data.</p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Vital signs and changes from baseline</li>
+      <li>Mental status examination findings</li>
+      <li>Behavioural observations during session</li>
+      <li>Assessment tool scores</li>
+      <li>Physical examination findings</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Current symptom status and treatment response</li>
+      <li>Side effect evaluation and management</li>
+      <li>Functional improvement assessment</li>
+      <li>Clinical reasoning for treatment decisions</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Plan</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Medication decisions with rationale</li>
+      <li>Monitoring schedule</li>
+      <li>Patient education provided</li>
+      <li>Follow-up timing</li>
+      <li>Referrals or consultations arranged</li>
+    </ul>
+  </section>
+
+  <!-- Privacy and Confidentiality -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Privacy and Confidentiality</h3>
+    <p class="mb-4">Understand HIPAA requirements and the Minimum Necessary Standard.</p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Share only information needed for a specific purpose</li>
+      <li>Permitted disclosures include treatment, payment, and operations</li>
+      <li>Written consent required for other disclosures</li>
+      <li>Emergency exceptions for immediate safety threats</li>
+    </ul>
+  </section>
+
+  <!-- Consent and Capacity Issues -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Consent and Capacity Issues</h3>
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Informed Consent Elements</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Nature of ADHD and need for ongoing care</li>
+      <li>Treatment options with benefits and risks</li>
+      <li>Alternative treatments</li>
+      <li>Consequences of no treatment</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Capacity Assessment</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Ability to understand relevant information</li>
+      <li>Appreciate its application to their situation</li>
+      <li>Reason through options and consequences</li>
+      <li>Communicate a decision</li>
+    </ul>
+  </section>
+
+  <!-- Controlled Substance Documentation -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Controlled Substance Documentation</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Document medical necessity and specific ADHD symptoms</li>
+      <li>Include functional impairment and prior treatment responses</li>
+      <li>Maintain prescription monitoring records</li>
+      <li>Regularly assess risk of misuse or diversion</li>
+    </ul>
+  </section>
+
+  <!-- Risk Management and Legal Protection -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Risk Management and Legal Protection</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Document timelines, interventions, and outcomes in high-risk cases</li>
+      <li>Record patient understanding and barriers to adherence</li>
+      <li>Include rationale for all emergency decisions</li>
+      <li>Ensure follow-up and notifications are documented</li>
+    </ul>
+  </section>
+
+  <!-- Quality Documentation Practices -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Quality Documentation Practices</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Provide detail to support clinical decisions</li>
+      <li>Avoid vague or copied statements</li>
+      <li>Ensure clarity for any provider reviewing the record</li>
+      <li>Include safety concerns and interventions</li>
+    </ul>
+  </section>
+
+  <!-- Electronic Health Records -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Electronic Health Records Considerations</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Use strong password protection and encryption</li>
+      <li>Limit access to authorized personnel</li>
+      <li>Use templates wisely without sacrificing individualized care</li>
+    </ul>
+  </section>
+
+  <!-- Legal Consultation and Resources -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Legal Consultation and Resources</h3>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Seek guidance for subpoenas or complex consent situations</li>
+      <li>Consult on suspected abuse or neglect cases</li>
+      <li>Use institutional legal counsel and professional associations as resources</li>
+    </ul>
+  </section>
+</article>
+`
+      },
+      {
+        courseId: course._id,
+        title: "Professional Excellence & Career Development",
+        duration: "20 minutes",
+        description: "Build an evidence-based career in ADHD care with lifelong learning, quality improvement, strong professional networks, and clear advancement pathways—while maintaining your well-being.",
+        content: `
+      <article class="mx-auto px-4 py-10 text-slate-800">
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
+          Professional Excellence &amp; Career Development
+        </h2>
+
+        <!-- Learning Objectives -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
+          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+            <li>Develop strategies for maintaining ADHD care competency</li>
+            <li>Implement quality improvement in clinical practice</li>
+            <li>Build professional networks supporting ongoing learning</li>
+            <li>Plan career advancement in ADHD specialization</li>
+          </ul>
+        </section>
+
+        <!-- Commitment to Lifelong Learning -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-2">Commitment to Lifelong Learning</h3>
+          <p class="mb-4">
+            ADHD research and treatments evolve rapidly. Staying current with evidence-based practices improves outcomes and professional satisfaction.
+            Effective specialists pair clinical expertise with continuous learning and systematic quality improvement.
+          </p>
+          <h4 class="text-base font-semibold text-slate-800 mb-2">Professional Development Goals</h4>
+          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+            <li>Maintain current knowledge of ADHD research and treatments</li>
+            <li>Develop expertise in specialized areas of interest</li>
+            <li>Contribute to practice improvement and advocacy</li>
+            <li>Build relationships that support growth</li>
+          </ul>
+        </section>
+
+        <!-- Staying Evidence-Based -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-2">Staying Evidence-Based</h3>
+
+          <h4 class="text-base font-semibold text-slate-800 mb-2">Essential Information Sources</h4>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <p class="font-medium mb-1">Professional Journals</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>Journal of Attention Disorders</li>
+                <li>JAACAP (Child &amp; Adolescent Psychiatry)</li>
+                <li>Clinical Child &amp; Family Psychology Review</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-medium mb-1">Clinical Guidelines</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>American Academy of Pediatrics ADHD Guidelines</li>
+                <li>AACAP Practice Parameters</li>
+                <li>European ADHD Guidelines Group</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-medium mb-1">Professional Organizations</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>CHADD</li>
+                <li>American Psychiatric Nurses Association</li>
+                <li>International SR in Child &amp; Adolescent Psychopathology</li>
+              </ul>
+            </div>
+          </div>
+
+          <h4 class="text-base font-semibold text-slate-800 mt-4 mb-2">Evaluating New Research</h4>
+          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+            <li><strong>Study Quality:</strong> Sample size, design, duration, replication</li>
+            <li><strong>Clinical Relevance:</strong> Fit for your patient population</li>
+            <li><strong>Effect Size:</strong> Meaningful vs. merely significant</li>
+            <li><strong>Implementation:</strong> Practicality and resources required</li>
+          </ul>
+        </section>
+
+        <!-- Quality Improvement in Practice -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-2">Quality Improvement in Practice</h3>
+
+          <h4 class="text-base font-semibold text-slate-800 mb-2">Meaningful Outcome Measures</h4>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <p class="font-medium mb-1">Clinical Outcomes</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>Symptom scale improvements</li>
+                <li>Functional gains (school/work/social)</li>
+                <li>Quality of life metrics</li>
+                <li>Patient/family satisfaction</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-medium mb-1">Process Measures</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>Adherence to assessment protocols</li>
+                <li>Medication monitoring completeness</li>
+                <li>Referral-to-treatment timelines</li>
+                <li>Care coordination effectiveness</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-medium mb-1">Safety Measures</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>Side-effect monitoring compliance</li>
+                <li>Serious adverse event rates</li>
+                <li>ED visits related to treatment</li>
+                <li>Incident reporting</li>
+              </ul>
+            </div>
+          </div>
+
+          <h4 class="text-base font-semibold text-slate-800 mt-4 mb-2">PDSA Improvement Cycles</h4>
+          <ol class="list-decimal pl-5 space-y-2">
+            <li><strong>Plan:</strong> Identify opportunity &amp; intervention</li>
+            <li><strong>Do:</strong> Implement on small scale</li>
+            <li><strong>Study:</strong> Evaluate data &amp; learn</li>
+            <li><strong>Act:</strong> Adopt, adapt, or abandon</li>
+          </ol>
+
+          <div class="mt-3 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+            <p class="font-medium">Example QI Project</p>
+            <p class="text-sm mt-1">
+              <strong>Problem:</strong> Frequent missed doses. 
+              <strong>Intervention:</strong> Smartphone reminder app. 
+              <strong>Measurement:</strong> Adherence rates pre/post. 
+              <strong>Results:</strong> 40% improvement. 
+              <strong>Action:</strong> Scale to all patients.
+            </p>
+          </div>
+        </section>
+
+        <!-- Professional Networking and Mentorship -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-2">Professional Networking &amp; Mentorship</h3>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <p class="font-medium mb-1">Building Relationships</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>Psychiatrists, psychologists, social workers</li>
+                <li>School personnel &amp; care coordinators</li>
+                <li>Admin &amp; quality teams</li>
+                <li>Association members &amp; conference contacts</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-medium mb-1">Mentorship</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>Find mentors (specialists, researchers, advisors)</li>
+                <li>Become a mentor (teach, precept, publish)</li>
+                <li>Contribute to guidelines &amp; standards</li>
+                <li>Engage in CE and online communities</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Career Advancement Pathways -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-2">Career Advancement Pathways</h3>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <p class="font-medium mb-1">Specialization &amp; Roles</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>Paediatric or Adult ADHD specialization</li>
+                <li>Comorbidity management; crisis care</li>
+                <li>Psych NP, CNS, Nurse Educator</li>
+                <li>Quality Improvement leadership</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-medium mb-1">Credentials &amp; Leadership</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>PMH nursing certification; ADHD coaching</li>
+                <li>Telehealth &amp; QI certifications</li>
+                <li>QI committees, policy, staff training</li>
+                <li>Talks, publications, advocacy</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Innovation and Research Participation -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-2">Innovation &amp; Research Participation</h3>
+          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+            <li>Develop assessments, interventions, education materials</li>
+            <li>Implement tech solutions (apps, remote monitoring)</li>
+            <li>Participate in clinical trials &amp; outcomes research</li>
+            <li>Present, publish, and mentor on implementation</li>
+          </ul>
+        </section>
+
+        <!-- Maintaining Professional Well-being -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-2">Maintaining Professional Well-being</h3>
+          <h4 class="text-base font-semibold text-slate-800 mb-2">Preventing Burnout</h4>
+          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+            <li>Set boundaries for availability</li>
+            <li>Leverage team support &amp; regular supervision</li>
+            <li>Use continuing education to sustain competence</li>
+            <li>Prioritize time off, health, and personal interests</li>
+          </ul>
+        </section>
+
+        <!-- Future Directions in ADHD Care -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-2">Future Directions in ADHD Care</h3>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <p class="font-medium mb-1">Technology Integration</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>Digital therapeutics &amp; apps</li>
+                <li>Remote monitoring devices</li>
+                <li>AI-assisted assessment tools</li>
+                <li>Virtual reality training</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-medium mb-1">Treatment Innovations</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>New formulations &amp; delivery systems</li>
+                <li>Precision medicine approaches</li>
+                <li>Combination therapy protocols</li>
+                <li>Non-pharmacological interventions</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-medium mb-1">Service Delivery</p>
+              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
+                <li>Expanded telehealth &amp; integrated care</li>
+                <li>Collaborative &amp; community-based models</li>
+                <li>Flexible, patient-centered workflows</li>
+                <li>Ongoing staff upskilling</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Professional Development Plan -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <h3 class="text-xl font-semibold text-slate-900 mb-2">Creating Your Professional Development Plan</h3>
+          <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment Questions</h4>
+          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+            <li>Which ADHD care domains most interest you?</li>
+            <li>Which skills do you want to deepen?</li>
+            <li>What career milestones are you targeting?</li>
+            <li>What barriers could slow your growth?</li>
+          </ul>
+
+          <h4 class="text-base font-semibold text-slate-800 mt-4 mb-2">Action Planning</h4>
+          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+            <li><strong>Short-term (0–6 months):</strong> Specific learning goals &amp; CE</li>
+            <li><strong>Medium-term (1–2 years):</strong> Skill development &amp; roles</li>
+            <li><strong>Long-term (3–5 years):</strong> Specialization &amp; leadership targets</li>
+          </ul>
+
+          <h4 class="text-base font-semibold text-slate-800 mt-4 mb-2">Resource Allocation</h4>
+          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+            <li>Protected time for CE and credentialing</li>
+            <li>Budget for training and conferences</li>
+            <li>Network building &amp; mentorship</li>
+            <li>Participation in a QI project</li>
+          </ul>
+        </section>
+      </article>
+      `
       }
     ]);
 
@@ -1314,6 +1962,9 @@ async function seedCourseModulesQuestions() {
     const M3 = modByTitle["Patient Assessment & Telehealth Monitoring"];
     const M4 = modByTitle["Managing Side Effects & Crisis Intervention"];
     const M5 = modByTitle["Comorbid Conditions & Complex Cases"];
+    const M6 = modByTitle["Communication & Crisis Management"];
+    const M7 = modByTitle["Documentation & Legal Considerations"];
+    const M8 = modByTitle["Professional Excellence & Career Development"];
 
 
     // 4) Insert Questions (use inserted module ObjectIds)
@@ -1724,7 +2375,377 @@ async function seedCourseModulesQuestions() {
         question: "Complex comorbid cases typically require:",
         options: { a: "Standard treatment timelines", b: "Longer stabilization periods and coordinated care", c: "Single-provider management", d: "Medication-only approaches" },
         correctOption: "b"
-      }
+      },
+
+      // ---- Module 6
+      {
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "Effective communication with ADHD patients should:",
+  options: {
+    a: "Use complex medical terminology",
+    b: "Provide all information simultaneously",
+    c: "Accommodate attention and processing differences",
+    d: "Focus only on problems needing correction"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "The \"chunk and check\" method involves:",
+  options: {
+    a: "Providing all information at once",
+    b: "Breaking information into segments with understanding checks",
+    c: "Only using written materials",
+    d: "Avoiding detailed explanations"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "When a patient says \"I can't handle this anymore,\" the best initial response is:",
+  options: {
+    a: "Immediate problem-solving",
+    b: "Listing available resources",
+    c: "Validation and emotional support",
+    d: "Medication adjustment discussion"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "Direct questioning about suicidal thoughts:",
+  options: {
+    a: "Increases suicide risk",
+    b: "Should only be done by psychiatrists",
+    c: "Does not increase risk and provides essential information",
+    d: "Is inappropriate for nurse-led sessions"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "ADHD-specific suicide risk factors include:",
+  options: {
+    a: "Only medication side effects",
+    b: "Impulsivity and executive function deficits",
+    c: "Better academic performance",
+    d: "Strong family relationships"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "Safety planning for ADHD patients should be:",
+  options: {
+    a: "Abstract and flexible",
+    b: "Concrete and written with specific steps",
+    c: "Identical to other populations",
+    d: "Avoided due to executive function deficits"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "Family education should address:",
+  options: {
+    a: "Only medication information",
+    b: "ADHD as a neurobiological condition and supportive strategies",
+    c: "Why the patient needs to \"try harder\"",
+    d: "Punishment-based behavior management"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "Professional boundaries with ADHD patients require:",
+  options: {
+    a: "Complete emotional distance",
+    b: "Unlimited availability and contact",
+    c: "Clear, consistent limits with professional warmth",
+    d: "Avoiding all contact outside sessions"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "Crisis documentation must include:",
+  options: {
+    a: "General impressions only",
+    b: "Exact quotes and specific risk assessment findings",
+    c: "Only positive patient statements",
+    d: "Family interpretations of events"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M6._id,
+  question: "De-escalation during crisis should use:",
+  options: {
+    a: "Complex explanations of treatment options",
+    b: "Multiple choices to consider",
+    c: "Simple, clear language focused on immediate safety",
+    d: "Detailed analysis of problems"
+  },
+  correctOption: "c"
+},
+
+// ---- Module 7
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "The SOAP format stands for:",
+  options: {
+    a: "Symptoms, Observations, Analysis, Procedures",
+    b: "Subjective, Objective, Assessment, Plan",
+    c: "Summary, Opinion, Action, Progress",
+    d: "Signs, Outcomes, Activities, Problems"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "Clinical documentation should be completed within:",
+  options: {
+    a: "8 hours",
+    b: "12 hours",
+    c: "24 hours",
+    d: "48 hours"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "The minimum necessary standard requires:",
+  options: {
+    a: "Sharing all available information",
+    b: "Providing as little information as possible",
+    c: "Sharing only information needed for specific purposes",
+    d: "Never sharing patient information"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "Informed consent must include:",
+  options: {
+    a: "Only medication benefits",
+    b: "Risks, benefits, alternatives, and consequences of no treatment",
+    c: "Only serious side effects",
+    d: "Provider preferences only"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "Capacity assessment evaluates ability to:",
+  options: {
+    a: "Pay for treatment",
+    b: "Understand, appreciate, reason, and communicate decisions",
+    c: "Follow all recommendations perfectly",
+    d: "Attend regular appointments"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "Controlled substance documentation requires:",
+  options: {
+    a: "Standard medication notes only",
+    b: "Enhanced documentation of medical necessity and monitoring",
+    c: "No special requirements",
+    d: "Only prescription dates"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "When treatment complications occur:",
+  options: {
+    a: "Minimize documentation to avoid legal issues",
+    b: "Document thoroughly including assessment and interventions",
+    c: "Only document successful outcomes",
+    d: "Wait for resolution before documenting"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "Adolescent confidentiality should be:",
+  options: {
+    a: "Complete in all circumstances",
+    b: "Managed according to state laws and safety considerations",
+    c: "Never allowed",
+    d: "Determined solely by parents"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "Quality documentation should be:",
+  options: {
+    a: "Brief and vague",
+    b: "Comprehensive enough for another provider to understand care",
+    c: "Limited to patient complaints only",
+    d: "Focused only on positive outcomes"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M7._id,
+  question: "Electronic health record security requires:",
+  options: {
+    a: "No special precautions",
+    b: "Password protection and encrypted transmission",
+    c: "Public access for transparency",
+    d: "Unlimited sharing capabilities"
+  },
+  correctOption: "b"
+},
+
+// ---- Module 8
+
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "Professional excellence in ADHD care requires:",
+  options: {
+    a: "Initial training only",
+    b: "Continuous learning and adaptation to new evidence",
+    c: "Following only traditional approaches",
+    d: "Avoiding research findings"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "Quality improvement should focus on:",
+  options: {
+    a: "Clinical outcomes only",
+    b: "Provider convenience only",
+    c: "Meaningful outcomes including patient satisfaction",
+    d: "Administrative requirements only"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "CHADD stands for:",
+  options: {
+    a: "Centre for ADHD Health Development",
+    b: "Children and Adults with ADHD",
+    c: "Clinical ADHD Health Assessment Division",
+    d: "Comprehensive ADHD Care Health Department"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "PDSA cycles are used for:",
+  options: {
+    a: "Patient assessment",
+    b: "Medication monitoring",
+    c: "Quality improvement methodology",
+    d: "Documentation requirements"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "Professional networking should include:",
+  options: {
+    a: "Only nursing colleagues",
+    b: "Only physicians",
+    c: "Interdisciplinary team members",
+    d: "No networking needed"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "Burnout prevention strategies include:",
+  options: {
+    a: "Working longer hours",
+    b: "Avoiding continuing education",
+    c: "Professional boundaries and team support",
+    d: "Isolation from colleagues"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "Career advancement opportunities in ADHD care include:",
+  options: {
+    a: "Clinical specialization only",
+    b: "Advanced practice roles only",
+    c: "Multiple pathways including leadership and education",
+    d: "No advancement possible"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "Research participation benefits:",
+  options: {
+    a: "Only researchers",
+    b: "Only patients",
+    c: "Both clinical practice improvement and patient outcomes",
+    d: "Only academic institutions"
+  },
+  correctOption: "c"
+},
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "Future ADHD care trends include:",
+  options: {
+    a: "Return to traditional methods only",
+    b: "Technology integration and innovative treatments",
+    c: "Reduced treatment options",
+    d: "Elimination of medication treatment"
+  },
+  correctOption: "b"
+},
+{
+  courseId: course._id,
+  moduleId: M8._id,
+  question: "Professional development planning should be:",
+  options: {
+    a: "Vague and general",
+    b: "Specific with short, medium, and long-term goals",
+    c: "Focused only on immediate needs",
+    d: "Unnecessary for experienced nurses"
+  },
+  correctOption: "b"
+}
+
+
+
     ];
 
     await CourseQuestion.insertMany(questionsData);
