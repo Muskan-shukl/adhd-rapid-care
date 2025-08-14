@@ -113,7 +113,7 @@ function ADHACourse() {
   useEffect(() => {
   const fetchCourse = async () => {
     try {
-      const res = await axiosInstance.get('/course/689dd3e0dd756be950dcf55a');
+      const res = await axiosInstance.get('/course/689de0d3fc0a29cead566167');
       const {coursemodules,courseinfo} = res.data.data
       setCourseinfo(courseinfo)
       setModules(coursemodules);
