@@ -181,7 +181,7 @@ function ADHACourse() {
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 self-start">
-                    In Progress
+                    {completedModules === totalModules ? "Completed" :"In Progress"}
                   </span>
                   <span className="text-gray-700 font-medium text-sm sm:text-base">
                     {completedModules} of {totalModules} modules completed
