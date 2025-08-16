@@ -6,7 +6,6 @@ const CourseCertificate  = require("../models/CourseCertificate")
 const { Types } = require('mongoose');
 
 
-
 async function getCourseSubscription(
   userId,
   courseId,
@@ -28,7 +27,7 @@ async function getCourseSubscription(
     throw err;
   }
 
-  const filter = { userId };
+  const filter = { userId, courseId };
 
   // Helper: initial progress from moduleIds (unique, casted)
   const buildProgressFromModules = () => {
@@ -47,6 +46,7 @@ async function getCourseSubscription(
   // 1) Try to find existing (do NOT modify if found)
   let query = CourseSubscription.findOne(filter);
   if (session) query = query.session(session);
+
 
   if (populate) {
     query = query
@@ -78,7 +78,7 @@ async function getCourseSubscription(
   };
 
   // Use create([],{session}) to support transactions
-  const createdArr = await CourseSubscription.create([docData], { session });
+  const createdArr = await CourseSubscription.create([docData]);
   let created = createdArr[0];
 
   // Populate after create if requested (and keep hydration for populate)
@@ -135,10 +135,12 @@ const createCertificate = async (userId) => {
       throw new Error('Invalid userId or courseId');
     }
     const {courseId} = await  CourseSubscription.findOne({userId})
+    
     const doc =await CourseCertificate.create({
       userId: new Types.ObjectId(userId),
       courseId: new Types.ObjectId(courseId)
     });
+
     return doc;
   } catch (err) {
     console.error('Error creating certificate:', err.message);
@@ -147,14 +149,10 @@ const createCertificate = async (userId) => {
 };
 
 
-
-
-
 exports.getCertificate = async (req, res) => {
   try {
     const userId = req.user?._id;
     const latestOnly = String(req.query.latest || '').trim() === '1';
-
     if (!Types.ObjectId.isValid(userId)) {
       return res.status(400).json({ error: 'Invalid userId' });
     }
