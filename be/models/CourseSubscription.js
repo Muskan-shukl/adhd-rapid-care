@@ -15,7 +15,7 @@ const ProgressEntrySchema = new Schema(
 
 const CourseSubscriptionSchema = new Schema({
   userId:   { type: Types.ObjectId, ref: 'User', required: true, index: true },
-  courseId: { type: Types.ObjectId, ref: 'Course', required: true, index: true,unique:true},
+  courseId: { type: Types.ObjectId, ref: 'Course', required: true, index: true},
   assignOn: { type: Date, default: Date.now },
   progress: { type: [ProgressEntrySchema], default: [] },
   isCompleted: { type: Boolean, default: false },
