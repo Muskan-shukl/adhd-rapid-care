@@ -5,6 +5,8 @@ const CourseSubscription = require("../models/CourseSubscription");
 const CourseCertificate  = require("../models/CourseCertificate")
 const { Types } = require('mongoose');
 
+
+
 async function getCourseSubscription(
   userId,
   courseId,
@@ -111,6 +113,7 @@ exports.isNurseCertified=async(userId)=>{
   }
 } 
 
+
 exports.getNurseCourseInfo = async (userId) => {
   try {
     const courseInfo = await CourseSubscription.findOne({ userId });
@@ -142,6 +145,81 @@ const createCertificate = async (userId) => {
     return false;
   }
 };
+
+
+
+
+
+exports.getCertificate = async (req, res) => {
+  try {
+    const userId = req.user?._id;
+    const latestOnly = String(req.query.latest || '').trim() === '1';
+
+    if (!Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ error: 'Invalid userId' });
+    }
+
+    // Base query: user’s certificates, newest first
+    const baseQuery = CourseCertificate.find({ userId })
+      .populate({
+        path: 'userId',
+        select: 'name email role profileImage timezone',
+      })
+      .populate({
+        path: 'courseId',
+        select: 'title code duration isCompleted', // modules will come from CourseModule collection
+      })
+      .sort({ createdAt: -1 });
+
+    // Fetch documents
+    let certs = latestOnly
+      ? await baseQuery.limit(1).lean()
+      : await baseQuery.lean();
+
+    if (!certs || certs.length === 0) {
+      return res.status(404).json({ error: latestOnly ? 'No certificate found' : 'No certificates found' });
+    }
+
+    // Collect all courseIds we need modules for
+    const courseIds = certs
+      .map(c => c.courseId && c.courseId._id)
+      .filter(Boolean)
+      .map(id => id.toString());
+
+    // If there are courseIds, fetch all modules in one go
+    let modulesByCourseId = {};
+    if (courseIds.length > 0) {
+      const modules = await CourseModule.find({ courseId: { $in: courseIds } })
+        .select('_id title alias duration   createdAt courseId')
+        .sort({ createdAt: 1 })
+        .lean();
+
+      // Group modules by courseId
+      modulesByCourseId = modules.reduce((acc, m) => {
+        const key = m.courseId?.toString();
+        if (!key) return acc;
+        (acc[key] = acc[key] || []).push(m);
+        return acc;
+      }, {});
+    }
+
+    // Attach modules array to each certificate
+    const enriched = certs.map(c => {
+      const key = c.courseId?._id?.toString();
+      return {
+        ...c,
+        modules: modulesByCourseId[key] || [], // attach here
+      };
+    });
+
+    // If latestOnly, return single object; else array
+    return res.json(latestOnly ? enriched[0] : enriched);
+  } catch (err) {
+    console.error('Get certificates by userId failed:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
 
 async function completeCurrentAndGoNext(userId,moduleId) {
   if (!Types.ObjectId.isValid(userId)) {
@@ -2743,9 +2821,6 @@ async function seedCourseModulesQuestions() {
   },
   correctOption: "b"
 }
-
-
-
     ];
 
     await CourseQuestion.insertMany(questionsData);
@@ -2759,6 +2834,8 @@ async function seedCourseModulesQuestions() {
 (async()=>{
     await seedCourseModulesQuestions();
 })();
+
+
 
 const err = (res, code, message, extra={}) => res.status(code).json({ ok:false, message, ...extra });
 

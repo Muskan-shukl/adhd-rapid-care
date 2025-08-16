@@ -22,4 +22,7 @@ const CourseSubscriptionSchema = new Schema({
   CertificateId: { type: Types.ObjectId, ref: 'Certificate'}
 }, { timestamps: true });
 
+
+
+
 module.exports = mongoose.model('CourseSubscription', CourseSubscriptionSchema);

@@ -4,14 +4,16 @@ const {
     getCourse,
     getModule,
     getQuestions,
- 
+    getCertificate,
     submitAssement
 } = require("../controllers/courseController");
 
 const { protect } = require("../middlewares/authMiddleware");
 
 // Course  modules
+router.get("/cretificate",protect, getCertificate);
 router.get("/:courseId",protect, getCourse);
+
 
 // Single module (by course+module)
 router.get("/module/:moduleId", getModule);
