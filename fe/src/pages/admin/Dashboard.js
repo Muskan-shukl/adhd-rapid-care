@@ -54,7 +54,7 @@ const AdminDashboard = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    role: '',
+    role: 'nurse',
     timezone: 'Australia/Sydney'
   });
   const [loading, setLoading] = useState(false);
@@ -374,13 +374,7 @@ const AdminDashboard = () => {
     setMessage('');
 
     try {
-      await authAPI.register(
-        formData.name,
-        formData.email,
-        formData.password,
-        role,
-        formData.timezone
-      );
+      await authAPI.register(formData);
       
       setMessage(`${role === 'psychiatrist' ? 'Doctor' : 'Nurse'} added successfully!`);
       
@@ -390,7 +384,7 @@ const AdminDashboard = () => {
         email: '',
         password: '',
         confirmPassword: '',
-        role: '',
+        role: 'nurse',
         timezone: 'Australia/Sydney'
       });
 
