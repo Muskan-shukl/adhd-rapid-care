@@ -791,41 +791,52 @@ const AdminUsers = () => {
                                 </div>
 
                                 {/* Last Login (col-span-2) */}
-                                <div className="col-span-2 text-xs text-gray-600">
+                                <div className="col-span-2 text-sm text-gray-600">
                                   {formatDateTime(user.lastLogin)}
                                 </div>
-
-                                {/* Training Status (col-span-2) */}
                                 
-                                <div className="col-span-2 flex items-center text-sm text-gray-600">
-                                  {(() => {
-                                    const course = user?.courseInfo;
+                                  {/* Training Status (col-span-2) */}           
+                                  <div className="col-span-2 flex items-center text-sm">
+                                      {(() => {
+                                        const course = user?.courseInfo;
+                                        let statusText = 'Not Started';
+                                        let chipColor = 'bg-gray-100 text-gray-600';
+                                        if (!course || !Array.isArray(course.progress) || course.progress.length === 0) {
+                                          statusText = 'Not Started';
+                                          chipColor = 'bg-gray-100 text-gray-600';
+                                        } else {
+                                          const total = course.progress.length;
+                                          const completedCount = course.progress.filter(
+                                            m => String(m.status).toLowerCase() === 'completed'
+                                          ).length;
 
-                                    if (!course || !Array.isArray(course.progress) || course.progress.length === 0) {
-                                      return 'Not Started';
-                                    }
+                                          if (course.isCompleted || completedCount >= total) {
+                                            statusText = 'Certified';
+                                            chipColor = 'bg-green-100 text-green-700';
+                                          } else {
+                                            const allLocked = course.progress.every(
+                                              m => String(m.status).toLowerCase() === 'locked'
+                                            );
+                                            if (completedCount === 0 && allLocked) {
+                                              statusText = 'Not Started';
+                                              chipColor = 'bg-gray-100 text-gray-600';
+                                            } else {
+                                              const currentIndex = Math.min(completedCount + 1, total);
+                                              statusText = `Module ${currentIndex}/${total}`;
+                                              chipColor = 'bg-blue-100 text-blue-700';
+                                            }
+                                          }
+                                        }
 
-                                    const total = course.progress.length;
-                                    const completedCount = course.progress.filter(
-                                      m => String(m.status).toLowerCase() === 'completed'
-                                    ).length;
-
-                                    if (course.isCompleted || completedCount >= total) {
-                                      return 'Certified';
-                                    }
-
-                                    const allLocked = course.progress.every(
-                                      m => String(m.status).toLowerCase() === 'locked'
-                                    );
-                                    if (completedCount === 0 && allLocked) {
-                                      return 'Not Started';
-                                    }
-
-                                    const currentIndex = Math.min(completedCount + 1, total);
-                                    return `Module ${currentIndex}/${total}`;
-                                  })()}
-                                </div>
-
+                                        return (
+                                          <span
+                                            className={`inline-block px-3 py-1 text-xs font-medium rounded-full ${chipColor}`}
+                                          >
+                                            {statusText}
+                                          </span>
+                                        );
+                                      })()}
+                                  </div>
                               </div>
                             </div>
                           );
@@ -906,10 +917,10 @@ const AdminUsers = () => {
                                 </div>
 
                                 {/* Last Login (col-span-4) */}
-                                <div className="col-span-4 text-xs text-gray-600">
+                                <div className="col-span-4 text-sm text-gray-600">
+                                  
                                   {formatDateTime(user.lastLogin)}
                                 </div>
-
                               </div>
                             </div>
                           );

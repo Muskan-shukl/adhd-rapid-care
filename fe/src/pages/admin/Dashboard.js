@@ -1028,6 +1028,16 @@ const AdminDashboard = () => {
                     <span>Add Nurse</span>
                   </button>
                 </div>
+                <div className="space-y-3 mt-3">
+                  <button 
+                    // onClick={() => setShowNurseModal(true)}
+                  className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white p-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center space-x-2 shadow-lg">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0 4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0-5.571 3-5.571-3" />
+                  </svg>
+                    <span>View Training Report</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

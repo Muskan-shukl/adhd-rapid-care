@@ -178,7 +178,16 @@ const DoctorList = () => {
             Array.from({ length: 6 }).map((_, index) => (
               <DoctorCardSkeleton key={index} />
             ))
-          ) : (
+          ) : 
+          doctors.length<1?(
+            <div className="col-span-full flex flex-col items-center justify-center   rounded-xl p-8 text-center">
+            <h3 className="text-lg font-semibold text-gray-700">No Nurse available</h3>
+            <p className="text-gray-500 mt-1 mb-4">
+              Once doctors are added, you’ll see them listed here.
+            </p>
+          </div>
+          ):
+          (
             doctors.map((doc, index) => (
               <div
                 key={doc.id}

@@ -2,7 +2,7 @@ import React,{useState,useEffect} from 'react';
 import { Download, Clock, CheckCircle, MoveUpLeft, Radio } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../services/axiosInstance';
-
+import DownloadNurseCertifcate from './DownloadNurseCertficate';
 
 
 const CourseOverviewLoader = () => (
@@ -103,10 +103,12 @@ const CourseOverviewLoader = () => (
 
 
 function ADHACourse() {
-
   const [modules, setModules] = useState([])
   const [courseinfo, setCourseinfo] = useState({title:"", overview:"", description:""})
   const [isloading, setIsloading] = useState(true)
+
+
+  
 
   const navigate = useNavigate();
 
@@ -256,7 +258,7 @@ function ADHACourse() {
                   </span>
                   {getStatusIcon(module.status)}
                 </div>
-                <Download className="w-5 h-5 text-gray-400 cursor-pointer hover:text-gray-600" />
+                {/* <Download className="w-5 h-5 text-gray-400 cursor-pointer hover:text-gray-600" /> */}
               </div>
 
               <h3 className="text-lg font-semibold text-gray-700 mb-3">
@@ -302,6 +304,8 @@ function ADHACourse() {
                   >
                     {module.status === 'live'?"Explore":module.status}
                   </button>
+
+
                 </div>
               </div>
               
@@ -326,11 +330,18 @@ function ADHACourse() {
           You have successfully completed all modules of the ADHD Care Certification program.
         </p>
 
-        <button className="bg-blue-600 text-white px-6 py-3 mt-4 rounded-lg font-medium hover:bg-blue-700 transition-colors duration-200">
-          Download Certificate
-        </button>
 
 
+                    <DownloadNurseCertifcate
+                    data={{
+                      name: "Rakesh",
+                      role: "Nurse Not Available",
+                      id: "NUR-0001",
+                      issuedOn: "2025-08-16",
+                      org: "ADHDRapidCare",
+                    }}
+                    filename="Rakesh_Nurse_Card.pdf"
+                  />
       </div>
         )}
 
