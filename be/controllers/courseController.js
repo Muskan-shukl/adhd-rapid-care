@@ -28,7 +28,7 @@ async function getCourseSubscription(
     throw err;
   }
 
-  const filter = { userId, courseId };
+  const filter = { userId };
 
   // Helper: initial progress from moduleIds (unique, casted)
   const buildProgressFromModules = () => {
