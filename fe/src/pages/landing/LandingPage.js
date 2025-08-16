@@ -61,178 +61,126 @@ on Ongoing Support
             {/* Two Square Cards - centered */}
 <div className="flex justify-center mb-8">
   {/* Container grid */}
-<div className="grid md:grid-cols-2 gap-6 max-w-5xl w-full">
+  <div className="grid md:grid-cols-2 gap-6 max-w-5xl w-full">
 
-  {/* Assessment & Diagnosis (LEFT) */}
-  <div className="relative bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col ">
-    {/* green label top-right */}
-    <span className="absolute top-4 right-5 text-green-600 text-xs font-medium">
-      Coming Soon
-    </span>
+    {/* Assessment & Diagnosis (LEFT) */}
+    <div className="relative bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col ">
+      {/* green label top-right */}
+      <span className="absolute top-4 right-5 text-green-600 text-sm font-medium">
+        Coming Soon
+      </span>
 
-    {/* heading */}
-    <h3 className="font-semibold text-xl text-gray-900 text-left mt-4">
-      Assessment &amp; Diagnosis
-    </h3>
-<p className="text-xs text-gray-600 mt-2 text-left">
- Comprehensive ADHD evaluation with licensed professionals
-  </p>
-    {/* points with arrow */}
-    <ul className="space-y-1.5 text-xs text-gray-900 leading-snug mt-4">
-      {[
-       
-        'Initial consultation with ADHD specialist',
-        'Comprehensive symptom assessment',
-        'Personalized diagnosis report',
-        'Treatment recommendations',
-      ].map((point, idx) => (
-        <li key={idx} className="flex items-start gap-2">
-          <svg
-            className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            viewBox="0 0 24 24"
-          >
-            <path d="M5 12h14M12 5l7 7-7 7" />
-          </svg>
-          <span>{point}</span>
-        </li>
-      ))}
-    </ul>
-  </div>
+      {/* heading */}
+      <h3 className="font-semibold text-xl text-gray-900 text-left mt-4">
+        Assessment &amp; Diagnosis
+      </h3>
 
-  {/* Care Plan (RIGHT) */}
- <div
-  className="relative bg-white rounded-xl border-2 shadow-sm p-6 flex flex-col cursor-pointer"
-  style={{ borderColor: 'rgb(30, 95, 116)' }}
-  onClick={() => navigate('/care-plan')}
->
-  {/* green label */}
-  <span className="absolute top-4 right-5 text-green-600 text-xs font-medium">
-    Available NOW
-  </span>
+      <p className="text-xs text-gray-600 mt-2 text-left">
+        Comprehensive ADHD evaluation with licensed professionals
+      </p>
 
-  {/* heading */}
-  <h3 className="font-semibold text-xl text-gray-900 mb-1 text-left mt-4 ">
-    Care Plan
-  </h3>
+      {/* alignment spacer to match right card's price pill + gaps (~40px) */}
+      <div className="h-10" aria-hidden="true" />
 
-  {/* subtext */}
-  <p className="text-xs text-gray-600 mb-4 text-left mt-1">
-    Weekly monitoring with nurse support and detailed reporting
-  </p>
-
-  {/* price pill */}
-{/* price pill */}
-<div className="mb-3 text-left flex  ">
-  <span className="inline-block bg-blue-50 px-2.5 py-0.5 rounded-md text-xs">
-    <span className="font-semibold text-green-800">$20</span>
-    <span className="text-gray-600">/week </span>
-    <span className="text-gray-600"> (or </span>
-    <span className="font-semibold text-green-800">$79</span>
-    <span className="text-gray-600">/month)</span>
-  </span>
-</div>
-
-  {/* feature points as divs */}
-  <div className="space-y-1.5 text-xs text-gray-900 leading-snug mt-2">
-    <div className="flex items-start gap-2">
-      <svg
-        className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        viewBox="0 0 24 24"
-      >
-        <path d="M5 12h14M12 5l7 7-7 7" />
-      </svg>
-      <span>Weekly progress monitoring</span>
+      {/* points with arrow (remove extra top margin) */}
+      <ul className="space-y-1.5 text-xs mt-3 text-gray-900 leading-snug">
+        {[
+          'Initial consultation with ADHD specialist',
+          'Comprehensive symptom assessment',
+          'Personalized diagnosis report',
+          'Treatment recommendations',
+        ].map((point, idx) => (
+          <li key={idx} className="flex items-start gap-2">
+            <svg
+              className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              viewBox="0 0 24 24"
+            >
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+            <span>{point}</span>
+          </li>
+        ))}
+      </ul>
     </div>
 
-    <div className="flex items-start gap-2">
-      <svg
-        className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        viewBox="0 0 24 24"
-      >
-        <path d="M5 12h14M12 5l7 7-7 7" />
-      </svg>
-      <span>Dedicated nurse support</span>
-    </div>
-
-    <div className="flex items-start gap-2">
-      <svg
-        className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        viewBox="0 0 24 24"
-      >
-        <path d="M5 12h14M12 5l7 7-7 7" />
-      </svg>
-      <span>Comprehensive weekly reports</span>
-    </div>
-
-    <div className="flex items-start gap-2">
-      <svg
-        className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        viewBox="0 0 24 24"
-      >
-        <path d="M5 12h14M12 5l7 7-7 7" />
-      </svg>
-      <span>Goal tracking and adjustments</span>
-    </div>
-  </div>
-
-  {/* spacer */}
-  <div className="flex-grow" />
-
-  {/* button */}
-  <button
-    className="inline-flex items-center justify-center text-white px-5 py-2 rounded-lg font-semibold w-full text-[12px] mt-6"
-    style={{ backgroundColor: 'rgb(30, 95, 116)' }}
-    onClick={(e) => {
-      e.stopPropagation();
-      navigate('/care-plan');
-    }}
-  >
-   Explore the Care Plan
-    <svg
-      className="ml-2 w-4 h-4 text-white"
-      viewBox="0 0 20 20"
-      fill="currentColor"
-      aria-hidden="true"
+    {/* Care Plan (RIGHT) */}
+    <div
+      className="relative bg-white rounded-xl border-2 shadow-sm p-6 flex flex-col cursor-pointer"
+      style={{ borderColor: 'rgb(30, 95, 116)' }}
+      onClick={() => navigate('/care-plan')}
     >
-      <path
-        fillRule="evenodd"
-        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 111.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-        clipRule="evenodd"
-      />
-    </svg>
-  </button>
+      {/* green label */}
+      <span className="absolute top-4 right-5 text-green-600 text-sm font-medium">
+        Available NOW
+      </span>
+
+      {/* heading */}
+      <h3 className="font-semibold text-xl text-gray-900 mb-1 text-left mt-4 ">
+        Care Plan
+      </h3>
+
+      {/* subtext */}
+      <p className="text-xs text-gray-600 mb-4 text-left mt-1">
+        Weekly monitoring with nurse support and detailed reporting
+      </p>
+
+      {/* price pill */}
+      <div className="mb-3 text-left flex">
+        <span className="inline-block bg-blue-50 px-2.5 py-0.5 rounded-md text-xs">
+          <span className="font-semibold text-green-800">$20</span>
+          <span className="text-gray-600">/week </span>
+          <span className="text-gray-600"> (or </span>
+          <span className="font-semibold text-green-800">$79</span>
+          <span className="text-gray-600">/month)</span>
+        </span>
+      </div>
+
+      {/* feature points as divs */}
+      <div className="space-y-1.5 text-xs text-gray-900 leading-snug mt-2">
+        <div className="flex items-start gap-2">
+          <svg className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          <span>Weekly progress monitoring</span>
+        </div>
+        <div className="flex items-start gap-2">
+          <svg className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          <span>Dedicated nurse support</span>
+        </div>
+        <div className="flex items-start gap-2">
+          <svg className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          <span>Comprehensive weekly reports</span>
+        </div>
+        <div className="flex items-start gap-2">
+          <svg className="w-3.5 h-3.5 text-green-600 mt-[2px] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          <span>Goal tracking and adjustments</span>
+        </div>
+      </div>
+
+      {/* spacer */}
+      <div className="flex-grow" />
+
+      {/* button */}
+      <button
+        className="inline-flex items-center justify-center text-white px-5 py-2 rounded-lg font-semibold w-full text-[12px] mt-6"
+        style={{ backgroundColor: 'rgb(30, 95, 116)' }}
+        onClick={(e) => {
+          e.stopPropagation();
+          navigate('/care-plan');
+        }}
+      >
+        Explore the Care Plan
+        <svg className="ml-2 w-4 h-4 text-white" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 111.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+        </svg>
+      </button>
+    </div>
+  </div>
 </div>
 
-
-</div>
-
-
-</div>
 
 
           </div>
