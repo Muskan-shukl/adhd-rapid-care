@@ -340,7 +340,6 @@ function ADHACourse() {
                       issuedOn: "2025-08-16",
                       org: "ADHDRapidCare",
                     }}
-                    filename="Rakesh_Nurse_Card.pdf"
                   />
       </div>
         )}

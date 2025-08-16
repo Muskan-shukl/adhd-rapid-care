@@ -3,7 +3,7 @@ import jsPDF from "jspdf";
 import axiosInstance from "../../services/axiosInstance";
 
 export default function DownloadNurseCertificate({
-  filename,
+  filename="ADHD_CERTIFICATE",
 }) {
   const [certificateInfo, setCertificateInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -216,7 +216,6 @@ export default function DownloadNurseCertificate({
     doc.setTextColor(...text);
     doc.setFontSize(14);
     doc.text("Completed Modules:", M + 22, modulesTitleY);
-
  
     const modGapX = 20;
     const modColW = (W - 3 * M - modGapX) / 2;
@@ -236,7 +235,7 @@ export default function DownloadNurseCertificate({
       doc.setTextColor(...text);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(12);
-      doc.text(String(textStr || "-"), x + 32, y + h / 2 + 4, { maxWidth: modColW - 44 });
+      doc.text(String(textStr || "-"), x + 32, y + h / 2.5, { maxWidth: modColW - 44 });
     };
 
     // Render modules, cap to fit the page; add a "+N more" bubble if needed
