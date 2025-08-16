@@ -2,8 +2,10 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 
 import { adminAPI } from '../../services/api';
 import ContentLoader from 'react-content-loader';
+import { useParams } from "react-router-dom";
 
 const AdminUsers = () => {
+  const { isOpenTraining } = useParams();
   const [users, setUsers] = useState([]);
   const [nurse, setNurse] = useState([]);
   const [inProgessNurse, setInProgessNurse] = useState([]);
@@ -111,7 +113,6 @@ const AdminUsers = () => {
       
       setInProgessNurse(inProgressNurseList);
       setCertiFiedNurse(CertifiedNurseList);
-      
       setNurse(nurseList);
       setPagination(response.pagination);
 
@@ -143,14 +144,11 @@ const AdminUsers = () => {
     }
   };
 
-  // Initial load
-  useEffect(() => {
-    const initializeData = async () => {
-      await fetchMetricCounts();
-      await fetchUsers(1, {}, true); // Pass true for initial load
-    };
-    initializeData();
-  }, []);
+
+
+
+
+
 
   // Debounced search function with 500ms delay
   const debouncedSearch = useCallback((term) => {
@@ -164,11 +162,13 @@ const AdminUsers = () => {
       setDebouncedSearchTerm(term);
       const filters = {};
       const nurseFilters = ['Nurses', 'Certified Nurses', 'Training in Progress'];
+
       if (activeFilter !== 'All') {
         if (activeFilter === 'Patients') filters.role = 'patient';
         if (nurseFilters.includes(activeFilter)) filters.role = 'nurse';
         if (activeFilter === 'Admins') filters.role = 'admin';
       }
+
       if (term) filters.email = term;
 
       // Keep nurse table visible for nurse filters
@@ -176,22 +176,20 @@ const AdminUsers = () => {
       
       fetchUsers(1, filters, false, activeFilter);
     }, 500);
-  }, [activeFilter]);
+  }, [activeFilter, isOpenTraining]);
+
+
 
 
   // Handle filter change
   const handleFilterChange = (filter) => {
     setActiveFilter(filter);
     const nurseFilter = ['Nurses', 'Certified Nurses', 'Training in Progress'];
-
     if (nurseFilter.includes(filter)) {
-
       setShowNurseTable(true);
       setSearchTerm('');
       setDebouncedSearchTerm('');
-
         if (filter) {
-
           if (filter === 'Nurses') {
               const filters = {};
               if (filter !== 'All') {
@@ -209,7 +207,6 @@ const AdminUsers = () => {
             setNurse(filteredNurses);
           }
         }
-
       return;
     } else {
       setShowNurseTable(false);
@@ -224,30 +221,48 @@ const AdminUsers = () => {
     }
   };
 
-  
+
+
+
+  // Initial load
+  useEffect(() => {
+    const initializeData = async () => {
+      await fetchMetricCounts();
+      await fetchUsers(1, {}, true);
+      if (isOpenTraining) {
+        handleFilterChange("Training in Progress");
+      }
+    };
+    initializeData();
+
+
+  }, [isOpenTraining]);
+
+
+
+
+
+
   // Handle search input change
   const handleSearchChange = (term) => {
     setSearchTerm(term);
     debouncedSearch(term);
   };
 
-
-
   // Handle pagination
   const handlePageChange = (page) => {
     const filters = {};
-
     if (activeFilter !== 'All') {
       const nurseFilters = ['Nurses', 'Certified Nurses', 'Training in Progress'];
       if (activeFilter === 'Patients') filters.role = 'patient';
       if (nurseFilters.includes(activeFilter)) filters.role = 'nurse';
       if (activeFilter === 'Admins') filters.role = 'admin';
     }
-
     if (debouncedSearchTerm) filters.email = debouncedSearchTerm;
-
     fetchUsers(page, filters);
   };
+
+
 
   // Cleanup timeout on unmount
   useEffect(() => {

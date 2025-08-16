@@ -24,19 +24,17 @@ const AdminRoutes = () => {
       <Route path="/" element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<AdminDashboard />} />
       <Route path="users" element={<AdminUser />} />
+      <Route path="users/:isOpenTraining" element={<AdminUser />} />
       <Route path="sessions" element={<Sessions />} />
       <Route path="payments" element={<Payments />} />
       <Route path="audit-logs" element={<AdminAudit />} />
       <Route path="reports" element={<Reports />} />
       <Route path="settings" element={<AdminSettings />} />
-
-      
-           <Route path="*" element={<ComingSoon 
-             title="Coming Soon"
-             subtitle="Nurse feature under development"
-             description="This nurse feature is currently being developed. Please check back soon for updates!"
-           />} />
-     
+      <Route path="*" element={<ComingSoon 
+        title="Coming Soon"
+        subtitle="Nurse feature under development"
+        description="This nurse feature is currently being developed. Please check back soon for updates!"
+      />} />     
     </Routes>
     </Layout>
   );

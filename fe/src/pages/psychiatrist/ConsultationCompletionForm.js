@@ -68,6 +68,7 @@ const ConsultationCompletionForm = ({ session, open, onClose, onSubmit }) => {
         ...(token && { 'Authorization': `Bearer ${token}` })
       };
       
+      
       // Try multiple possible endpoints
       const possibleEndpoints = [
         `/api/users/${patientId}`,
@@ -93,7 +94,7 @@ const ConsultationCompletionForm = ({ session, open, onClose, onSubmit }) => {
           console.log(`❌ Endpoint ${endpoint} error:`, endpointError.message);
         }
       }
-      
+
       if (userData) {
         // Try different possible name fields
         const name = userData.name || 
