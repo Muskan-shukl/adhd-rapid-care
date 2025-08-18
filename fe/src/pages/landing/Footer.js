@@ -129,7 +129,7 @@ continuous support by <br /> qualified professionals.
     <h4 className="font-semibold text-gray-800 mb-2 text-left mt-6">
       HIPAA Compliant Services
     </h4>
-    <p className="text-gray-600 text-sm text-left">
+    <p className="text-gray-600 text-sm text-left leading-relaxed">
       Your health information is protected under regulations
     </p>
   </div>
@@ -139,7 +139,7 @@ continuous support by <br /> qualified professionals.
     <h4 className="font-semibold text-gray-800  mb-2 mt-6 text-left">
       Licensed Professionals
     </h4>
-    <p className="text-gray-600 text-sm text-left">
+    <p className="text-gray-600 text-sm text-left leading-relaxed">
       All care provided by licensed nurses and healthcare professionals
     </p>
   </div>
@@ -147,12 +147,17 @@ continuous support by <br /> qualified professionals.
   {/* Emergency */}
   <div className="px-4">
     <h4 className="font-semibold text-gray-800  mb-2 text-left mt-6">
-      Emergency
+      Emergency Services
     </h4>
-    <p className="text-gray-600 text-sm text-left">
-      Lifeline call 13 11 14 <br />
-      Lifeline text 0477 13 11 14
+     <p className="text-gray-600 text-sm text-left mb-2">
+     Emergency 000
+    
     </p>
+    <p className="text-gray-600 text-sm text-left mb-2">
+      Lifeline call 13 11 14 
+    
+    </p>
+      <p className="text-gray-600 text-sm text-left mb-2">    Lifeline text 0477 13 11 14</p>
   </div>
 </div>
 
