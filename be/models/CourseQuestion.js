@@ -2,8 +2,8 @@ const mongoose = require('mongoose');
 const { Schema, Types } = mongoose;
 
 const QuestionSchema = new Schema({
-  courseId: { type: Types.ObjectId, ref: 'Course', required: true, index: true },
-  moduleId: { type: Types.ObjectId, ref: 'CourseModule', required: true, index: true },
+  courseId: { type: Types.ObjectId, ref: 'Course', required: true},
+  moduleId: { type: Types.ObjectId, ref: 'CourseModule', required: true},
   question: { type: String, required: true },
   
   // Fixed 4-option format

@@ -3,16 +3,20 @@ import { Download, Clock, CheckCircle, MoveUpLeft, Radio } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../services/axiosInstance';
 import DownloadNurseCertifcate from './DownloadNurseCertficate';
+import CourseInstruction from './CourseInstruction';
 
 
 const CourseOverviewLoader = () => (
   <div className="bg-white min-h-screen animate-pulse">
     <div className="mx-auto px-4 py-8">
+
+
       {/* TODO: Header section */}
       <div className="mb-8">
         <div className="h-7 w-2/3 bg-gray-200 rounded" />
         <div className="mt-3 h-4 w-5/6 bg-gray-200 rounded" />
       </div>
+
 
       {/* TODO: Progress row: left card + right circular progress */}
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start justify-between mt-6">
@@ -97,6 +101,7 @@ const CourseOverviewLoader = () => (
         <div className="h-4 w-2/3 bg-gray-200 rounded mx-auto" />
         <div className="h-10 w-44 bg-gray-300 rounded-lg mx-auto mt-4" />
       </div>
+
     </div>
   </div>
 );
@@ -115,7 +120,7 @@ function ADHACourse() {
   useEffect(() => {
   const fetchCourse = async () => {
     try {
-      const res = await axiosInstance.get('/course/689de0d3fc0a29cead566167');
+      const res = await axiosInstance.get('/course');
       const {coursemodules,courseinfo} = res.data.data
       setCourseinfo(courseinfo)
       setModules(coursemodules);
@@ -164,9 +169,11 @@ function ADHACourse() {
 
   return isloading ? (<CourseOverviewLoader/>): 
   (
+    <>
     <div className="bg-white">
         {/* Header Section */}
         <div className="mb-8">
+
           <h1 className="text-2xl font-semibold text-gray-900">
             {/* ADHD Training Course for Nurses */}
             {courseinfo.title}
@@ -175,7 +182,13 @@ function ADHACourse() {
             {courseinfo.description}
             {/* A guided learning program to support ADHD patient care with evidence-based nursing practices. */}
           </p>
-        
+
+          {/* Instruction section */}
+
+          <CourseInstruction/>
+
+
+
           {/* Progress Section with Card and Circular Progress */}
           <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start justify-between mt-6">
             {/* Progress Chip Design */}
@@ -331,20 +344,12 @@ function ADHACourse() {
         </p>
 
 
-
-                    <DownloadNurseCertifcate
-                    data={{
-                      name: "Rakesh",
-                      role: "Nurse Not Available",
-                      id: "NUR-0001",
-                      issuedOn: "2025-08-16",
-                      org: "ADHDRapidCare",
-                    }}
-                  />
+        <DownloadNurseCertifcate/>
       </div>
         )}
 
     </div>
+    </>
   );
 
 }
