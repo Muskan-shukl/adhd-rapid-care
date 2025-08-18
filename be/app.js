@@ -31,6 +31,7 @@ const sendWeeklyQuestions = require('./cron/sendQuestionSMS');
 const sendReminder = require('./cron/sendReminder');
 const { router: smsWebhookRouter } = require('./routes/smsWebhook');
 const { runAIAnalysis } = require('./controllers/aiAnalysisController.js')
+const nurseRoutes = require('./routes/nurseRoutes');
 
 const app = express();
 
@@ -102,6 +103,7 @@ app.use('/api/nurse-sessions', nurseSessionRoutes);
 app.use('/api/weekly-monitoring', weeklyMonitoringRoutes);
 app.use('/api/monthly-assessments', monthlyAssessmentRoutes);
 app.use('/api/sms-webhook', smsWebhookRouter);
+app.use('/api/nurses', nurseRoutes);
 
 // cron.schedule('0 9 * * MON', async () => {
 //     console.log(':outbox_tray: Sending weekly ADHD check-in questions...');

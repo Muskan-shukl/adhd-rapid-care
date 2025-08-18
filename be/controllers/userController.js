@@ -201,13 +201,13 @@ exports.registerUser = async (req, res) => {
         // If doctor/psychiatrist/nurse, create default availability
         if (user.role === 'psychiatrist' || user.role === 'doctor' || user.role === 'nurse') {
             const defaultAvailability = {
-                Monday:   { start: '8:00 AM', end: '2:00 PM' },
-                Tuesday:  { start: '8:00 AM', end: '2:00 PM' },
-                Wednesday:{ start: '8:00 AM', end: '2:00 PM' },
-                Thursday: { start: '8:00 AM', end: '2:00 PM' },
-                Friday:   { start: '8:00 AM', end: '2:00 PM' },
-                Saturday: { start: '8:00 AM', end: '2:00 PM' },
-                Sunday: { start: '8:00 AM', end: '2:00 PM' }
+                Monday:   { start: '10:00 AM', end: '6:00 PM' },
+                Tuesday:  { start: '10:00 AM', end: '6:00 PM' },
+                Wednesday:{ start: '10:00 AM', end: '6:00 PM' },
+                Thursday: { start: '10:00 AM', end: '6:00 PM' },
+                Friday:   { start: '10:00 AM', end: '6:00 PM' },
+                Saturday: { start: '10:00 AM', end: '6:00 PM' },
+                Sunday:   { start: '10:00 AM', end: '6:00 PM' }
             };
             await Availability.create({
                 userId: user._id,

@@ -1173,6 +1173,28 @@ export const nurseAPI = {
     const res = await axiosInstance.post(`/nurse-sessions/${sessionId}/notes`, data);
     return res.data;
   },
+
+  // Get nurse profile
+  getNurseProfile: async () => {
+    try {
+      const response = await axiosInstance.get('/nurses/profile');
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching nurse profile:', error);
+      throw error;
+    }
+  },
+
+  // Update nurse profile
+  updateNurseProfile: async (profileData) => {
+    try {
+      const response = await axiosInstance.post('/nurses/profile', profileData);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating nurse profile:', error);
+      throw error;
+    }
+  },
 };
 
 
