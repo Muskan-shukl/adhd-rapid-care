@@ -351,7 +351,7 @@ Plan</p>
             {/* Left side - Image */}
             <div className="flex justify-center">
               <img 
-                src="/images/SmartCheck.png" 
+                src="/images/phone=.png" 
                 alt="SmartCheck Monitoring" 
                 className="w-full max-w-xl md:max-w-[520px] lg:max-w-[560px] object-contain
                      md:scale-110 lg:scale-125 transform-gpu"

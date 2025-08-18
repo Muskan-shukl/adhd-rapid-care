@@ -195,7 +195,7 @@ const Patients = () => {
                     </td>
                     <td className="py-4 px-6">
                       <span className="text-sm text-gray-900">
-                        {patient.diagnosis ? `${patient.diagnosis} / ` : ''}Under Review
+                        {patient.care_plan_onboarding_completed ? 'Completed' : 'Not Completed'}
                       </span>
                     </td>
                     <td className="py-4 px-6">
@@ -294,11 +294,15 @@ const Patients = () => {
       )}
 
       {/* Patient Details Modal */}
-      <PatientDetailsPopup
-        isOpen={isProfileModalOpen}
-        onClose={() => setIsProfileModalOpen(false)}
-        patient={selectedPatient}
-      />
+      {isProfileModalOpen && selectedPatient && (
+        <PatientDetailsPopup
+          patient={selectedPatient}
+          onClose={() => {
+            setIsProfileModalOpen(false);
+            setSelectedPatient(null);
+          }}
+        />
+      )}
     </div>
   );
 };

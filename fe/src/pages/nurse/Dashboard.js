@@ -295,7 +295,7 @@ const NurseDashboard = () => {
 
               {/* Diagnosis Status */}
               <div className="text-sm text-gray-600">
-                {patient.diagnosis || 'ADHD / Under Review'}
+                {patient.care_plan_onboarding_completed ? 'Completed' : 'Not Completed'}
               </div>
 
               {/* Subscription Status */}
