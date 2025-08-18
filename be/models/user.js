@@ -6,7 +6,9 @@ const UserSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true },
     dateOfBirth: {
         type: Date,
-        required: [true, 'Date of birth is required']
+        required: function() {
+            return this.role === 'patient';
+        }
     },
     passwordHash: { 
         type: String, 
