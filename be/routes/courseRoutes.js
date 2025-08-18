@@ -8,11 +8,14 @@ const {
     submitAssement
 } = require("../controllers/courseController");
 
+
 const { protect } = require("../middlewares/authMiddleware");
+
 
 // Course  modules
 router.get("/cretificate",protect, getCertificate);
-router.get("/:courseId",protect, getCourse);
+router.get("/",protect, getCourse);
+
 
 
 // Single module (by course+module)

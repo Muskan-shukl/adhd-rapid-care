@@ -291,7 +291,10 @@ async function seedCourseModulesQuestions() {
       passRequirement: "100% on all module assessments – 10 questions each module",
       overview: "Professional Development Program for Mental Health Practice",
       description:
-        "Comprehensive 8-module training for nurses covering ADHD neurobiology, medications, assessment (including telehealth), side-effect management, crisis response, comorbidity handling, documentation/legal standards, and professional development."
+        `Welcome to the ADHD Nursing Proficiency Course - your pathway to becoming an ADHD
+        care expert. This comprehensive training transforms registered nurses into confident, 
+        competent ADHD specialists through eight structured modules covering everything 
+        from neurobiology to crisis management.`
     });
 
     // 3) Insert Modules (no manual _id)
@@ -2839,9 +2842,9 @@ const err = (res, code, message, extra={}) => res.status(code).json({ ok:false, 
 
 exports.getCourse = async (req, res) => {
   try {
-    const { courseId } = req.params;
-    const {_id} =  req.user
-    const course = await Course.findById(courseId);
+    const {_id} =  req.user;
+    const course = await Course.findOne().sort({ createdAt: 1 });
+    const courseId  = course._id;
     if (!course) return err(res, 404, "Course not found");
     const modules = await CourseModule.find({ courseId })
       .select("_id title alias duration content createdAt description")
