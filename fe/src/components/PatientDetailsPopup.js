@@ -1,8 +1,29 @@
-import React from 'react';
-import { X, User, Phone, Mail, Calendar, Clock, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, User, Phone, Mail, Calendar, Clock, AlertCircle, Stethoscope, Building } from 'lucide-react';
 import { getImageUrl } from '../utils/imageUtils';
+import { patientAPI } from '../services/api';
 
 const PatientDetailsPopup = ({ patient, onClose }) => {
+  const [diagnosisHistory, setDiagnosisHistory] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDiagnosisHistory = async () => {
+      try {
+        if (patient._id) {
+          const response = await patientAPI.getDiagnosisHistory(patient._id);
+          setDiagnosisHistory(response);
+        }
+      } catch (error) {
+        console.error('Error fetching diagnosis history:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDiagnosisHistory();
+  }, [patient._id]);
+
   if (!patient) return null;
 
   const formatDate = (dateString) => {
@@ -53,45 +74,77 @@ const PatientDetailsPopup = ({ patient, onClose }) => {
 
         {/* Content */}
         <div className="p-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Personal Information */}
-            <div className="space-y-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Personal Information</h3>
-              
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <Calendar className="w-5 h-5 text-gray-400" />
-                  <div>
-                    <p className="text-sm text-gray-500">Date of Birth</p>
-                    <p className="text-gray-900">{formatDate(patient.dateOfBirth)}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
+          <div className="space-y-8">
+            {/* Basic Information */}
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex items-center space-x-3">
                   <Phone className="w-5 h-5 text-gray-400" />
                   <div>
                     <p className="text-sm text-gray-500">Phone</p>
                     <p className="text-gray-900">{patient.phone || 'Not provided'}</p>
                   </div>
                 </div>
-
-                {/* <div className="flex items-center gap-3">
-                  <AlertCircle className="w-5 h-5 text-gray-400" />
+                <div className="flex items-center space-x-3">
+                  <Calendar className="w-5 h-5 text-gray-400" />
                   <div>
-                    <p className="text-sm text-gray-500">Emergency Contact</p>
-                    <p className="text-gray-900">{patient.emergencyContact?.name || 'Not provided'}</p>
-                    <p className="text-gray-600 text-sm">{patient.emergencyContact?.phone || 'No phone provided'}</p>
+                    <p className="text-sm text-gray-500">Date of Birth</p>
+                    <p className="text-gray-900">{formatDate(patient.dateOfBirth)}</p>
                   </div>
-                </div> */}
-
-                
+                </div>
               </div>
             </div>
+            {/* GP Information */}
+            {!loading && diagnosisHistory && (
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">GP Information</h3>
+                <div className="bg-gray-50 rounded-lg p-4 space-y-4">
+
+                  {/* Row 1: GP Name + Clinic Name */}
+                  <div className="flex justify-between gap-6">
+                    <div className="flex items-start space-x-2">
+                      <Stethoscope className="w-5 h-5 text-gray-400 mt-1" />
+                      <div>
+                        <p className="text-sm text-gray-500">GP Name</p>
+                        <p className="text-gray-900">{diagnosisHistory.gp_name || 'Not provided'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-2">
+                      <Building className="w-5 h-5 text-gray-400 mt-1" />
+                      <div>
+                        <p className="text-sm text-gray-500">Clinic Name</p>
+                        <p className="text-gray-900">{diagnosisHistory.gp_clinic || 'Not provided'}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Row 2: GP Phone + Last Visit */}
+                  <div className="flex justify-between gap-6">
+                    <div className="flex items-start space-x-2">
+                      <Phone className="w-5 h-5 text-gray-400 mt-1" />
+                      <div>
+                        <p className="text-sm text-gray-500">GP Phone</p>
+                        <p className="text-gray-900">{diagnosisHistory.gp_phone || 'Not provided'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-2">
+                      <Clock className="w-5 h-5 text-gray-400 mt-1" />
+                      <div>
+                        <p className="text-sm text-gray-500">Last Visit</p>
+                        <p className="text-gray-900">{formatDate(diagnosisHistory.last_visit_date)}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            )}
+
 
             {/* Care Plan Details */}
             <div className="space-y-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Care Plan Details</h3>
-              
               <div className="space-y-4">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Profile Completion</p>
