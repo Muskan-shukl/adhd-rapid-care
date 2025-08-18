@@ -119,51 +119,51 @@ continuous support by <br /> qualified professionals.
         </div>
              <p className="text-gray-600 text-sm leading-relaxed mt-8 ">
   We do not provide medical advice, and we are not a substitute for professional medical advice, 
-  diagnosis or treatment. If you have a medical emergency, immediately call your doctor or dial 000.
+  diagnosis or treatment. If you have a <br/>medical emergency, immediately call your doctor or dial 000.
 </p>
               
               {/* Three Column Info Section */}
- <div className="grid grid-cols-3 gap-4 mt-6 pt-4 border-t border-gray-200">
-  {/* HIPAA Compliant Services */}
-  <div className="px-4">
-    <h4 className="font-semibold text-gray-800 mb-2 text-left mt-6">
-      HIPAA Compliant Services
-    </h4>
-    <p className="text-gray-600 text-sm text-left leading-relaxed">
-      Your health information is protected under regulations
-    </p>
-  </div>
-  
-  {/* Licensed Professionals */}
-  <div className="px-4">
-    <h4 className="font-semibold text-gray-800  mb-2 mt-6 text-left">
-      Licensed Professionals
-    </h4>
-    <p className="text-gray-600 text-sm text-left leading-relaxed">
-      All care provided by licensed nurses and healthcare professionals
-    </p>
-  </div>
-  
-  {/* Emergency */}
-  <div className="px-4">
-    <h4 className="font-semibold text-gray-800  mb-2 text-left mt-6">
-      Emergency Services
-    </h4>
-     <p className="text-gray-600 text-sm text-left mb-2">
-     Emergency 000
-    
-    </p>
-    <p className="text-gray-600 text-sm text-left mb-2">
-      Lifeline call 13 11 14 
-    
-    </p>
-      <p className="text-gray-600 text-sm text-left mb-2">    Lifeline text 0477 13 11 14</p>
+
+<div className="border-t border-gray-200 mt-6">
+  <div className="grid grid-cols-3 divide-x divide-gray-200 py-6">
+    {/* HIPAA Compliant Services */}
+    <div className="px-0 text-left">
+      <h4 className="font-semibold text-gray-800 mb-2 mt-2">
+        HIPAA Compliant
+      </h4>
+      <p className="text-gray-600 text-sm leading-relaxed">
+        Your health information is protected  <br />under HIPAA regulations
+      </p>
+    </div>
+
+    {/* Licensed Professionals */}
+    <div className="px-16 text-left ">
+      <h4 className="font-semibold text-gray-800 mb-2 mt-2">
+        Licensed Professionals
+      </h4>
+      <p className="text-gray-600 text-sm leading-relaxed">
+        All care provided by licensed nurses  <br />and healthcare professionals
+      </p>
+    </div>
+
+    {/* Emergency */}
+    <div className="px-16 text-left">
+      <h4 className="font-semibold text-gray-800 mb-2 mt-2">
+        Emergency Services
+      </h4>
+      <p className="text-gray-600 text-sm mb-2">Emergency 000</p>
+      <p className="text-gray-600 text-sm mb-2">Lifeline call 13 11 14</p>
+      <p className="text-gray-600 text-sm mb-2">Lifeline text 0477 13 11 14</p>
+    </div>
   </div>
 </div>
 
 
+
+
+
         {/* Copyright */}
-        <div className="mt-12 pt-8 border-t border-gray-200">
+        <div className=" pt-8 border-t border-gray-200 ">
           <p className="text-center text-gray-600 text-sm">
             © {new Date().getFullYear()} ADHDRapidCare. All rights reserved.
           </p>
