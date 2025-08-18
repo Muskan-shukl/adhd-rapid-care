@@ -2841,14 +2841,12 @@ exports.getCourse = async (req, res) => {
   try {
     const { courseId } = req.params;
     const {_id} =  req.user
-    const course = await Course.find().lean();
+    const course = await Course.findById(courseId);
     if (!course) return err(res, 404, "Course not found");
-
     const modules = await CourseModule.find({ courseId })
       .select("_id title alias duration content createdAt description")
       .sort({ createdAt: 1 })
-      .lean();
-    
+
     const moduleIds = modules.map(m=>m._id)
     const userCourse =  await getCourseSubscription(_id,courseId,moduleIds)
     const {courseId:courseinfo,progress} =  userCourse
@@ -2863,6 +2861,8 @@ exports.getCourse = async (req, res) => {
     return err(res, 400, e.message);
   }
 };
+
+
 
 exports.getModule = async (req, res) => {
   try {

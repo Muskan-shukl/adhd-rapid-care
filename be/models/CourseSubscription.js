@@ -4,7 +4,7 @@ const { Schema, Types } = mongoose;
 
 const ProgressEntrySchema = new Schema(
   {
-    moduleId:   { type: Types.ObjectId, ref: 'CourseModule',unique:true, required: true },
+    moduleId:   { type: Types.ObjectId, ref: 'CourseModule',required: true },
     status:     { type: String, enum: ['locked','live','completed'], default: 'locked' },
     openedAt:   { type: Date },
     startedAt:  { type: Date },
@@ -14,8 +14,8 @@ const ProgressEntrySchema = new Schema(
 );
 
 const CourseSubscriptionSchema = new Schema({
-  userId:   { type: Types.ObjectId, ref: 'User', required: true, index: true, unique:true },
-  courseId: { type: Types.ObjectId, ref: 'Course', required: true, index: true},
+  userId:   { type: Types.ObjectId, ref: 'User', required: true, unique:true },
+  courseId: { type: Types.ObjectId, ref: 'Course', required: true},
   assignOn: { type: Date, default: Date.now },
   progress: { type: [ProgressEntrySchema], default: [] },
   isCompleted: { type: Boolean, default: false },
