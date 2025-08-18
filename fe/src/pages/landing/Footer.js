@@ -23,14 +23,17 @@ const Footer = () => {
               The future of ADHD care - rapid <br /> diagnosis, weekly AI monitoring,<br /> and 
 continuous support by <br /> qualified professionals.
             </p>
-            <div className="space-y-2">
-              <h3 className="font-semibold text-gray-800 mb-2">Contact</h3>
-              <a href="mailto:admin@adhd rapidcare.com" className="text-gray-600 text-sm hover:text-[#1e5f74] block">
-                admin@adhdrapidcare.com
-              </a>
-              <p className="text-gray-600 text-sm">Australia Wide</p>
-               
-            </div>
+          <div className="space-y-2">
+  <h3 className="font-semibold text-gray-800 mb-2">Contact</h3>
+  <a
+    href="mailto:admin@adhdrapidcare.com"
+    className="text-gray-600 text-sm hover:text-[#1e5f74] block"
+  >
+    admin@adhdrapidcare.com
+  </a>
+  <p className="text-gray-600 text-sm">Australia Wide</p>
+</div>
+
           </div>
 
           {/* Services */}
@@ -114,44 +117,45 @@ continuous support by <br /> qualified professionals.
             </ul>
           </div>
         </div>
-             <p className="text-gray-500 text-xs leading-relaxed mt-3 ">
+             <p className="text-gray-600 text-sm leading-relaxed mt-8 ">
   We do not provide medical advice, and we are not a substitute for professional medical advice, 
   diagnosis or treatment. If you have a medical emergency, immediately call your doctor or dial 000.
 </p>
               
               {/* Three Column Info Section */}
-        <div className="grid grid-cols-3 gap-4 mt-6 pt-4 border-t border-gray-200 divide-x divide-gray-200 ">
+ <div className="grid grid-cols-3 gap-4 mt-6 pt-4 border-t border-gray-200">
   {/* HIPAA Compliant Services */}
   <div className="px-4">
-    <h4 className="font-semibold text-gray-800 text-sm mb-2 text-left mt-6">
+    <h4 className="font-semibold text-gray-800 mb-2 text-left mt-6">
       HIPAA Compliant Services
     </h4>
-    <p className="text-gray-500 text-xs text-left">
+    <p className="text-gray-600 text-sm text-left">
       Your health information is protected under regulations
     </p>
   </div>
   
   {/* Licensed Professionals */}
   <div className="px-4">
-    <h4 className="font-semibold text-gray-800 text-sm mb-2 mt-6 text-left">
+    <h4 className="font-semibold text-gray-800  mb-2 mt-6 text-left">
       Licensed Professionals
     </h4>
-    <p className="text-gray-500 text-xs text-left">
+    <p className="text-gray-600 text-sm text-left">
       All care provided by licensed nurses and healthcare professionals
     </p>
   </div>
   
   {/* Emergency */}
   <div className="px-4">
-    <h4 className="font-semibold text-gray-800 text-sm mb-2 text-left mt-6">
+    <h4 className="font-semibold text-gray-800  mb-2 text-left mt-6">
       Emergency
     </h4>
-    <p className="text-gray-500 text-xs text-left">
+    <p className="text-gray-600 text-sm text-left">
       Lifeline call 13 11 14 <br />
       Lifeline text 0477 13 11 14
     </p>
   </div>
 </div>
+
 
         {/* Copyright */}
         <div className="mt-12 pt-8 border-t border-gray-200">
