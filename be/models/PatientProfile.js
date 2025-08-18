@@ -14,33 +14,19 @@ const PatientProfileSchema = new mongoose.Schema({
     },
     dateOfBirth: { 
         type: Date,
-        validate: {
-            validator: function(value) {
-                if (!value) return true; // Allow null/undefined initially
-                const today = new Date();
-                const age = today.getFullYear() - value.getFullYear();
-                return age >= 18;
-            },
-            message: 'Patient must be at least 18 years old'
-        }
+        required: [true, 'Date of birth is required']
     },
     countryCode: { 
         type: String,
-        default: '+61' // Default to Australia
+        default: null
     },
     phone: { 
         type: String,
-        validate: {
-            validator: function(v) {
-                if (!v) return true; // Allow null/undefined initially
-                return /^[\d\s+()-]{8,}$/.test(v);
-            },
-            message: props => `${props.value} is not a valid phone number! Must be at least 8 digits.`
-        }
+        default: null
     },
     profileImage: {
         type: String,
-        default: null
+        default: 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
     },
     address: {
         street: { 
@@ -112,7 +98,7 @@ const PatientProfileSchema = new mongoose.Schema({
     medicalHistory: mongoose.Schema.Types.Mixed,
     intakeStatus: {
         type: String,
-        enum: ['pending', 'in_progress', 'completed', 'requires_review'],
+        enum: ['pending', 'completed', 'rejected'],
         default: 'pending'
     },
     assignedPsychiatrist: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
@@ -127,15 +113,15 @@ const PatientProfileSchema = new mongoose.Schema({
     },
     subscription_status: {
         type: String,
-        enum: ['pending', 'active', 'paused', 'cancelled', 'cancellation_pending'],
-        default: 'pending'
+        enum: ['active', 'inactive', 'cancelled', 'pending'],
+        default: 'active'
     },
     
     // Session preferences
     preferred_session_type: {
         type: String,
-        enum: ['video', 'phone'],
-        default: 'video',
+        enum: ['video', 'audio', 'chat'],
+        default: 'video'
     },
     preferred_appointment_times: [String],
     

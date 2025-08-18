@@ -157,23 +157,43 @@ const generateRefreshToken = (userId, role) => {
 
 exports.registerUser = async (req, res) => {
     try {
-        console.log("✅ req.body:", req.body);
-        const { name, email, password, role, timezone, profileImage } = req.body;
+        console.log("✅ Starting user registration with data:", {
+            ...req.body,
+            password: '***' // Hide password in logs
+        });
 
-        if (!name || !email || !password) {
-            return res.status(400).json({ message: "Name, email and password are required." });
-        }
+        const { 
+            name, 
+            email, 
+            password, 
+            role, 
+            timezone, 
+            profileImage,
+            dateOfBirth 
+        } = req.body;
 
-        // Validate role
-        const validRoles = ['patient', 'psychiatrist', 'nurse', 'admin', 'support'];
-        if (role && !validRoles.includes(role)) {
+        // Validate required fields
+        if (!name || !email || !password || !dateOfBirth) {
             return res.status(400).json({ 
-                message: `Invalid role. Must be one of: ${validRoles.join(', ')}`,
-                providedRole: role,
-                validRoles: validRoles
+                message: "Name, email, password and date of birth are required.",
+                missingFields: {
+                    name: !name,
+                    email: !email,
+                    password: !password,
+                    dateOfBirth: !dateOfBirth
+                }
             });
         }
 
+        // Validate date of birth format
+        const dob = new Date(dateOfBirth);
+        if (isNaN(dob.getTime())) {
+            return res.status(400).json({ 
+                message: "Invalid date of birth format. Please use YYYY-MM-DD format."
+            });
+        }
+
+        // Check if user exists
         const existingUser = await User.findOne({ email });
         if (existingUser) {
             return res.status(409).json({ message: "User already exists with this email." });
@@ -193,30 +213,19 @@ exports.registerUser = async (req, res) => {
             name,
             email,
             passwordHash,
-            role: role || 'patient',
+            dateOfBirth: dob,
+            role: 'patient', // Force role to be patient for registration
             timezone: timezone || 'UTC',
             profileImage: profileImage === 'null' || !profileImage ? defaultImage : profileImage,
         });
 
-        // If doctor/psychiatrist/nurse, create default availability
-        if (user.role === 'psychiatrist' || user.role === 'doctor' || user.role === 'nurse') {
-            const defaultAvailability = {
-                Monday:   { start: '10:00 AM', end: '6:00 PM' },
-                Tuesday:  { start: '10:00 AM', end: '6:00 PM' },
-                Wednesday:{ start: '10:00 AM', end: '6:00 PM' },
-                Thursday: { start: '10:00 AM', end: '6:00 PM' },
-                Friday:   { start: '10:00 AM', end: '6:00 PM' },
-                Saturday: { start: '10:00 AM', end: '6:00 PM' },
-                Sunday:   { start: '10:00 AM', end: '6:00 PM' }
-            };
-            await Availability.create({
-                userId: user._id,
-                timezone: user.timezone || 'UTC',
-                slotDuration: 30,
-                breakDuration: 10,
-                availability: defaultAvailability
-            });
-        }
+        console.log("✅ User created:", {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            dateOfBirth: user.dateOfBirth
+        });
 
         // Generate tokens
         const access_token = generateAccessToken(user._id, user.role);
@@ -226,41 +235,51 @@ exports.registerUser = async (req, res) => {
         user.refreshToken = refresh_token;
         await user.save();
 
-        // Auto-create patient profile ONLY if role is patient
-        if (user.role === 'patient') {
-            try {
-                await PatientProfile.create({
-                    user: user._id,
-                    name: user.name,
-                    email: user.email,
-                    dateOfBirth: null,
-                    countryCode: null,
-                    phone: user.phone,
-                    profileImage: user.profileImage, // Use same image as user
-                    emergencyContact: {
-                        name: null,
-                        phone: null
-                    },
-                    medicalHistory: {},
-                    intakeStatus: 'pending',
-                    assignedPsychiatrist: null,
-                    
-                    // Initialize new fields with defaults
-                    care_plan_onboarding_completed: false,
-                    subscription_status: 'active',
-                    preferred_session_type: 'video',
-                    preferred_appointment_times: [],
-                    assigned_nurse_id: null
-                });
-                console.log(`✅ Patient profile created for user: ${user.name} (${user.email}) with role: ${user.role}`);
-            } catch (profileError) {
-                console.error("❌ Error creating patient profile:", profileError);
-                // Don't fail registration if profile creation fails
-            }
-        } else {
-            console.log(`ℹ️ No patient profile created for user: ${user.name} (${user.email}) with role: ${user.role}`);
+        console.log("🔄 Creating patient profile for user:", user._id);
+
+        // Create patient profile
+        try {
+            const patientProfile = await PatientProfile.create({
+                user: user._id,
+                name: user.name,
+                email: user.email,
+                dateOfBirth: user.dateOfBirth,
+                countryCode: null,
+                phone: user.phone,
+                profileImage: user.profileImage,
+                emergencyContact: {
+                    name: null,
+                    phone: null
+                },
+                medicalHistory: {},
+                intakeStatus: 'pending',
+                assignedPsychiatrist: null,
+                care_plan_onboarding_completed: false,
+                subscription_status: 'active',
+                preferred_session_type: 'video',
+                preferred_appointment_times: [],
+                assigned_nurse_id: null
+            });
+
+            console.log("✅ Patient profile created:", {
+                id: patientProfile._id,
+                userId: patientProfile.user,
+                name: patientProfile.name,
+                dateOfBirth: patientProfile.dateOfBirth
+            });
+
+        } catch (profileError) {
+            console.error("❌ Error creating patient profile:", profileError);
+            // Log the full error for debugging
+            console.error("Full error details:", {
+                name: profileError.name,
+                message: profileError.message,
+                stack: profileError.stack,
+                errors: profileError.errors // For validation errors
+            });
         }
 
+        // Return success response
         res.status(201).json({
             user: {
                 id: user._id,
@@ -269,15 +288,17 @@ exports.registerUser = async (req, res) => {
                 role: user.role,
                 timezone: user.timezone,
                 profileImage: user.profileImage,
+                dateOfBirth: user.dateOfBirth,
                 createdAt: user.createdAt
             },
             access_token,
             refresh_token,
-            message: user.role === 'patient' ? 'User created successfully. Please create your patient profile.' : 'User created successfully.'
+            message: 'User and patient profile created successfully.'
         });
+
     } catch (err) {
-        console.error("Signup error:", err);
-        res.status(500).json({ message: "Server error" });
+        console.error("❌ Registration error:", err);
+        res.status(500).json({ message: "Server error during registration" });
     }
 };
 

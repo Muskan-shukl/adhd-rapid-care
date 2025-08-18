@@ -4,6 +4,10 @@ const bcrypt = require('bcryptjs');
 const UserSchema = new mongoose.Schema({
     name: { type: String, required: true }, 
     email: { type: String, required: true, unique: true },
+    dateOfBirth: {
+        type: Date,
+        required: [true, 'Date of birth is required']
+    },
     passwordHash: { 
         type: String, 
         required: function() {
