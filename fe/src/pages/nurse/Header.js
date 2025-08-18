@@ -124,9 +124,9 @@ const Header = ({ toggleSidebar }) => {
 
       {/* Profile */}
       <div className="hidden lg:flex items-center space-x-4">
-        <div className="p-2 bg-white rounded-full shadow hover:shadow-md cursor-pointer">
+        {/* <div className="p-2 bg-white rounded-full shadow hover:shadow-md cursor-pointer">
           <BellIcon className="h-5 w-5 text-gray-600" />
-        </div>
+        </div> */}
         <div className="flex items-center space-x-3 pl-4 pr-6">
           {loading ? (
             <>

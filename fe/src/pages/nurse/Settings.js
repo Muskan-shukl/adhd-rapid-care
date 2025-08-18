@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { userAPI, availabilityAPI } from "../../services/api";
+import { userAPI, availabilityAPI, nurseAPI } from "../../services/api";
 import axiosInstance from '../../services/axiosInstance';
+import { toast } from "react-toastify";
 
 // Skeleton Loader Components
 const AvailabilitySkeleton = () => (
@@ -88,7 +89,24 @@ const Settings = () => {
   const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
   const [imageUpdateCounter, setImageUpdateCounter] = useState(0);
 
+  // New nurse profile state
+  const [nurseProfile, setNurseProfile] = useState({
+    ahpraNumber: '',
+    otherQualifications: '',
+    address: '', // Changed from object to string
+    phone: '',
+    dateOfBirth: '',
+    bankDetails: {
+      bankName: '',
+      bsbNumber: '',
+      accountNumber: ''
+    },
+    abn: '',
+    companyName: ''
+  });
 
+  // Add state for validation errors
+  const [errors, setErrors] = useState({});
 
   // Set userId from localStorage only once
   useEffect(() => {
@@ -117,6 +135,23 @@ const Settings = () => {
       }
     };
     fetchUserInfo();
+  }, [userId]);
+
+  // Fetch nurse profile
+  useEffect(() => {
+    const fetchNurseProfile = async () => {
+      if (!userId) return;
+      try {
+        const response = await nurseAPI.getNurseProfile();
+        if (response.success) {
+          setNurseProfile(response.nurseProfile);
+        }
+      } catch (error) {
+        console.error('Error fetching nurse profile:', error);
+        // toast.error('Failed to load nurse profile');
+      }
+    };
+    fetchNurseProfile();
   }, [userId]);
 
   // Helper function to get correct image URL
@@ -206,6 +241,45 @@ const Settings = () => {
     } finally {
       setChangingPassword(false);
     }
+  };
+
+  // Handle nurse profile changes
+  const handleNurseProfileChange = (field, value) => {
+    if (field.includes('.')) {
+      const [parent, child] = field.split('.');
+      setNurseProfile(prev => ({
+        ...prev,
+        [parent]: {
+          ...prev[parent],
+          [child]: value
+        }
+      }));
+    } else {
+      setNurseProfile(prev => ({
+        ...prev,
+        [field]: value
+      }));
+    }
+  };
+
+  // Add qualifications
+  const [newQualification, setNewQualification] = useState('');
+  const handleAddQualification = () => {
+    if (newQualification.trim()) {
+      setNurseProfile(prev => ({
+        ...prev,
+        otherQualifications: [...prev.otherQualifications, newQualification.trim()]
+      }));
+      setNewQualification('');
+    }
+  };
+
+  // Remove qualification
+  const handleRemoveQualification = (index) => {
+    setNurseProfile(prev => ({
+      ...prev,
+      otherQualifications: prev.otherQualifications.filter((_, i) => i !== index)
+    }));
   };
 
   // ----- Availability State -----
@@ -348,9 +422,9 @@ const Settings = () => {
   };
 
   const timeOptions = [
-    "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM",
+     "10:00 AM", "11:00 AM",
     "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM",
-    "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM",
+    "4:00 PM", "5:00 PM", "6:00 PM",
   ];
 
   // Helper function to format time to HH:MM AM/PM format
@@ -376,14 +450,32 @@ const Settings = () => {
     return timeString;
   };
 
+  // Save all settings including nurse profile
   const saveAllSettings = async () => {
     try {
       setSavingAvailability(true);
       setSaveMessage({ type: '', text: '' });
+      setErrors({}); // Clear previous errors
 
-      console.log('Starting to save all settings...');
-      console.log('Selected image:', selectedImage ? selectedImage.name : 'No image selected');
+      // Save nurse profile
+      try {
+        const nurseProfileResponse = await nurseAPI.updateNurseProfile(nurseProfile);
+        if (!nurseProfileResponse.success) {
+          throw new Error(nurseProfileResponse.message || 'Failed to save nurse profile');
+        }
+      } catch (error) {
+        console.error('Error saving nurse profile:', error);
+        if (error.response?.data?.errors) {
+          setErrors(error.response.data.errors);
+        }
+        setSaveMessage({
+          type: 'error',
+          text: 'Failed to save nurse profile: ' + (error.response?.data?.message || error.message)
+        });
+        return;
+      }
 
+      // Save user profile
       if (userId) {
         try {
           let profileData;
@@ -650,6 +742,183 @@ const Settings = () => {
                 Change Password
               </button>
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Nurse Profile Details */}
+      <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+        <h2 className="text-lg font-semibold text-gray-700 mb-6">Nurse Profile Details</h2>
+        
+        <div className="space-y-6">
+          {/* AHPRA Registration */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              AHPRA Registration Number <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={nurseProfile.ahpraNumber}
+              onChange={(e) => handleNurseProfileChange('ahpraNumber', e.target.value)}
+              className={`w-full border ${errors.ahpraNumber ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+              placeholder="Enter AHPRA number"
+              required
+            />
+            {errors.ahpraNumber && (
+              <p className="mt-1 text-sm text-red-600">{errors.ahpraNumber}</p>
+            )}
+          </div>
+
+          {/* Other Qualifications */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Other Qualifications
+            </label>
+            <textarea
+              value={nurseProfile.otherQualifications}
+              onChange={(e) => handleNurseProfileChange('otherQualifications', e.target.value)}
+              className={`w-full border ${errors.otherQualifications ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+              placeholder="Enter other qualifications (optional)"
+              rows="3"
+            />
+            {errors.otherQualifications && (
+              <p className="mt-1 text-sm text-red-600">{errors.otherQualifications}</p>
+            )}
+          </div>
+
+          {/* Home Address */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Home Address <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={nurseProfile.address}
+              onChange={(e) => handleNurseProfileChange('address', e.target.value)}
+              className={`w-full border ${errors.address ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+              placeholder="Enter full home address"
+              required
+            />
+            {errors.address && (
+              <p className="mt-1 text-sm text-red-600">{errors.address}</p>
+            )}
+          </div>
+
+          {/* Mobile Phone */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Mobile Phone Number <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="tel"
+              value={nurseProfile.phone}
+              onChange={(e) => handleNurseProfileChange('phone', e.target.value)}
+              className={`w-full border ${errors.phone ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+              placeholder="Enter mobile number"
+              required
+            />
+            {errors.phone && (
+              <p className="mt-1 text-sm text-red-600">{errors.phone}</p>
+            )}
+          </div>
+
+          {/* Date of Birth */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Date of Birth <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="date"
+              value={nurseProfile.dateOfBirth ? new Date(nurseProfile.dateOfBirth).toISOString().split('T')[0] : ''}
+              onChange={(e) => handleNurseProfileChange('dateOfBirth', e.target.value)}
+              className={`w-full border ${errors.dateOfBirth ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+              required
+            />
+            {errors.dateOfBirth && (
+              <p className="mt-1 text-sm text-red-600">{errors.dateOfBirth}</p>
+            )}
+          </div>
+
+          {/* Bank Details */}
+          <div className="space-y-4">
+            <label className="block text-sm font-medium text-gray-700">
+              Bank Account Details <span className="text-red-500">*</span>
+            </label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <input
+                  type="text"
+                  value={nurseProfile.bankDetails?.bankName || ''}
+                  onChange={(e) => handleNurseProfileChange('bankDetails.bankName', e.target.value)}
+                  className={`w-full border ${errors['bankDetails.bankName'] ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+                  placeholder="Bank Name"
+                  required
+                />
+                {errors['bankDetails.bankName'] && (
+                  <p className="mt-1 text-sm text-red-600">{errors['bankDetails.bankName']}</p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="text"
+                  value={nurseProfile.bankDetails?.bsbNumber || ''}
+                  onChange={(e) => handleNurseProfileChange('bankDetails.bsbNumber', e.target.value)}
+                  className={`w-full border ${errors['bankDetails.bsbNumber'] ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+                  placeholder="BSB Number (XXX-XXX)"
+                  required
+                />
+                {errors['bankDetails.bsbNumber'] && (
+                  <p className="mt-1 text-sm text-red-600">{errors['bankDetails.bsbNumber']}</p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="text"
+                  value={nurseProfile.bankDetails?.accountNumber || ''}
+                  onChange={(e) => handleNurseProfileChange('bankDetails.accountNumber', e.target.value)}
+                  className={`w-full border ${errors['bankDetails.accountNumber'] ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+                  placeholder="Account Number"
+                  required
+                />
+                {errors['bankDetails.accountNumber'] && (
+                  <p className="mt-1 text-sm text-red-600">{errors['bankDetails.accountNumber']}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* ABN */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              ABN
+            </label>
+            <input
+              type="text"
+              value={nurseProfile.abn || ''}
+              onChange={(e) => handleNurseProfileChange('abn', e.target.value)}
+              className={`w-full border ${errors.abn ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+              placeholder="Enter ABN (optional)"
+            />
+            {errors.abn && (
+              <p className="mt-1 text-sm text-red-600">{errors.abn}</p>
+            )}
+          </div>
+
+          {/* Company Name */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Company Name
+            </label>
+            <input
+              type="text"
+              value={nurseProfile.companyName || ''}
+              onChange={(e) => handleNurseProfileChange('companyName', e.target.value)}
+              className={`w-full border ${errors.companyName ? 'border-red-500' : 'border-gray-300'} rounded-md px-3 py-2 text-sm`}
+              placeholder="Enter company name (optional)"
+            />
+            {errors.companyName && (
+              <p className="mt-1 text-sm text-red-600">{errors.companyName}</p>
+            )}
           </div>
         </div>
       </div>
