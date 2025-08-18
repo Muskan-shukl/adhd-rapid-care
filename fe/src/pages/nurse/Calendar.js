@@ -29,16 +29,21 @@ const Calendar = () => {
     return dates;
   }, [selectedDate]);
 
-  // Update time slot generation to show 30-minute intervals
+  // Update time slot generation to show 10-minute intervals from 10 AM to 6 PM
   const generateTimeSlots = () => {
     const slots = [];
-    for (let hour = 8; hour <= 17; hour++) {
-      // Add hour slot (e.g., 8:00 AM)
+    for (let hour = 10; hour <= 18; hour++) { // Start at 10 AM, end at 6 PM (18:00)
       const hourStr = hour > 12 ? (hour - 12) : hour;
       const period = hour >= 12 ? 'PM' : 'AM';
-      slots.push(`${hourStr}:00 ${period}`);
-      // Add half-hour slot (e.g., 8:30 AM)
-      slots.push(`${hourStr}:30 ${period}`);
+      
+      // Generate slots for every 10 minutes
+      for (let minute = 0; minute < 60; minute += 10) {
+        // Don't add slots after 6:00 PM
+        if (hour === 18 && minute > 0) continue;
+        
+        const minuteStr = minute.toString().padStart(2, '0');
+        slots.push(`${hourStr}:${minuteStr} ${period}`);
+      }
     }
     return slots;
   };
