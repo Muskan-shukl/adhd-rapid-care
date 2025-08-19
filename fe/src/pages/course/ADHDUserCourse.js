@@ -311,76 +311,84 @@ function ADHDUserCourse() {
                 className={`px-6 py-4 border-b ${getStatusBackgroundColor(module.status)} ${getStatusBorderColor(module.status)} ${module.status !== 'locked' ? 'cursor-pointer' : ''}`}
                 onClick={module.status !== 'locked' ? () => toggleModuleExpansion(module._id) : undefined}
               >
-                <div className="grid grid-cols-4 gap-4 items-center">
-                  {/* First Two Parts - Module Number and Title */}
-                  <div className="col-span-2 flex items-center gap-4">
-                    {/* Module Number Icon */}
-                    <div className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 text-blue-600 font-semibold text-sm">
-                      {i+1}
-                    </div>
-                    
-                    {/* Module Title */}
-                    <h3 className="text-lg font-semibold text-gray-700">
-                      {module.title}
-                    </h3>
-                  </div>
+                 <div className="flex items-center justify-between">
+                   {/* Left Side - Module Number, Title, Status, and Duration */}
+                   <div className="flex items-center gap-4">
+                     {/* Module Number Icon */}
+                     <div className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 text-blue-600 font-semibold text-sm">
+                       {i+1}
+                     </div>
+                     
+                     {/* Module Title, Status, and Duration */}
+                     <div className="flex flex-col gap-1">
+                       <div className="flex items-center gap-2">
+                         <h3 className="text-lg font-semibold text-gray-700">
+                           {module.title}
+                         </h3>
+                         <span className={`px-2 py-1 rounded-full text-xs font-medium text-white ${getStatusColor(module.status)}`}>
+                           {module.status.charAt(0).toUpperCase() + module.status.slice(1)}
+                         </span>
+                       </div>
+                       <div className="flex items-center gap-2 text-sm text-gray-500">
+                         <Clock className="w-4 h-4" />
+                         <span>{module.duration}</span>
+                       </div>
+                     </div>
+                   </div>
 
-                  {/* Third Part - Status Chip */}
-                  <div className="flex justify-center">
-                    <span className={`px-3 py-2 rounded-full text-sm font-medium text-white ${getStatusColor(module.status)}`}>
-                      {module.status.charAt(0).toUpperCase() + module.status.slice(1)}
-                    </span>
-                  </div>
+                   {/* Right Side - Status Icon, Actions, and Expand/Collapse */}
+                   <div className="flex items-center gap-3">
+                     {/* Status Icon */}
+                     {getStatusIcon(module.status)}
+                     
+                     {/* Status-based Buttons */}
+                     {module.status === "live" && (
+                       <button
+                         className="px-4 py-2 rounded-lg text-white font-medium transition-colors duration-200 bg-orange-500 hover:bg-orange-600 flex items-center gap-2"
+                         onClick={(e) => {
+                           e.stopPropagation();
+                           handleStartQuiz(module._id);
+                         }}
+                       >
+                         Start Quiz
+                       </button>
+                     )}
+                     
+                     {module.status === "available" && (
+                       <button
+                         className="px-4 py-2 rounded-lg text-white font-medium transition-colors duration-200 bg-blue-500 hover:bg-blue-600 flex items-center gap-2"
+                         onClick={(e) => {
+                           e.stopPropagation();
+                           handleModuleClick(module._id);
+                         }}
+                       >
+                         Start Module
+                       </button>
+                     )}
 
-                  {/* Fourth Part - Actions and Status Icon */}
-                  <div className="flex items-center justify-end gap-3">
-                    {/* Status Icon */}
-                    {getStatusIcon(module.status)}
-                    
-                    {/* Status-based Buttons */}
-                    {module.status === "live" && (
-                      <button
-                        className="px-4 py-2 rounded-lg text-white font-medium transition-colors duration-200 bg-orange-500 hover:bg-orange-600 flex items-center gap-2"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleStartQuiz(module._id);
-                        }}
-                      >
-                        Start Quiz
-                      </button>
-                    )}
-                    
-                    {module.status === "available" && (
-                      <button
-                        className="px-4 py-2 rounded-lg text-white font-medium transition-colors duration-200 bg-blue-500 hover:bg-blue-600 flex items-center gap-2"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleModuleClick(module._id);
-                        }}
-                      >
-                        Start Module
-                      </button>
-                    )}
-
-                    {/* Expand/Collapse Indicator */}
-                    <div className={`p-2 rounded-lg transition-colors duration-200 ${
-                      module.status === 'locked' 
-                        ? 'text-gray-400' 
-                        : 'text-gray-600'
-                    }`}>
-                      {expandedModules.has(module._id) ? (
-                        <ChevronUp className="w-5 h-5" />
-                      ) : (
-                        <ChevronDown className="w-5 h-5" />
-                      )}
-                    </div>
-                  </div>
-                </div>
+                     {/* Expand/Collapse Indicator */}
+                     <div className={`p-2 rounded-lg transition-colors duration-200 ${
+                       module.status === 'locked' 
+                         ? 'text-gray-400' 
+                         : 'text-gray-600'
+                     }`}>
+                       {expandedModules.has(module._id) ? (
+                         <ChevronUp className="w-5 h-5" />
+                       ) : (
+                         <ChevronDown className="w-5 h-5" />
+                       )}
+                     </div>
+                   </div>
+                 </div>
               </div>
 
               {/* Expandable Content */}
               {expandedModules.has(module._id) && (
                 <div className="p-6">
+                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                    <Clock className="w-4 h-4" />
+                    <span>{module.duration}</span>
+                  </div>
                   <div className='w-full mb-4' dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(module.content) }} />
                   
                   {/* Collapse Circle Button */}
