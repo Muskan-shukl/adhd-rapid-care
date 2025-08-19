@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import axiosInstance from '../services/axiosInstance';
-import AssessmentSubmittedPopup from '../components/SubmitAssementPopup';
+import axiosInstance from '../../services/axiosInstance';
+import AssessmentSubmittedPopup from '../../components/SubmitAssementPopup';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -42,7 +42,6 @@ const AssessmentPageLoader = () => (
     </div>
   </div>
 );
-
 
 
 function CourseModuleAssement() {

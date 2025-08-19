@@ -7,7 +7,7 @@ import NurseSettings from '../pages/nurse/Settings';
 import NurseCalendar from '../pages/nurse/Calendar';
 import Sessions from '../pages/nurse/Sessions';
 import Patients from '../pages/nurse/Patients';
-import ADHACourse from '../pages/nurse/ADHDCourse';
+import ADHACourse from '../pages/course/ADHDCourse';
 import ComingSoon from '../components/ComingSoon';
 
 const NurseRoutes = () => {
@@ -24,6 +24,7 @@ const NurseRoutes = () => {
         <Route path="sessions" element={<Sessions />} />
         <Route path="patients" element={<Patients />} />
         <Route path="adhdcourse" element={<ADHACourse />} />
+    
         <Route
           path="*"
           element={

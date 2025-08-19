@@ -47,17 +47,16 @@ async function getCourseSubscription(
   let query = CourseSubscription.findOne(filter);
   if (session) query = query.session(session);
 
-
   if (populate) {
     query = query
       .populate({ path: 'userId', select: 'name email' })
       .populate({ path: 'courseId', select: 'title overview description' })
-      .populate({ path: 'progress.moduleId', select: 'title duration description' });
+      .populate({ path: 'progress.moduleId', select: 'title duration description content' });
   } else {
     // minimal populate for progress & course if you still want some context
     // (remove if you truly want none)
     query = query
-      .populate({ path: 'progress.moduleId', select: 'title duration description' })
+      .populate({ path: 'progress.moduleId', select: 'title duration description content' })
       .populate({ path: 'courseId', select: 'title overview description' });
   }
 
@@ -220,6 +219,57 @@ exports.getCertificate = async (req, res) => {
 };
 
 
+const sendErr = (res, code, message) =>
+  res.status(code).json({ success: false, message });
+
+exports.activateModule = async (req, res) => {
+  try {
+    const { moduleId } = req.params
+    const userId = req.user?._id;
+
+    if (!userId || !Types.ObjectId.isValid(userId)) {
+      return status(400).json(res, 400, 'Invalid userId');
+    }
+    if (moduleId && !Types.ObjectId.isValid(moduleId)) {
+      return sendErr(res, 400, 'Invalid moduleId');
+    }
+
+    const sub = await CourseSubscription.findOne({ userId });
+
+    if (!sub) return sendErr(res, 404, 'Course subscription not found');
+
+    if (!Array.isArray(sub.progress) || sub.progress.length === 0) {
+      return sendErr(res, 409, 'No progress found for this subscription');
+    }
+
+
+    sub.progress.forEach(p => {
+      if (p.status === 'available') p.status = 'live';
+    });
+
+
+    await sub.save();
+
+    return res.json({
+      success: true,
+      data: {
+        progress: sub.progress,
+        isCompleted: sub.isCompleted,
+        certificateId: sub.CertificateId || null,
+      },
+    });
+  } catch (e) {
+    return sendErr(res, 400, e.message);
+  }
+};
+
+
+
+
+
+
+
+
 async function completeCurrentAndGoNext(userId,moduleId) {
   if (!Types.ObjectId.isValid(userId)) {
     const err = new Error('Invalid userId');
@@ -261,7 +311,7 @@ async function completeCurrentAndGoNext(userId,moduleId) {
       sub.isCompleted =  true;
       sub.CertificateId =  _id;
     }else{
-    sub.progress[currentIdx+1].status = 'live';
+    sub.progress[currentIdx+1].status = 'available';
     sub.progress[currentIdx+1].openedAt = now;
     sub.progress[currentIdx].status = 'completed';
     }
@@ -772,9 +822,6 @@ async function seedCourseModulesQuestions() {
         description: "Explore evidence-based treatment approaches and medication management.",
         content:
               `<article class="mx-auto px-4 py-10 text-slate-800">
-  <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
-    Patient Assessment &amp; Telehealth Monitoring
-  </h2>
 
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
     <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
@@ -837,7 +884,7 @@ async function seedCourseModulesQuestions() {
     </ul>
     <p class="mb-2"><strong>Functional Assessment:</strong></p>
     <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li><strong>Academic/Occupational Performance:</strong> Task completion, quality of work, relationships</li>
+      <li><strong>Academic/Occupational Performance:</strong> Task completion, quality of work, relationship with supervisors/teachers</li>
       <li><strong>Social Relationships:</strong> Family dynamics, friendships, communication patterns</li>
       <li><strong>Daily Living Skills:</strong> Organization, time management, self-care, responsibility completion</li>
     </ul>
@@ -863,141 +910,343 @@ async function seedCourseModulesQuestions() {
     </ul>
   </section>
 
+  <section class="bg-white border border-black-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-black-900 mb-2">ADHD Session Protocol Guide: 10–15 Minute Roadmap</h3>
+
+  <!-- Pre-Session Setup -->
+  <h4 class="text-base font-semibold text-black-800 mb-2">Pre-Session Setup (1–2 minutes):</h4>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-4">
+    <li>Review previous session notes and current medications</li>
+    <li>Prepare assessment materials and ensure technology is working</li>
+    <li>Have emergency contact information readily available</li>
+  </ul>
+
+  <!-- Session Structure -->
+  <h4 class="text-base font-semibold text-black-800 mb-2">Session Structure and Specific Questions:</h4>
+
+  <!-- Opening Assessment -->
+  <h4 class="text-base font-semibold text-black-800 mb-2">Opening Assessment (3–4 minutes):</h4>
+  <p class="mb-2"><strong>Start with open-ended engagement:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"How have things been going since we last talked?"</li>
+    <li>"What's working well with your medication right now?"</li>
+    <li>"Is there anything specific you want to make sure we discuss today?"</li>
+  </ul>
+  <p class="mb-2"><strong>Observe while patient responds:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-4">
+    <li>Eye contact and attention span during conversation</li>
+    <li>Motor restlessness (fidgeting, position changes)</li>
+    <li>Speech rate (rapid speech may indicate over-stimulation)</li>
+    <li>Mood and emotional presentation</li>
+  </ul>
+
+  <!-- Medication Adherence -->
+  <h4 class="text-base font-semibold text-black-800 mb-2">Medication Adherence Check (2–3 minutes):</h4>
+  <p class="mb-2"><strong>Specific Questions to Ask:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"How many doses have you missed in the past week?"</li>
+    <li>"What time do you usually take your medication each day?"</li>
+    <li>"Have you had any problems remembering or any days you couldn't take it?"</li>
+    <li>"Are you taking it with food, without food, or does it vary?"</li>
+  </ul>
+  <p class="mb-2"><strong>What to Look For:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>Hesitation or vague answers (may indicate adherence problems)</li>
+    <li>Consistent timing patterns vs. erratic schedules</li>
+    <li>Understanding of proper medication administration</li>
+  </ul>
+  <p class="mb-2"><strong>Red Flags:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-4">
+    <li>Missing &gt;2 doses per week consistently</li>
+    <li>Taking medication at very inconsistent times</li>
+    <li>Confusion about dosing instructions</li>
+  </ul>
+
+  <!-- Side Effect Review -->
+  <h4 class="text-base font-semibold text-black-800 mb-2">Side Effect Systematic Review (3–4 minutes):</h4>
+  <p class="mb-2"><strong>Appetite and Weight:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"How's your appetite been? When do you feel least hungry during the day?"</li>
+    <li>"Have you noticed any weight changes?"</li>
+    <li>"Are you able to eat breakfast before your medication?"</li>
+  </ul>
+  <p class="mb-2"><strong>Sleep Patterns:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"How long does it take you to fall asleep at night?"</li>
+    <li>"Are you waking up during the night or too early in the morning?"</li>
+    <li>"Do you feel rested when you wake up?"</li>
+  </ul>
+  <p class="mb-2"><strong>Mood and Emotional Changes:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"Have you noticed any changes in your mood, especially in the evening?"</li>
+    <li>"Are you more irritable or emotional than usual?"</li>
+    <li>"Any feelings of sadness or anxiety that are new or worse?"</li>
+  </ul>
+  <p class="mb-2"><strong>Physical Symptoms:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"Any headaches, stomach-aches, or chest discomfort?"</li>
+    <li>"Have you noticed your heart beating fast or irregularly?"</li>
+    <li>"Any dizziness or feeling lightheaded?"</li>
+  </ul>
+  <p class="mb-2"><strong>What to Observe:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-4">
+    <li>Patient's physical appearance (weight loss, fatigue, agitation)</li>
+    <li>Vital signs if indicated by complaints</li>
+    <li>Changes from baseline presentation</li>
+  </ul>
+
+  <!-- Effectiveness -->
+  <h4 class="text-base font-semibold text-black-800 mb-2">Effectiveness Assessment (2–3 minutes):</h4>
+  <p class="mb-2"><strong>Functional Improvement Questions:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"How are you doing with [work/school] tasks compared to before medication?"</li>
+    <li>"Are you able to complete things you start?"</li>
+    <li>"How are your relationships with [family/coworkers/classmates]?"</li>
+    <li>"What's the biggest improvement you've noticed?"</li>
+  </ul>
+  <p class="mb-2"><strong>Timing and Duration Questions:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"How long after taking your medication do you notice it working?"</li>
+    <li>"What time of day do you feel it wearing off?"</li>
+    <li>"Are there times during the day when symptoms come back?"</li>
+  </ul>
+  <p class="mb-2"><strong>What to Look For:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-4">
+    <li>Specific examples of functional improvement</li>
+    <li>Consistent daily coverage vs. breakthrough symptoms</li>
+    <li>Quality of life improvements beyond just symptom reduction</li>
+  </ul>
+
+  <!-- Closing -->
+  <h4 class="text-base font-semibold text-black-800 mb-2">Session Closing and Planning (2–3 minutes):</h4>
+  <p class="mb-2"><strong>Summarize Key Findings:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"It sounds like your medication is working well for [specific areas], and you're managing the [specific side effect] effectively."</li>
+    <li>"The main things I want to keep an eye on are [specific concerns]."</li>
+  </ul>
+  <p class="mb-2"><strong>Provide Education/Reassurance:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>Address any concerns that arose during session</li>
+    <li>Reinforce positive changes and progress</li>
+    <li>Give specific guidance for side effect management if needed</li>
+  </ul>
+  <p class="mb-2"><strong>Plan Next Steps:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600 mb-3">
+    <li>"Continue your current medication exactly as prescribed"</li>
+    <li>"Try [specific strategy] for [specific issue] and let me know how it goes"</li>
+    <li>"Contact us immediately if you experience [specific red flag symptoms]"</li>
+  </ul>
+  <p class="mb-2"><strong>Schedule Follow-up:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black-600">
+    <li>Confirm next appointment timing</li>
+    <li>Provide clear instructions for emergency contact if needed</li>
+  </ul>
+</section>
+
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">ADHD Session Protocol Guide: 10–15 Minute Roadmap</h3>
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Quick Reference: RED FLAGS Requiring Immediate Escalation</h3>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Pre-Session Setup (1–2 minutes):</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Review previous session notes and current medications</li>
-      <li>Prepare assessment materials and ensure technology is working</li>
-      <li>Have emergency contact information readily available</li>
-    </ul>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">During ANY Session, Escalate Immediately if Patient Reports:</h4>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Chest pain, significant palpitations, or shortness of breath</li>
+    <li>New thoughts of self-harm or suicide</li>
+    <li>Hallucinations, paranoid thoughts, or unusual beliefs</li>
+    <li>Severe mood changes or aggressive behavior</li>
+    <li>Sleeping &lt;3 hours per night without feeling tired</li>
+    <li>Signs of manic behavior (grandiosity, racing thoughts, excessive activity)</li>
+  </ul>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Opening Assessment (3–4 minutes):</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Ask open-ended engagement questions</li>
-      <li>Observe attention, motor restlessness, speech rate, mood</li>
-    </ul>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Physical Observations Requiring Immediate Attention:</h4>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black text-slate-900">
+    <li>Heart rate &gt;120 bpm at rest</li>
+    <li>Blood pressure significantly elevated from baseline</li>
+    <li>Visible tremor, sweating, or signs of distress</li>
+    <li>Significant weight loss (&gt;5% in children, &gt;10% in adults)</li>
+    <li>Appears intoxicated or under influence of substances</li>
+  </ul>
+</section>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Medication Adherence Check (2–3 minutes):</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Ask specific dosing and timing questions</li>
-      <li>Watch for vague answers or inconsistent patterns</li>
-      <li><strong>Red flags:</strong> Missing &gt;2 doses/week, erratic timing, confusion</li>
-    </ul>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Side Effect Systematic Review (3–4 minutes):</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Ask about appetite, weight, sleep, mood, physical symptoms</li>
-      <li>Observe for weight loss, fatigue, agitation</li>
-    </ul>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Effectiveness Assessment (2–3 minutes):</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Ask about functional improvements</li>
-      <li>Check timing/duration of effects</li>
-      <li>Look for breakthrough symptoms</li>
-    </ul>
+<section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Session Documentation Template</h3>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Session Closing and Planning (2–3 minutes):</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Summarize findings and provide education</li>
-      <li>Plan next steps and schedule follow-up</li>
-    </ul>
-  </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Quick Documentation Framework:</h4>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Adherence: "[Number] missed doses this week, taking at [time] daily"</li>
+    <li>Side Effects: "Reports [specific side effects] rated [severity] - [management strategy discussed]"</li>
+    <li>Effectiveness: "Functional improvement in [specific areas], continued symptoms in [areas]"</li>
+    <li>Plan: "Continue current regimen, [specific recommendations], follow-up in [timeframe]"</li>
+  </ul>
 
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Quick Reference: RED FLAGS Requiring Immediate Escalation</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Chest pain, palpitations, shortness of breath</li>
-      <li>New thoughts of self-harm or suicide</li>
-      <li>Hallucinations, paranoia, unusual beliefs</li>
-      <li>Severe mood changes or aggression</li>
-      <li>Sleeping &lt;3 hours/night without fatigue</li>
-      <li>Signs of manic behavior</li>
-      <li>HR &gt;120 bpm at rest, high BP, tremor, distress</li>
-      <li>Significant weight loss</li>
-      <li>Appears intoxicated</li>
-    </ul>
-  </section>
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Common Session Scenarios and Responses</h3>
 
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Session Documentation Template</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li><strong>Adherence:</strong> “[Number] missed doses this week, taking at [time] daily”</li>
-      <li><strong>Side Effects:</strong> “Reports [effects] rated [severity] — [management strategy]”</li>
-      <li><strong>Effectiveness:</strong> “Improvement in [areas], symptoms in [areas]”</li>
-      <li><strong>Plan:</strong> “Continue regimen, [recommendations], follow-up in [timeframe]”</li>
-    </ul>
-  </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Scenario 1: "I think my medication stopped working"</h4>
+  <p class="text-slate-900 mb-1"><strong>Ask:</strong> "When did you first notice this change? Have you missed any doses? Any new stress or changes in your routine?"</p>
+  <p class="text-slate-900 mb-4"><strong>Look for:</strong> Adherence issues, life stressors, need for dose adjustment</p>
 
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Common Session Scenarios and Responses</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li><strong>Medication stopped working:</strong> Check adherence, stressors, dose adjustment need</li>
-      <li><strong>Trouble sleeping:</strong> Review timing, bedtime routine, dose effects</li>
-      <li><strong>Increased irritability:</strong> Assess timing, rebound effects, mood changes</li>
-    </ul>
-  </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Scenario 2: "I'm having trouble sleeping"</h4>
+  <p class="text-slate-900 mb-1"><strong>Ask:</strong> "What time are you taking your medication? How long has this been going on? What's your bedtime routine like?"</p>
+  <p class="text-slate-900 mb-4"><strong>Look for:</strong> Timing issues, sleep hygiene problems, dose-related effects</p>
 
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Telehealth-Specific Considerations</h3>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Technology Optimization:</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Ensure camera visibility for observation</li>
-      <li>Check audio clarity</li>
-      <li>Ensure private space and backup communication</li>
-    </ul>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Telehealth Assessment Adaptations:</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Ask for workspace demonstrations</li>
-      <li>Request family input with consent</li>
-      <li>Use electronic rating scales</li>
-    </ul>
-  </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Scenario 3: "My family says I'm more irritable"</h4>
+  <p class="text-slate-900 mb-1"><strong>Ask:</strong> "What time of day does this happen? Is it getting worse over time? Any other mood changes?"</p>
+  <p class="text-slate-900 mb-4"><strong>Look for:</strong> Rebound effects, mood lability, emerging depression/anxiety</p>
 
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Cultural Competency in Assessment</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Adapt language and examples to culture</li>
-      <li>Consider family hierarchy, attitudes, stigma</li>
-      <li>Account for socioeconomic factors</li>
-      <li>Provide materials in primary language</li>
-    </ul>
-  </section>
+  <p class="text-slate-900 mb-4">This protocol ensures every nurse conducts thorough, consistent, and professional sessions while catching important issues early.</p>
 
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Using Standardized Assessment Tools</h3>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">ADHD Rating Scale:</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Rate each symptom 0–3</li>
-      <li>Consider multiple settings</li>
-      <li>Compare to norms and track over time</li>
-    </ul>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Clinical Global Impression (CGI):</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Severity Scale 1–7</li>
-      <li>Improvement Scale 1–7</li>
-    </ul>
-  </section>
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Telehealth-Specific Considerations</h3>
 
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Recognizing Assessment Red Flags</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Discrepancies between reports</li>
-      <li>Sudden unexplained changes</li>
-      <li>New psychiatric symptoms</li>
-      <li>Signs of misuse/diversion</li>
-    </ul>
-  </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Technology Optimization:</h4>
 
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Documentation and Communication</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Include objective ratings and examples</li>
-      <li>Provide specific, actionable updates to prescribers</li>
-    </ul>
-  </section>
+  <p class="text-slate-900 mb-1"><strong>Visual Assessment:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Ensure camera shows patient's face and upper body</li>
+    <li>Observe for fidgeting, restlessness, or motor symptoms</li>
+    <li>Note attention span and engagement during session</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Audio Quality:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Clear communication essential for accurate assessment</li>
+    <li>Listen for speech rate changes (rapid speech may indicate over-stimulation)</li>
+    <li>Ensure patient can hear and understand instructions clearly</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Environmental Factors:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Private, quiet space for confidential discussion</li>
+    <li>Minimize distractions that could affect assessment accuracy</li>
+    <li>Backup communication method if technology fails</li>
+  </ul>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Telehealth Assessment Adaptations:</h4>
+
+  <p class="text-slate-900 mb-1"><strong>Modified Observation Techniques:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Ask patients to demonstrate organization skills (show workspace, backpack)</li>
+    <li>Have patients walk through daily routine challenges</li>
+    <li>Request family input when appropriate and with consent</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Enhanced Collateral Information:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Electronic completion of rating scales by teachers or family</li>
+    <li>Photo documentation of organization systems or homework completion</li>
+    <li>School performance data shared electronically</li>
+  </ul>
+
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Cultural Competency in Assessment</h3>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Cultural Variations in Presentation:</h4>
+
+  <p class="text-slate-900 mb-1"><strong>Family Attitudes Toward Mental Health:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Some cultures may view ADHD symptoms as character issues rather than medical conditions</li>
+    <li>Medication use may be stigmatized or preferred over behavioural interventions</li>
+    <li>Authority relationships may affect honest reporting of problems</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Communication Styles:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Direct questioning may be uncomfortable in some cultures</li>
+    <li>Family hierarchy may influence who speaks about patient's symptoms</li>
+    <li>Language barriers can affect symptom description accuracy</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Socioeconomic Considerations:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Financial stress can worsen ADHD symptoms or mimic them</li>
+    <li>Access to quiet study space or consistent internet for telehealth</li>
+    <li>Work schedules may affect medication timing or appointment availability</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Assessment Adaptations:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Use culturally appropriate language and examples</li>
+    <li>Involve family members respectfully based on cultural norms</li>
+    <li>Consider socioeconomic factors that might influence treatment adherence</li>
+    <li>Provide assessment materials in primary language when possible</li>
+  </ul>
+
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Using Standardized Assessment Tools</h3>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">ADHD Rating Scale (18 items):</h4>
+
+  <p class="text-slate-900 mb-1"><strong>Administration Guidelines:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Rate each symptom 0-3 (never, sometimes, often, very often)</li>
+    <li>Consider symptoms across multiple settings</li>
+    <li>Focus on past 6 months for diagnostic purposes, past month for monitoring</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Interpretation:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Compare scores to age and gender norms</li>
+    <li>Track changes over time rather than focusing on single scores</li>
+    <li>Combine with functional assessment for complete picture</li>
+  </ul>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Clinical Global Impression (CGI):</h4>
+
+  <p class="text-slate-900 mb-1"><strong>Severity Scale (1-7):</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>1 = Normal, not at all ill</li>
+    <li>2 = Borderline mentally ill</li>
+    <li>3 = Mildly ill</li>
+    <li>4 = Moderately ill</li>
+    <li>5 = Markedly ill</li>
+    <li>6 = Severely ill</li>
+    <li>7 = Extremely ill</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Improvement Scale (1-7):</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>1 = Very much improved</li>
+    <li>2 = Much improved</li>
+    <li>3 = Minimally improved</li>
+    <li>4 = No change</li>
+    <li>5 = Minimally worse</li>
+    <li>6 = Much worse</li>
+    <li>7 = Very much worse</li>
+  </ul>
+
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Recognizing Assessment Red Flags</h3>
+
+  <p class="text-slate-900 mb-1"><strong>Concerning Patterns:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Significant discrepancies between patient and family reports</li>
+    <li>Sudden changes in functioning without clear cause</li>
+    <li>New psychiatric symptoms not previously present</li>
+    <li>Signs of medication misuse or diversion</li>
+    <li>Deteriorating academic or occupational performance despite reported symptom improvement</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>When to Seek Additional Information:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Contact schools for academic performance data</li>
+    <li>Request family observations of home functioning</li>
+    <li>Consider psychological testing for learning disabilities</li>
+    <li>Evaluate for comorbid psychiatric conditions</li>
+  </ul>
+
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Documentation and Communication</h3>
+
+  <p class="text-slate-900 mb-1"><strong>Assessment Documentation:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Objective symptom ratings and functional measures</li>
+    <li>Specific examples of improvement or continued challenges</li>
+    <li>Side effect assessment results</li>
+    <li>Clinical impression and treatment plan changes</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Communication with Prescribing Providers: Provide specific, actionable information:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black text-slate-900">
+    <li>"Patient shows 60% improvement in attention symptoms on current Concerta dose, with mild appetite suppression managed through nutrition strategies. Recommend continuing current regimen."</li>
+    <li>Avoid vague statements like "patient doing well" or "having some problems"</li>
+  </ul>
+</section>
+
 </article>
           `
       },
@@ -1333,10 +1582,6 @@ async function seedCourseModulesQuestions() {
         description: "Learn about long-term care planning and patient follow-up strategies.",
         content:
           `<article class="mx-auto px-4 py-10 text-slate-800">
-          <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
-            Comorbid Conditions &amp; Complex Cases
-          </h2>
-
           <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
             <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
             <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
@@ -1628,9 +1873,6 @@ async function seedCourseModulesQuestions() {
   description: "Learn therapeutic communication techniques, crisis intervention strategies, and relationship-building skills to improve ADHD patient outcomes while maintaining professional boundaries.",
   content: `
 <article class="mx-auto px-4 py-10 text-slate-800">
-  <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
-    Communication &amp; Crisis Management
-  </h2>
 
   <!-- Learning Objectives -->
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
@@ -1693,6 +1935,7 @@ async function seedCourseModulesQuestions() {
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
     <h3 class="text-xl font-semibold text-slate-900 mb-2">Communication Techniques for ADHD</h3>
 
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Information Delivery Strategies</h4>
     <h4 class="text-base font-semibold text-slate-800 mb-2">Chunk and Check Method</h4>
     <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
       <li>Present information in small segments</li>
@@ -1747,73 +1990,173 @@ async function seedCourseModulesQuestions() {
       <li>Financial or insurance issues</li>
       <li>Stigma or family concerns about medication</li>
     </ul>
+
+    <p class="mb-2"><strong>Solution-Focused Responses:</strong></p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>"What reminders have worked for you in other situations?"</li>
+      <li>"What time of day do you think would work best for you?"</li>
+      <li>"Let's brainstorm some strategies that might fit your schedule."</li>
+    </ul>
   </section>
 
   <!-- Crisis Recognition and Response -->
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Crisis Recognition and Response</h3>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Identifying Crisis Situations</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Rapid mood changes or extreme emotional responses</li>
-      <li>Impulsive statements about harming self or others</li>
-      <li>Significant deterioration in functioning</li>
-      <li>Family reports of concerning behavior changes</li>
-      <li>Substance use or risky behaviours</li>
-    </ul>
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Crisis Recognition and Response</h3>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">De-escalation Strategies</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Ensure safe, private space for discussion</li>
-      <li>Reduce distractions and stimulation</li>
-      <li>Remove potential safety hazards if concerned</li>
-      <li>Use simple, clear language and a calm tone</li>
-      <li>Validate feelings before problem-solving</li>
-    </ul>
-  </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Identifying Crisis Situations:</h4>
+
+  <p class="text-slate-900 mb-1"><strong>Emotional Escalation Triggers:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Academic or occupational failures</li>
+    <li>Relationship conflicts or breakdowns</li>
+    <li>Medication side effects significantly impacting functioning</li>
+    <li>Substance use complications</li>
+    <li>Major life transitions or stressors</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Warning Signs:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black text-slate-900">
+    <li>Rapid mood changes or extreme emotional responses</li>
+    <li>Impulsive statements about harming self or others</li>
+    <li>Significant deterioration in functioning</li>
+    <li>Family reports of concerning behavior changes</li>
+    <li>Substance use or risky behaviours</li>
+  </ul>
+</section>
+
+
+<section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">De-escalation Strategies</h3>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Immediate Response Principles:</h4>
+
+  <p class="text-slate-900 mb-1"><strong>Environmental Management:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Ensure safe, private space for discussion</li>
+    <li>Reduce distractions and stimulation</li>
+    <li>Remove potential safety hazards if concerned</li>
+    <li>Position yourself between patient and exit if needed</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Communication Approaches:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Simple, clear language: Avoid complex explanations during crisis</li>
+    <li>Calm, steady tone: Your demeanour affects patient's emotional state</li>
+    <li>Validation first: Acknowledge feelings before problem-solving</li>
+    <li>Concrete focus: Address immediate safety and basic needs</li>
+  </ul>
+
+  <p class="text-slate-900 mb-2"><strong>Example De-escalation Dialog:</strong></p>
+  <p class="text-slate-900 mb-1"><strong>Patient:</strong> "I can't handle this anymore. Everything is falling apart and nothing I try works!"</p>
+  <p class="text-slate-900 mb-3"><strong>Effective Response:</strong> "I can see you're really overwhelmed right now. That makes complete sense given everything you're dealing with. You're safe here, and we're going to figure this out together. Let's start with making sure you're okay right now."</p>
+  <p class="text-slate-900"><strong>Ineffective Response:</strong> "Let's think about all the strategies we discussed before and consider why they might not be working and what other options we have available..."</p>
+</section>
+
+
 
   <!-- Suicide Risk Assessment and Management -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Suicide Risk Assessment and Management</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Ask direct questions about self-harm thoughts and plans</li>
-      <li>Address ADHD-specific risk factors like impulsivity</li>
-      <li>Create written safety plans with support contacts</li>
-      <li>Arrange follow-up and involve family where appropriate</li>
-    </ul>
-  </section>
+<section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Suicide Risk Assessment and Management</h3>
 
-  <!-- Family Communication -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Family Communication</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Educate families on ADHD as a neurobiological condition</li>
-      <li>Teach supportive vs. enabling behaviours</li>
-      <li>Manage their own stress and frustration</li>
-      <li>Set consistent expectations and boundaries</li>
-    </ul>
-  </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Risk Assessment Protocol:</h4>
+  <p class="text-slate-900 mb-1"><strong>Direct Assessment Questions:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>"Are you having thoughts of hurting yourself?"</li>
+    <li>"Have you thought about ways you might end your life?"</li>
+    <li>"How close have you come to acting on these thoughts?"</li>
+    <li>"Do you have access to ways of hurting yourself?"</li>
+  </ul>
 
-  <!-- Professional Boundaries -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Professional Boundaries</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Set clear communication policies</li>
-      <li>Apply consistent limits across all patients</li>
-      <li>Maintain professional warmth while keeping boundaries</li>
-      <li>Document any boundary discussions or violations</li>
-    </ul>
-  </section>
+  <p class="text-slate-900 mb-1"><strong>ADHD-Specific Risk Factors:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Impulsivity may lead to rapid action on suicidal thoughts</li>
+    <li>Executive function deficits impair safety planning</li>
+    <li>Chronic failures and criticism affect self-esteem</li>
+    <li>Comorbid depression and anxiety increase risk</li>
+  </ul>
 
-  <!-- Crisis Documentation -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Crisis Documentation</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Record exact quotes regarding suicidal or homicidal ideation</li>
-      <li>Document risk assessment findings and reasoning</li>
-      <li>Note safety measures, follow-up plans, and notifications</li>
-      <li>Keep detailed records for legal protection</li>
-    </ul>
-  </section>
+  <p class="text-slate-900 mb-1"><strong>Safety Planning Elements:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Immediate safety: Remove means of self-harm</li>
+    <li>Support system: Identify specific people patient can contact</li>
+    <li>Crisis contacts: Provide 988 Suicide &amp; Crisis Lifeline</li>
+    <li>Follow-up plan: Schedule immediate follow-up appointment</li>
+    <li>Environmental safety: Arrange for supervision if needed</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Special Considerations for ADHD:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Provide written safety plans (executive function support)</li>
+    <li>Include specific scripts for calling for help</li>
+    <li>Consider shorter intervals between check-ins</li>
+    <li>Involve family/friends in safety monitoring when appropriate</li>
+  </ul>
+
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Family Communication</h3>
+
+  <p class="text-slate-900 mb-1"><strong>Family Education Needs:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Understanding ADHD as neurobiological condition</li>
+    <li>Learning supportive vs. enabling behaviours</li>
+    <li>Managing their own stress and frustration</li>
+    <li>Communicating effectively with ADHD family member</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Common Family Dynamics:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Over-criticism due to frustration with symptoms</li>
+    <li>Over-protection limiting independence development</li>
+    <li>Inconsistent expectations and boundaries</li>
+    <li>Family members with undiagnosed ADHD</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Family Session Guidelines:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Set clear agenda and time limits</li>
+    <li>Focus on specific behaviours rather than character</li>
+    <li>Teach effective communication strategies</li>
+    <li>Address family stress and coping needs</li>
+  </ul>
+
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Professional Boundaries</h3>
+
+  <p class="text-slate-900 mb-1"><strong>Boundary Challenges with ADHD Patients:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>May seek excessive contact due to anxiety about treatment</li>
+    <li>Impulsivity may lead to inappropriate communication</li>
+    <li>Difficulties understanding professional relationship limits</li>
+    <li>History of problematic relationships affecting current interactions</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Maintaining Therapeutic Boundaries:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Clear communication policies: Specify when and how to contact you</li>
+    <li>Consistent limits: Apply rules fairly across all patients</li>
+    <li>Professional warmth: Be supportive while maintaining appropriate distance</li>
+    <li>Documentation: Record boundary discussions and violations</li>
+  </ul>
+
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Crisis Documentation</h3>
+
+  <p class="text-slate-900 mb-1"><strong>Essential Documentation Elements:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Exact quotes regarding suicidal or homicidal ideation</li>
+    <li>Timeline of symptom development</li>
+    <li>Risk assessment findings and reasoning</li>
+    <li>Safety measures implemented</li>
+    <li>Follow-up plans and timeframes</li>
+    <li>Notifications made to other providers or family</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Legal Protection:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black text-slate-900">
+    <li>Document decision-making process clearly</li>
+    <li>Include consultation with supervisors or colleagues</li>
+    <li>Record patient's understanding of safety plans</li>
+    <li>Note any refusal of recommended interventions</li>
+  </ul>
+</section>
+
 </article>
 `
       },
@@ -1824,10 +2167,6 @@ async function seedCourseModulesQuestions() {
   description: "Master comprehensive, legally compliant clinical documentation for ADHD care, including privacy requirements, informed consent, capacity assessments, and risk management strategies to protect patients and healthcare providers.",
   content: `
 <article class="mx-auto px-4 py-10 text-slate-800">
-  <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
-    Documentation &amp; Legal Considerations
-  </h2>
-
   <!-- Learning Objectives -->
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
     <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
@@ -1841,146 +2180,292 @@ async function seedCourseModulesQuestions() {
 
   <!-- Critical Role of Clinical Documentation -->
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">The Critical Role of Clinical Documentation</h3>
-    <p class="mb-4">
-      Quality documentation ensures continuity of care, supports clinical decisions, meets regulatory requirements, facilitates provider communication, and protects both patients and professionals legally. In ADHD care, documentation is especially critical due to controlled substance use and long-term management.
-    </p>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Documentation Standards:</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Timely: Complete within 24 hours of encounter</li>
-      <li>Accurate: Factual, objective, and specific</li>
-      <li>Complete: All relevant clinical information included</li>
-      <li>Clear: Professional language and logical organization</li>
-      <li>Confidential: Secure storage with appropriate access controls</li>
-    </ul>
-  </section>
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">The Critical Role of Clinical Documentation</h3>
+
+  <p class="text-slate-900 mb-4">
+    Quality documentation serves multiple essential functions: ensuring continuity of care, supporting clinical decisions, 
+    meeting regulatory requirements, facilitating provider communication, and protecting both patients and healthcare professionals legally. 
+    In ADHD care, documentation gains additional importance due to controlled substance use and chronic treatment requirements.
+  </p>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Documentation Standards:</h4>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black text-slate-900">
+    <li>Timely: Complete within 24 hours of encounter</li>
+    <li>Accurate: Factual, objective, and specific</li>
+    <li>Complete: All relevant clinical information included</li>
+    <li>Clear: Professional language, proper grammar, logical organization</li>
+    <li>Confidential: Secure storage and appropriate access controls</li>
+  </ul>
+</section>
+
 
   <!-- SOAP Documentation Framework -->
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">SOAP Documentation Framework</h3>
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">SOAP Documentation Framework</h3>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Subjective</h4>
-    <p class="mb-2">Document patient-reported symptoms, concerns, and experiences in their own words.</p>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Symptom changes since last visit</li>
-      <li>Medication effects and side effects</li>
-      <li>Functional improvements or concerns</li>
-      <li>Family or collateral observations</li>
-      <li>Patient questions or concerns</li>
-    </ul>
+  <!-- Subjective -->
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Subjective: Patient's Voice</h4>
+  <p class="text-slate-900 mb-2">Document patient-reported symptoms, concerns, and experiences using their own words when significant:</p>
+  <p class="text-slate-900 mb-1"><strong>Effective Subjective Documentation:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>"Patient reports 'much better focus at work since dose increase, able to finish projects without getting distracted'"</li>
+    <li>"Mother states child 'completing homework independently for first time this school year'"</li>
+    <li>"Patient describes evening irritability: 'I get really snappy with my family around 7 PM when my medication wears off'"</li>
+  </ul>
+  <p class="text-slate-900 mb-1"><strong>Include:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Symptom changes since last visit</li>
+    <li>Medication effects and side effects</li>
+    <li>Functional improvements or concerns</li>
+    <li>Family or collateral observations</li>
+    <li>Patient questions or concerns</li>
+  </ul>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Objective</h4>
-    <p class="mb-2">Include measurable and observable data.</p>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Vital signs and changes from baseline</li>
-      <li>Mental status examination findings</li>
-      <li>Behavioural observations during session</li>
-      <li>Assessment tool scores</li>
-      <li>Physical examination findings</li>
-    </ul>
+  <!-- Objective -->
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Objective: Clinical Observations</h4>
+  <p class="text-slate-900 mb-2">Document your observations, assessment findings, and measurable data:</p>
+  <p class="text-slate-900 mb-1"><strong>Essential Objective Elements:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Vital signs and any changes from baseline</li>
+    <li>Mental status examination findings</li>
+    <li>Behavioural observations during session</li>
+    <li>Standardized assessment tool scores</li>
+    <li>Physical examination findings if conducted</li>
+  </ul>
+  <p class="text-slate-900 mb-4"><strong>Example:</strong> "Alert, cooperative, good eye contact maintained throughout session. No observable fidgeting or restlessness (marked change from baseline presentation). Speech normal rate and volume. ADHD Rating Scale total score 24 (down from baseline 42). Vital signs: BP 118/76, HR 88 (baseline BP 110/70, HR 76). Weight 68.2 kg (baseline 69.1 kg)."</p>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Current symptom status and treatment response</li>
-      <li>Side effect evaluation and management</li>
-      <li>Functional improvement assessment</li>
-      <li>Clinical reasoning for treatment decisions</li>
-    </ul>
+  <!-- Assessment -->
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Assessment: Clinical Judgment</h4>
+  <p class="text-slate-900 mb-2">Synthesize subjective and objective information into clinical impressions:</p>
+  <p class="text-slate-900 mb-1"><strong>Comprehensive Assessment Documentation:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Current symptom status and treatment response</li>
+    <li>Side effect evaluation and management</li>
+    <li>Functional improvement assessment</li>
+    <li>Any emerging concerns or changes</li>
+    <li>Clinical reasoning for treatment decisions</li>
+  </ul>
+  <p class="text-slate-900 mb-4"><strong>Example:</strong> "Positive response to Concerta 36mg daily with significant improvement in attention and hyperactivity symptoms as evidenced by patient/family report and standardized rating scale improvement. Mild appetite suppression and slight sleep onset delay noted but manageable and not significantly impacting functioning. Minimal weight loss within normal variation. No concerning side effects present."</p>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Plan</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Medication decisions with rationale</li>
-      <li>Monitoring schedule</li>
-      <li>Patient education provided</li>
-      <li>Follow-up timing</li>
-      <li>Referrals or consultations arranged</li>
-    </ul>
-  </section>
+  <!-- Plan -->
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Plan: Treatment Decisions</h4>
+  <p class="text-slate-900 mb-2">Document specific plans with rationale:</p>
+  <p class="text-slate-900 mb-1"><strong>Plan Documentation Elements:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Medication decisions (continue, adjust, change)</li>
+    <li>Monitoring schedule and parameters</li>
+    <li>Patient education provided</li>
+    <li>Follow-up timing and focus</li>
+    <li>Referrals or consultations arranged</li>
+  </ul>
+  <p class="text-slate-900"><strong>Example:</strong> "Continue Concerta 36mg daily given excellent response and minimal side effects. Provided education about maintaining adequate nutrition during reduced appetite periods. Follow-up in 6 weeks to monitor continued effectiveness and growth parameters. Patient instructed to contact office immediately if concerning symptoms develop."</p>
+</section>
+
+
 
   <!-- Privacy and Confidentiality -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Privacy and Confidentiality</h3>
-    <p class="mb-4">Understand HIPAA requirements and the Minimum Necessary Standard.</p>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Share only information needed for a specific purpose</li>
-      <li>Permitted disclosures include treatment, payment, and operations</li>
-      <li>Written consent required for other disclosures</li>
-      <li>Emergency exceptions for immediate safety threats</li>
-    </ul>
-  </section>
+<section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Privacy and Confidentiality</h3>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">HIPAA Requirements in ADHD Care</h4>
+
+  <p class="text-slate-900 mb-1"><strong>Protected Health Information (PHI):</strong> All individually identifiable health information including:</p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Demographic data and contact information</li>
+    <li>Medical history and current symptoms</li>
+    <li>Treatment plans and medication information</li>
+    <li>Assessment results and clinical notes</li>
+    <li>Payment and insurance information</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Minimum Necessary Standard:</strong> Share only information needed for specific purposes:</p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>School communication: Educational relevant information only</li>
+    <li>Insurance authorization: Treatment necessity documentation</li>
+    <li>Provider consultation: Clinical information relevant to consultation purpose</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Permitted Disclosures:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black text-slate-900">
+    <li>Treatment, Payment, Operations: Routine healthcare functions</li>
+    <li>Patient Authorization: Specific written consent</li>
+    <li>Legal Requirements: Court orders, mandatory reporting</li>
+    <li>Emergency Situations: Immediate safety threats</li>
+  </ul>
+</section>
+
 
   <!-- Consent and Capacity Issues -->
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Consent and Capacity Issues</h3>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Informed Consent Elements</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Nature of ADHD and need for ongoing care</li>
-      <li>Treatment options with benefits and risks</li>
-      <li>Alternative treatments</li>
-      <li>Consequences of no treatment</li>
-    </ul>
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Consent and Capacity Issues</h3>
 
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Capacity Assessment</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Ability to understand relevant information</li>
-      <li>Appreciate its application to their situation</li>
-      <li>Reason through options and consequences</li>
-      <li>Communicate a decision</li>
-    </ul>
-  </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Informed Consent Elements:</h4>
+
+  <p class="text-slate-900 mb-1"><strong>Essential Information to Discuss:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Nature of ADHD as chronic condition requiring ongoing management</li>
+    <li>Proposed treatment options with benefits and risks</li>
+    <li>Alternative treatments available</li>
+    <li>Consequences of no treatment</li>
+    <li>Long-term medication considerations</li>
+  </ul>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Capacity Assessment: Evaluate patient's ability to:</h4>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Understand relevant information about treatment</li>
+    <li>Appreciate how information applies to their situation</li>
+    <li>Reason through treatment options and consequences</li>
+    <li>Communicate their treatment decision</li>
+  </ul>
+
+  <p class="text-slate-900"><strong>Documentation Example:</strong> "Discussed risks and benefits of stimulant medication including common side effects (appetite suppression, sleep difficulties) and rare but serious risks (cardiac effects). Patient demonstrates clear understanding of need for ongoing monitoring and follow-up care. All questions answered satisfactorily. Patient verbalizes understanding and consents to treatment plan."</p>
+</section>
+
+
+  <!-- Special Populations and Consent -->
+<section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Special Populations and Consent</h3>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Adolescent Patients:</h4>
+
+  <p class="text-slate-900 mb-1"><strong>State Law Variations:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Some states allow adolescent consent for mental health treatment</li>
+    <li>Others require parental involvement for all treatment decisions</li>
+    <li>Age of consent varies by state (typically 14-18 years)</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Confidentiality Agreements:</strong> Establish clear understanding with adolescents and families about:</p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>What information will be shared routinely</li>
+    <li>What information may be kept confidential</li>
+    <li>Circumstances requiring breach of confidentiality (safety concerns)</li>
+  </ul>
+
+  <p class="text-slate-900"><strong>Documentation:</strong> "Discussed confidentiality limits with patient and mother present. Patient understands that medication effects, appointment compliance, and general progress will be shared with mother. Sensitive topics (peer relationships, minor academic struggles) will be kept confidential unless safety concerns arise. Both patient and mother verbalize understanding of these agreements."</p>
+</section>
+
+
+
 
   <!-- Controlled Substance Documentation -->
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Controlled Substance Documentation</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Document medical necessity and specific ADHD symptoms</li>
-      <li>Include functional impairment and prior treatment responses</li>
-      <li>Maintain prescription monitoring records</li>
-      <li>Regularly assess risk of misuse or diversion</li>
-    </ul>
-  </section>
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">Controlled Substance Documentation</h3>
+
+  <!-- Enhanced Documentation Requirements -->
+  <h4 class="text-lg font-semibold text-slate-900 mb-2">Enhanced Documentation Requirements</h4>
+  <p class="text-slate-900 font-medium">Medical Necessity: Clearly document:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-3 text-slate-900 marker:text-black">
+    <li>Specific ADHD symptoms warranting controlled substance use</li>
+    <li>Functional impairment caused by symptoms</li>
+    <li>Previous treatment attempts and responses</li>
+    <li>Why non-controlled alternatives are insufficient</li>
+  </ul>
+
+  <p class="text-slate-900 font-medium">Prescription Monitoring: Document:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-3 text-slate-900 marker:text-black">
+    <li>Prescription dates, quantities, and duration</li>
+    <li>Patient understanding of storage and disposal requirements</li>
+    <li>Any lost or stolen medication reports</li>
+    <li>Early refill requests and clinical assessment</li>
+  </ul>
+
+  <p class="text-slate-900 font-medium">Risk Assessment: Regular documentation of:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-6 text-slate-900 marker:text-black">
+    <li>Substance use history and current screening</li>
+    <li>Family history of substance use disorders</li>
+    <li>Signs of misuse, abuse, or diversion</li>
+    <li>Adherence to treatment agreements</li>
+  </ul>
 
   <!-- Risk Management and Legal Protection -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Risk Management and Legal Protection</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Document timelines, interventions, and outcomes in high-risk cases</li>
-      <li>Record patient understanding and barriers to adherence</li>
-      <li>Include rationale for all emergency decisions</li>
-      <li>Ensure follow-up and notifications are documented</li>
-    </ul>
-  </section>
+  <h4 class="text-lg font-semibold text-slate-900 mb-2">Risk Management and Legal Protection</h4>
+
+  <p class="text-slate-900 font-medium">High-Risk Situations:</p>
+  <p class="text-slate-900">Treatment Complications: When problems arise, document:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-3 text-slate-900 marker:text-black">
+    <li>Timeline of problem development</li>
+    <li>Clinical assessment and differential diagnosis</li>
+    <li>Interventions attempted and outcomes</li>
+    <li>Consultations obtained and recommendations</li>
+    <li>Patient understanding and response to interventions</li>
+  </ul>
+
+  <p class="text-slate-900">Non-Adherent Patients: Document:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-3 text-slate-900 marker:text-black">
+    <li>Education provided about risks of non-adherence</li>
+    <li>Patient's stated understanding of recommendations</li>
+    <li>Barriers to adherence and attempted solutions</li>
+    <li>Clinical consequences of continued non-adherence</li>
+  </ul>
+
+  <p class="text-slate-900">Emergency Situations:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-6 text-slate-900 marker:text-black">
+    <li>Exact circumstances leading to emergency</li>
+    <li>Clinical assessment and decision-making process</li>
+    <li>Actions taken and rationale</li>
+    <li>Notifications made to other providers</li>
+    <li>Follow-up plans implemented</li>
+  </ul>
 
   <!-- Quality Documentation Practices -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Quality Documentation Practices</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Provide detail to support clinical decisions</li>
-      <li>Avoid vague or copied statements</li>
-      <li>Ensure clarity for any provider reviewing the record</li>
-      <li>Include safety concerns and interventions</li>
-    </ul>
-  </section>
+  <h4 class="text-lg font-semibold text-slate-900 mb-2">Quality Documentation Practices</h4>
+  <p class="text-slate-900 font-medium">Self-Assessment Questions:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-3 text-slate-900 marker:text-black">
+    <li>Would another provider understand the patient's status from my documentation?</li>
+    <li>Have I provided sufficient detail to support clinical decisions?</li>
+    <li>Is my reasoning for treatment changes clear?</li>
+    <li>Have I documented all safety concerns and interventions?</li>
+  </ul>
 
-  <!-- Electronic Health Records -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Electronic Health Records Considerations</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Use strong password protection and encryption</li>
-      <li>Limit access to authorized personnel</li>
-      <li>Use templates wisely without sacrificing individualized care</li>
-    </ul>
-  </section>
+  <p class="text-slate-900 font-medium">Common Documentation Errors to Avoid:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-6 text-slate-900 marker:text-black">
+    <li>Vague statements ("patient doing well," "some side effects")</li>
+    <li>Delayed documentation leading to memory errors</li>
+    <li>Copying previous notes without current assessment</li>
+    <li>Inadequate detail for complex decisions</li>
+    <li>Missing medication quantities or instructions</li>
+  </ul>
+
+  <!-- Electronic Health Records Considerations -->
+  <h4 class="text-lg font-semibold text-slate-900 mb-2">Electronic Health Records Considerations</h4>
+  <p class="text-slate-900 font-medium">Security Requirements:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-3 text-slate-900 marker:text-black">
+    <li>Strong password protection and regular changes</li>
+    <li>Automatic logoff after inactivity</li>
+    <li>Encrypted transmission of patient information</li>
+    <li>Limited access to authorized personnel only</li>
+  </ul>
+
+  <p class="text-slate-900 font-medium">Documentation Efficiency:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-6 text-slate-900 marker:text-black">
+    <li>Use templates for routine assessments</li>
+    <li>Develop standard phrases for common situations</li>
+    <li>Avoid excessive copy-forward of previous notes</li>
+    <li>Ensure templates don't compromise individualized care</li>
+  </ul>
 
   <!-- Legal Consultation and Resources -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Legal Consultation and Resources</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Seek guidance for subpoenas or complex consent situations</li>
-      <li>Consult on suspected abuse or neglect cases</li>
-      <li>Use institutional legal counsel and professional associations as resources</li>
-    </ul>
-  </section>
+  <h4 class="text-lg font-semibold text-slate-900 mb-2">Legal Consultation and Resources</h4>
+  <p class="text-slate-900 font-medium">When to Seek Legal Guidance:</p>
+  <ul class="list-disc pl-5 space-y-2 mb-3 text-slate-900 marker:text-black">
+    <li>Subpoenas or court orders for records</li>
+    <li>Complex consent situations</li>
+    <li>Suspected abuse or neglect reporting</li>
+    <li>Challenging custody or divorce situations</li>
+    <li>Professional liability concerns</li>
+  </ul>
+
+  <p class="text-slate-900 font-medium">Professional Resources:</p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 marker:text-black">
+    <li>Institutional legal counsel</li>
+    <li>Professional liability insurance providers</li>
+    <li>Professional nursing organizations</li>
+    <li>State nursing boards for scope of practice questions</li>
+  </ul>
+</section>
+
+
 </article>
 `
       },
@@ -1991,10 +2476,6 @@ async function seedCourseModulesQuestions() {
         description: "Build an evidence-based career in ADHD care with lifelong learning, quality improvement, strong professional networks, and clear advancement pathways—while maintaining your well-being.",
         content: `
       <article class="mx-auto px-4 py-10 text-slate-800">
-        <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
-          Professional Excellence &amp; Career Development
-        </h2>
-
         <!-- Learning Objectives -->
         <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
           <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
@@ -2024,35 +2505,37 @@ async function seedCourseModulesQuestions() {
 
         <!-- Staying Evidence-Based -->
         <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-          <h3 class="text-xl font-semibold text-slate-900 mb-2">Staying Evidence-Based</h3>
+       <h2 class="text-xl font-bold text-black mb-4">Staying Evidence-Based</h2>
 
-          <h4 class="text-base font-semibold text-slate-800 mb-2">Essential Information Sources</h4>
-          <div class="grid md:grid-cols-3 gap-4">
-            <div>
-              <p class="font-medium mb-1">Professional Journals</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>Journal of Attention Disorders</li>
-                <li>JAACAP (Child &amp; Adolescent Psychiatry)</li>
-                <li>Clinical Child &amp; Family Psychology Review</li>
-              </ul>
-            </div>
-            <div>
-              <p class="font-medium mb-1">Clinical Guidelines</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>American Academy of Pediatrics ADHD Guidelines</li>
-                <li>AACAP Practice Parameters</li>
-                <li>European ADHD Guidelines Group</li>
-              </ul>
-            </div>
-            <div>
-              <p class="font-medium mb-1">Professional Organizations</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>CHADD</li>
-                <li>American Psychiatric Nurses Association</li>
-                <li>International SR in Child &amp; Adolescent Psychopathology</li>
-              </ul>
-            </div>
-          </div>
+  <!-- Professional Journals -->
+  <div class="mb-4">
+    <h3 class="text-lg font-semibold text-black mb-2">Professional Journals:</h3>
+    <ul class="list-disc list-inside text-black space-y-1">
+      <li><span class="font-medium">Journal of Attention Disorders:</span> Specialized ADHD research</li>
+      <li><span class="font-medium">Journal of the American Academy of Child and Adolescent Psychiatry:</span> Pediatric mental health focus</li>
+      <li><span class="font-medium">Clinical Child and Family Psychology Review:</span> Evidence-based interventions</li>
+    </ul>
+  </div>
+
+  <!-- Clinical Guidelines -->
+  <div class="mb-4">
+    <h3 class="text-lg font-semibold text-black mb-2">Clinical Guidelines:</h3>
+    <ul class="list-disc list-inside text-black space-y-1">
+      <li>American Academy of Paediatrics ADHD Guidelines</li>
+      <li>American Academy of Child and Adolescent Psychiatry Practice Parameters</li>
+      <li>European ADHD Guidelines Group recommendations</li>
+    </ul>
+  </div>
+
+  <!-- Professional Organizations -->
+  <div>
+    <h3 class="text-lg font-semibold text-black mb-2">Professional Organizations:</h3>
+    <ul class="list-disc list-inside text-black space-y-1">
+      <li><span class="font-medium">CHADD (Children and Adults with ADHD):</span> Education and advocacy</li>
+      <li><span class="font-medium">American Psychiatric Nurses Association:</span> Professional development</li>
+      <li><span class="font-medium">International Society for Research in Child and Adolescent Psychopathology:</span> Research focus</li>
+    </ul>
+  </div>
 
           <h4 class="text-base font-semibold text-slate-800 mt-4 mb-2">Evaluating New Research</h4>
           <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
@@ -2064,193 +2547,269 @@ async function seedCourseModulesQuestions() {
         </section>
 
         <!-- Quality Improvement in Practice -->
-        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-          <h3 class="text-xl font-semibold text-slate-900 mb-2">Quality Improvement in Practice</h3>
+      <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Quality Improvement in Practice</h3>
 
-          <h4 class="text-base font-semibold text-slate-800 mb-2">Meaningful Outcome Measures</h4>
-          <div class="grid md:grid-cols-3 gap-4">
-            <div>
-              <p class="font-medium mb-1">Clinical Outcomes</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>Symptom scale improvements</li>
-                <li>Functional gains (school/work/social)</li>
-                <li>Quality of life metrics</li>
-                <li>Patient/family satisfaction</li>
-              </ul>
-            </div>
-            <div>
-              <p class="font-medium mb-1">Process Measures</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>Adherence to assessment protocols</li>
-                <li>Medication monitoring completeness</li>
-                <li>Referral-to-treatment timelines</li>
-                <li>Care coordination effectiveness</li>
-              </ul>
-            </div>
-            <div>
-              <p class="font-medium mb-1">Safety Measures</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>Side-effect monitoring compliance</li>
-                <li>Serious adverse event rates</li>
-                <li>ED visits related to treatment</li>
-                <li>Incident reporting</li>
-              </ul>
-            </div>
-          </div>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Meaningful Outcome Measures:</h4>
 
-          <h4 class="text-base font-semibold text-slate-800 mt-4 mb-2">PDSA Improvement Cycles</h4>
-          <ol class="list-decimal pl-5 space-y-2">
-            <li><strong>Plan:</strong> Identify opportunity &amp; intervention</li>
-            <li><strong>Do:</strong> Implement on small scale</li>
-            <li><strong>Study:</strong> Evaluate data &amp; learn</li>
-            <li><strong>Act:</strong> Adopt, adapt, or abandon</li>
-          </ol>
+  <p class="text-slate-900 mb-1"><strong>Clinical Outcomes:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Standardized symptom rating scale improvements</li>
+    <li>Functional gains in academic/occupational/social domains</li>
+    <li>Quality of life measures</li>
+    <li>Patient and family satisfaction scores</li>
+  </ul>
 
-          <div class="mt-3 p-4 bg-slate-50 border border-slate-200 rounded-xl">
-            <p class="font-medium">Example QI Project</p>
-            <p class="text-sm mt-1">
-              <strong>Problem:</strong> Frequent missed doses. 
-              <strong>Intervention:</strong> Smartphone reminder app. 
-              <strong>Measurement:</strong> Adherence rates pre/post. 
-              <strong>Results:</strong> 40% improvement. 
-              <strong>Action:</strong> Scale to all patients.
-            </p>
-          </div>
-        </section>
+  <p class="text-slate-900 mb-1"><strong>Process Measures:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Adherence to evidence-based assessment protocols</li>
+    <li>Medication monitoring frequency and completeness</li>
+    <li>Time from referral to treatment initiation</li>
+    <li>Coordination effectiveness with other providers</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Safety Measures:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>Side effect monitoring compliance</li>
+    <li>Serious adverse event rates</li>
+    <li>Emergency department visits related to treatment</li>
+    <li>Patient safety incident reporting</li>
+  </ul>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Improvement Methodology:</h4>
+
+  <p class="text-slate-900 mb-1"><strong>Plan-Do-Study-Act (PDSA) Cycles:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-4 text-slate-900">
+    <li>1.&nbsp;Plan: Identify improvement opportunity and intervention</li>
+    <li>2.&nbsp;Do: Implement change on small scale</li>
+    <li>3.&nbsp;Study: Evaluate results and learn from experience</li>
+    <li>4.&nbsp;Act: Adopt, adapt, or abandon based on findings</li>
+  </ul>
+
+  <p class="text-slate-900"><strong>Example QI Project:</strong> Problem: Patients frequently miss medication doses Intervention: Implement smartphone reminder app system Measurement: Adherence rates before and after intervention Results: 40% improvement in daily adherence Action: Scale successful intervention to all patients</p>
+</section>
+
+
+
 
         <!-- Professional Networking and Mentorship -->
-        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-          <h3 class="text-xl font-semibold text-slate-900 mb-2">Professional Networking &amp; Mentorship</h3>
-          <div class="grid md:grid-cols-2 gap-4">
-            <div>
-              <p class="font-medium mb-1">Building Relationships</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>Psychiatrists, psychologists, social workers</li>
-                <li>School personnel &amp; care coordinators</li>
-                <li>Admin &amp; quality teams</li>
-                <li>Association members &amp; conference contacts</li>
-              </ul>
-            </div>
-            <div>
-              <p class="font-medium mb-1">Mentorship</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>Find mentors (specialists, researchers, advisors)</li>
-                <li>Become a mentor (teach, precept, publish)</li>
-                <li>Contribute to guidelines &amp; standards</li>
-                <li>Engage in CE and online communities</li>
-              </ul>
-            </div>
-          </div>
-        </section>
+       <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Professional Networking and Mentorship</h3>
 
-        <!-- Career Advancement Pathways -->
-        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-          <h3 class="text-xl font-semibold text-slate-900 mb-2">Career Advancement Pathways</h3>
-          <div class="grid md:grid-cols-2 gap-4">
-            <div>
-              <p class="font-medium mb-1">Specialization &amp; Roles</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>Paediatric or Adult ADHD specialization</li>
-                <li>Comorbidity management; crisis care</li>
-                <li>Psych NP, CNS, Nurse Educator</li>
-                <li>Quality Improvement leadership</li>
-              </ul>
-            </div>
-            <div>
-              <p class="font-medium mb-1">Credentials &amp; Leadership</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>PMH nursing certification; ADHD coaching</li>
-                <li>Telehealth &amp; QI certifications</li>
-                <li>QI committees, policy, staff training</li>
-                <li>Talks, publications, advocacy</li>
-              </ul>
-            </div>
-          </div>
-        </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Building Professional Relationships:</h4>
 
-        <!-- Innovation and Research Participation -->
-        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-          <h3 class="text-xl font-semibold text-slate-900 mb-2">Innovation &amp; Research Participation</h3>
-          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-            <li>Develop assessments, interventions, education materials</li>
-            <li>Implement tech solutions (apps, remote monitoring)</li>
-            <li>Participate in clinical trials &amp; outcomes research</li>
-            <li>Present, publish, and mentor on implementation</li>
-          </ul>
-        </section>
+  <p class="text-slate-900 mb-1"><strong>Internal Networks:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Psychiatrists and prescribing providers</li>
+    <li>Psychology and social work colleagues</li>
+    <li>Educational professionals and school personnel</li>
+    <li>Healthcare administration and quality teams</li>
+  </ul>
 
-        <!-- Maintaining Professional Well-being -->
-        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-          <h3 class="text-xl font-semibold text-slate-900 mb-2">Maintaining Professional Well-being</h3>
-          <h4 class="text-base font-semibold text-slate-800 mb-2">Preventing Burnout</h4>
-          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-            <li>Set boundaries for availability</li>
-            <li>Leverage team support &amp; regular supervision</li>
-            <li>Use continuing education to sustain competence</li>
-            <li>Prioritize time off, health, and personal interests</li>
-          </ul>
-        </section>
+  <p class="text-slate-900 mb-1"><strong>External Networks:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Professional association members</li>
+    <li>Conference contacts and speakers</li>
+    <li>Online professional communities</li>
+    <li>Continuing education participants</li>
+  </ul>
 
-        <!-- Future Directions in ADHD Care -->
-        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-          <h3 class="text-xl font-semibold text-slate-900 mb-2">Future Directions in ADHD Care</h3>
-          <div class="grid md:grid-cols-3 gap-4">
-            <div>
-              <p class="font-medium mb-1">Technology Integration</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>Digital therapeutics &amp; apps</li>
-                <li>Remote monitoring devices</li>
-                <li>AI-assisted assessment tools</li>
-                <li>Virtual reality training</li>
-              </ul>
-            </div>
-            <div>
-              <p class="font-medium mb-1">Treatment Innovations</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>New formulations &amp; delivery systems</li>
-                <li>Precision medicine approaches</li>
-                <li>Combination therapy protocols</li>
-                <li>Non-pharmacological interventions</li>
-              </ul>
-            </div>
-            <div>
-              <p class="font-medium mb-1">Service Delivery</p>
-              <ul class="list-disc pl-5 space-y-1 marker:text-sky-600">
-                <li>Expanded telehealth &amp; integrated care</li>
-                <li>Collaborative &amp; community-based models</li>
-                <li>Flexible, patient-centered workflows</li>
-                <li>Ongoing staff upskilling</li>
-              </ul>
-            </div>
-          </div>
-        </section>
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Mentorship Opportunities:</h4>
 
-        <!-- Professional Development Plan -->
-        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-          <h3 class="text-xl font-semibold text-slate-900 mb-2">Creating Your Professional Development Plan</h3>
-          <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment Questions</h4>
-          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-            <li>Which ADHD care domains most interest you?</li>
-            <li>Which skills do you want to deepen?</li>
-            <li>What career milestones are you targeting?</li>
-            <li>What barriers could slow your growth?</li>
-          </ul>
+  <p class="text-slate-900 mb-1"><strong>Finding Mentors:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Experienced ADHD specialists</li>
+    <li>Professional development advisors</li>
+    <li>Career advancement guides</li>
+    <li>Research and publication mentors</li>
+  </ul>
 
-          <h4 class="text-base font-semibold text-slate-800 mt-4 mb-2">Action Planning</h4>
-          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-            <li><strong>Short-term (0–6 months):</strong> Specific learning goals &amp; CE</li>
-            <li><strong>Medium-term (1–2 years):</strong> Skill development &amp; roles</li>
-            <li><strong>Long-term (3–5 years):</strong> Specialization &amp; leadership targets</li>
-          </ul>
+  <p class="text-slate-900 mb-1"><strong>Becoming a Mentor:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Guide new nurses entering ADHD care</li>
+    <li>Share expertise through teaching opportunities</li>
+    <li>Participate in professional development programs</li>
+    <li>Contribute to practice guidelines and standards</li>
+  </ul>
+</section>
 
-          <h4 class="text-base font-semibold text-slate-800 mt-4 mb-2">Resource Allocation</h4>
-          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-            <li>Protected time for CE and credentialing</li>
-            <li>Budget for training and conferences</li>
-            <li>Network building &amp; mentorship</li>
-            <li>Participation in a QI project</li>
-          </ul>
-        </section>
+<!-- Career Advancement Pathways -->
+<section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Career Advancement Pathways</h3>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Specialization Options:</h4>
+  
+  <p class="text-slate-900 mb-1"><strong>Clinical Specializations:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Paediatric ADHD expertise</li>
+    <li>Adult ADHD specialization</li>
+    <li>Comorbidity management focus</li>
+    <li>Crisis intervention and emergency care</li>
+  </ul>
+  
+  <p class="text-slate-900 mb-1"><strong>Advanced Practice Roles:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Psychiatric Nurse Practitioner programs</li>
+    <li>Clinical Nurse Specialist positions</li>
+    <li>Nurse Educator roles</li>
+    <li>Quality Improvement leadership</li>
+  </ul>
+  
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Certification and Credentialing:</h4>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Psychiatric-Mental Health Nursing certification</li>
+    <li>ADHD coaching credentials</li>
+    <li>Telehealth competency certification</li>
+    <li>Quality improvement certifications</li>
+  </ul>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Leadership Opportunities:</h4>
+  
+  <p class="text-slate-900 mb-1"><strong>Organizational Leadership:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Quality improvement committee participation</li>
+    <li>Policy development and implementation</li>
+    <li>Staff education and training programs</li>
+    <li>Interdisciplinary team leadership</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Professional Leadership:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 marker:text-black mb-3 text-slate-900">
+    <li>Professional organization involvement</li>
+    <li>Conference presentation and speaking</li>
+    <li>Publication and research participation</li>
+    <li>Advocacy and public education</li>
+  </ul>
+</section>
+
+
+
+        <!-- Section 1: Innovation and Research -->
+<section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">Innovation and Research Participation</h3>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Practice Innovation:</h4>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-3">
+    <li>Develop new assessment or intervention approaches</li>
+    <li>Implement technology solutions for patient care</li>
+    <li>Create patient education materials</li>
+    <li>Design service delivery improvements</li>
+  </ul>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Research Participation:</h4>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-3">
+    <li>Clinical trial participation</li>
+    <li>Quality improvement research</li>
+    <li>Patient outcome studies</li>
+    <li>Service delivery research</li>
+  </ul>
+
+  <h4 class="text-base font-semibold text-slate-900 mb-2">Knowledge Sharing:</h4>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900">
+    <li>Present innovations at conferences</li>
+    <li>Publish practice improvements in professional journals</li>
+    <li>Share expertise through professional networks</li>
+    <li>Mentor others in implementing improvements</li>
+  </ul>
+</section>
+
+<!-- Section 2: Professional Well-being -->
+<section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">Maintaining Professional Well-being</h3>
+
+  <p class="font-semibold text-slate-900 mb-1">Preventing Burnout:</p>
+  <p class="text-slate-900 mb-1"><strong>Risk Factors in ADHD Care:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-3">
+    <li>Complexity of cases and frequent crises</li>
+    <li>Emotional demands of patient interactions</li>
+    <li>Administrative burden and documentation requirements</li>
+    <li>Challenging family dynamics and system barriers</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Protective Strategies:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-3">
+    <li>Professional boundaries: Reasonable limits on availability and contact</li>
+    <li>Team support: Collaborative approach to complex cases</li>
+    <li>Regular supervision: Consultation for challenging situations</li>
+    <li>Continuing education: Maintain competence and confidence</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Self-Care Practices:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900">
+    <li>Regular time off and vacation use</li>
+    <li>Professional development activities</li>
+    <li>Physical health maintenance</li>
+    <li>Personal interests and relationships outside work</li>
+  </ul>
+</section>
+
+<!-- Section 3: Future Directions & Development Plan -->
+<section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">Future Directions in ADHD Care</h3>
+
+  <p class="text-slate-900 mb-1"><strong>Emerging Trends:</strong></p>
+
+  <p class="text-slate-900 mb-1">Technology Integration:</p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-3">
+    <li>Digital therapeutics and apps</li>
+    <li>Remote monitoring devices</li>
+    <li>Artificial intelligence assessment tools</li>
+    <li>Virtual reality training programs</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1">Treatment Innovations:</p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-3">
+    <li>New medication formulations and delivery systems</li>
+    <li>Precision medicine approaches</li>
+    <li>Combination therapy protocols</li>
+    <li>Non-pharmacological interventions</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1">Service Delivery Evolution:</p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-3">
+    <li>Expanded telehealth capabilities</li>
+    <li>Integrated care models</li>
+    <li>Collaborative care approaches</li>
+    <li>Community-based interventions</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1">Preparing for Change:</p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-6">
+    <li>Stay informed about emerging technologies</li>
+    <li>Develop comfort with new service delivery methods</li>
+    <li>Maintain flexibility in practice approaches</li>
+    <li>Continue learning about innovative interventions</li>
+  </ul>
+</section>
+ <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">Creating Your Professional Development Plan</h3>
+
+  <p class="text-slate-900 mb-1"><strong>Assessment Questions:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-3">
+    <li>What aspects of ADHD care most interest you?</li>
+    <li>What skills do you want to develop further?</li>
+    <li>What career goals do you want to pursue?</li>
+    <li>What barriers might prevent your professional growth?</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Action Planning:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900 mb-3">
+    <li>Short-term (6 months): Specific learning goals and activities</li>
+    <li>Medium-term (1-2 years): Skill development and experience goals</li>
+    <li>Long-term (3-5 years): Career advancement and specialization targets</li>
+  </ul>
+
+  <p class="text-slate-900 mb-1"><strong>Resource Allocation:</strong></p>
+  <ul class="list-disc pl-5 space-y-2 text-slate-900">
+    <li>Time for continuing education and professional development</li>
+    <li>Financial investment in training and certification</li>
+    <li>Professional relationship development</li>
+    <li>Quality improvement project participation</li>
+  </ul>
+</section>
+
+
       </article>
       `
       }
@@ -3079,18 +3638,17 @@ exports.getCourse = async (req, res) => {
     const moduleIds = modules.map(m=>m._id)
     const userCourse =  await getCourseSubscription(_id,courseId,moduleIds)
     const {courseId:courseinfo,progress} =  userCourse
-    
     const coursemodules = progress.map(({ status, moduleId }) => ({
       status,
       ...moduleId, 
     }));
 
     return res.json({ success: true, data:{courseinfo,coursemodules} });
+
   } catch (e) {
     return err(res, 400, e.message);
   }
 };
-
 
 
 exports.getModule = async (req, res) => {
@@ -3108,6 +3666,7 @@ exports.getModule = async (req, res) => {
   }
 };
 
+
 exports.getQuestions = async (req, res) => {
   try {
     const {moduleId } = req.params;
@@ -3120,6 +3679,7 @@ exports.getQuestions = async (req, res) => {
     return err(res, 400, e.message);
   }
 };
+
 
 exports.submitAssement = async (req, res) => {
   try {

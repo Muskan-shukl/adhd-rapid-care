@@ -27,7 +27,6 @@ const NurseDashboard = () => {
 
   const baseURL =  process.env.REACT_APP_BASE_URL;
   
-  
   const user = JSON.parse(localStorage.getItem("user")) || { name: "User" };
   const today = new Date();
   const formattedDate = today.toLocaleDateString("en-GB", {
@@ -607,7 +606,7 @@ const NurseDashboard = () => {
         {/* Alerts & Quick Actions */}
         <div className="space-y-6">
           {/* Alerts */}
-          <div className="bg-white shadow rounded-lg p-4">
+          <div className=" hidden bg-white shadow rounded-lg p-4">
             <h2 className="text-lg font-semibold text-gray-800 mb-4">Alerts & Reminders</h2>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-3 bg-red-50 text-red-700 px-4 py-3 rounded-lg">

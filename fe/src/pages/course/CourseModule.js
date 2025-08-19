@@ -1,10 +1,9 @@
 import React,{useEffect,useState} from 'react';
 import { Clock, FileText, Brain, Network, Search, Users, Check, ArrowRight } from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import axiosInstance from '../services/axiosInstance';
+import axiosInstance from '../../services/axiosInstance';
 import DOMPurify from 'dompurify';
 import { useNavigate } from 'react-router-dom';
-
 
 
 const CourseModuleLoader = () => (
@@ -60,8 +59,6 @@ const CourseModuleLoader = () => (
 
 
 
-
-
 function CourseModule() {
   const { id } = useParams();
   const handleStartQuiz = () => {
@@ -99,6 +96,7 @@ function CourseModule() {
     return moduleData[moduleId] || moduleData[1];
   };
 
+
   const [module,setModule] = useState({title:"",duration:""})
   const [isPageLoading,setIsPageLoading] = useState(true)
   const navigate = useNavigate();
@@ -118,7 +116,6 @@ function CourseModule() {
 
   const currentModule = getModuleData(1);
   const progressPercentage = Math.round((parseInt(id) / 8) * 100);
-
   return isPageLoading ? (
     <CourseModuleLoader />
   ) : (       
@@ -131,7 +128,6 @@ function CourseModule() {
               <h1 className="text-2xl font-semibold text-gray-900 ">
                 Module : {module.title} 
               </h1>
-
               <div className="flex items-center gap-6 mb-4">
                 <div className="flex items-center gap-2 text-gray-600">
                   <Clock className="w-5 h-5" />
@@ -157,14 +153,15 @@ function CourseModule() {
             
             {/* Right Side - Brain Image */}
           <div className="lg:w-96 lg:h-64 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
-    <img
-      src="/images/FRAME (38).png"
-      alt="Brain & Neuron Models"
-      className="w-full h-full object-cover"   // use object-contain if you don't want cropping
-    />
-  </div>
+            <img
+              src="/images/FRAME (38).png"
+              alt="Brain & Neuron Models"
+              className="w-full h-full object-cover"   // use object-contain if you don't want cropping
+            />
+          </div>
           </div>
           <>
+          <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">{module.title}</h2>
             <div className='w-full' dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(module.content) }} />
           </>
           {

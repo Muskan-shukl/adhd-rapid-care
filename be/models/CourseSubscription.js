@@ -5,7 +5,7 @@ const { Schema, Types } = mongoose;
 const ProgressEntrySchema = new Schema(
   {
     moduleId:   { type: Types.ObjectId, ref: 'CourseModule',required: true },
-    status:     { type: String, enum: ['locked','live','completed'], default: 'locked' },
+    status:     { type: String, enum: ['locked','live','completed','avilable'], default: 'locked' },
     openedAt:   { type: Date },
     startedAt:  { type: Date },
     completedAt:{ type: Date, alias: 'finishedOn' }

@@ -46,8 +46,8 @@ import './services/tokenRefreshManager';
 import './services/tokenDebugger';
 
 import './App.css';
-import CourseModule from './pages/CourseModule';
-import CourseModuleAssement from './pages/CourseModuleAssement';
+import CourseModule from './pages/course/CourseModule';
+import CourseModuleAssement from './pages/course/CourseModuleAssement';
 
 function App() {
   return (
