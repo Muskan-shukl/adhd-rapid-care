@@ -306,30 +306,35 @@ function ADHDUserCourse() {
               key={module.id} 
               className="bg-white rounded-lg shadow-md border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-200"
             >
-              {/* Top Strip - Title, Flags, and Button */}
-              <div className={`px-6 py-4 border-b ${getStatusBackgroundColor(module.status)} ${getStatusBorderColor(module.status)}`}>
-                <div className="flex items-center justify-between">
-                  {/* Left Side - Module Info */}
-                  <div className="flex items-center gap-4">
+              {/* Top Strip - Three Part Layout */}
+              <div 
+                className={`px-6 py-4 border-b ${getStatusBackgroundColor(module.status)} ${getStatusBorderColor(module.status)} ${module.status !== 'locked' ? 'cursor-pointer' : ''}`}
+                onClick={module.status !== 'locked' ? () => toggleModuleExpansion(module._id) : undefined}
+              >
+                <div className="grid grid-cols-4 gap-4 items-center">
+                  {/* First Two Parts - Module Number and Title */}
+                  <div className="col-span-2 flex items-center gap-4">
                     {/* Module Number Icon */}
                     <div className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 text-blue-600 font-semibold text-sm">
                       {i+1}
                     </div>
                     
-                    {/* Module Title and Status */}
-                    <div className="flex items-center gap-3">
-                      <h3 className="text-lg font-semibold text-gray-700">
-                        {module.title}
-                      </h3>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium text-white ${getStatusColor(module.status)}`}>
-                        {module.status}
-                      </span>
-                    </div>
+                    {/* Module Title */}
+                    <h3 className="text-lg font-semibold text-gray-700">
+                      {module.title}
+                    </h3>
                   </div>
 
-                  {/* Right Side - Actions */}
-                  <div className="flex items-center gap-3">
-                    {/* Status Icon - Moved to right side for better balance */}
+                  {/* Third Part - Status Chip */}
+                  <div className="flex justify-center">
+                    <span className={`px-3 py-2 rounded-full text-sm font-medium text-white ${getStatusColor(module.status)}`}>
+                      {module.status.charAt(0).toUpperCase() + module.status.slice(1)}
+                    </span>
+                  </div>
+
+                  {/* Fourth Part - Actions and Status Icon */}
+                  <div className="flex items-center justify-end gap-3">
+                    {/* Status Icon */}
                     {getStatusIcon(module.status)}
                     
                     {/* Status-based Buttons */}
@@ -357,33 +362,37 @@ function ADHDUserCourse() {
                       </button>
                     )}
 
-
-                    
-                    {/* Expand/Collapse Button - Disabled for locked modules */}
-                    <button
-                      onClick={() => toggleModuleExpansion(module._id)}
-                      disabled={module.status === 'locked'}
-                      className={`p-2 rounded-lg transition-colors duration-200 ${
-                        module.status === 'locked' 
-                          ? 'text-gray-400 cursor-not-allowed' 
-                          : 'hover:bg-gray-200 text-gray-600'
-                      }`}
-                    >
+                    {/* Expand/Collapse Indicator */}
+                    <div className={`p-2 rounded-lg transition-colors duration-200 ${
+                      module.status === 'locked' 
+                        ? 'text-gray-400' 
+                        : 'text-gray-600'
+                    }`}>
                       {expandedModules.has(module._id) ? (
                         <ChevronUp className="w-5 h-5" />
                       ) : (
                         <ChevronDown className="w-5 h-5" />
                       )}
-                    </button>
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Expandable Content */}
               {expandedModules.has(module._id) && (
-
-              <div className='w-full' dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(module.content) }} />
-
+                <div className="p-6">
+                  <div className='w-full mb-4' dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(module.content) }} />
+                  
+                  {/* Collapse Circle Button */}
+                  <div className="flex justify-center">
+                    <button
+                      onClick={() => toggleModuleExpansion(module._id)}
+                      className="w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 flex items-center justify-center"
+                    >
+                      <ChevronUp className="w-5 h-5 text-gray-600" />
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
           ))}

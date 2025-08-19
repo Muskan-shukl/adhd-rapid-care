@@ -85,6 +85,7 @@ export default function CourseCard() {
     const handleStartCourse = () => {
         navigate(`/nurse/mycourse`);
     };
+    
 
   return (
     <>
