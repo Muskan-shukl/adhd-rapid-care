@@ -17,7 +17,8 @@ const {
     getPaymentSummary,
     getRecentPaymentsDetailed,
     getAdminSessions,
-    getTraineNurseInfo
+    getTraineNurseInfo,
+    getNurseProfile
 } = require("../controllers/adminController");
 const { protectAdmin, authorize } = require("../middlewares/authMiddleware");
 
@@ -54,5 +55,8 @@ router.get('/dashboard/recent-payments-detailed', protectAdmin, getRecentPayment
 
 // Admin Sessions with filters and pagination
 router.get('/sessions', protectAdmin, getAdminSessions);
+
+// Get nurse profile details
+router.get('/nurse/:nurseId/profile', protectAdmin, getNurseProfile);
 
 module.exports = router; 

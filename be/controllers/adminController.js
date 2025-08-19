@@ -488,10 +488,10 @@ exports.getRecentSessions = async (req, res) => {
   try {
     const limit = 5;
 
-    // Get recent nurse sessions
-    const nurseSessions = await NurseSession.find()
-      .populate('nurseId', 'name email profileImage')
-      .populate({
+          // Get recent nurse sessions
+      const nurseSessions = await NurseSession.find()
+        .populate('nurseId', 'name email profileImage')
+        .populate({
         path: 'patientId',
         populate: {
           path: 'user',
@@ -1049,6 +1049,124 @@ exports.getSessionStats = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Error fetching session statistics',
+            error: error.message
+        });
+    }
+};
+
+// Get nurse profile details
+exports.getNurseProfile = async (req, res) => {
+    try {
+        const { nurseId } = req.params;
+        console.log('🔄 Admin Controller - Getting nurse profile for ID:', nurseId);
+        
+        // Find the nurse user
+        const nurse = await User.findById(nurseId).select('-passwordHash -refreshToken');
+        console.log('👤 Found nurse user:', nurse ? nurse.name : 'Not found');
+        if (!nurse) {
+            console.log('❌ Nurse not found in database');
+            return res.status(404).json({ 
+                success: false, 
+                message: 'Nurse not found' 
+            });
+        }
+
+        // Find the nurse profile with all details
+        const NurseProfile = require('../models/NurseProfile');
+        const nurseProfile = await NurseProfile.findOne({ user: nurseId });
+        console.log('📋 Found nurse profile:', nurseProfile ? 'Yes' : 'No');
+
+        // Get course information
+        const courseInfo = await getNurseCourseInfo(nurseId);
+        console.log('📚 Found course info:', courseInfo ? 'Yes' : 'No');
+
+        const responseData = {
+            success: true,
+            data: {
+                nurse: {
+                    _id: nurse._id,
+                    name: nurse.name,
+                    email: nurse.email,
+                    role: nurse.role,
+                    profileImage: nurse.profileImage,
+                    lastLogin: nurse.lastLogin,
+                    createdAt: nurse.createdAt,
+                    emailVerified: nurse.emailVerified,
+                    timezone: nurse.timezone
+                },
+                profile: nurseProfile ? {
+                    _id: nurseProfile._id,
+                    user: nurseProfile.user,
+                    ahpraNumber: nurseProfile.ahpraNumber,
+                    otherQualifications: nurseProfile.otherQualifications,
+                    address: nurseProfile.address,
+                    phone: nurseProfile.phone,
+                    dateOfBirth: nurseProfile.dateOfBirth,
+                    bankDetails: nurseProfile.bankDetails,
+                    createdAt: nurseProfile.createdAt,
+                    updatedAt: nurseProfile.updatedAt
+                } : {},
+                courseInfo: courseInfo || {}
+            }
+        };
+
+        console.log('✅ Sending response data:', JSON.stringify(responseData, null, 2));
+        res.json(responseData);
+
+    } catch (error) {
+        console.error('Error getting nurse profile:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching nurse profile',
+            error: error.message
+        });
+    }
+};
+
+// Test function for recent sessions debugging
+exports.testRecentSessions = async (req, res) => {
+    try {
+        console.log('🧪 Testing recent sessions endpoint...');
+        
+        // Test database connection
+        if (!NurseSession) {
+            console.error('❌ NurseSession model not available');
+            return res.status(500).json({ error: 'NurseSession model not available' });
+        }
+        
+        // Test basic query
+        const totalSessions = await NurseSession.countDocuments();
+        console.log(`📊 Total sessions in database: ${totalSessions}`);
+        
+        // Test population
+        const testSession = await NurseSession.findOne()
+            .populate('nurseId', 'name email')
+            .populate('patientId', 'name email');
+            
+        if (testSession) {
+            console.log('✅ Test session found:', {
+                id: testSession._id,
+                nurse: testSession.nurseId,
+                patient: testSession.patientId
+            });
+        }
+        
+        res.json({
+            success: true,
+            message: 'Recent sessions test completed',
+            totalSessions,
+            testSession: testSession ? {
+                id: testSession._id,
+                nurse: testSession.nurseId,
+                patient: testSession.patientId
+            } : null
+        });
+        
+    } catch (error) {
+        console.error('❌ Test recent sessions error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Test failed',
             error: error.message
         });
     }

@@ -45,6 +45,12 @@ const AdminUsers = () => {
     suspended: 0
   });
 
+  // Nurse profile modal state
+  const [showNurseProfileModal, setShowNurseProfileModal] = useState(false);
+  const [selectedNurse, setSelectedNurse] = useState(null);
+  const [nurseProfileLoading, setNurseProfileLoading] = useState(false);
+  const [nurseProfileData, setNurseProfileData] = useState(null);
+
   // Ref for debounce timeout
   const searchTimeoutRef = useRef(null);
 
@@ -76,6 +82,34 @@ const AdminUsers = () => {
     if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`;
     if (user.firstName) return user.firstName;
     return user.email.split('@')[0]; // fallback to email username
+  };
+
+  // Function to fetch nurse profile data
+  const fetchNurseProfile = async (nurseId) => {
+    try {
+      console.log('🔄 Fetching nurse profile for ID:', nurseId);
+      setNurseProfileLoading(true);
+      const response = await adminAPI.getNurseProfile(nurseId);
+      console.log('📦 API Response:', response);
+      if (response.success) {
+        console.log('✅ Profile data received:', response.data);
+        setNurseProfileData(response.data);
+      } else {
+        console.error('❌ Failed to fetch nurse profile:', response.error);
+      }
+    } catch (error) {
+      console.error('❌ Error fetching nurse profile:', error);
+      console.error('❌ Error details:', error.response?.data || error.message);
+    } finally {
+      setNurseProfileLoading(false);
+    }
+  };
+
+  // Function to open nurse profile modal
+  const handleViewNurseProfile = (nurse) => {
+    setSelectedNurse(nurse);
+    setShowNurseProfileModal(true);
+    fetchNurseProfile(nurse._id);
   };
 
   // Fetch users data
@@ -665,7 +699,11 @@ const AdminUsers = () => {
                   {(showNurseTable ? nurse : users).map((user, index) => {
                     const userStatus = getUserStatus(user);
                     return (
-                      <div key={user._id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+                      <div 
+                        key={user._id} 
+                        onClick={() => user.role === 'nurse' ? handleViewNurseProfile(user) : null}
+                        className={`bg-white rounded-xl border border-gray-200 shadow-sm p-4 transition-all duration-200 ${user.role === 'nurse' ? 'cursor-pointer hover:shadow-md hover:border-blue-300 hover:bg-blue-50' : ''}`}
+                      >
                         <div className="flex items-start space-x-3">
                           <img
                             className="h-12 w-12 rounded-full object-cover border-2 border-gray-200 flex-shrink-0"
@@ -698,6 +736,7 @@ const AdminUsers = () => {
                                 {getRoleLabel(user.role)}
                               </span>
                               <div className="flex space-x-2">
+
                                 <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400">
                                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -756,9 +795,10 @@ const AdminUsers = () => {
                           return (
                             <div
                               key={user._id}
+                              onClick={() => handleViewNurseProfile(user)}
                               className="rounded-xl border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50"
                             >
-                              <div className="grid grid-cols-12 gap-4 px-4 py-4 items-cente">
+                              <div className="grid grid-cols-12 gap-4 px-4 py-4 items-center">
                                 {/* User Info (col-span-4) */}
                                 <div className="col-span-4 flex items-center">
                                   <img
@@ -811,8 +851,9 @@ const AdminUsers = () => {
                                 </div>
                                 
                                   {/* Training Status (col-span-2) */}           
-                                  <div className="col-span-2 flex items-center text-sm">
-                                      {(() => {
+                                  <div className="col-span-2 flex items-center justify-between">
+                                    <span
+                                      className={`inline-block px-3 py-1 text-xs font-medium rounded-full ${(() => {
                                         const course = user?.courseInfo;
                                         let statusText = 'Not Started';
                                         let chipColor = 'bg-gray-100 text-gray-600';
@@ -842,15 +883,39 @@ const AdminUsers = () => {
                                             }
                                           }
                                         }
+                                        return chipColor;
+                                      })()}`}
+                                    >
+                                      {(() => {
+                                        const course = user?.courseInfo;
+                                        let statusText = 'Not Started';
+                                        if (!course || !Array.isArray(course.progress) || course.progress.length === 0) {
+                                          statusText = 'Not Started';
+                                        } else {
+                                          const total = course.progress.length;
+                                          const completedCount = course.progress.filter(
+                                            m => String(m.status).toLowerCase() === 'completed'
+                                          ).length;
 
-                                        return (
-                                          <span
-                                            className={`inline-block px-3 py-1 text-xs font-medium rounded-full ${chipColor}`}
-                                          >
-                                            {statusText}
-                                          </span>
-                                        );
+                                          if (course.isCompleted || completedCount >= total) {
+                                            statusText = 'Certified';
+                                          } else {
+                                            const allLocked = course.progress.every(
+                                              m => String(m.status).toLowerCase() === 'locked'
+                                            );
+                                            if (completedCount === 0 && allLocked) {
+                                              statusText = 'Not Started';
+                                            } else {
+                                              const currentIndex = Math.min(completedCount + 1, total);
+                                              statusText = `Module ${currentIndex}/${total}`;
+                                            }
+                                          }
+                                        }
+                                        return statusText;
                                       })()}
+                                    </span>
+                                    
+
                                   </div>
                               </div>
                             </div>
@@ -987,7 +1052,7 @@ const AdminUsers = () => {
                         </button>
 
                         {/* Page numbers */}
-                        {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                        {[...Array(pagination.totalPages)].map((_, i) => {
                           const pageNum = i + 1;
                           const isActive = pageNum === pagination.currentPage;
 
@@ -1023,6 +1088,149 @@ const AdminUsers = () => {
           </>
         )}
       </div>
+
+    {/* Nurse Profile Modal */}
+{showNurseProfileModal && selectedNurse && (
+  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+         <div className="bg-white rounded-lg max-w-4xl w-full max-h-[80vh] min-h-[500px] flex flex-col shadow-2xl ">
+      
+      {/* Header - Fixed */}
+      <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gray-50 flex-shrink-0">
+        <h2 className="text-xl font-semibold text-gray-900">Nurse Profile</h2>
+        <button
+          onClick={() => {
+            setShowNurseProfileModal(false);
+            setSelectedNurse(null);
+            setNurseProfileData(null);
+          }}
+          className="text-gray-400 hover:text-gray-500"
+        >
+          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Content - Scrollable */}
+      <div className="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100 hover:scrollbar-thumb-gray-500 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:bg-gray-400 [&::-webkit-scrollbar-thumb]:rounded-full">
+        
+        {nurseProfileLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+          </div>
+        ) : nurseProfileData ? (
+          <div className="space-y-6">
+
+            {/* Basic Information */}
+            <div className="bg-gray-50 p-4 rounded-lg">
+              <h3 className="text-md font-medium text-gray-900 mb-3">Basic Information</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Name</label>
+                  <p className="text-sm text-gray-900">{nurseProfileData.nurse.name || "N/A"}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Email</label>
+                  <p className="text-sm text-gray-900">{nurseProfileData.nurse.email || "N/A"}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Role</label>
+                  <p className="text-sm text-gray-900 capitalize">{nurseProfileData.nurse.role || "N/A"}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Last Login</label>
+                  <p className="text-sm text-gray-900">
+                    {formatDateTime(nurseProfileData.nurse.lastLogin) || "Never"}
+                  </p>
+                </div>
+               
+              </div>
+            </div>
+
+            {/* Professional Information */}
+            {nurseProfileData.profile && Object.keys(nurseProfileData.profile).length > 0 && (
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h3 className="text-md font-medium text-gray-900 mb-3">Professional Information</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">AHPRA Number</label>
+                    <p className="text-sm text-gray-900">{nurseProfileData.profile.ahpraNumber || "N/A"}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Phone</label>
+                    <p className="text-sm text-gray-900">{nurseProfileData.profile.phone || "N/A"}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Date of Birth</label>
+                    <p className="text-sm text-gray-900">
+                      {nurseProfileData.profile.dateOfBirth
+                        ? new Date(nurseProfileData.profile.dateOfBirth).toLocaleDateString()
+                        : "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Address</label>
+                    <p className="text-sm text-gray-900">{nurseProfileData.profile.address || "N/A"}</p>
+                  </div>
+                  {nurseProfileData.profile.otherQualifications && (
+                    <div className="md:col-span-2">
+                      <label className="block text-sm font-medium text-gray-700">Other Qualifications</label>
+                      <p className="text-sm text-gray-900">{nurseProfileData.profile.otherQualifications}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Bank Details */}
+            {nurseProfileData.profile?.bankDetails && (
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h3 className="text-md font-medium text-gray-900 mb-3">Bank Details</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Bank Name</label>
+                    <p className="text-sm text-gray-900">{nurseProfileData.profile.bankDetails.bankName || "N/A"}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">BSB Number</label>
+                    <p className="text-sm text-gray-900">{nurseProfileData.profile.bankDetails.bsbNumber || "N/A"}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Account Number</label>
+                    <p className="text-sm text-gray-900">{nurseProfileData.profile.bankDetails.accountNumber || "N/A"}</p>
+                  </div>
+                  {nurseProfileData.profile.abn && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">ABN</label>
+                      <p className="text-sm text-gray-900">{nurseProfileData.profile.abn}</p>
+                    </div>
+                  )}
+                  {nurseProfileData.profile.companyName && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Company Name</label>
+                      <p className="text-sm text-gray-900">{nurseProfileData.profile.companyName}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            
+
+          </div>
+        ) : (
+          <div className="text-center py-8">
+            <p className="text-gray-500">No profile data available</p>
+          </div>
+        )}
+      </div>
+      
+      {/* Bottom margin for better spacing */}
+      <div className="h-6"></div>
+    </div>
+  </div>
+)}
+
   </div>
   );
 };

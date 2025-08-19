@@ -297,6 +297,11 @@ export const adminAPI = {
     const res = await axiosInstance.get('/admin/dashboard/payment-summary');
     return res.data;
   },
+
+  getNurseProfile: async (nurseId) => {
+    const res = await axiosInstance.get(`/admin/nurse/${nurseId}/profile`);
+    return res.data;
+  },
 };
 
 // ============================================================================
