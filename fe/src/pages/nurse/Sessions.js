@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { nurseAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import { toast } from 'react-toastify';
-import { Video } from 'lucide-react';
+import { Video, ChevronLeft, ChevronRight } from 'lucide-react';
 import SessionsTableLoader from '../../components/SessionsTableLoader';
 
 const Sessions = () => {
@@ -20,6 +20,16 @@ const Sessions = () => {
   const [sessionNotes, setSessionNotes] = useState('');
   const [savingNotes, setSavingNotes] = useState(false);
   const [showingAddNotesFor, setShowingAddNotesFor] = useState(null);
+  
+  // Add pagination state for main sessions table
+  const [pagination, setPagination] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalSessions: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+    limit: 10
+  });
 
   // Debounced search effect
   useEffect(() => {
@@ -33,7 +43,7 @@ const Sessions = () => {
     fetchSessions();
   }, [active, statusFilter, debouncedSearchTerm, sortBy]);
 
-  const fetchSessions = async () => {
+  const fetchSessions = async (page = 1) => {
     try {
       setLoading(true);
       const user = tokenManager.getUser();
@@ -64,23 +74,41 @@ const Sessions = () => {
         const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
         dateFrom = firstDay.toLocaleDateString('en-CA');
         dateTo = lastDay.toLocaleDateString('en-CA');
+      } else if (active === 'Past Sessions') {
+        // For past sessions, don't send date parameters - API will return all past sessions
+        dateFrom = null;
+        dateTo = null;
       }
 
       const params = {
-        dateFrom,
-        dateTo,
+        ...(dateFrom && { dateFrom }),
+        ...(dateTo && { dateTo }),
         ...(statusFilter !== 'All Status' && { status: statusFilter.toLowerCase() }),
         ...(debouncedSearchTerm && { patientName: debouncedSearchTerm }),
-        sortBy: sortBy.toLowerCase()
+        sortBy: sortBy.toLowerCase(),
+        page,
+        limit: pagination.limit
       };
 
       const response = await nurseAPI.getNurseSchedule(user.id, params);
+      
+      // Update pagination if response includes pagination data
+      if (response.pagination) {
+        setPagination(prev => ({
+          ...prev,
+          currentPage: parseInt(response.pagination.currentPage) || 1,
+          totalPages: parseInt(response.pagination.totalPages) || 1,
+          totalSessions: parseInt(response.pagination.totalSessions) || 0,
+          hasNextPage: parseInt(response.pagination.currentPage) < parseInt(response.pagination.totalPages),
+          hasPrevPage: parseInt(response.pagination.currentPage) > 1
+        }));
+      }
       
       const formattedSessions = response.sessions.map(session => ({
         _id: session._id,
         startTime: session.startTime || 'N/A',
         endTime: session.endTime || 'N/A',
-        patientName:session.patientName || session.patientId?.name || 'Unknown Patient',
+        patientName: session.patientName || session.patientId?.name || 'Unknown Patient',
         sessionType: session.sessionType || 'monthly_checkin',
         status: session.status || 'scheduled',
         date: new Date(session.date).toLocaleDateString('en-US', {
@@ -108,44 +136,45 @@ const Sessions = () => {
     }
   };
 
+  // Function to handle pagination page changes
+  const handlePageChange = (newPage) => {
+    setPagination(prev => ({ ...prev, currentPage: newPage }));
+    fetchSessions(newPage);
+  };
+
   const checkSessionActive = (session) => {
     const now = new Date();
     const sessionDate = new Date(session.date);
     const [time, period] = session.startTime.split(' ');
     const [hours, minutes] = time.split(':');
     let sessionHours = parseInt(hours);
-
+    
     if (period === 'PM' && sessionHours !== 12) {
       sessionHours += 12;
     } else if (period === 'AM' && sessionHours === 12) {
       sessionHours = 0;
     }
-
-    sessionDate.setHours(sessionHours, parseInt(minutes), 0, 0);
-
-    // Calculate time difference in minutes
-    const timeDiff = sessionDate.getTime() - now.getTime();
-    const minutesDiff = Math.floor(timeDiff / (1000 * 60));
-
-    // Session is active if:
-    // 1. Within 10 minutes before start time OR
-    // 2. Within session duration after start time
-    return minutesDiff <= 10 && minutesDiff >= -10;
+    
+    const sessionDateTime = new Date(sessionDate);
+    sessionDateTime.setHours(sessionHours, parseInt(minutes), 0, 0);
+    
+    // Session is active 10 minutes before start time
+    const activeStartTime = new Date(sessionDateTime.getTime() - 10 * 60 * 1000);
+    const activeEndTime = new Date(sessionDateTime.getTime() + session.durationMinutes * 60 * 1000);
+    
+    return now >= activeStartTime && now <= activeEndTime;
   };
 
   const handleStartSession = async (session) => {
     try {
       setUpdatingSession(session._id);
-      // Update session status to in_progress
-      await nurseAPI.updateNurseSessionStatus(session._id, 'in_progress');
-
-      // Open Zoom meeting in new tab if it's a video session
-      if (session.sessionMode === 'video' && session.zoomStartUrl) {
-        window.open(session.zoomStartUrl, '_blank', 'noopener,noreferrer');
+      const response = await nurseAPI.updateSessionStatus(session._id, 'in_progress');
+      if (response.success) {
+        toast.success('Session started successfully');
+        fetchSessions();
+      } else {
+        toast.error('Failed to start session');
       }
-
-      toast.success('Session started successfully');
-      await fetchSessions();
     } catch (error) {
       console.error('Error starting session:', error);
       toast.error('Failed to start session');
@@ -155,41 +184,68 @@ const Sessions = () => {
   };
 
   const handleCompleteSession = async (session) => {
-    // Don't mark as completed yet, just show the Add Notes button
-    setShowingAddNotesFor(session._id);
+    try {
+      setUpdatingSession(session._id);
+      const response = await nurseAPI.completeNurseSession(session._id);
+      if (response.success) {
+        toast.success('Session completed successfully');
+        fetchSessions();
+      } else {
+        toast.error('Failed to complete session');
+      }
+    } catch (error) {
+      console.error('Error completing session:', error);
+      toast.error('Failed to complete session');
+    } finally {
+      setUpdatingSession(null);
+    }
+  };
+
+  const updateSessionStatus = async (sessionId, status) => {
+    try {
+      const response = await nurseAPI.updateSessionStatus(sessionId, status);
+      if (response.success) {
+        toast.success(`Session ${status} successfully`);
+        fetchSessions();
+      } else {
+        toast.error(`Failed to ${status} session`);
+      }
+    } catch (error) {
+      console.error(`Error updating session status to ${status}:`, error);
+      toast.error(`Failed to ${status} session`);
+    }
   };
 
   const handleSaveNotes = async () => {
-    if (!selectedSession) return;
-
+    if (!selectedSession || !sessionNotes.trim()) return;
+    
     try {
       setSavingNotes(true);
-
-      // First mark the session as completed
-      await nurseAPI.updateNurseSessionStatus(selectedSession._id, 'completed');
-
-      // Then save the notes
-      await nurseAPI.addSessionNotes(selectedSession._id, {
-        notes: sessionNotes.trim()
+      const response = await nurseAPI.submitSessionFeedback(selectedSession._id, {
+        content: sessionNotes,
+        type: 'session_notes'
       });
-
-      setShowNotesPopup(false);
-      setSelectedSession(null);
-      setSessionNotes('');
-      setShowingAddNotesFor(null);
-      fetchSessions();
-      toast.success('Session completed and notes saved successfully');
+      
+      if (response.success) {
+        toast.success('Session notes saved successfully');
+        setShowNotesPopup(false);
+        setSelectedSession(null);
+        setSessionNotes('');
+        setShowingAddNotesFor(null);
+        fetchSessions();
+      } else {
+        toast.error('Failed to save session notes');
+      }
     } catch (error) {
-      console.error('Error saving notes:', error);
-      toast.error('Failed to complete session. Please try again.');
+      console.error('Error saving session notes:', error);
+      toast.error('Failed to save session notes');
     } finally {
       setSavingNotes(false);
     }
   };
 
-  // Update the formatSessionType function to handle all session types
   const formatSessionType = (type) => {
-    if (!type) return 'Monthly Check-in';
+    if (!type) return 'N/A';
     return type.split('_').map(word => 
       word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
     ).join(' ');
@@ -268,9 +324,19 @@ const Sessions = () => {
               active === 'This Month'
                 ? 'bg-blue-500 text-white'
                 : 'bg-white text-gray-700 hover:text-gray-900 hover:bg-gray-50'
-            }`}
+            } ${active === 'This Month' ? '' : 'border-r border-gray-200'}`}
           >
             This Month
+          </button>
+          <button
+            onClick={() => setActive('Past Sessions')}
+            className={`px-4 py-2 text-sm font-medium ${
+              active === 'Past Sessions'
+                ? 'bg-blue-500 text-white'
+                : 'bg-white text-gray-700 hover:text-gray-900 hover:bg-gray-50'
+            }`}
+          >
+            Past Sessions
           </button>
         </div>
 
@@ -329,142 +395,195 @@ const Sessions = () => {
       </div>
 
       {/* Sessions List */}
-        {loading ? (
-          <SessionsTableLoader />
-        ) : sessions.length > 0 ? (
-        <div className="bg-white rounded-lg shadow overflow-x-auto"> {/* Added overflow-x-auto */}
-          <div className="min-w-full"> {/* Added wrapper div with min-w-full */}
-            <table className="w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">Date & Time</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/5">Patient</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/5">Session Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Mode</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {sessions.map((session) => (
-                  <tr key={session._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-gray-900">{session.date}</div>
-                      <div className="text-sm text-gray-500">{session.startTime} - {session.endTime}</div>
-                      { session.sessionType === 'monthly_checkin' && !session.monthlyAssessmentCompleted && session.status === 'scheduled' && (
-                        <div className="text-sm text-red-600 mt-1">
-                          * Monthly assessment not completed
-                        </div>
-                      )}
-                      {!session.isSessionActive && session.status === 'scheduled' && (
-                        <div className="text-sm text-gray-600 mt-1">
-                          * Session will be active 10 minutes before start time
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-gray-900">{session.patientName}</div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900">{formatSessionType(session.sessionType)}</div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900">{session.sessionMode === 'video' ? 'Video Call' : 'Phone Call'}</div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(session.status)}`}>
-                        {formatStatus(session.status)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col gap-2">
-                        <div className="flex items-center space-x-2">
-                          {session.status === 'scheduled' && session.sessionMode === 'video' && (
-                            <div className="flex flex-col">
+      {loading ? (
+        <SessionsTableLoader />
+      ) : sessions.length > 0 ? (
+        <>
+          <div className="bg-white rounded-lg shadow overflow-x-auto">
+            <div className="min-w-full">
+              <table className="w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">Date & Time</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/5">Patient</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/5">Session Type</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Mode</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {sessions.map((session) => (
+                    <tr key={session._id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4">
+                        <div className="text-sm font-medium text-gray-900">{session.date}</div>
+                        <div className="text-sm text-gray-500">{session.startTime} - {session.endTime}</div>
+                        { session.sessionType === 'monthly_checkin' && !session.monthlyAssessmentCompleted && session.status === 'scheduled' && (
+                          <div className="text-sm text-red-600 mt-1">
+                            * Monthly assessment not completed
+                          </div>
+                        )}
+                        {!session.isSessionActive && session.status === 'scheduled' && (
+                          <div className="text-sm text-gray-600 mt-1">
+                            * Session will be active 10 minutes before start time
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm font-medium text-gray-900">{session.patientName}</div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm text-gray-900">{formatSessionType(session.sessionType)}</div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm text-gray-900">{session.sessionMode === 'video' ? 'Video Call' : 'Phone Call'}</div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(session.status)}`}>
+                          {formatStatus(session.status)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex flex-col gap-2">
+                          <div className="flex items-center space-x-2">
+                            {session.status === 'scheduled' && session.sessionMode === 'video' && (
+                              <div className="flex flex-col">
+                                <button
+                                  onClick={() => {
+                                    handleStartSession(session);
+                                  }}
+                                  disabled={!session.isSessionActive || 
+                                           (session.sessionType === 'monthly_checkin' && 
+                                            !session.monthlyAssessmentCompleted && 
+                                            session.status === 'scheduled') || 
+                                           updatingSession === session._id}
+                                  className={`flex items-center gap-1 ${
+                                    !session.isSessionActive || 
+                                    (session.sessionType === 'monthly_checkin' && 
+                                     !session.monthlyAssessmentCompleted && 
+                                     session.status === 'scheduled') || 
+                                    updatingSession === session._id
+                                      ? 'bg-gray-400 cursor-not-allowed'
+                                      : 'bg-blue-500 hover:bg-blue-600'
+                                  } text-white px-3 py-1.5 rounded-md font-medium whitespace-nowrap`}
+                                >
+                                  {updatingSession === session._id ? (
+                                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                  ) : (
+                                    <>
+                                      <Video className="w-4 h-4" />
+                                        Start Video Session
+                                    </>
+                                  )}
+                                </button>
+                               
+                              </div>
+                            )}
+
+                            {session.status === 'in_progress' && session.sessionMode === 'video' && showingAddNotesFor !== session._id && (
                               <button
-                                onClick={() => {
-                                  handleStartSession(session);
-                                }}
-                                disabled={!session.isSessionActive || 
-                                         (session.sessionType === 'monthly_checkin' && 
-                                          !session.monthlyAssessmentCompleted && 
-                                          session.status === 'scheduled') || 
-                                         updatingSession === session._id}
-                                className={`flex items-center gap-1 ${
-                                  !session.isSessionActive || 
-                                  (session.sessionType === 'monthly_checkin' && 
-                                   !session.monthlyAssessmentCompleted && 
-                                   session.status === 'scheduled') || 
-                                  updatingSession === session._id
-                                    ? 'bg-gray-400 cursor-not-allowed'
-                                    : 'bg-blue-500 hover:bg-blue-600'
-                                } text-white px-3 py-1.5 rounded-md font-medium whitespace-nowrap`}
+                                onClick={() => handleCompleteSession(session)}
+                                disabled={updatingSession === session._id}
+                                className="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-md font-medium disabled:bg-gray-400 disabled:cursor-not-allowed whitespace-nowrap"
                               >
                                 {updatingSession === session._id ? (
                                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
                                 ) : (
                                   <>
-                                    <Video className="w-4 h-4" />
-                                      Start Video Session
+                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    Complete
                                   </>
                                 )}
                               </button>
-                             
-                            </div>
-                          )}
+                            )}
 
-                          {session.status === 'in_progress' && session.sessionMode === 'video' && showingAddNotesFor !== session._id && (
-                            <button
-                              onClick={() => handleCompleteSession(session)}
-                              disabled={updatingSession === session._id}
-                              className="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-md font-medium disabled:bg-gray-400 disabled:cursor-not-allowed whitespace-nowrap"
-                            >
-                              {updatingSession === session._id ? (
-                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                              ) : (
-                                <>
-                                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                                  </svg>
-                                  Complete
-                                </>
-                              )}
-                            </button>
-                          )}
+                            {showingAddNotesFor === session._id && (
+                              <button
+                                onClick={() => {
+                                  setSelectedSession(session);
+                                  setShowNotesPopup(true);
+                                }}
+                                className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-md font-medium whitespace-nowrap"
+                              >
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                Add Session Notes
+                              </button>
+                            )}
 
-                          {showingAddNotesFor === session._id && (
-                            <button
-                              onClick={() => {
-                                setSelectedSession(session);
-                                setShowNotesPopup(true);
-                              }}
-                              className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-md font-medium whitespace-nowrap"
-                            >
-                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                              </svg>
-                              Add Session Notes
-                            </button>
-                          )}
-
-                          {session.aiReviewed && (
-                            <button
-                              onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}
-                              className="px-3 py-1.5 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors whitespace-nowrap"
-                            >
-                              AI Results
-                            </button>
-                          )}
+                            {session.aiReviewed && (
+                              <button
+                                onClick={() => window.open(`/monthly-assessment-result/${session._id}`, '_blank')}
+                                className="px-3 py-1.5 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors whitespace-nowrap"
+                              >
+                                AI Results
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-        ) : (
+          
+          {/* Pagination */}
+          {pagination.totalPages > 1 && (
+            <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
+              <div className="text-sm text-gray-700">
+                Showing page {pagination.currentPage} of {pagination.totalPages} 
+                ({pagination.totalSessions} total sessions)
+              </div>
+              
+              <nav className="inline-flex rounded-md shadow-sm">
+                <button 
+                  onClick={() => handlePageChange(pagination.currentPage - 1)}
+                  disabled={!pagination.hasPrevPage}
+                  className="inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="sr-only">Previous</span>
+                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                </button>
+                
+                {[...Array(pagination.totalPages)].map((_, idx) => {
+                  const pageNumber = idx + 1;
+                  return (
+                    <button
+                      key={pageNumber}
+                      onClick={() => handlePageChange(pageNumber)}
+                      className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                        pagination.currentPage === pageNumber
+                          ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
+                          : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                      }`}
+                    >
+                      {pageNumber}
+                    </button>
+                  );
+                })}
+                
+                <button 
+                  onClick={() => handlePageChange(pagination.currentPage + 1)}
+                  disabled={!pagination.hasNextPage}
+                  className="inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="sr-only">Next</span>
+                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </nav>
+            </div>
+          )}
+        </>
+      ) : (
         <div className="flex flex-col items-center justify-center py-12">
           <div className="rounded-full bg-gray-100 p-3 mb-4">
             <svg className="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -473,65 +592,65 @@ const Sessions = () => {
           </div>
           <h3 className="text-lg font-medium text-gray-900">No sessions found</h3>
           <p className="mt-1 text-sm text-gray-500">No sessions match your current filters.</p>
+        </div>
+      )}
+
+      {/* Add Notes Popup */}
+      {showNotesPopup && selectedSession && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-lg w-full mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-gray-900">Add Session Notes</h2>
+              <button
+                onClick={() => {
+                  setShowNotesPopup(false);
+                  setSelectedSession(null);
+                  setSessionNotes('');
+                  setShowingAddNotesFor(null);
+                }}
+                className="text-gray-400 hover:text-gray-500"
+              >
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <textarea
+              value={sessionNotes}
+              onChange={(e) => setSessionNotes(e.target.value)}
+              placeholder="Enter your session notes here..."
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              rows="6"
+            />
+
+            <div className="flex justify-end gap-3 mt-4">
+              <button
+                onClick={() => {
+                  setShowNotesPopup(false);
+                  setSelectedSession(null);
+                  setSessionNotes('');
+                  setShowingAddNotesFor(null);
+                }}
+                className="px-4 py-2 text-gray-700 hover:text-gray-900"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveNotes}
+                disabled={savingNotes || !sessionNotes.trim()}
+                className={`px-6 py-2 rounded-lg font-medium ${
+                  savingNotes || !sessionNotes.trim()
+                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}
+              >
+                {savingNotes ? 'Saving...' : 'Submit'}
+              </button>
+            </div>
           </div>
-        )}
-
-  {/* Add Notes Popup */}
-  {showNotesPopup && selectedSession && (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 max-w-lg w-full mx-4">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">Add Session Notes</h2>
-          <button
-            onClick={() => {
-              setShowNotesPopup(false);
-              setSelectedSession(null);
-              setSessionNotes('');
-              setShowingAddNotesFor(null);
-            }}
-            className="text-gray-400 hover:text-gray-500"
-          >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
         </div>
-
-        <textarea
-          value={sessionNotes}
-          onChange={(e) => setSessionNotes(e.target.value)}
-          placeholder="Enter your session notes here..."
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          rows="6"
-        />
-
-        <div className="flex justify-end gap-3 mt-4">
-          <button
-            onClick={() => {
-              setShowNotesPopup(false);
-              setSelectedSession(null);
-              setSessionNotes('');
-              setShowingAddNotesFor(null);
-            }}
-            className="px-4 py-2 text-gray-700 hover:text-gray-900"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSaveNotes}
-            disabled={savingNotes || !sessionNotes.trim()}
-            className={`px-6 py-2 rounded-lg font-medium ${
-              savingNotes || !sessionNotes.trim()
-                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                : 'bg-blue-600 text-white hover:bg-blue-700'
-            }`}
-          >
-            {savingNotes ? 'Saving...' : 'Submit'}
-          </button>
-        </div>
-      </div>
-    </div>
-  )}
+      )}
     </div>
   );
 };
