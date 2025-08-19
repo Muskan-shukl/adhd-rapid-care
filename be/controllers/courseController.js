@@ -101,6 +101,7 @@ async function getCourseSubscription(
 }
 
 
+
 exports.isNurseCertified=async(userId)=>{
   try{
     let doc = await CourseCertificate.findOne({userId})
@@ -283,6 +284,7 @@ async function seedCourseModulesQuestions() {
       return;
     }
 
+
     // 2) Insert Course (no manual _id)
     const course = await Course.create({
       title: "ADHD Nursing Proficiency Course",
@@ -297,34 +299,218 @@ async function seedCourseModulesQuestions() {
         from neurobiology to crisis management.`
     });
 
+
     // 3) Insert Modules (no manual _id)
+
     const modules = await CourseModule.insertMany([
       {
         courseId: course._id,
         title: "ADHD Fundamentals & Neurobiology",
-        duration: "30 minutes",
-        description:"Learn the basic concepts, symptoms, and diagnostic criteria for ADHD in clinical settings.",
+        duration: "Allow 30 minutes",
         content:
-        `<article class="mx-auto px-4 py-10 text-slate-800">
-  <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
-    ADHD Medications &amp; Pharmacology
-  </h2>
+          `
+        <article class="mx-auto px-4 py-10 text-slate-800">
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Understand ADHD as a neurodevelopmental disorder with biological foundations</li>
+              <li>Identify and differentiate the three core symptom domains</li>
+              <li>Distinguish ADHD from commonly confused conditions</li>
+              <li>Recognize how brain differences translate into observable behaviours</li>
+            </ul>
+          </section>
 
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Understand mechanisms of action for stimulant and non-stimulant medications</li>
-      <li>Identify monitoring parameters and common side effects</li>
-      <li>Recognize serious adverse reactions requiring immediate intervention</li>
-      <li>Apply medication knowledge to patient education and monitoring</li>
-    </ul>
-  </section>
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Understanding ADHD: Beyond the Stereotypes</h3>
+            <p class="mb-4">
+              ADHD affects 5-7% of children and 2.5-4% of adults globally. It's a legitimate neurodevelopmental condition - 
+              not a character flaw, parenting failure, or lack of willpower.
+            </p>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Key Facts:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Persistent across lifespan (symptoms may change but don't disappear)</li>
+              <li>Strong genetic component (70-80% heritability)</li>
+              <li>Affects brain development and neurotransmitter function</li>
+              <li>Creates real functional impairment in multiple life domains</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">The Neurobiological Foundation</h3>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Brain Differences in ADHD:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Prefrontal Cortex: 2-3 year developmental delay affecting executive functions</li>
+              <li>Basal Ganglia: Dysfunction in motor control and reward processing</li>
+              <li>Neural Networks: Reduced connectivity between attention and control regions</li>
+              <li>Neurotransmitters: Primarily dopamine and norepinephrine dysregulation</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">What This Means Clinically:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Symptoms aren't voluntary - they reflect brain-based differences</li>
+              <li>Medication works by correcting neurotransmitter imbalances</li>
+              <li>Environmental strategies can help but don't "cure" the underlying neurobiology</li>
+              <li>Understanding reduces stigma and improves treatment adherence</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Core Symptom Domains</h3>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">1. Inattention Symptoms:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>Difficulty sustaining attention to tasks or activities</li>
+              <li>Poor attention to detail, makes careless mistakes</li>
+              <li>Doesn't seem to listen when spoken to directly</li>
+              <li>Fails to follow through on instructions or complete tasks</li>
+              <li>Difficulties organizing tasks and activities</li>
+              <li>Avoids tasks requiring sustained mental effort</li>
+              <li>Frequently loses necessary items (keys, papers, tools)</li>
+              <li>Easily distracted by extraneous stimuli</li>
+              <li>Forgetful in daily activities</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">2. Hyperactivity Symptoms:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>Fidgets with hands/feet or squirms in seat</li>
+              <li>Leaves seat when remaining seated is expected</li>
+              <li>Runs or climbs inappropriately (restlessness in adults)</li>
+              <li>Unable to engage in leisure activities quietly</li>
+              <li>"On the go" or acts as if "driven by a motor"</li>
+              <li>Talks excessively</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">3. Impulsivity Symptoms:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Blurts out answers before questions completed</li>
+              <li>Difficulties waiting turn</li>
+              <li>Interrupts or intrudes on others</li>
+              <li>Makes important decisions without considering consequences</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">ADHD Presentations</h3>
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Combined Presentation (Most Common):</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>Meets criteria for both inattentive and hyperactive-impulsive symptoms</li>
+              <li>Typically diagnosed earlier due to disruptive behaviours</li>
+              <li>More likely to receive treatment</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Predominantly Inattentive:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>Primarily inattentive symptoms with minimal hyperactivity</li>
+              <li>Often missed, especially in females</li>
+              <li>May appear as "daydreaming" or "spacey"</li>
+              <li>Academic struggles without behavioural problems</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Predominantly Hyperactive-Impulsive:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Primarily hyperactive and impulsive symptoms</li>
+              <li>More common in younger children</li>
+              <li>Often develops into combined presentation over time</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Differential Diagnosis Considerations</h3>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Conditions That Can Mimic ADHD:</h4>
+            <p class="mb-2"><strong>Anxiety Disorders:</strong></p>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>Attention problems worsen during stress</li>
+              <li>Physical symptoms (racing heart, sweating)</li>
+              <li>Avoidance of feared situations</li>
+              <li>Responds to anxiety treatment</li>
+            </ul>
+
+            <p class="mb-2"><strong>Depression:</strong></p>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>Concentration difficulties with mood changes</li>
+              <li>Loss of interest in activities</li>
+              <li>Sleep and appetite changes</li>
+              <li>Feelings of worthlessness or guilt</li>
+            </ul>
+
+            <p class="mb-2"><strong>Learning Disabilities:</strong></p>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>Specific academic skill deficits</li>
+              <li>Normal attention in non-academic areas</li>
+              <li>Processing difficulties in specific domains</li>
+            </ul>
+
+            <p class="mb-2"><strong>Sleep Disorders:</strong></p>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>Attention problems due to fatigue</li>
+              <li>Behavioural symptoms improve with better sleep</li>
+              <li>Snoring, restless sleep, or sleep apnoea symptoms</li>
+            </ul>
+
+            <p class="mb-2"><strong>Trauma/PTSD:</strong></p>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Hypervigilance mimicking hyperactivity</li>
+              <li>Concentration problems related to intrusive thoughts</li>
+              <li>Sleep disturbances and emotional dysregulation</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Case Study: Recognizing Complex Presentations</h3>
+            <p class="mb-4"><strong>Emma, 14, High School Student</strong></p>
+            <p class="mb-4">
+              Emma was referred for evaluation after struggling academically despite being considered "bright" by teachers. 
+              She's quiet in class, rarely disruptive, but consistently turns in incomplete assignments and loses important papers. 
+              Teachers describe her as "in her own world" and "not applying herself."
+            </p>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Key Indicators of Inattentive ADHD:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>Academic struggles without behavioural problems</li>
+              <li>Described as bright but underachieving</li>
+              <li>Organization and completion difficulties</li>
+              <li>"Spacey" or "daydreaming" presentation</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Why This Might Be Missed:</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+              <li>No disruptive behaviours drawing attention</li>
+              <li>Internalizing rather than externalizing symptoms</li>
+              <li>Gender bias (ADHD often underdiagnosed in females)</li>
+              <li>Symptoms attributed to motivation rather than neurobiology</li>
+            </ul>
+
+            <p class="mb-2"><strong>Clinical Significance:</strong> Emma represents the predominantly inattentive presentation often overlooked because it doesn't disrupt others. Early recognition and treatment could prevent years of academic struggle and damaged self-esteem.</p>
+          </section>
+        </article>
+          `
+      },
+
+      {
+        courseId: course._id,
+        title: "ADHD Medications & Pharmacology",
+        duration: "30 minutes",
+        content:
+         `
+        <article class="mx-auto px-4 py-10 text-slate-800">
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
+          <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+            <li>Understand mechanisms of action for stimulant and non-stimulant medications</li>
+            <li>Identify monitoring parameters and common side effects</li>
+            <li>Recognize serious adverse reactions requiring immediate intervention</li>
+            <li>Apply medication knowledge to patient education and monitoring</li>
+          </ul>
+        </section>
 
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
     <h3 class="text-xl font-semibold text-slate-900 mb-2">Medication Overview</h3>
     <p class="mb-4">
-      ADHD medications are among the most researched treatments in psychiatry, with over 70 years of clinical use and evidence from hundreds of studies.
-      Approximately 70-80% of patients respond well to stimulant medications, with non-stimulants providing alternatives for those who don't respond or
+      ADHD medications are among the most researched treatments in psychiatry, with over 70 years of clinical use and evidence from hundreds of studies. 
+      Approximately 70-80% of patients respond well to stimulant medications, with non-stimulants providing alternatives for those who don't respond or 
       experience intolerable side effects.
     </p>
     <h4 class="text-base font-semibold text-slate-800 mb-2">Treatment Goals:</h4>
@@ -339,7 +525,7 @@ async function seedCourseModulesQuestions() {
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
     <h3 class="text-xl font-semibold text-slate-900 mb-2">Stimulant Medications: First-Line Treatment</h3>
     <p class="mb-4">
-      Stimulants work by blocking reuptake of dopamine and norepinephrine, increasing availability of these neurotransmitters in brain regions responsible
+      Stimulants work by blocking reuptake of dopamine and norepinephrine, increasing availability of these neurotransmitters in brain regions responsible 
       for attention and executive function.
     </p>
 
@@ -360,7 +546,8 @@ async function seedCourseModulesQuestions() {
     </ul>
 
     <h4 class="text-base font-semibold text-slate-800 mb-2">Amphetamine-Based Medications:</h4>
-    <p class="mb-2"><strong>Mechanism:</strong> Dual action — blocks reuptake AND promotes neurotransmitter release</p>
+    <p class="mb-2"><strong>Mechanism:</strong> Dual action - blocks reuptake AND promotes neurotransmitter release</p>
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Key Medications:</h4>
     <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
       <li>
         Vyvanse (lisdexamfetamine)
@@ -380,6 +567,7 @@ async function seedCourseModulesQuestions() {
     <h3 class="text-xl font-semibold text-slate-900 mb-2">Non-Stimulant Medications</h3>
 
     <h4 class="text-base font-semibold text-slate-800 mb-2">Atomoxetine (Strattera)</h4>
+    <p class="mb-2"><strong>Mechanism:</strong></p>
     <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-2">
       <li>Selective norepinephrine reuptake inhibitor</li>
       <li>24-hour coverage with once-daily dosing</li>
@@ -437,10 +625,26 @@ async function seedCourseModulesQuestions() {
     </ul>
 
     <p class="mb-2"><strong>Key Monitoring Parameters:</strong></p>
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Cardiovascular:</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+      <li>Blood pressure and heart rate at each visit</li>
+      <li>Consider ECG if family history of cardiac disease</li>
+      <li>Watch for chest pain, palpitations, shortness of breath</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Growth (Paediatric Patients):</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+      <li>Plot height and weight on standardized charts</li>
+      <li>Calculate growth velocity</li>
+      <li>Consider medication holidays if significant growth suppression</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Psychiatric:</h4>
     <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li><strong>Cardiovascular:</strong> Blood pressure, heart rate, ECG if indicated</li>
-      <li><strong>Growth (Paediatric):</strong> Height/weight plotting, growth velocity</li>
-      <li><strong>Psychiatric:</strong> Mood, sleep, appetite, tics</li>
+      <li>Mood changes, irritability, or emotional lability</li>
+      <li>Sleep patterns and quality</li>
+      <li>Appetite and eating patterns</li>
+      <li>Development of tics or other movement disorders</li>
     </ul>
   </section>
 
@@ -448,243 +652,118 @@ async function seedCourseModulesQuestions() {
     <h3 class="text-xl font-semibold text-slate-900 mb-2">Common Side Effects and Management</h3>
 
     <h4 class="text-base font-semibold text-slate-800 mb-2">Appetite Suppression (80% of patients)</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+    <p class="mb-2"><strong>Management Strategies:</strong></p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-2">
       <li>Eat substantial breakfast before medication</li>
       <li>Nutritious snacks during low-appetite periods</li>
       <li>Larger evening meals when appetite returns</li>
-      <li>Protein-rich, calorie-dense foods</li>
+      <li>Protein-rich foods and calorie-dense options</li>
+    </ul>
+    <p class="mb-2"><strong>When to Escalate:</strong></p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+      <li>Weight loss &gt;5% in children</li>
+      <li>Failure to gain weight appropriately</li>
+      <li>Nutritional deficiencies developing</li>
     </ul>
 
     <h4 class="text-base font-semibold text-slate-800 mb-2">Sleep Difficulties (60% of patients)</h4>
+    <p class="mb-2"><strong>Types:</strong></p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-2">
+      <li>Sleep onset insomnia (most common)</li>
+      <li>Frequent night wakings</li>
+      <li>Early morning awakening</li>
+      <li>Non-restorative sleep</li>
+    </ul>
+    <p class="mb-2"><strong>Management:</strong></p>
     <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
       <li>Earlier medication administration</li>
       <li>Sleep hygiene education</li>
-      <li>Avoid caffeine/screens before bed</li>
+      <li>Avoid caffeine and screens before bed</li>
+      <li>Consider medication holidays if severe</li>
     </ul>
 
     <h4 class="text-base font-semibold text-slate-800 mb-2">Emotional Changes</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Rebound irritability</li>
-      <li>Mood lability</li>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-2">
+      <li>Rebound irritability as medication wears off</li>
+      <li>Mood lability or increased emotional sensitivity</li>
       <li>"Zombie-like" effect with over-medication</li>
+    </ul>
+    <p class="mb-2"><strong>Management:</strong></p>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+      <li>Adjust dose timing</li>
+      <li>Teach coping strategies for rebound periods</li>
+      <li>Consider dose reduction if mood changes severe</li>
     </ul>
   </section>
 
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
     <h3 class="text-xl font-semibold text-slate-900 mb-2">Serious Adverse Reactions</h3>
+    <h3 class="text-xl font-semibold text-slate-900 mb-2">Immediate Medical Attention Required</h3>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Cardiovascular Emergencies:</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+      <li>Chest pain or significant palpitations</li>
+      <li>Sustained heart rate &gt;120 bpm at rest</li>
+      <li>Blood pressure &gt;95th percentile (paediatric) or &gt;140/90 (adult)</li>
+      <li>Dizziness with activity or at rest</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Psychiatric Emergencies:</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+      <li>New onset hallucinations or delusions</li>
+      <li>Manic symptoms (decreased sleep, grandiosity, racing thoughts)</li>
+      <li>Suicidal ideation (especially with atomoxetine)</li>
+      <li>Severe mood changes or aggressive behavior</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Other Serious Reactions:</h4>
     <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li><strong>Cardiovascular Emergencies:</strong> Chest pain, palpitations, sustained HR &gt;120, high BP</li>
-      <li><strong>Psychiatric Emergencies:</strong> Hallucinations, mania, suicidal ideation</li>
-      <li><strong>Other:</strong> Severe allergic reactions, liver dysfunction, priapism</li>
+      <li>Severe allergic reactions</li>
+      <li>Liver dysfunction (with atomoxetine)</li>
+      <li>Priapism (rare but requires emergency care)</li>
     </ul>
   </section>
 
   <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
     <h3 class="text-xl font-semibold text-slate-900 mb-2">Case Study: Medication Optimization</h3>
     <p class="mb-4"><strong>Marcus, 16, High School Student</strong></p>
-    <p class="mb-4">Marcus started on Ritalin IR 10mg twice daily with good initial response...</p>
-    <p class="mb-4"><strong>Outcome:</strong> Improved afternoon control, better homework completion, weight stabilized</p>
-    <p class="mb-2"><strong>Key Learning Points:</strong></p>
+    <p class="mb-4">
+      Marcus started on Ritalin IR 10mg twice daily with good initial response. However, his parents noticed his symptoms 
+      returned strongly in the afternoon, affecting homework completion and family interactions. He also experienced appetite 
+      suppression during lunch, losing 8 pounds over 6 weeks.
+    </p>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment:</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+      <li>Medication wearing off too early for afternoon/evening needs</li>
+      <li>Appetite suppression during peak medication effect</li>
+      <li>Overall positive response to methylphenidate class</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Intervention:</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+      <li>Switched to Concerta 36mg once daily for consistent coverage</li>
+      <li>Implemented nutrition plan: large breakfast pre-medication, evening meal focus</li>
+      <li>Scheduled follow-up in 2 weeks</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Outcome:</h4>
+    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+      <li>Improved afternoon symptom control</li>
+      <li>Better homework completion</li>
+      <li>Weight stabilized with nutritional interventions</li>
+      <li>Maintained excellent academic performance</li>
+    </ul>
+
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Key Learning Points:</h4>
     <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
       <li>Extended-release formulations can address timing issues</li>
       <li>Side effect management often allows continuation of effective medications</li>
       <li>Systematic monitoring enables optimization rather than medication switching</li>
     </ul>
   </section>
-</article>`
-      },
-      {
-        courseId: course._id,
-        title: "ADHD Medications & Pharmacology",
-        duration: "30 minutes",
-        description:"Master the assessment tools and diagnostic procedures for ADHD patients.",
-        content:
-          `<article class="mx-auto px-4 py-10 text-slate-800">
-  <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
-    Managing Side Effects &amp; Crisis Intervention
-  </h2>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Distinguish between manageable side effects and serious adverse reactions</li>
-      <li>Implement evidence-based interventions for common side effects</li>
-      <li>Recognize psychiatric emergencies requiring immediate escalation</li>
-      <li>Develop crisis intervention skills for ADHD populations</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Understanding ADHD Medication Side Effects</h3>
-    <p class="mb-4">Most ADHD medication side effects are predictable, manageable, and often resolve with appropriate interventions. Your expertise in side effect management can mean the difference between successful long-term treatment and premature medication discontinuation.</p>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Side Effect Categories:</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li><strong>Common and manageable:</strong> Appetite suppression, sleep difficulties, mild mood changes</li>
-      <li><strong>Concerning but treatable:</strong> Significant weight loss, persistent insomnia, rebound irritability</li>
-      <li><strong>Serious requiring immediate attention:</strong> Cardiac symptoms, psychotic symptoms, suicidal ideation</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Common Side Effects: Systematic Management</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Appetite Suppression and Weight Management</h4>
-    <p class="mb-1"><strong>Prevalence:</strong> Affects 70–80% of patients on stimulant medications</p>
-    <p class="mb-3"><strong>Mechanism:</strong> Stimulants affect hypothalamic appetite centres, reducing hunger particularly during peak medication effects (2–4 hours post-dose)</p>
-
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Assessment Questions:</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>“When do you feel least hungry during the day?”</li>
-      <li>“What foods still seem appealing when you're not very hungry?”</li>
-      <li>“How is your appetite in the evening when medication wears off?”</li>
-    </ul>
-
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Management Strategies:</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li><strong>Timing-based approaches:</strong> Large, protein-rich breakfast before medication, snacks during low appetite periods, substantial evening meals</li>
-      <li><strong>Food selection:</strong> High-calorie, nutrient-dense options (nuts, cheese, smoothies), palatable foods during suppression, liquid calories (milk, protein shakes)</li>
-    </ul>
-
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Escalation Criteria:</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Weight loss &gt;5% in children or &gt;10% in adults</li>
-      <li>Failure to gain weight appropriately in growing children</li>
-      <li>Signs of nutritional deficiency</li>
-      <li>Patient distress about eating difficulties</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Sleep Disturbances</h4>
-    <p class="mb-2"><strong>Prevalence:</strong> 50–70% experience some sleep-related changes</p>
-
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Sleep Onset Insomnia (Most Common):</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Causes: Medication effects persisting into evening, anxiety about sleep</li>
-      <li>Management: Earlier administration, sleep hygiene, relaxation techniques, shorter-acting formulations if severe</li>
-    </ul>
-
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Sleep Maintenance Problems:</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Causes: Metabolism variations, anxiety, environmental factors</li>
-      <li>Management: Address environment, evaluate for disorders, consider sleep study</li>
-    </ul>
-
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Sleep Hygiene Education:</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Consistent bedtime routine</li>
-      <li>No screens 1 hour before bed</li>
-      <li>Comfortable environment</li>
-      <li>Avoid caffeine after dose</li>
-      <li>Regular exercise (not near bedtime)</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Emotional Regulation Changes</h3>
-
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Rebound Irritability:</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Occurs 8–12 hours after dose</li>
-      <li>Management: Prepare patients/families, schedule less demanding activities, nutritious snacks, brief activity</li>
-    </ul>
-
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Mood Lability:</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Presentation: Emotional sensitivity, quick to tears/anger</li>
-      <li>Management: Often dose-related; gradual reduction</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Serious Adverse Reactions: Emergency Recognition</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Cardiovascular Emergencies</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Chest pain or significant palpitations</li>
-      <li>HR &gt;120 bpm at rest</li>
-      <li>BP &gt;95th percentile (paediatric) or &gt;140/90 (adult)</li>
-      <li>Shortness of breath</li>
-      <li>Dizziness or syncope</li>
-    </ul>
-    <p class="mb-4"><strong>Action Steps:</strong> Discontinue medication, urgent evaluation, document, notify prescriber</p>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Psychiatric Emergencies</h4>
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Stimulant-Induced Psychosis:</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Hallucinations, paranoia, delusions</li>
-      <li>Risk factors: High doses, family history, substance use, sleep deprivation</li>
-      <li>Actions: Discontinue medication, ensure safety, emergency psych evaluation</li>
-    </ul>
-
-    <h5 class="text-sm font-semibold text-slate-700 mb-1">Mania/Hypomania:</h5>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Decreased need for sleep, grandiosity, racing thoughts, increased activity</li>
-      <li>Assessment: Sleep patterns, thought speed, confidence levels</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2 mt-4">Suicidal Ideation and Risk Assessment</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Risk factors: Depression, impulsivity, failures, relationship issues</li>
-      <li>Direct questions about self-harm thoughts and plans</li>
-      <li>Protective factors: Support, goals, beliefs, coping history</li>
-      <li>Safety planning: Remove means, support contacts, hotline, follow-up</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Crisis Intervention for ADHD Populations</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">De-escalation Strategies</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Use simple, clear language</li>
-      <li>Avoid lengthy explanations</li>
-      <li>Acknowledge emotions, redirect to safety</li>
-      <li>Provide structure</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Environmental Modifications</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Reduce stimulation</li>
-      <li>Ensure physical safety</li>
-      <li>Create predictable environment</li>
-      <li>Remove stressors</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Immediate Stabilization</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Address basic needs</li>
-      <li>Arrange support presence</li>
-      <li>Short-term safety plans</li>
-      <li>Increase monitoring</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Case Study: Complex Side Effect Management</h3>
-    <p class="mb-2"><strong>Sarah, 19, College Student</strong></p>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Adderall XR 20mg: Excellent academics but 15lb weight loss, 3–4 hrs sleep, manic-like behavior</li>
-      <li>Assessment: Possible mania triggered by stimulant</li>
-    </ul>
-
-    <p class="mb-2"><strong>Immediate Actions:</strong></p>
-    <ol class="list-decimal pl-5 space-y-2 mb-3">
-      <li>Discontinue medication</li>
-      <li>Urgent psychiatric evaluation</li>
-      <li>Contact family for monitoring</li>
-      <li>Assess for safety risks</li>
-      <li>Document thoroughly</li>
-    </ol>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Key Learning Points:</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Some side effects require emergency intervention</li>
-      <li>Stimulants can trigger mania</li>
-      <li>Early recognition prevents complications</li>
-      <li>Always consider psychiatric emergencies</li>
-    </ul>
-  </section>
-</article>
-`
+  </article>
+          `
       },
       {
         courseId: course._id,
@@ -692,483 +771,7 @@ async function seedCourseModulesQuestions() {
         duration: "30 minutes",
         description: "Explore evidence-based treatment approaches and medication management.",
         content:
-          `<article class="mx-auto px-4 py-10 text-slate-800">
-  <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
-    Comorbid Conditions &amp; Complex Cases
-  </h2>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Recognize common ADHD comorbidities and their treatment implications</li>
-      <li>Understand medication considerations for complex presentations</li>
-      <li>Identify appropriate referral timing for specialist consultation</li>
-      <li>Manage treatment expectations in multi-diagnosis patients</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">The Reality of ADHD Comorbidity</h3>
-    <p class="mb-4">Research consistently shows that 60–80% of individuals with ADHD have at least one additional psychiatric condition. This high comorbidity rate transforms ADHD from straightforward medication management into complex care coordination requiring sophisticated clinical judgment.</p>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Why Comorbidities Matter</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Affect medication selection and monitoring</li>
-      <li>Influence treatment response and outcomes</li>
-      <li>Require coordinated, often multidisciplinary care</li>
-      <li>Impact prognosis and long-term functioning</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Anxiety Disorders: The Most Common Comorbidity</h3>
-    <p class="mb-2"><strong>Prevalence:</strong> 25–35% of ADHD patients</p>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Bidirectional Relationship</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>ADHD symptoms create anxiety-provoking situations (failures, criticism, unpredictability)</li>
-      <li>Anxiety worsens ADHD symptoms (narrows attention, increases distractibility)</li>
-      <li>Treatment must address both conditions for optimal outcomes</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Clinical Presentation Overlaps</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Restlessness (hyperactivity vs. anxious agitation)</li>
-      <li>Concentration difficulties (inattention vs. worry/rumination)</li>
-      <li>Avoidance behaviours (executive dysfunction vs. anxiety avoidance)</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Distinguishing Features</h4>
-    <div class="mb-3">
-      <p class="mb-1"><strong>ADHD Attention Problems:</strong></p>
-      <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-        <li>Consistent across situations and stress levels</li>
-        <li>Present since childhood</li>
-        <li>Responds to stimulant medication</li>
-        <li>Associated with hyperactivity/impulsivity</li>
-      </ul>
-    </div>
-    <div>
-      <p class="mb-1"><strong>Anxiety-Related Attention Problems:</strong></p>
-      <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-        <li>Worsen during stressful periods</li>
-        <li>May have clear triggers or onset</li>
-        <li>Associated with physical anxiety symptoms</li>
-        <li>Improve when anxiety is treated</li>
-      </ul>
-    </div>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Medication Considerations</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Stimulants may worsen anxiety in some patients</li>
-      <li>Non-stimulants (atomoxetine, guanfacine) often preferred</li>
-      <li>Start with lower doses and titrate slowly</li>
-      <li>Consider anxiety treatment prior to or concurrent with ADHD treatment</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Depression: The Hidden Comorbidity</h3>
-    <p class="mb-2"><strong>Prevalence:</strong> 15–25% of ADHD patients</p>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Presentation Challenges</h4>
-    <p class="mb-3">Depression in ADHD patients doesn’t always include classic sadness. May present as:</p>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Increased irritability and emotional sensitivity</li>
-      <li>Loss of motivation for previously manageable tasks</li>
-      <li>Feelings of hopelessness about ADHD management</li>
-      <li>Concentration problems beyond typical ADHD symptoms</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment Questions</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>“Have you lost interest in activities you used to enjoy?”</li>
-      <li>“Do you feel hopeless about your ability to manage daily tasks?”</li>
-      <li>“Has your mood been consistently low for weeks at a time?”</li>
-      <li>“Are you sleeping and eating normally?”</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Treatment Sequencing Decisions</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li><strong>Severe depression:</strong> Often treat depression first or simultaneously</li>
-      <li><strong>Mild depression:</strong> May improve with effective ADHD treatment</li>
-      <li><strong>Chronic depression:</strong> Usually requires specific depression treatment</li>
-      <li><strong>Situational depression:</strong> Address ADHD-related failures that triggered depression</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Learning Disabilities: Academic Complicators</h3>
-    <p class="mb-2"><strong>Prevalence:</strong> 30–50% of children with ADHD</p>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Common Combinations</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li><strong>Dyslexia + ADHD:</strong> Reading difficulties complicated by attention problems</li>
-      <li><strong>Dyscalculia + ADHD:</strong> Math learning issues with executive function deficits</li>
-      <li><strong>Written expression disorders + ADHD:</strong> Writing challenges with organization problems</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment Considerations</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>ADHD medication may improve attention but won’t address underlying learning differences</li>
-      <li>Academic struggles may persist despite excellent symptom control</li>
-      <li>Coordinate with educational testing and school interventions</li>
-      <li>Consider both conditions in treatment planning</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Treatment Coordination</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Medical management of ADHD symptoms</li>
-      <li>Educational interventions for specific learning disabilities</li>
-      <li>Monitor how ADHD treatment affects learning</li>
-      <li>Adjust expectations realistically for academic outcomes</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Autism Spectrum Disorders: Complex Interactions</h3>
-    <p class="mb-2"><strong>Prevalence:</strong> 20–30% of ADHD patients may also meet ASD criteria</p>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Unique Considerations</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Sensory sensitivities may be exacerbated by stimulant medications</li>
-      <li>Routine disruption from medication changes can be particularly difficult</li>
-      <li>Social communication differences affect treatment engagement</li>
-      <li>Executive function deficits may be more severe</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Medication Modifications</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Start with lower doses than typical</li>
-      <li>Titrate more gradually</li>
-      <li>Monitor for changes in repetitive behaviours or social engagement</li>
-      <li>Consider non-stimulant options more readily</li>
-      <li>Maintain predictable medication routines</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Substance Use Disorders: High-Risk Comorbidity</h3>
-    <p class="mb-2"><strong>Prevalence:</strong> 2–3 times higher than general population</p>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Risk Factors</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Impulsivity contributing to experimentation</li>
-      <li>Self-medication attempts for untreated ADHD symptoms</li>
-      <li>Reduced judgment and decision-making abilities</li>
-      <li>Social influences and peer pressure</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Screening and Assessment</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Use validated tools (CRAFFT for adolescents, AUDIT for adults)</li>
-      <li>Ask directly about alcohol, marijuana, and stimulant use</li>
-      <li>Assess patterns: frequency, quantity, consequences</li>
-      <li>Screen for family history of substance use disorders</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Treatment Modifications</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Non-stimulant medications often preferred</li>
-      <li>Extended-release formulations reduce abuse potential</li>
-      <li>More frequent monitoring and pill counts</li>
-      <li>Coordinate with addiction treatment services</li>
-      <li>Consider residential treatment if severe</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Treatment Coordination Principles</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Integrated Care Approach</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Address all conditions simultaneously when possible</li>
-      <li>Prioritize most severe or impairing condition</li>
-      <li>Consider medication interactions and contraindications</li>
-      <li>Maintain communication between all providers</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Medication Selection Hierarchy</h4>
-    <p class="mb-2"><strong>First-Line Choices for Comorbid Presentations:</strong></p>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li><strong>ADHD + Anxiety:</strong> Atomoxetine or guanfacine</li>
-      <li><strong>ADHD + Depression:</strong> Coordinate with antidepressant treatment</li>
-      <li><strong>ADHD + Tics:</strong> Alpha-2 agonists or atomoxetine</li>
-      <li><strong>ADHD + Substance Use:</strong> Non-stimulants or extended-release stimulants with monitoring</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">When to Refer for Specialist Care</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Psychiatry Referral Indicators</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Multiple medication failures</li>
-      <li>Complex medication regimens</li>
-      <li>Serious psychiatric symptoms (psychosis, mania, severe depression)</li>
-      <li>Substance use disorders requiring specialized treatment</li>
-      <li>Diagnostic uncertainty with multiple possible conditions</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Psychology Referral Indicators</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Need for cognitive-behavioural therapy</li>
-      <li>Family therapy requirements</li>
-      <li>Social skills training needs</li>
-      <li>Academic or workplace accommodations</li>
-      <li>Trauma history requiring specialized treatment</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Other Specialist Referrals</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li><strong>Neurology:</strong> Seizure disorders, significant tic disorders</li>
-      <li><strong>Sleep Medicine:</strong> Suspected sleep apnoea or other sleep disorders</li>
-      <li><strong>Cardiology:</strong> Family history of cardiac disease, concerning cardiac symptoms</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Managing Complex Case Expectations</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Patient and Family Education</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Explain why multiple conditions often occur together</li>
-      <li>Set realistic expectations for treatment timelines</li>
-      <li>Discuss the need for coordinated care approaches</li>
-      <li>Address stigma and misconceptions about mental health</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Treatment Timeline Adjustments</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Complex cases typically require longer to stabilize</li>
-      <li>Multiple medication trials may be necessary</li>
-      <li>Behavioural interventions often essential alongside medication</li>
-      <li>Regular monitoring and adjustment periods expected</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Case Study: Navigating Multiple Comorbidities</h3>
-    <p class="mb-2"><strong>Alex, 17, High School Senior</strong></p>
-    <p class="mb-3">Alex has ADHD (diagnosed age 8) with recent onset of panic attacks, academic decline despite medication compliance, and family concerns about marijuana use. He reports feeling overwhelmed by college preparation and has been skipping school frequently.</p>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Comorbidity Assessment</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li><strong>ADHD:</strong> Long-standing, currently treated with Concerta 54&nbsp;mg</li>
-      <li><strong>Anxiety:</strong> New onset panic attacks, possibly situational</li>
-      <li><strong>Possible depression:</strong> Academic decline, school avoidance, overwhelm</li>
-      <li><strong>Substance use:</strong> Family concerns about marijuana, needs direct assessment</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Coordinated Treatment Approach</h4>
-    <ol class="list-decimal pl-5 space-y-2 mb-3">
-      <li><strong>Immediate:</strong> Assess substance use directly and impact on current symptoms</li>
-      <li><strong>Short-term:</strong> Evaluate anxiety symptoms and consider treatment modifications</li>
-      <li><strong>Medium-term:</strong> Coordinate with school counsellors for academic support</li>
-      <li><strong>Long-term:</strong> Monitor all conditions through transition to college</li>
-    </ol>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Key Decisions</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
-      <li>Consider switching from stimulant to non-stimulant given anxiety emergence</li>
-      <li>Refer for anxiety-specific therapy (CBT)</li>
-      <li>Coordinate with school for academic accommodations</li>
-      <li>Regular substance use monitoring</li>
-      <li>Family involvement in treatment planning</li>
-    </ul>
-
-    <p class="text-slate-700">This case illustrates the complexity of adolescent ADHD with multiple emerging comorbidities requiring coordinated intervention across multiple domains.</p>
-  </section>
-</article>
-`
-      },
-      {
-        courseId: course._id,
-        title: "Managing Side Effects & Crisis Intervention",
-        duration: "30 minutes",
-        description: "Develop effective communication skills for working with ADHD patients.",
-        content:
-        `<article class=" mx-auto px-4 py-10 text-slate-800">
-  <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
-    ADHD Fundamentals &amp; Neurobiology
-  </h2>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Understand ADHD as a neurodevelopmental disorder with biological foundations</li>
-      <li>Identify and differentiate the three core symptom domains</li>
-      <li>Distinguish ADHD from commonly confused conditions</li>
-      <li>Recognize how brain differences translate into observable behaviours</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Understanding ADHD: Beyond the Stereotypes</h3>
-    <p class="mb-4">ADHD affects 5–7% of children and 2.5–4% of adults globally. It is a legitimate neurodevelopmental condition — not a character flaw, parenting failure, or lack of willpower.</p>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Key Facts</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Persistent across lifespan (symptoms may change but don’t disappear)</li>
-      <li>Strong genetic component (70–80% heritability)</li>
-      <li>Affects brain development and neurotransmitter function</li>
-      <li>Creates real functional impairment in multiple life domains</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">The Neurobiological Foundation</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Brain Differences in ADHD</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li><strong>Prefrontal Cortex:</strong> 2–3 year developmental delay affecting executive functions</li>
-      <li><strong>Basal Ganglia:</strong> Dysfunction in motor control and reward processing</li>
-      <li><strong>Neural Networks:</strong> Reduced connectivity between attention and control regions</li>
-      <li><strong>Neurotransmitters:</strong> Primarily dopamine and norepinephrine dysregulation</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">What This Means Clinically</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Symptoms aren’t voluntary — they reflect brain-based differences</li>
-      <li>Medication works by correcting neurotransmitter imbalances</li>
-      <li>Environmental strategies can help but don’t “cure” the underlying neurobiology</li>
-      <li>Understanding reduces stigma and improves treatment adherence</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Core Symptom Domains</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">1. Inattention Symptoms</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Difficulty sustaining attention to tasks or activities</li>
-      <li>Poor attention to detail; makes careless mistakes</li>
-      <li>Doesn’t seem to listen when spoken to directly</li>
-      <li>Fails to follow through on instructions or complete tasks</li>
-      <li>Difficulty organizing tasks and activities</li>
-      <li>Avoids tasks requiring sustained mental effort</li>
-      <li>Frequently loses necessary items (keys, papers, tools)</li>
-      <li>Easily distracted by extraneous stimuli</li>
-      <li>Forgetful in daily activities</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">2. Hyperactivity Symptoms</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Fidgets with hands/feet or squirms in seat</li>
-      <li>Leaves seat when remaining seated is expected</li>
-      <li>Runs or climbs inappropriately (restlessness in adults)</li>
-      <li>Unable to engage in leisure activities quietly</li>
-      <li>“On the go” or acts as if “driven by a motor”</li>
-      <li>Talks excessively</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">3. Impulsivity Symptoms</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Blurts out answers before questions are completed</li>
-      <li>Difficulty waiting turn</li>
-      <li>Interrupts or intrudes on others</li>
-      <li>Makes important decisions without considering consequences</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">ADHD Presentations</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Combined Presentation (Most Common)</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Meets criteria for both inattentive and hyperactive-impulsive symptoms</li>
-      <li>Typically diagnosed earlier due to disruptive behaviours</li>
-      <li>More likely to receive treatment</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Predominantly Inattentive</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Primarily inattentive symptoms with minimal hyperactivity</li>
-      <li>Often missed, especially in females</li>
-      <li>May appear as “daydreaming” or “spacey”</li>
-      <li>Academic struggles without behavioural problems</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Predominantly Hyperactive-Impulsive</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Primarily hyperactive and impulsive symptoms</li>
-      <li>More common in younger children</li>
-      <li>Often develops into combined presentation over time</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Differential Diagnosis Considerations</h3>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Anxiety Disorders</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Attention problems worsen during stress</li>
-      <li>Physical symptoms (racing heart, sweating)</li>
-      <li>Avoidance of feared situations</li>
-      <li>Responds to anxiety treatment</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Depression</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Concentration difficulties with mood changes</li>
-      <li>Loss of interest in activities</li>
-      <li>Sleep and appetite changes</li>
-      <li>Feelings of worthlessness or guilt</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Learning Disabilities</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Specific academic skill deficits</li>
-      <li>Normal attention in non-academic areas</li>
-      <li>Processing difficulties in specific domains</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Sleep Disorders</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Attention problems due to fatigue</li>
-      <li>Behavioural symptoms improve with better sleep</li>
-      <li>Snoring, restless sleep, or sleep apnoea symptoms</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Trauma/PTSD</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
-      <li>Hypervigilance mimicking hyperactivity</li>
-      <li>Concentration problems related to intrusive thoughts</li>
-      <li>Sleep disturbances and emotional dysregulation</li>
-    </ul>
-  </section>
-
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-    <h3 class="text-xl font-semibold text-slate-900 mb-2">Case Study: Recognizing Complex Presentations</h3>
-    <p class="mb-4"><strong>Emma, 14, High School Student</strong></p>
-    <p class="mb-4">Emma was referred for evaluation after struggling academically despite being considered “bright” by teachers. She’s quiet in class, rarely disruptive, but consistently turns in incomplete assignments and loses important papers. Teachers describe her as “in her own world” and “not applying herself.”</p>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Key Indicators of Inattentive ADHD</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>Academic struggles without behavioural problems</li>
-      <li>Described as bright but underachieving</li>
-      <li>Organization and completion difficulties</li>
-      <li>“Spacey” or “daydreaming” presentation</li>
-    </ul>
-
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Why This Might Be Missed</h4>
-    <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
-      <li>No disruptive behaviours drawing attention</li>
-      <li>Internalizing rather than externalizing symptoms</li>
-      <li>Gender bias (ADHD often underdiagnosed in females)</li>
-      <li>Symptoms attributed to motivation rather than neurobiology</li>
-    </ul>
-
-    <p class="text-slate-700"><strong>Clinical Significance:</strong> Emma represents the predominantly inattentive presentation often overlooked because it doesn’t disrupt others. Early recognition and treatment could prevent years of academic struggle and damaged self-esteem.</p>
-  </section>
-</article>
-` 
-      },
-      {
-        courseId: course._id,
-        title: "Comorbid Conditions & Complex Cases",
-        duration: "30 minutes",
-        description: "Learn about long-term care planning and patient follow-up strategies.",
-        content:
-        `<article class="mx-auto px-4 py-10 text-slate-800">
+              `<article class="mx-auto px-4 py-10 text-slate-800">
   <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
     Patient Assessment &amp; Telehealth Monitoring
   </h2>
@@ -1206,7 +809,7 @@ async function seedCourseModulesQuestions() {
       <li>Ensure technology is working for telehealth sessions</li>
       <li>Review any communications from family, school, or other providers</li>
     </ul>
-    <h4 class="text-base font-semibold text-slate-800 mb-2">Pattern Recognition:</h4>
+    <h4 class="text-base font-semibold text-slate-800 mb-2">Pattern Recognition:(Look for trends across multiple visits rather than focusing only on current symptoms)</h4>
     <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
       <li>Gradual symptom worsening might indicate tolerance or dose optimization needs</li>
       <li>Seasonal variations in symptoms may require schedule adjustments</li>
@@ -1396,7 +999,627 @@ async function seedCourseModulesQuestions() {
     </ul>
   </section>
 </article>
-`
+          `
+      },
+
+      {
+        courseId: course._id,
+        title: "Managing Side Effects & Crisis Intervention",
+        duration: "30 minutes",
+        description: "Develop effective communication skills for working with ADHD patients.",
+        content:`
+              <article class="mx-auto px-4 py-10 text-slate-800">
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+                  <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                    <li>Distinguish between manageable side effects and serious adverse reactions</li>
+                    <li>Implement evidence-based interventions for common side effects</li>
+                    <li>Recognize psychiatric emergencies requiring immediate escalation</li>
+                    <li>Develop crisis intervention skills for ADHD populations</li>
+                  </ul>
+                </section>
+
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+                  <h3 class="text-xl font-semibold text-slate-900 mb-2">Understanding ADHD Medication Side Effects</h3>
+                  <p class="mb-4">
+                    Most ADHD medication side effects are predictable, manageable, and often resolve with appropriate interventions. 
+                    Your expertise in side effect management can mean the difference between successful long-term treatment and 
+                    premature medication discontinuation.
+                  </p>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Side Effect Categories:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                    <li>Common and manageable: Appetite suppression, sleep difficulties, mild mood changes</li>
+                    <li>Concerning but treatable: Significant weight loss, persistent insomnia, rebound irritability</li>
+                    <li>Serious requiring immediate attention: Cardiac symptoms, psychotic symptoms, suicidal ideation</li>
+                  </ul>
+                </section>
+
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+                  <h3 class="text-xl font-semibold text-slate-900 mb-2">Common Side Effects: Systematic Management</h3>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Appetite Suppression and Weight Management</h4>
+                  <p class="mb-2"><strong>Prevalence:</strong> Affects 70-80% of patients on stimulant medications</p>
+                  <p class="mb-4"><strong>Mechanism:</strong> Stimulants affect hypothalamic appetite centres, reducing hunger particularly during peak medication effects (2-4 hours post-dose)</p>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment Questions:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>"When do you feel least hungry during the day?"</li>
+                    <li>"What foods still seem appealing when you're not very hungry?"</li>
+                    <li>"How is your appetite in the evening when medication wears off?"</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Management Strategies:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-2">
+                    <li><strong>Timing-based approaches:</strong> 
+                      <ul class="list-disc pl-5 mt-2 space-y-2 marker:text-sky-600">
+                        <li>Large, protein-rich breakfast before medication</li>
+                        <li>Nutritious snacks available during low-appetite periods</li>
+                        <li>Substantial evening meals when appetite returns</li>
+                      </ul>
+                    </li>
+                    <li><strong>Food selection:</strong> 
+                      <ul class="list-disc pl-5 mt-2 space-y-2 marker:text-sky-600">
+                        <li>High-calorie, nutrient-dense options (nuts, cheese, smoothies)</li>
+                        <li>Foods that remain palatable during appetite suppression</li>
+                        <li>Liquid calories (milk, protein shakes) often better tolerated</li>
+                      </ul>
+                    </li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Escalation Criteria:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Weight loss &gt;5% in children or &gt;10% in adults</li>
+                    <li>Failure to gain weight appropriately in growing children</li>
+                    <li>Signs of nutritional deficiency</li>
+                    <li>Patient distress about eating difficulties</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Sleep Disturbances</h4>
+                  <p class="mb-2"><strong>Prevalence:</strong> 50-70% experience some sleep-related changes</p>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Types and Management:</h4>
+                  <p class="mb-2"><strong>Sleep Onset Insomnia (Most Common):</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Causes: Medication effects persisting into evening, anxiety about sleep</li>
+                    <li>Management: 
+                      <ul class="list-disc pl-5 mt-2 space-y-2 marker:text-sky-600">
+                        <li>Earlier medication administration (within reasonable limits)</li>
+                        <li>Sleep hygiene education</li>
+                        <li>Relaxation techniques</li>
+                        <li>Consider shorter-acting formulations if severe</li>
+                      </ul>
+                    </li>
+                  </ul>
+
+                  <p class="mb-2"><strong>Sleep Maintenance Problems:</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Causes: Medication metabolism variations, anxiety, environmental factors</li>
+                    <li>Management:
+                      <ul class="list-disc pl-5 mt-2 space-y-2 marker:text-sky-600">
+                        <li>Address environmental factors (noise, light, temperature)</li>
+                        <li>Evaluate for underlying sleep disorders</li>
+                        <li>Consider sleep study if persistent</li>
+                      </ul>
+                    </li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Sleep Hygiene Education:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                    <li>Consistent bedtime routine</li>
+                    <li>No screens 1 hour before bed</li>
+                    <li>Comfortable sleep environment</li>
+                    <li>Avoid caffeine after medication dose</li>
+                    <li>Regular exercise (but not close to bedtime)</li>
+                  </ul>
+                </section>
+
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Emotional Regulation Changes</h4>
+
+                  <p class="mb-2"><strong>Rebound Irritability:</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Timing: Occurs 8-12 hours after medication dose as effects wear off</li>
+                    <li>Duration: Typically 1-3 hours</li>
+                    <li>Management: 
+                      <ul class="list-disc pl-5 mt-2 space-y-2 marker:text-sky-600">
+                        <li>Prepare patients and families for predictable timing</li>
+                        <li>Schedule less demanding activities during rebound periods</li>
+                        <li>Nutritious snacks may help (blood sugar fluctuations worsen mood)</li>
+                        <li>Brief physical activity or relaxation techniques</li>
+                      </ul>
+                    </li>
+                  </ul>
+
+                  <p class="mb-2"><strong>Mood Lability:</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                    <li>Presentation: Increased emotional sensitivity, quicker to tears or anger</li>
+                    <li>Assessment: Distinguish from underlying mood disorders</li>
+                    <li>Management: Often dose-related; consider gradual reduction</li>
+                  </ul>
+                </section>
+
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+                  <h3 class="text-xl font-semibold text-slate-900 mb-2">Serious Adverse Reactions: Emergency Recognition</h3>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Cardiovascular Emergencies</h4>
+                  <p class="mb-2"><strong>Immediate Escalation Required:</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Chest pain or significant palpitations</li>
+                    <li>Sustained heart rate &gt;120 bpm at rest</li>
+                    <li>Blood pressure &gt;95th percentile (paediatric) or &gt;140/90 mmHg (adults)</li>
+                    <li>Shortness of breath with mild activity</li>
+                    <li>Dizziness or syncope</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment Protocol:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Take vital signs immediately</li>
+                    <li>Ask about timing relative to medication dose</li>
+                    <li>Assess for associated symptoms (sweating, nausea, anxiety)</li>
+                    <li>Review recent medication or dose changes</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Action Steps:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                    <li>Discontinue medication immediately</li>
+                    <li>Arrange urgent medical evaluation</li>
+                    <li>Document symptoms and timeline carefully</li>
+                    <li>Notify prescribing provider immediately</li>
+                  </ul>
+                </section>
+
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Psychiatric Emergencies</h4>
+
+                  <p class="mb-2"><strong>Stimulant-Induced Psychosis (Rare but Serious):</strong></p>
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Warning Signs:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>New hallucinations (visual or auditory)</li>
+                    <li>Paranoid thoughts or delusions</li>
+                    <li>Disorganized thinking or speech</li>
+                    <li>Bizarre or inappropriate behavior</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Risk Factors:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>High doses or rapid dose increases</li>
+                    <li>Family history of psychotic disorders</li>
+                    <li>Substance use (particularly stimulants)</li>
+                    <li>Sleep deprivation</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Immediate Actions:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Discontinue medication immediately</li>
+                    <li>Ensure patient safety (remove potential dangers)</li>
+                    <li>Arrange emergency psychiatric evaluation</li>
+                    <li>Do not attempt to manage symptoms independently</li>
+                  </ul>
+
+                  <p class="mb-2"><strong>Mania/Hypomania:</strong></p>
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Symptoms to Recognize:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Dramatically decreased need for sleep (≤3-4 hours without fatigue)</li>
+                    <li>Grandiose thoughts or inflated self-esteem</li>
+                    <li>Racing thoughts and rapid speech</li>
+                    <li>Increased goal-directed activity or agitation</li>
+                    <li>Poor judgment and risky behavior</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment Questions:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                    <li>"How much sleep have you been getting? Do you feel rested?"</li>
+                    <li>"Have your thoughts been racing or moving very quickly?"</li>
+                    <li>"Have you been feeling unusually confident or like you could accomplish anything?"</li>
+                  </ul>
+                </section>
+
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+                  <h3 class="text-xl font-semibold text-slate-900 mb-2">Suicidal Ideation and Risk Assessment</h3>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Risk Factors in ADHD Populations:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Higher rates of depression and anxiety</li>
+                    <li>Impulsivity may lead to rapid action on suicidal thoughts</li>
+                    <li>Academic or occupational failures affecting self-esteem</li>
+                    <li>Social difficulties and relationship problems</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Risk Assessment Protocol:</h4>
+                  <p class="mb-2"><strong>Direct Assessment Questions:</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>"Are you having thoughts of hurting yourself?"</li>
+                    <li>"Have you thought about ways you might end your life?"</li>
+                    <li>"How close have you come to acting on these thoughts?"</li>
+                    <li>"Do you have access to means of hurting yourself?"</li>
+                  </ul>
+
+                  <p class="mb-2"><strong>Protective Factors Assessment:</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Supportive relationships</li>
+                    <li>Future goals and plans</li>
+                    <li>Religious or cultural beliefs</li>
+                    <li>Previous successful coping with stress</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Safety Planning Elements:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                    <li>Remove immediate means of self-harm</li>
+                    <li>Identify trusted support persons with contact information</li>
+                    <li>Provide crisis hotline numbers - Lifeline 13 11 14</li>
+                    <li>Establish clear follow-up schedule</li>
+                    <li>Consider need for emergency department evaluation</li>
+                  </ul>
+                </section>
+
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+                  <h3 class="text-xl font-semibold text-slate-900 mb-2">Crisis Intervention for ADHD Populations</h3>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">De-escalation Strategies:</h4>
+                  <p class="mb-2"><strong>Communication Approaches:</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Use simple, clear language (executive function may be impaired during crisis)</li>
+                    <li>Avoid lengthy explanations or multiple options</li>
+                    <li>Acknowledge emotions while gently redirecting to safety</li>
+                    <li>Provide structure when internal regulation is overwhelmed</li>
+                  </ul>
+
+                  <p class="mb-2"><strong>Environmental Modifications:</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Reduce stimulation (noise, distractions)</li>
+                    <li>Ensure physical safety</li>
+                    <li>Create predictable, structured environment</li>
+                    <li>Remove stressors when possible</li>
+                  </ul>
+
+                  <p class="mb-2"><strong>Immediate Stabilization:</strong></p>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                    <li>Address basic needs (food, water, rest)</li>
+                    <li>Arrange support person presence</li>
+                    <li>Establish short-term safety plans</li>
+                    <li>Increase monitoring frequency</li>
+                  </ul>
+                </section>
+
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                  <h3 class="text-xl font-semibold text-slate-900 mb-2">Case Study: Complex Side Effect Management</h3>
+                  <p class="mb-4"><strong>Sarah, 19, College Student</strong></p>
+                  <p class="mb-4">
+                    Sarah started Adderall XR 20mg for ADHD with excellent academic improvement over 8 weeks. However, she developed concerning symptoms: lost 15 pounds, sleeps 3-4 hours nightly, reports feeling "wired and amazing," increased social activity, and made impulsive decisions like expensive purchases.
+                  </p>
+
+                
+                <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                  <p class="mb-4"><strong>Case Study: Complex Side Effect Management</strong></p>
+                  <p class="mb-4"><strong>Sarah, 19, College Student</strong></p>
+                  <p class="mb-4">
+                    Sarah started Adderall XR 20mg for ADHD with excellent academic improvement over 8 weeks. However, she developed concerning symptoms: lost 15 pounds, 
+                    sleeps 3-4 hours nightly, reports feeling "wired and amazing," increased social activity, and made impulsive decisions like expensive purchases.
+                  </p>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Clinical Assessment:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Weight loss beyond expected appetite suppression</li>
+                    <li>Sleep reduction with maintained energy suggests possible mania</li>
+                    <li>Increased activity and poor judgment concerning for mood episode</li>
+                    <li>Recent stimulant initiation as potential trigger</li>
+                  </ul>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Immediate Actions:</h4>
+                  <ol class="list-decimal pl-5 space-y-2 marker:text-sky-600 mb-4">
+                    <li>Discontinue Adderall XR immediately</li>
+                    <li>Arrange urgent psychiatric evaluation within 24 hours</li>
+                    <li>Contact family for support and monitoring</li>
+                    <li>Assess for immediate safety risks</li>
+                    <li>Document symptoms and timeline carefully</li>
+                  </ol>
+
+                  <h4 class="text-base font-semibold text-slate-800 mb-2">Key Learning Points:</h4>
+                  <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                    <li>Not all problems are simple side effects - some require emergency intervention</li>
+                    <li>Manic symptoms can be triggered by stimulant medications</li>
+                    <li>Early recognition and prompt action prevent serious complications</li>
+                    <li>Always consider psychiatric emergencies in differential diagnosis</li>
+                  </ul>
+                </section>
+              </article>
+              `
+      },
+      {
+        courseId: course._id,
+        title: "Comorbid Conditions & Complex Cases",
+        duration: "30 minutes",
+        description: "Learn about long-term care planning and patient follow-up strategies.",
+        content:
+          `<article class="mx-auto px-4 py-10 text-slate-800">
+          <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-6">
+            Comorbid Conditions &amp; Complex Cases
+          </h2>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-3">Learning Objectives</h3>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Recognize common ADHD comorbidities and their treatment implications</li>
+              <li>Understand medication considerations for complex presentations</li>
+              <li>Identify appropriate referral timing for specialist consultation</li>
+              <li>Manage treatment expectations in multi-diagnosis patients</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">The Reality of ADHD Comorbidity</h3>
+            <p class="mb-4">Research consistently shows that 60–80% of individuals with ADHD have at least one additional psychiatric condition. This high comorbidity rate transforms ADHD from straightforward medication management into complex care coordination requiring sophisticated clinical judgment.</p>
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Why Comorbidities Matter</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Affect medication selection and monitoring</li>
+              <li>Influence treatment response and outcomes</li>
+              <li>Require coordinated, often multidisciplinary care</li>
+              <li>Impact prognosis and long-term functioning</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Anxiety Disorders: The Most Common Comorbidity</h3>
+            <p class="mb-2"><strong>Prevalence:</strong> 25–35% of ADHD patients</p>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Bidirectional Relationship</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>ADHD symptoms create anxiety-provoking situations (failures, criticism, unpredictability)</li>
+              <li>Anxiety worsens ADHD symptoms (narrows attention, increases distractibility)</li>
+              <li>Treatment must address both conditions for optimal outcomes</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Clinical Presentation Overlaps</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Restlessness (hyperactivity vs. anxious agitation)</li>
+              <li>Concentration difficulties (inattention vs. worry/rumination)</li>
+              <li>Avoidance behaviours (executive dysfunction vs. anxiety avoidance)</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Distinguishing Features</h4>
+            <div class="mb-3">
+              <p class="mb-1"><strong>ADHD Attention Problems:</strong></p>
+              <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                <li>Consistent across situations and stress levels</li>
+                <li>Present since childhood</li>
+                <li>Responds to stimulant medication</li>
+                <li>Associated with hyperactivity/impulsivity</li>
+              </ul>
+            </div>
+            <div>
+              <p class="mb-1"><strong>Anxiety-Related Attention Problems:</strong></p>
+              <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+                <li>Worsen during stressful periods</li>
+                <li>May have clear triggers or onset</li>
+                <li>Associated with physical anxiety symptoms</li>
+                <li>Improve when anxiety is treated</li>
+              </ul>
+            </div>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Medication Considerations</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Stimulants may worsen anxiety in some patients</li>
+              <li>Non-stimulants (atomoxetine, guanfacine) often preferred</li>
+              <li>Start with lower doses and titrate slowly</li>
+              <li>Consider anxiety treatment prior to or concurrent with ADHD treatment</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Depression: The Hidden Comorbidity</h3>
+            <p class="mb-2"><strong>Prevalence:</strong> 15–25% of ADHD patients</p>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Presentation Challenges</h4>
+            <p class="mb-3">Depression in ADHD patients doesn’t always include classic sadness. May present as:</p>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Increased irritability and emotional sensitivity</li>
+              <li>Loss of motivation for previously manageable tasks</li>
+              <li>Feelings of hopelessness about ADHD management</li>
+              <li>Concentration problems beyond typical ADHD symptoms</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment Questions</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>“Have you lost interest in activities you used to enjoy?”</li>
+              <li>“Do you feel hopeless about your ability to manage daily tasks?”</li>
+              <li>“Has your mood been consistently low for weeks at a time?”</li>
+              <li>“Are you sleeping and eating normally?”</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Treatment Sequencing Decisions</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li><strong>Severe depression:</strong> Often treat depression first or simultaneously</li>
+              <li><strong>Mild depression:</strong> May improve with effective ADHD treatment</li>
+              <li><strong>Chronic depression:</strong> Usually requires specific depression treatment</li>
+              <li><strong>Situational depression:</strong> Address ADHD-related failures that triggered depression</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Learning Disabilities: Academic Complicators</h3>
+            <p class="mb-2"><strong>Prevalence:</strong> 30–50% of children with ADHD</p>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Common Combinations</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li><strong>Dyslexia + ADHD:</strong> Reading difficulties complicated by attention problems</li>
+              <li><strong>Dyscalculia + ADHD:</strong> Math learning issues with executive function deficits</li>
+              <li><strong>Written expression disorders + ADHD:</strong> Writing challenges with organization problems</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Assessment Considerations</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>ADHD medication may improve attention but won’t address underlying learning differences</li>
+              <li>Academic struggles may persist despite excellent symptom control</li>
+              <li>Coordinate with educational testing and school interventions</li>
+              <li>Consider both conditions in treatment planning</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Treatment Coordination</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Medical management of ADHD symptoms</li>
+              <li>Educational interventions for specific learning disabilities</li>
+              <li>Monitor how ADHD treatment affects learning</li>
+              <li>Adjust expectations realistically for academic outcomes</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Autism Spectrum Disorders: Complex Interactions</h3>
+            <p class="mb-2"><strong>Prevalence:</strong> 20–30% of ADHD patients may also meet ASD criteria</p>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Unique Considerations</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Sensory sensitivities may be exacerbated by stimulant medications</li>
+              <li>Routine disruption from medication changes can be particularly difficult</li>
+              <li>Social communication differences affect treatment engagement</li>
+              <li>Executive function deficits may be more severe</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Medication Modifications</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Start with lower doses than typical</li>
+              <li>Titrate more gradually</li>
+              <li>Monitor for changes in repetitive behaviours or social engagement</li>
+              <li>Consider non-stimulant options more readily</li>
+              <li>Maintain predictable medication routines</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Substance Use Disorders: High-Risk Comorbidity</h3>
+            <p class="mb-2"><strong>Prevalence:</strong> 2–3 times higher than general population</p>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Risk Factors</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Impulsivity contributing to experimentation</li>
+              <li>Self-medication attempts for untreated ADHD symptoms</li>
+              <li>Reduced judgment and decision-making abilities</li>
+              <li>Social influences and peer pressure</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Screening and Assessment</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Use validated tools (CRAFFT for adolescents, AUDIT for adults)</li>
+              <li>Ask directly about alcohol, marijuana, and stimulant use</li>
+              <li>Assess patterns: frequency, quantity, consequences</li>
+              <li>Screen for family history of substance use disorders</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Treatment Modifications</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Non-stimulant medications often preferred</li>
+              <li>Extended-release formulations reduce abuse potential</li>
+              <li>More frequent monitoring and pill counts</li>
+              <li>Coordinate with addiction treatment services</li>
+              <li>Consider residential treatment if severe</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Treatment Coordination Principles</h3>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Integrated Care Approach</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Address all conditions simultaneously when possible</li>
+              <li>Prioritize most severe or impairing condition</li>
+              <li>Consider medication interactions and contraindications</li>
+              <li>Maintain communication between all providers</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Medication Selection Hierarchy</h4>
+            <p class="mb-2"><strong>First-Line Choices for Comorbid Presentations:</strong></p>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li><strong>ADHD + Anxiety:</strong> Atomoxetine or guanfacine</li>
+              <li><strong>ADHD + Depression:</strong> Coordinate with antidepressant treatment</li>
+              <li><strong>ADHD + Tics:</strong> Alpha-2 agonists or atomoxetine</li>
+              <li><strong>ADHD + Substance Use:</strong> Non-stimulants or extended-release stimulants with monitoring</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">When to Refer for Specialist Care</h3>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Psychiatry Referral Indicators</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Multiple medication failures</li>
+              <li>Complex medication regimens</li>
+              <li>Serious psychiatric symptoms (psychosis, mania, severe depression)</li>
+              <li>Substance use disorders requiring specialized treatment</li>
+              <li>Diagnostic uncertainty with multiple possible conditions</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Psychology Referral Indicators</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Need for cognitive-behavioural therapy</li>
+              <li>Family therapy requirements</li>
+              <li>Social skills training needs</li>
+              <li>Academic or workplace accommodations</li>
+              <li>Trauma history requiring specialized treatment</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Other Specialist Referrals</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li><strong>Neurology:</strong> Seizure disorders, significant tic disorders</li>
+              <li><strong>Sleep Medicine:</strong> Suspected sleep apnoea or other sleep disorders</li>
+              <li><strong>Cardiology:</strong> Family history of cardiac disease, concerning cardiac symptoms</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Managing Complex Case Expectations</h3>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Patient and Family Education</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Explain why multiple conditions often occur together</li>
+              <li>Set realistic expectations for treatment timelines</li>
+              <li>Discuss the need for coordinated care approaches</li>
+              <li>Address stigma and misconceptions about mental health</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Treatment Timeline Adjustments</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600">
+              <li>Complex cases typically require longer to stabilize</li>
+              <li>Multiple medication trials may be necessary</li>
+              <li>Behavioural interventions often essential alongside medication</li>
+              <li>Regular monitoring and adjustment periods expected</li>
+            </ul>
+          </section>
+
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Case Study: Navigating Multiple Comorbidities</h3>
+            <p class="mb-2"><strong>Alex, 17, High School Senior</strong></p>
+            <p class="mb-3">Alex has ADHD (diagnosed age 8) with recent onset of panic attacks, academic decline despite medication compliance, and family concerns about marijuana use. He reports feeling overwhelmed by college preparation and has been skipping school frequently.</p>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Comorbidity Assessment</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li><strong>ADHD:</strong> Long-standing, currently treated with Concerta 54&nbsp;mg</li>
+              <li><strong>Anxiety:</strong> New onset panic attacks, possibly situational</li>
+              <li><strong>Possible depression:</strong> Academic decline, school avoidance, overwhelm</li>
+              <li><strong>Substance use:</strong> Family concerns about marijuana, needs direct assessment</li>
+            </ul>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Coordinated Treatment Approach</h4>
+            <ol class="list-decimal pl-5 space-y-2 mb-3">
+              <li><strong>Immediate:</strong> Assess substance use directly and impact on current symptoms</li>
+              <li><strong>Short-term:</strong> Evaluate anxiety symptoms and consider treatment modifications</li>
+              <li><strong>Medium-term:</strong> Coordinate with school counsellors for academic support</li>
+              <li><strong>Long-term:</strong> Monitor all conditions through transition to college</li>
+            </ol>
+
+            <h4 class="text-base font-semibold text-slate-800 mb-2">Key Decisions</h4>
+            <ul class="list-disc pl-5 space-y-2 marker:text-sky-600 mb-3">
+              <li>Consider switching from stimulant to non-stimulant given anxiety emergence</li>
+              <li>Refer for anxiety-specific therapy (CBT)</li>
+              <li>Coordinate with school for academic accommodations</li>
+              <li>Regular substance use monitoring</li>
+              <li>Family involvement in treatment planning</li>
+            </ul>
+
+            <p class="text-slate-700">This case illustrates the complexity of adolescent ADHD with multiple emerging comorbidities requiring coordinated intervention across multiple domains.</p>
+          </section>
+        </article>
+                  `
       },
       {
   courseId: course._id,
@@ -2832,6 +3055,8 @@ async function seedCourseModulesQuestions() {
   }
 }
 
+
+
 (async()=>{
     await seedCourseModulesQuestions();
 })();
@@ -2839,6 +3064,7 @@ async function seedCourseModulesQuestions() {
 
 
 const err = (res, code, message, extra={}) => res.status(code).json({ ok:false, message, ...extra });
+
 
 exports.getCourse = async (req, res) => {
   try {
