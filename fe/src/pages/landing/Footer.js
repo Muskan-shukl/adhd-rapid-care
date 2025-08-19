@@ -125,35 +125,38 @@ continuous support by <br /> qualified professionals.
               {/* Three Column Info Section */}
 
 <div className="border-t border-gray-200 mt-6">
-  <div className="grid grid-cols-3 divide-x divide-gray-200 py-6">
+  <div className="relative grid grid-cols-3 py-8">
+    <div className="absolute top-10 bottom-10 left-1/3 w-px bg-gray-200 pointer-events-none"></div>
+    <div className="absolute top-10 bottom-10 left-2/3 w-px bg-gray-200 pointer-events-none"></div>
     {/* HIPAA Compliant Services */}
-    <div className="px-0 text-left">
-      <h4 className="font-semibold text-gray-800 mb-2 mt-2">
-        HIPAA Compliant
-      </h4>
-      <p className="text-gray-600 text-sm leading-relaxed">
-        Your health information is protected  <br />under HIPAA regulations
+    <div className="px-2 text-left">
+      <h4 className="text-sm font-semibold text-gray-800 mb-2 mt-2">
+  HIPAA Compliant
+</h4>
+
+      <p className="text-gray-600 text-xs leading-relaxed">
+        Your health information is protected <br />under HIPAA regulations
       </p>
     </div>
 
     {/* Licensed Professionals */}
-    <div className="px-16 text-left ">
-      <h4 className="font-semibold text-gray-800 mb-2 mt-2">
+    <div className="pl-24 text-left">
+      <h5 className="font-semibold text-sm text-gray-800 mb-2 mt-2">
         Licensed Professionals
-      </h4>
-      <p className="text-gray-600 text-sm leading-relaxed">
-        All care provided by licensed nurses  <br />and healthcare professionals
+      </h5>
+      <p className="text-gray-600 text-xs leading-relaxed">
+        All care provided by licensed nurses <br />and healthcare professionals
       </p>
     </div>
 
     {/* Emergency */}
-    <div className="px-16 text-left">
-      <h4 className="font-semibold text-gray-800 mb-2 mt-2">
+    <div className="pl-24 text-left">
+      <h4 className="font-semibold text-sm text-gray-800 mb-2 mt-2">
         Emergency Services
       </h4>
-      <p className="text-gray-600 text-sm mb-2">Emergency 000</p>
-      <p className="text-gray-600 text-sm mb-2">Lifeline call 13 11 14</p>
-      <p className="text-gray-600 text-sm mb-2">Lifeline text 0477 13 11 14</p>
+      <p className="text-gray-600 text-xs mb-2">Emergency 000</p>
+      <p className="text-gray-600 text-xs mb-2">Lifeline call 13 11 14</p>
+      <p className="text-gray-600 text-xs mb-2">Lifeline text 0477 13 11 14</p>
     </div>
   </div>
 </div>
@@ -163,7 +166,7 @@ continuous support by <br /> qualified professionals.
 
 
         {/* Copyright */}
-        <div className=" pt-8 border-t border-gray-200 ">
+        <div className=" pt-8 border-t border-gray-200  mb-4">
           <p className="text-center text-gray-600 text-sm">
             © {new Date().getFullYear()} ADHDRapidCare. All rights reserved.
           </p>
