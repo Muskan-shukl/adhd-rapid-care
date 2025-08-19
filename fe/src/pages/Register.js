@@ -8,10 +8,12 @@ const Register = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get('redirect');
+  // Update the initial form state
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
+    dateOfBirth: '', // Add dateOfBirth field
     password: '',
     confirmPassword: '',
     timezone: 'UTC-8',
@@ -47,9 +49,9 @@ const Register = () => {
       name: formData.name,
       email: formData.email,
       phone: formData.phone,
-      // Add any additional user data from response
+      dateOfBirth: formData.dateOfBirth,
       id: response.data?.user?.id || response.user?.id,
-      role: 'patient',
+      role: 'patient', // Explicitly set role as patient
       profileImage: response.data?.user?.profileImage || response.user?.profileImage
     };
 
@@ -111,6 +113,11 @@ const Register = () => {
       errors.agreedToTerms = 'You must agree to the terms';
     }
 
+    // Simple date of birth validation
+    if (!formData.dateOfBirth) {
+        errors.dateOfBirth = 'Date of birth is required';
+    }
+
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
@@ -124,8 +131,9 @@ const Register = () => {
         email: formData.email,
         password: formData.password,
         phone: formData.phone,
+        dateOfBirth: formData.dateOfBirth, // Add dateOfBirth to API request
         timezone: formData.timezone,
-        role: 'patient' // Always register as patient from signup page
+        role: 'patient' // Always set role as patient for registration
       };
 
       console.log('Registering with data:', userData);
@@ -220,6 +228,28 @@ const Register = () => {
                 />
                 {formErrors.email && (
                   <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>
+                )}
+              </div>
+
+              {/* Date of Birth */}
+              <div>
+                <label htmlFor="dateOfBirth" className="block text-sm font-medium text-gray-700 mb-1">
+                  Date of Birth <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="dateOfBirth"
+                  name="dateOfBirth"
+                  type="date"
+                  required
+                  max={new Date().toISOString().split('T')[0]}
+                  value={formData.dateOfBirth}
+                  onChange={handleChange}
+                  className={`w-full px-3 py-2.5 border rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+                    formErrors.dateOfBirth ? 'border-red-300' : 'border-gray-300'
+                  }`}
+                />
+                {formErrors.dateOfBirth && (
+                  <p className="text-red-500 text-xs mt-1">{formErrors.dateOfBirth}</p>
                 )}
               </div>
 

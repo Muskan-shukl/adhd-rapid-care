@@ -425,6 +425,16 @@ export const patientAPI = {
     }
   },
 
+  getDiagnosisHistory: async (patientId) => {
+    try {
+      const response = await axiosInstance.get(`/diagnosis-history/patient/${patientId}`);
+      return response.data;
+    } catch (error) {
+      handleAPIError(error);
+      throw error;
+    }
+  },
+
   submitSessionFeedback: async (sessionId, feedbackData) => {
     try {
       const response = await axiosInstance.post(`/nurse-sessions/${sessionId}/feedback`, feedbackData);

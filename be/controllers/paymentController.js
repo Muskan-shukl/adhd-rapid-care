@@ -85,12 +85,23 @@ exports.createCheckoutSession = async (req, res) => {
                 enabled: true
             },
             billing_address_collection: 'auto',
-            customer_email: email
+            customer_email: email,
+            custom_fields: [
+                {
+                    key: 'date_of_birth',
+                    label: {
+                        type: 'custom',
+                        custom: 'Date of Birth (dd-mm-yyyy)'
+                    },
+                    type: 'text',
+                    optional: false
+                }
+            ]
         };
 
         const session = await stripe.checkout.sessions.create(sessionConfig);
         
-        // Update session metadata with sessionId
+        // Update session metadata with sessionId and date of birth
         metadata.sessionId = session.id;
         await stripe.checkout.sessions.update(session.id, { metadata });
         
@@ -349,8 +360,56 @@ exports.handleWebhook = async (req, res) => {
                     let patientProfile = null;
                     
                     if (!user) {
-                        const hashedPassword = await bcrypt.hash('adhd2025', 10);
+                        // Get DOB from custom fields
+                        const dobField = session.custom_fields?.find(field => field.key === 'date_of_birth')?.text?.value;
                         
+                        if (!dobField) {
+                            console.error('❌ No date of birth found in session data');
+                            throw new Error('Date of birth is required');
+                        }
+
+                        // Validate format (dd-mm-yyyy)
+                        const dateRegex = /^(\d{2})-(\d{2})-(\d{4})$/;
+                        const match = dobField.match(dateRegex);
+                        
+                        if (!match) {
+                            console.error('❌ Invalid date format:', dobField);
+                            throw new Error('Please enter date in dd-mm-yyyy format');
+                        }
+
+                        const [_, day, month, year] = match;
+                        
+                        // Create date string in YYYY-MM-DD format for proper Date parsing
+                        const dateString = `${year}-${month}-${day}`;
+                        const parsedDOB = new Date(dateString);
+                        
+                        // Additional validations
+                        if (isNaN(parsedDOB.getTime())) {
+                            console.error('❌ Invalid date:', dateString);
+                            throw new Error('Please enter a valid date');
+                        }
+
+                        // Validate day range for the specific month
+                        const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate();
+                        if (parseInt(day) > daysInMonth) {
+                            console.error('❌ Invalid day for month:', { day, month, year, daysInMonth });
+                            throw new Error(`Invalid day for the selected month (max ${daysInMonth} days)`);
+                        }
+
+                        // Validate age range (must be between 18 and 120 years old)
+                        const today = new Date();
+                        const age = today.getFullYear() - parsedDOB.getFullYear();
+                        const monthDiff = today.getMonth() - parsedDOB.getMonth();
+                        const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < parsedDOB.getDate()) 
+                            ? age - 1 : age;
+
+                        if (actualAge < 18 || actualAge > 120) {
+                            console.error('❌ Invalid age:', actualAge);
+                            throw new Error('Age must be between 18 and 120 years');
+                        }
+
+                        console.log('👤 User not found, creating new user...');
+                        const hashedPassword = await bcrypt.hash('adhd2025', 10);
                         user = await User.create({
                             name,
                             email,
@@ -358,7 +417,8 @@ exports.handleWebhook = async (req, res) => {
                             role: 'patient',
                             timezone: 'UTC',
                             emailVerified: true,
-                            phone: phone // Phone is already in international format from Stripe
+                            phone: phone, // Phone is already in international format from Stripe
+                            dateOfBirth: parsedDOB
                         });
                         console.log('✅ User created with phone:', phone);
 
@@ -369,7 +429,7 @@ exports.handleWebhook = async (req, res) => {
                                     user: user._id,
                                     name: user.name,
                                     email: user.email,
-                                    dateOfBirth: null,
+                                    dateOfBirth: parsedDOB, // Use the same parsedDOB that was used for User
                                     countryCode: null,
                                     phone: phone, // Phone is already in international format from Stripe
                                     emergencyContact: { name: null, phone: null },
@@ -425,7 +485,7 @@ exports.handleWebhook = async (req, res) => {
                                     user: user._id,
                                     name: user.name,
                                     email: user.email,
-                                    dateOfBirth: null,
+                                    dateOfBirth: user.dateOfBirth, // Use the DOB from the user model
                                     countryCode: null,
                                     phone: phone,
                                     emergencyContact: { name: null, phone: null },
@@ -751,6 +811,54 @@ exports.getUserBySessionId = async (req, res) => {
         // Find or create user
         let user = await User.findOne({ email });
         if (!user) {
+            // Get DOB from custom fields or metadata
+            const dobField = session.custom_fields?.find(field => field.key === 'date_of_birth')?.value;
+            
+            if (!dobField) {
+                console.error('❌ No date of birth found in session data');
+                throw new Error('Date of birth is required');
+            }
+
+            // Validate format (dd-mm-yyyy)
+            const dateRegex = /^(\d{2})-(\d{2})-(\d{4})$/;
+            const match = dobField.match(dateRegex);
+            
+            if (!match) {
+                console.error('❌ Invalid date format:', dobField);
+                throw new Error('Please enter date in dd-mm-yyyy format');
+            }
+
+            const [_, day, month, year] = match;
+            
+            // Create date string in YYYY-MM-DD format for proper Date parsing
+            const dateString = `${year}-${month}-${day}`;
+            const parsedDOB = new Date(dateString);
+            
+            // Additional validations
+            if (isNaN(parsedDOB.getTime())) {
+                console.error('❌ Invalid date:', dateString);
+                throw new Error('Please enter a valid date');
+            }
+
+            // Validate day range for the specific month
+            const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate();
+            if (parseInt(day) > daysInMonth) {
+                console.error('❌ Invalid day for month:', { day, month, year, daysInMonth });
+                throw new Error(`Invalid day for the selected month (max ${daysInMonth} days)`);
+            }
+
+            // Validate age range (must be between 18 and 120 years old)
+            const today = new Date();
+            const age = today.getFullYear() - parsedDOB.getFullYear();
+            const monthDiff = today.getMonth() - parsedDOB.getMonth();
+            const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < parsedDOB.getDate()) 
+                ? age - 1 : age;
+
+            if (actualAge < 18 || actualAge > 120) {
+                console.error('❌ Invalid age:', actualAge);
+                throw new Error('Age must be between 18 and 120 years');
+            }
+
             console.log('👤 User not found, creating new user...');
             const hashedPassword = await bcrypt.hash('adhd2025', 10);
             user = await User.create({
@@ -759,18 +867,67 @@ exports.getUserBySessionId = async (req, res) => {
                 passwordHash: hashedPassword,
                 role: 'patient',
                 timezone: 'UTC',
-                emailVerified: true
+                emailVerified: true,
+                dateOfBirth: parsedDOB
             });
             console.log('✅ User created:', user._id);
             
             // Create patient profile only if role is patient
             if (user.role === 'patient') {
-                try {
+                                    try {
+                        // Get DOB from custom fields or metadata
+                        const dobField = session.custom_fields?.find(field => field.key === 'date_of_birth')?.text?.value;
+                        
+                        if (!dobField) {
+                            console.error('❌ No date of birth found in session data');
+                            throw new Error('Date of birth is required');
+                        }
+
+                        // Validate format (dd-mm-yyyy)
+                        const dateRegex = /^(\d{2})-(\d{2})-(\d{4})$/;
+                        const match = dobField.match(dateRegex);
+                        
+                                    if (!match) {
+                console.error('❌ Invalid date format:', dobField);
+                throw new Error('Please enter date in dd-mm-yyyy format');
+            }
+
+                        const [_, day, month, year] = match;
+                        
+                        // Create date string in YYYY-MM-DD format for proper Date parsing
+                        const dateString = `${year}-${month}-${day}`;
+                        const parsedDOB = new Date(dateString);
+                        
+                        // Additional validations
+                        if (isNaN(parsedDOB.getTime())) {
+                            console.error('❌ Invalid date:', dateString);
+                            throw new Error('Please enter a valid date');
+                        }
+
+                        // Validate day range for the specific month
+                        const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate();
+                        if (parseInt(day) > daysInMonth) {
+                            console.error('❌ Invalid day for month:', { day, month, year, daysInMonth });
+                            throw new Error(`Invalid day for the selected month (max ${daysInMonth} days)`);
+                        }
+
+                        // Validate age range (must be between 18 and 120 years old)
+                        const today = new Date();
+                        const age = today.getFullYear() - parsedDOB.getFullYear();
+                        const monthDiff = today.getMonth() - parsedDOB.getMonth();
+                        const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < parsedDOB.getDate()) 
+                            ? age - 1 : age;
+
+                        if (actualAge < 18 || actualAge > 120) {
+                            console.error('❌ Invalid age:', actualAge);
+                            throw new Error('Age must be between 18 and 120 years');
+                        }
+
                     const patientProfile = await PatientProfile.create({
                         user: user._id,
                         name: user.name,
                         email: user.email,
-                        dateOfBirth: null,
+                        dateOfBirth: parsedDOB,
                         countryCode: null,
                         phone: null,
                         emergencyContact: { name: null, phone: null },
