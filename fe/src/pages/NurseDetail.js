@@ -6,6 +6,7 @@ import { availabilityAPI, bookingAPI, nurseAPI } from "../services/api";
 import { tokenManager } from "../services/tokenManager";
 import { toast } from 'react-toastify';
 import { paymentUtils } from '../utils/paymentUtils';
+import CommunicationModePopup from "../components/CommunicationModePopup";
 
 function SlotsSkeleton() {
   return (
@@ -47,6 +48,10 @@ const NurseDetails = () => {
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(null);
+  
+  // Communication mode popup state
+  const [showCommunicationModePopup, setShowCommunicationModePopup] = useState(false);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState(null);
 
   // Get rescheduling data from location state
   const isRescheduling = location.state?.isRescheduling;
@@ -140,6 +145,17 @@ const NurseDetails = () => {
     const user = tokenManager.getUser();
     if (!user) return navigate('/login');
 
+    // Set the selected time slot and show communication mode popup
+    setSelectedTimeSlot({ date, start, end });
+    setShowCommunicationModePopup(true);
+  };
+
+  const handleCommunicationModeConfirm = async (sessionMode) => {
+    if (!selectedTimeSlot) return;
+    
+    const { date, start, end } = selectedTimeSlot;
+    const user = tokenManager.getUser();
+    
     try {
       setBookingLoading(date + start);
       
@@ -181,7 +197,7 @@ const NurseDetails = () => {
           startTime: slot.start,
           endTime: endTime,
           sessionType: 'monthly_checkin',
-          sessionMode: 'video',
+          sessionMode: sessionMode,
           durationMinutes: 10
         };
 
@@ -335,6 +351,15 @@ const NurseDetails = () => {
           )}
         </div>
       </div>
+      
+      {/* Communication Mode Popup */}
+      <CommunicationModePopup
+        isOpen={showCommunicationModePopup}
+        onClose={() => setShowCommunicationModePopup(false)}
+        onConfirm={handleCommunicationModeConfirm}
+        selectedTime={selectedTimeSlot?.start}
+        selectedDate={selectedTimeSlot?.date}
+      />
     </div>
   );
 };

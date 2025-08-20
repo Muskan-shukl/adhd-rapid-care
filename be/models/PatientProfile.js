@@ -123,6 +123,8 @@ const PatientProfileSchema = new mongoose.Schema({
         enum: ['video', 'audio', 'chat'],
         default: 'video'
     },
+
+    
     preferred_appointment_times: [String],
     
     // Care team assignment

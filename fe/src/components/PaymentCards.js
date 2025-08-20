@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 
 const PaymentCards = () => {
   const navigate = useNavigate();
-
   const handlePayment = (type) => {
     // Here you would typically integrate with your payment system
     // For now, we'll just navigate to a payment page
     navigate('/payment', { state: { paymentType: type } });
   };
+
 
   return (
     <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">

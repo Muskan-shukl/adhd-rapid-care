@@ -88,9 +88,9 @@ function App() {
           
           {/* Payment Protected Routes */}
           <Route path="/nurses/list" element={
-            <PaymentProtectedRoute>
+            // <PaymentProtectedRoute>
               <NurseList />
-            </PaymentProtectedRoute>
+            // </PaymentProtectedRoute>
           } />
           <Route path="/nurses/details/:id" element={
             <PaymentProtectedRoute>

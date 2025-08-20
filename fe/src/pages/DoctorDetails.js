@@ -27,6 +27,7 @@ import {
   bookingAPI
 } from "../services/api";
 import { tokenManager } from "../services/tokenManager";
+import CommunicationModePopup from "../components/CommunicationModePopup";
 
 function SlotsSkeleton() {
   return (
@@ -79,6 +80,10 @@ const DoctorDetails = () => {
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(null);
+  
+  // Communication mode popup state
+  const [showCommunicationModePopup, setShowCommunicationModePopup] = useState(false);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState(null);
 
   const handleGoBack = () => {
     navigate(-1);
@@ -297,6 +302,18 @@ const DoctorDetails = () => {
       navigate('/login');
       return;
     }
+
+    // Set the selected time slot and show communication mode popup
+    setSelectedTimeSlot({ date, start, end });
+    setShowCommunicationModePopup(true);
+  };
+
+  const handleCommunicationModeConfirm = async (sessionMode) => {
+    if (!selectedTimeSlot) return;
+    
+    const { date, start, end } = selectedTimeSlot;
+    const user = tokenManager.getUser();
+    
     try {
       setBookingLoading(date + start);
       const bookingData = {
@@ -305,6 +322,7 @@ const DoctorDetails = () => {
         date,
         startTime: start,
         endTime: end,
+        sessionMode: sessionMode
       };
       const response = await bookingAPI.bookSlot(bookingData);
       setBookingLoading(null);
@@ -746,6 +764,15 @@ const DoctorDetails = () => {
           </div>
         </div>
       </div>
+      
+      {/* Communication Mode Popup */}
+      <CommunicationModePopup
+        isOpen={showCommunicationModePopup}
+        onClose={() => setShowCommunicationModePopup(false)}
+        onConfirm={handleCommunicationModeConfirm}
+        selectedTime={selectedTimeSlot?.start}
+        selectedDate={selectedTimeSlot?.date}
+      />
     </div>
   );
 };

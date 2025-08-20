@@ -31,11 +31,13 @@ const NurseSessionSchema = new mongoose.Schema({
     enum: ['monthly_checkin', 'weekly_checkin', 'follow_up', 'emergency', 'initial'],
     default: 'monthly_checkin'
   },
+  
   sessionMode: { 
     type: String, 
     enum: ['video', 'phone'], 
     default: 'video' 
   },
+
   durationMinutes: {
     type: Number,
     required: true,

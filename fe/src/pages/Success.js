@@ -98,8 +98,10 @@ const SuccessPage = () => {
     duration: '10 minutes',
     sessionId: sessionData?.id,
     isNurseSession: sessionData?.doctor?.role === 'nurse',
-    sessionMode:"Video"
+    sessionMode:sessionData?.sessionMode
   };
+
+  
 
   // Update the Google Calendar link generation to use exact times
   const generateGoogleCalendarLink = () => {
