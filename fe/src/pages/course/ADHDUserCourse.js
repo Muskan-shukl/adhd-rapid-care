@@ -385,10 +385,11 @@ function ADHDUserCourse() {
               {/* Expandable Content */}
               {expandedModules.has(module._id) && (
                 <div className="p-6">
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
-                    <Clock className="w-4 h-4" />
-                    <span>{module.duration}</span>
+                  <div className="w-full flex items-center justify-end gap-2 text-gray-600">
+                    <Clock className="w-3 h-3" />
+                    <span className="text-xs">{module.duration}</span>
                   </div>
+
                   <div className='w-full mb-4' dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(module.content) }} />
                   
                   {/* Collapse Circle Button */}
