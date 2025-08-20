@@ -17,14 +17,32 @@ const isValidPhoneNumber = (phone) => {
 const Diagnosis = ({ onUploadSuccess }) => {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
-    // Step 1: ADHD Diagnosis
+    // Step 1: Profile Details
+    firstName: '',
+    surname: '',
+    email: '',
+    phone: '',
+    gender: '',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    postcode: '',
+    country: '',
+    dob: '',
+    emergencyContactName: '',
+    emergencyContactPhone: '',
+    preferredSessionType: 'video',
+    countryCode: '',
+    
+    // Step 2: ADHD Diagnosis
     diagnosisDate: '',
     diagnosedBy: '',
     clinicName: '',
     adhdType: '',
     diagnosisDocument: null,
     
-    // Step 2: Current Medications
+    // Step 3: Current Medications
     adhdMedicationName: '',
     dosage: '',
     frequency: '',
@@ -36,13 +54,13 @@ const Diagnosis = ({ onUploadSuccess }) => {
     allergies: '',
     otherConditions: '',
     
-    // Step 3: GP Info
+    // Step 4: GP Info
     gpFullName: '',
     gpClinicName: '',
     gpPhoneNumber: '',
     lastGpVisit: '',
     
-    // Step 4: Assessment
+    // Step 5: Assessment
     adhdSymptomsManaged: 50,
     workPerformance: 50,
     dailyLearning: 50,
@@ -51,7 +69,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
     qualityOfLife: 50,
     areasNeedHelp: '',
     
-    // Step 5: Preferences
+    // Step 6: Preferences
     sessionType: 'video',
     preferredTimes: [],
     timezone: 'Australia/Sydney'
@@ -63,10 +81,38 @@ const Diagnosis = ({ onUploadSuccess }) => {
   const navigate = useNavigate();
   const [validationErrors, setValidationErrors] = useState({
     doctorContact: '',
-    gpPhoneNumber: ''
+    gpPhoneNumber: '',
+    email: '',
+    phone: ''
   });
   const [patientProfileId, setPatientProfileId] = useState(null);
   const [existingDiagnosis, setExistingDiagnosis] = useState(null);
+  const [patientProfile, setPatientProfile] = useState(null);
+
+  // Calculate profile completion percentage
+  const calculateProfileCompletion = () => {
+    const requiredFields = ['firstName', 'surname', 'email', 'phone', 'gender', 'dob', 'emergencyContactName', 'emergencyContactPhone'];
+    const optionalFields = ['addressLine1', 'city', 'state', 'postcode', 'countryCode'];
+    
+    let completed = 0;
+    let total = requiredFields.length + optionalFields.length;
+    
+    // Check required fields
+    requiredFields.forEach(field => {
+      if (formData[field] && formData[field].toString().trim()) {
+        completed++;
+      }
+    });
+    
+    // Check optional fields
+    optionalFields.forEach(field => {
+      if (formData[field] && formData[field].toString().trim()) {
+        completed++;
+      }
+    });
+    
+    return Math.round((completed / total) * 100);
+  };
 
   // Get user ID from localStorage
   const getUser = () => {
@@ -92,6 +138,22 @@ const Diagnosis = ({ onUploadSuccess }) => {
         if (profileResponse?.patientProfile?._id) {
           const patientId = profileResponse.patientProfile._id;
           setPatientProfileId(patientId);
+          setPatientProfile(profileResponse.patientProfile);
+          
+          // Map existing profile data to form
+          const profile = profileResponse.patientProfile;
+          setFormData(prev => ({
+            ...prev,
+            firstName: profile.name ? profile.name.split(' ')[0] || '' : '',
+            surname: profile.name ? profile.name.split(' ').slice(1).join(' ') || '' : '',
+            email: profile.email || '',
+            phone: profile.phone ? profile.phone.replace(/^\+91/, '') : '',
+            dob: profile.dateOfBirth ? profile.dateOfBirth.split('T')[0] : '',
+            emergencyContactName: profile.emergencyContact?.name || '',
+            emergencyContactPhone: profile.emergencyContact?.phone || '',
+            preferredSessionType: profile.preferred_session_type || 'video',
+            countryCode: profile.countryCode || ''
+          }));
           
           try {
             const diagnosisResponse = await patientAPI.getDiagnosisHistories(patientId);
@@ -195,6 +257,30 @@ const Diagnosis = ({ onUploadSuccess }) => {
 
     return {
       patient_id,
+      // Profile Information
+      profile: {
+        firstName: formData.firstName,
+        surname: formData.surname,
+        fullName: `${formData.firstName} ${formData.surname}`.trim(),
+        email: formData.email,
+        phone: formData.phone,
+        gender: formData.gender,
+        address: {
+          line1: formData.addressLine1,
+          line2: formData.addressLine2,
+          city: formData.city,
+          state: formData.state,
+          postcode: formData.postcode,
+          country: formData.country
+        },
+        dateOfBirth: formData.dob,
+        emergencyContact: {
+          name: formData.emergencyContactName,
+          phone: formData.emergencyContactPhone
+        },
+        preferredSessionType: formData.preferredSessionType,
+        countryCode: formData.countryCode
+      },
       diagnosis_date: formData.diagnosisDate,
       diagnosing_doctor_name: formData.diagnosedBy,
       diagnosing_clinic_name: formData.clinicName,
@@ -246,6 +332,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
   };
 
   const steps = [
+    { label: "Profile Details", key: "profile_details" },
     { label: "ADHD Diagnosis", key: "diagnosis" },
     { label: "Medications", key: "medications" },
     { label: "GP Info", key: "gpInfo" },
@@ -261,7 +348,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
     }));
 
     // Clear validation errors when user starts typing
-    if (name === 'doctorContact' || name === 'gpPhoneNumber') {
+    if (name === 'doctorContact' || name === 'gpPhoneNumber' || name === 'email' || name === 'phone') {
       setValidationErrors(prev => ({
         ...prev,
         [name]: ''
@@ -284,6 +371,26 @@ const Diagnosis = ({ onUploadSuccess }) => {
         setValidationErrors(prev => ({
           ...prev,
           gpPhoneNumber: 'Please enter a valid  phone number'
+        }));
+      }
+    }
+
+    // Validate email
+    if (name === 'email') {
+      if (value && !isValidEmail(value)) {
+        setValidationErrors(prev => ({
+          ...prev,
+          email: 'Please enter a valid email address'
+        }));
+      }
+    }
+
+    // Validate phone number
+    if (name === 'phone') {
+      if (value && !isValidPhoneNumber(value)) {
+        setValidationErrors(prev => ({
+          ...prev,
+          phone: 'Please enter a valid 10-digit phone number'
         }));
       }
     }
@@ -337,19 +444,22 @@ const Diagnosis = ({ onUploadSuccess }) => {
   const validateCurrentStep = () => {
     switch (currentStep) {
       case 1:
-        return formData.diagnosisDate && formData.diagnosedBy && formData.adhdType;
+        return formData.firstName && formData.surname && formData.email && formData.phone && formData.gender && formData.dob && 
+               !validationErrors.email && !validationErrors.phone;
       case 2:
+        return formData.diagnosisDate && formData.diagnosedBy && formData.adhdType;
+      case 3:
         return formData.adhdMedicationName && formData.dosage && formData.frequency && 
                formData.prescribingDoctor && formData.doctorContact && formData.lastPrescriptionDate &&
                !validationErrors.doctorContact; // Add validation check
-      case 3:
+      case 4:
         return formData.gpFullName && formData.gpClinicName && formData.gpPhoneNumber &&
                !validationErrors.gpPhoneNumber; // Add validation check
-      case 4:
+      case 5:
         return formData.adhdSymptomsManaged !== undefined && formData.workPerformance !== undefined && 
                formData.dailyLearning !== undefined && formData.sleepQuality !== undefined && 
                formData.overallMood !== undefined && formData.qualityOfLife !== undefined;
-      case 5:
+      case 6:
         return formData.sessionType && formData.timezone;
       default:
         return true;
@@ -372,6 +482,31 @@ const Diagnosis = ({ onUploadSuccess }) => {
       setError(null);
       
       try {
+        // First update the patient profile if we have one
+        if (patientProfile && patientProfileId) {
+          try {
+            const profileUpdateData = {
+              name: `${formData.firstName} ${formData.surname}`.trim(),
+              email: formData.email,
+              phone: formData.phone,
+              dateOfBirth: formData.dob,
+              emergencyContact: {
+                name: formData.emergencyContactName,
+                phone: formData.emergencyContactPhone
+              },
+              preferred_session_type: formData.preferredSessionType,
+              countryCode: formData.countryCode
+            };
+            
+            // Update profile (you'll need to implement this API endpoint)
+            // await patientAPI.updateProfile(patientProfileId, profileUpdateData);
+            console.log('Profile update data:', profileUpdateData);
+          } catch (profileError) {
+            console.error('Profile update error:', profileError);
+            // Continue with diagnosis submission even if profile update fails
+          }
+        }
+        
         // Upload files first if they exist
         let diagnosisDocumentUrl = null;
         let prescriptionDocumentUrl = null;
@@ -427,7 +562,205 @@ const Diagnosis = ({ onUploadSuccess }) => {
 
   const renderStepContent = () => {
     switch (currentStep) {
+  
       case 1:
+        return (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Profile Information</h2>
+              <p className="text-gray-600">
+                {patientProfile ? 'Review and update your profile information' : 'Please provide your basic details'}
+              </p>   
+            </div>
+
+                  {/* Name */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  First name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="firstName"
+                  value={formData.firstName}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="John"
+                />
+                {patientProfile && formData.firstName && (
+                  <p className="mt-1 text-xs text-green-600">✓ Pre-filled from your profile</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Surname <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="surname"
+                  value={formData.surname}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Doe"
+                />
+                {patientProfile && formData.surname && (
+                  <p className="mt-1 text-xs text-green-600">✓ Pre-filled from your profile</p>
+                )}
+              </div>
+            </div>
+
+      {/* Email */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Email <span className="text-red-500">*</span>
+        </label>
+        <input
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleInputChange}
+          className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+            validationErrors.email ? 'border-red-500' : 'border-gray-300'
+          }`}
+          placeholder="john.doe@example.com"
+        />
+        {validationErrors.email && (
+          <p className="mt-1 text-sm text-red-600">{validationErrors.email}</p>
+        )}
+        {patientProfile && formData.email && (
+          <p className="mt-1 text-xs text-green-600">✓ Pre-filled from your profile</p>
+        )}
+      </div>
+
+      {/* Phone */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Phone number <span className="text-red-500">*</span>
+        </label>
+        <input
+          type="tel"
+          name="phone"
+          value={formData.phone}
+          onChange={handleInputChange}
+          inputMode="tel"
+          className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+            validationErrors.phone ? 'border-red-500' : 'border-gray-300'
+          }`}
+          placeholder="+61 4xx xxx xxx"
+        />
+        {validationErrors.phone && (
+          <p className="mt-1 text-sm text-red-600">{validationErrors.phone}</p>
+        )}
+        {patientProfile && formData.phone && (
+          <p className="mt-1 text-xs text-green-600">✓ Pre-filled from your profile</p>
+        )}
+      </div>
+
+      {/* Gender */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-3">
+          Gender <span className="text-red-500">*</span>
+        </label>
+        <div className="space-y-3">
+          {["Male", "Female", "Other", "Prefer not to say"].map((g) => (
+            <label key={g} className="flex items-center space-x-3 cursor-pointer">
+              <input
+                type="radio"
+                name="gender"
+                value={g}
+                checked={formData.gender === g}
+                onChange={handleInputChange}
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+              />
+              <span className="text-gray-700">{g}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Address */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Full home address
+        </label>
+        <div className="space-y-4">
+          <input
+            type="text"
+            name="addressLine1"
+            value={formData.addressLine1}
+            onChange={handleInputChange}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            placeholder="Address line 1 *"
+          />
+          <input
+            type="text"
+            name="addressLine2"
+            value={formData.addressLine2}
+            onChange={handleInputChange}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            placeholder="Address line 2 (optional)"
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input
+              type="text"
+              name="city"
+              value={formData.city}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="City *"
+            />
+            <input
+              type="text"
+              name="state"
+              value={formData.state}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="State *"
+            />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input
+              type="text"
+              name="postcode"
+              value={formData.postcode}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Post Code *"
+            />
+            <input
+              type="text"
+              name="country"
+              value={formData.country}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Country (optional)"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* DOB */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Date of Birth <span className="text-red-500">*</span>
+        </label>
+        <div className="relative">
+          <input
+            type="date"
+            name="dob"
+            value={formData.dob}
+            onChange={handleInputChange}
+            max={getTodayDate()}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
+            placeholder="YYYY / MM / DD"
+            onClick={(e) => e.target.showPicker && e.target.showPicker()}
+          />
+        </div>
+        <p className="text-xs text-gray-500 mt-1">Click the input field to open the calendar</p>
+      </div>
+    </div>
+        );
+      case 2:
         return (
           <div className="space-y-6">
             <div>
@@ -548,7 +881,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
             </div>
           </div>
         );
-      case 2:
+      case 3:
         return (
           <div className="space-y-8">
             <div>
@@ -768,7 +1101,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
             </div>
           </div>
         );
-      case 3:
+      case 4:
         return (
           <div className="space-y-6">
             <div>
@@ -851,7 +1184,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
 
           </div>
         );
-      case 4:
+      case 5:
         return (
           <div className="space-y-8">
             <div>
@@ -1028,7 +1361,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
             </div>
           </div>
         );
-      case 5:
+      case 6:
         return (
           <div className="space-y-8">
             <div>

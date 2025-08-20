@@ -78,6 +78,7 @@ const SuccessPage = () => {
     return imagePath.startsWith('/') ? `${baseUrl}${imagePath}` : `${baseUrl}/${imagePath}`;
   };
 
+
   const appointmentDetails = {
     doctor: {
       name: bookingData?.doctorName || sessionData?.doctor?.name || 'Unknown Provider',
@@ -96,7 +97,8 @@ const SuccessPage = () => {
     location: 'Online Session (Zoom)',
     duration: '10 minutes',
     sessionId: sessionData?.id,
-    isNurseSession: sessionData?.doctor?.role === 'nurse'
+    isNurseSession: sessionData?.doctor?.role === 'nurse',
+    sessionMode:"Video"
   };
 
   // Update the Google Calendar link generation to use exact times
@@ -275,6 +277,7 @@ const SuccessPage = () => {
               <DetailItem icon="time" label="Time" value={appointmentDetails.time} />
               <DetailItem icon="location" label="Location" value={appointmentDetails.location} />
               <DetailItem icon="duration" label="Duration" value={appointmentDetails.duration} />
+              <DetailItem icon="mode" label="Mode" value={appointmentDetails.sessionMode} />
             </div>
 
             <button
@@ -340,11 +343,27 @@ const DetailItem = ({ icon, label, value }) => {
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
       </svg>
     ),
-    duration: (
+ duration: (
       <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>),
+
+    mode: (
+      <svg
+        className="w-4 h-4 text-gray-500"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth={1.5}
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"
+        />
       </svg>
-    ),
+    )
   };
 
   return (

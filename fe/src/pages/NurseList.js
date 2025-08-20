@@ -148,10 +148,10 @@ const DoctorList = () => {
             </button>
             <div>
               <h1 className="text-xl md:text-2xl font-semibold text-gray-800 mb-1">
-                Find a Nurse
+                Select a Nurse
               </h1>
               <p className="text-gray-600">
-                Connect with qualified healthcare professionals
+                Connect with ADHD trained healthcare professionals
               </p>
             </div>
           </div>
