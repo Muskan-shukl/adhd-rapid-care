@@ -118,34 +118,32 @@ const NurseProfile = () => {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Main Content */}
       <main className="flex-grow py-12 container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-start gap-3 mb-4">
-            <button
-              onClick={handleGoBack}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-colors mt-1"
+         <div className="flex items-center gap-6 mb-5">
+          <button
+            onClick={handleGoBack}
+            className="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+          >
+            <svg
+              className="w-5 h-5 text-gray-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
             >
-              <svg
-                className="w-5 h-5 text-gray-600"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-            <div>
-              <h1 className="text-xl md:text-2xl font-semibold text-gray-800 mb-1">
-                Nurse Profile
-              </h1>
-              <p className="text-gray-600">
-                View details, expertise, and availability of ADHD-trained healthcare professionals.
-              </p>
-            </div>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+          </button>
+          <div>
+            <h1 className="text-xl md:text-2xl font-semibold text-gray-800">
+              Nurse Profile
+            </h1>
           </div>
+        </div>
+
 
           {/* Profile Content */}
           <div className="bg-white rounded-lg shadow-lg overflow-hidden p-6">
@@ -164,20 +162,20 @@ const NurseProfile = () => {
               {/* Details Section - Right Side (2/3 width) */}
               <div className="lg:w-2/3 p-8">
                 {/* User Identification */}
-                <div className="mb-6">
+                <div className="mb-6 flex items-center justify-center">
+                <div className="flex flex-col items-center text-center">
                   <h1 className="text-3xl font-bold text-gray-900 mb-2">
                     {nurseData.name}
                   </h1>
-                  <p className="text-lg text-blue-600 mb-2">
-                    {nurseData.specialization}
+                  <p className="mb-3 font-normal text-gray-500 dark:text-gray-400">
+                    {nurseData.qualifications || "RN,BN,DipNurs"}
                   </p>
                 </div>
+              </div>
 
                 {/* Profile Information */}
                 <div className="space-y-6 mb-8">
                   {/* Contact Information */}
-            
-
                   {/* Description */}
                   <div>
                     <p className="text-gray-700 leading-relaxed">
@@ -187,14 +185,15 @@ const NurseProfile = () => {
                 </div>
 
                 {/* Action Button */}
-                <div className="flex w-full items-center justify-center">       
-                  <button 
+              <div className="flex w-full items-center justify-center">
+                  <div
                     onClick={handleCheckAvailability}
-                    className="flex items-center px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-lg font-medium shadow-lg hover:shadow-xl"
+                    className="text-blue-600 hover:underline cursor-pointer text-sm font-medium"
                   >
                     Check Availability
-                  </button>               
+                  </div>
                 </div>
+
               </div>
             </div>
           </div>

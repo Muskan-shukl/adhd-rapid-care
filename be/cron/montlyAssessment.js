@@ -37,7 +37,8 @@ exports.runMonthlyAssessment = async () => {
 
 Your monthly session is scheduled for tomorrow at ${session.startTime}.
 
-To help us make the most of our time together, please complete your monthly check-in using the link below:
+In order for us to generate the report needed for tomorrow's meeting it is imperative that you log into your account on-line ASAP and complete the short 5 minute questionnaire
+:
 
 ${process.env.FRONTEND_URL}/monthly-assessment/${session._id}
 
