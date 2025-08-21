@@ -148,7 +148,7 @@ const NurseProfile = () => {
           </div>
 
           {/* Profile Content */}
-          <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+          <div className="bg-white rounded-lg shadow-lg overflow-hidden p-6">
             <div className="flex flex-col lg:flex-row">
               {/* Profile Picture Section - Left Side (1/3 width) */}
               <div className="lg:w-1/3 p-1 flex flex-col items-center justify-center bg-gray-50">
@@ -157,7 +157,6 @@ const NurseProfile = () => {
                     className="absolute inset-0 w-full h-full object-cover transition-all duration-300 cursor-pointer"
                     src={nurseData.image}
                     alt={`${nurseData.name} Profile`}
-
                   />
                 </div>
               </div>
@@ -177,30 +176,7 @@ const NurseProfile = () => {
                 {/* Profile Information */}
                 <div className="space-y-6 mb-8">
                   {/* Contact Information */}
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                      <FaUser className="mr-2" />
-                      Contact Information
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="flex items-center">
-                        <FaPhone className="mr-3 text-gray-400" />
-                        <div>
-                          <p className="text-sm text-gray-500">Phone</p>
-                          <p className="text-gray-900">{nurseData.phone}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center">
-                        <FaEnvelope className="mr-3 text-gray-400" />
-                        <div>
-                          <p className="text-sm text-gray-500">Email</p>
-                          <p className="text-gray-900">{nurseData.email}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-       
+            
 
                   {/* Description */}
                   <div>
