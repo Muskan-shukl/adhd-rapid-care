@@ -174,22 +174,6 @@ const NurseProfile = () => {
                   </p>
                 </div>
 
-                {/* Rating */}
-                <div className="mb-6">
-                  <div className="flex items-center">
-                    <span className="text-2xl font-bold text-gray-900 mr-3">4.8</span>
-                    <div className="flex">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <FaStar 
-                          key={star} 
-                          className={`w-5 h-5 ${star <= 4 ? 'text-yellow-400 fill-current' : 'text-gray-300'}`} 
-                        />
-                      ))}
-                    </div>
-                    <span className="ml-2 text-gray-600">(24 reviews)</span>
-                  </div>
-                </div>
-
                 {/* Profile Information */}
                 <div className="space-y-6 mb-8">
                   {/* Contact Information */}
