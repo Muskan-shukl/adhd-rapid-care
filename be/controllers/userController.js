@@ -18,6 +18,7 @@ const createEmailTransporter = () => {
     // For development/testing - use Gmail or any SMTP service
     // In production, use proper email service like SendGrid, AWS SES, etc.
     
+
     console.log('📧 Email Configuration Check:');
     console.log('EMAIL_USER:', process.env.EMAIL_USER ? '✅ Set' : '❌ Not set');
     console.log('EMAIL_PASS:', process.env.EMAIL_PASS ? '✅ Set' : '❌ Not set');
@@ -169,7 +170,8 @@ exports.registerUser = async (req, res) => {
             role, 
             timezone, 
             profileImage,
-            dateOfBirth 
+            dateOfBirth,
+            description
         } = req.body;
 
         // Validate required fields
@@ -214,6 +216,7 @@ exports.registerUser = async (req, res) => {
             email,
             passwordHash,
             dateOfBirth: dob,
+            description,
             role: 'patient', // Force role to be patient for registration
             timezone: timezone || 'UTC',
             profileImage: profileImage === 'null' || !profileImage ? defaultImage : profileImage,

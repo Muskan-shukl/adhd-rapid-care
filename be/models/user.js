@@ -52,6 +52,7 @@ const UserSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.Mixed,
     default: {},
   },
+  description:{type: String },
   createdAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 

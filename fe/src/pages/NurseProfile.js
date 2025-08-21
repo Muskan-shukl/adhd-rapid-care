@@ -200,24 +200,10 @@ const NurseProfile = () => {
                     </div>
                   </div>
 
-                  {/* Professional Details */}
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Professional Details</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Experience</label>
-                        <p className="text-gray-900">{nurseData.experience}</p>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Languages</label>
-                        <p className="text-gray-900">{nurseData.languages}</p>
-                      </div>
-                    </div>
-                  </div>
+       
 
                   {/* Description */}
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4">About</h3>
                     <p className="text-gray-700 leading-relaxed">
                       {nurseData.description}
                     </p>

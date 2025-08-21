@@ -21,7 +21,8 @@ exports.getNurseProfile = async (req, res) => {
                     accountNumber: ''
                 },
                 abn: '',
-                companyName: ''
+                companyName: '',
+                description: ''
             });
             return res.json({
                 success: true,
