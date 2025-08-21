@@ -51,7 +51,7 @@ const DoctorCardSkeleton = () => (
   </div>
 );
 
-const DoctorList = () => {
+const NurseList = () => {
   const navigate = useNavigate();
 
   // State for API data
@@ -108,7 +108,7 @@ const DoctorList = () => {
   }, [currentPage]);
 
   const handleViewProfile = (nurseId) => {
-    navigate(`/nurses/details/${nurseId}`);
+    navigate(`/nurse-profile/${nurseId}`);
   };
 
   const handleGoBack = () => {
@@ -280,4 +280,4 @@ const DoctorList = () => {
   );
 };
 
-export default DoctorList;
+export default NurseList;

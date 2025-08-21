@@ -40,6 +40,9 @@ import AboutUs from './pages/AboutUs';
 import Legal from './pages/Legal';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsofService from './pages/TermsofService';
+import NurseProfile from './pages/NurseProfile';
+
+
 
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
@@ -88,15 +91,22 @@ function App() {
           
           {/* Payment Protected Routes */}
           <Route path="/nurses/list" element={
-            // <PaymentProtectedRoute>
+            <PaymentProtectedRoute>
               <NurseList />
-            // </PaymentProtectedRoute>
+            </PaymentProtectedRoute>
           } />
           <Route path="/nurses/details/:id" element={
             <PaymentProtectedRoute>
               <NurseDetail />
             </PaymentProtectedRoute>
           } />
+
+          <Route path="/nurse-profile/:id"  element={
+              <PaymentProtectedRoute>
+                <NurseProfile />
+              </PaymentProtectedRoute>
+          }/>
+
 
           <Route path="/doctors" element={<DoctorList />} />
           <Route path="/doctor/:id" element={<DoctorDetails />} />
@@ -126,6 +136,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/nurse/*"
             element={
@@ -134,6 +145,8 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+
           <Route
             path="/admin/*"
             element={

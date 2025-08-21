@@ -980,7 +980,7 @@ const BasicInfoForm = ({ data, onChange, isReadOnly }) => {
               />
               <span className="ml-2 text-gray-700">Female</span>
             </label>
-            <label className="flex items-center">
+            <label className="flex items-center">fetchNurseProfile
               <input
                 type="radio"
                 name="gender"

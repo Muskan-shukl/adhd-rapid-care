@@ -662,7 +662,8 @@ const Diagnosis = ({ onUploadSuccess }) => {
           Gender <span className="text-red-500">*</span>
         </label>
         <div className="space-y-3">
-          {["Male", "Female", "Other", "Prefer not to say"].map((g) => (
+          
+          {["Male", "Female", "Other"].map((g) => (
             <label key={g} className="flex items-center space-x-3 cursor-pointer">
               <input
                 type="radio"
@@ -675,6 +676,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
               <span className="text-gray-700">{g}</span>
             </label>
           ))}
+
         </div>
       </div>
 

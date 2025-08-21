@@ -12,6 +12,7 @@ import Sessions from '../pages/patient/Sessions';
 // Coming Soon Component
 import ComingSoon from "../components/ComingSoon";
 
+
 const PatientRoutes = () => {
   return (
     <Layout>
@@ -24,6 +25,7 @@ const PatientRoutes = () => {
         {/* <Route path="diagnosis" element={<Diagnosis />} /> */}
         {/* <Route path="assessment-results" element={<AssessmentResults />} /> */}
         <Route path="assessment-results/:assessmentId" element={<AssessmentResults />} />
+
 
         {/* Catch-all route for unimplemented patient pages */}
         <Route
