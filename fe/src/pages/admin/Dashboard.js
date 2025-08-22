@@ -1201,7 +1201,7 @@ const AdminDashboard = () => {
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+            <div className="flex items-center justify-between px-6 py-3 border-b border-gray-200">
               <h2 className="text-lg font-semibold text-gray-900">Add New Nurse</h2>
               <button
                 onClick={() => {
@@ -1229,7 +1229,7 @@ const AdminDashboard = () => {
             </div>
 
             {/* Form */}
-          <form onSubmit={(e) => handleSubmit(e, 'nurse')} className="px-6 py-5 space-y-5">
+            <form onSubmit={(e) => handleSubmit(e, 'nurse')} className="px-6 py-4 space-y-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Enter Name <span className="text-red-500">*</span></label>
               <input
@@ -1238,7 +1238,7 @@ const AdminDashboard = () => {
                 value={formData.name}
                 onChange={handleInputChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter name"
               />
             </div>
@@ -1251,7 +1251,7 @@ const AdminDashboard = () => {
                   value={formData.email}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Enter email address"
                 />
               </div>
@@ -1266,7 +1266,7 @@ const AdminDashboard = () => {
                     value={formData.password}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="Enter password"
                   />
                 </div>
@@ -1278,7 +1278,7 @@ const AdminDashboard = () => {
                     value={formData.confirmPassword}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="Confirm password"
                   />
                 </div>
@@ -1292,7 +1292,7 @@ const AdminDashboard = () => {
                     type="text"
                     value="Nurse"
                     disabled
-                    className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md text-sm text-gray-500 cursor-not-allowed"
+                    className="w-full px-3 py-1.5 border border-gray-300 bg-white rounded-md text-sm text-gray-500 cursor-not-allowed"
                   />
                 </div>
                 <div>
@@ -1301,7 +1301,7 @@ const AdminDashboard = () => {
                     name="timezone"
                     value={formData.timezone}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-1.5 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="Australia/Sydney">Australia/Sydney</option>
                     <option value="America/New_York">America/New_York</option>
@@ -1320,7 +1320,7 @@ const AdminDashboard = () => {
                   value={formData.qualifications}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Enter qualifications (e.g., RN, BSN, MSN)"
                 />
               </div>
@@ -1332,8 +1332,8 @@ const AdminDashboard = () => {
                   name="description"
                   value={formData.description}
                   onChange={handleInputChange}
-                  rows="3"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  rows="2"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Enter a brief description for the nurse (e.g., qualifications, experience)"
                 />
               </div>
@@ -1369,7 +1369,7 @@ const AdminDashboard = () => {
               )}
 
               {/* Actions */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+              <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={() => {
