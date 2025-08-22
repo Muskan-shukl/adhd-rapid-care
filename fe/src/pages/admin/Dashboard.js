@@ -57,6 +57,7 @@ const AdminDashboard = () => {
     role: 'nurse',
     timezone: 'Australia/Sydney',
     description: '',
+    qualifications: '',
     dateOfBirth:"2000-02-30"
   });
   const [loading, setLoading] = useState(false);
@@ -390,6 +391,7 @@ const AdminDashboard = () => {
         role: 'nurse',
         timezone: 'Australia/Sydney',
         description: '',
+        qualifications: '',
         dateOfBirth:"2000-02-30"
       });
 
@@ -1212,6 +1214,7 @@ const AdminDashboard = () => {
                     role: '',
                     timezone: 'Australia/Sydney',
                     description: '',
+                    qualifications: '',
                     dateOfBirth:"2000-02-30"
                   });
 
@@ -1281,31 +1284,45 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {/* Role */}
-              <div>
-                <label className="block  text-sm font-medium text-gray-700 mb-1">Role <span className="text-red-500">*</span></label>
-                <input
-                  type="text"
-                  value="Nurse"
-                  disabled
-                  className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md  text-sm text-gray-500 cursor-not-allowed"
-                />
+              {/* Role and Timezone in one row */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Role <span className="text-red-500">*</span></label>
+                  <input
+                    type="text"
+                    value="Nurse"
+                    disabled
+                    className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md text-sm text-gray-500 cursor-not-allowed"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Timezone <span className="text-red-500">*</span></label>
+                  <select
+                    name="timezone"
+                    value={formData.timezone}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="Australia/Sydney">Australia/Sydney</option>
+                    <option value="America/New_York">America/New_York</option>
+                    <option value="Europe/London">Europe/London</option>
+                    <option value="Asia/Tokyo">Asia/Tokyo</option>
+                  </select>
+                </div>
               </div>
 
-              {/* Timezone */}
+              {/* Qualifications */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Timezone <span className="text-red-500">*</span></label>
-                <select
-                  name="timezone"
-                  value={formData.timezone}
+                <label className="block text-sm font-medium text-gray-700 mb-1">Qualifications <span className="text-red-500">*</span></label>
+                <input
+                  type="text"
+                  name="qualifications"
+                  value={formData.qualifications}
                   onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="Australia/Sydney">Australia/Sydney</option>
-                  <option value="America/New_York">America/New_York</option>
-                  <option value="Europe/London">Europe/London</option>
-                  <option value="Asia/Tokyo">Asia/Tokyo</option>
-                </select>
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Enter qualifications (e.g., RN, BSN, MSN)"
+                />
               </div>
 
               {/* Description */}
@@ -1364,7 +1381,8 @@ const AdminDashboard = () => {
                       confirmPassword: '',
                       role: '',
                       timezone: 'Australia/Sydney',
-                      description: ''
+                      description: '',
+                      qualifications: ''
                     });
                   }}
                   className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"

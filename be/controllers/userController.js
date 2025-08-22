@@ -158,9 +158,10 @@ const generateRefreshToken = (userId, role) => {
 
 exports.registerUser = async (req, res) => {
     try {
+        
         console.log("✅ Starting user registration with data:", {
             ...req.body,
-            password: '***' // Hide password in logs
+            password: '***'
         });
 
         const { 
@@ -171,9 +172,11 @@ exports.registerUser = async (req, res) => {
             timezone, 
             profileImage,
             dateOfBirth,
-            description
+            description = "",
+            qualifications = ""
         } = req.body;
 
+        
         // Validate required fields
         if (!name || !email || !password || !dateOfBirth) {
             return res.status(400).json({ 
@@ -217,7 +220,8 @@ exports.registerUser = async (req, res) => {
             passwordHash,
             dateOfBirth: dob,
             description,
-            role: 'patient', // Force role to be patient for registration
+            qualifications,
+            role: 'patient',
             timezone: timezone || 'UTC',
             profileImage: profileImage === 'null' || !profileImage ? defaultImage : profileImage,
         });

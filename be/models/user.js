@@ -53,6 +53,7 @@ const UserSchema = new mongoose.Schema({
     default: {},
   },
   description:{type: String },
+  qualifications:{type: String },
   createdAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 
