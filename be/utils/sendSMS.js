@@ -7,6 +7,8 @@ const client = twilio(
 );
 
 async function sendSMS(to, message) {
+
+  console.log({to,message})
   return client.messages.create({
     body: message,
     from: process.env.TWILIO_PHONE_NUMBER,

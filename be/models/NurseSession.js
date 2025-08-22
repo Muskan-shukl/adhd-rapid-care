@@ -80,6 +80,10 @@ const NurseSessionSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  sendSms: {
+    type: Boolean,
+    default: false
+  },
   sessionNotes: {
     content: {
       type: String,
