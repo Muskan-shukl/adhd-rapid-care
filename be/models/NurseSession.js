@@ -84,6 +84,13 @@ const NurseSessionSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  isAssementAttend: {
+    type: Boolean
+  },
+  attendExpiresAt: {
+    type: Date,
+    default: false
+  },
   sessionNotes: {
     content: {
       type: String,
@@ -121,6 +128,8 @@ NurseSessionSchema.index({ patientId: 1, scheduledAt: 1 });
 NurseSessionSchema.index({ nurseId: 1, status: 1 });
 NurseSessionSchema.index({ status: 1, scheduledAt: 1 });
 NurseSessionSchema.index({ monthlyAssessmentId: 1 }); // Add index for monthly assessment
+
+
 
 // Static method to find sessions by patient
 NurseSessionSchema.statics.findByPatient = function(patientId) {

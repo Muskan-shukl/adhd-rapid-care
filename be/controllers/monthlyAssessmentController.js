@@ -1,6 +1,7 @@
 const MonthlyAssessment = require('../models/MonthlyAssessment');
 const PatientProfile = require('../models/PatientProfile');
-const NurseSession = require('../models/NurseSession')
+const NurseSession = require('../models/NurseSession');
+const {updateSessionAttempStatus} = require("../controllers/nurseSessionController")
 const mongoose = require('mongoose');
 
 // Helper function to update nurse session monthly assessment status
@@ -17,8 +18,12 @@ const updateNurseSessionAssessmentStatus = async (sessionId, assessmentId) => {
   }
 };
 
+
+
 exports.createMonthlyAssessment = async (req, res) => {
+
     try {
+
         const {
             symptomManagement,
             mood,
@@ -42,7 +47,10 @@ exports.createMonthlyAssessment = async (req, res) => {
             questionsForNurse
         } = req.body;
 
+
         const { sessionId } = req.params;
+
+
 
         // Validate patientId format
         if (!mongoose.Types.ObjectId.isValid(sessionId)) {
@@ -98,6 +106,8 @@ exports.createMonthlyAssessment = async (req, res) => {
 
         // Update nurse session assessment status
         await updateNurseSessionAssessmentStatus(sessionId, assessment._id);
+        //update session update seesion assement attempt
+        await updateSessionAttempStatus(sessionId)
 
         res.status(201).json({
             success: true,

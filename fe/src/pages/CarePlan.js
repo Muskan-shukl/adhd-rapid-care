@@ -523,10 +523,11 @@ Plan</p>
             <div className="mx-auto mb-6 flex items-center justify-center">
               <FileText className="w-16 h-16 text-purple-600" />
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Your Check-In Before We Check In</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Your Final Check-In Before We Meet</h2>
             <p className="text-gray-600 text-lg mb-16">
-              Each month before your monthly meeting you will complete a short AI-guided form, which will take 
-              you 5-10 minutes. This will be available to the nurse before they meet with you.
+              Each month before your consultation, SmartCheck™ will send you a short 
+              AI-guided form via SMS. It takes only 5–10 minutes and ensures your 
+              nurse has the most up-to-date insights before your session.
             </p>
           </div>
 

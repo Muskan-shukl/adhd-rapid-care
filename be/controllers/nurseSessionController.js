@@ -966,3 +966,24 @@ exports.addSessionNotes = async (req, res) => {
   }
 };
 
+
+exports.updateSessionAttempStatus = async (session_id) => {
+    
+  try {
+    const updated = await NurseSession.findByIdAndUpdate(
+      session_id,
+      {
+        $set: {
+          isAssementAttend: true,
+        }
+      },
+      { new: true } // return updated doc
+    );
+
+    return updated;
+  } catch (err) {
+    console.error("Error updating session status:", err);
+    throw err;
+  }
+};
+

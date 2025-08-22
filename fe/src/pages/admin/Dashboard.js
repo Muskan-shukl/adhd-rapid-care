@@ -1340,22 +1340,22 @@ const AdminDashboard = () => {
 
               {/* Toggle Info */}
               <div>
-                            <div className="flex items-center text-sm text-gray-700 justify-between">
-  <span className="font-medium">Enable Two-Factor Authentication</span>
+                <div className="flex items-center text-sm text-gray-700 justify-between">
+              <span className="font-medium">Enable Two-Factor Authentication</span>
   
-  {/* Toggle switch */}
-  <button
-    onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
-    className={`relative inline-flex items-center h-5 w-10 rounded-full transition ${
-      twoFactorEnabled ? "bg-blue-500" : "bg-gray-300"
-    }`}
-  >
-    <span
-      className={`inline-block w-4 h-4 transform bg-white rounded-full transition ${
-        twoFactorEnabled ? "translate-x-5" : "translate-x-1"
-      }`}
-    ></span>
-  </button>
+              {/* Toggle switch */}
+              <button
+                onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
+                className={`relative inline-flex items-center h-5 w-10 rounded-full transition ${
+                  twoFactorEnabled ? "bg-blue-500" : "bg-gray-300"
+                }`}
+              >
+                <span
+                  className={`inline-block w-4 h-4 transform bg-white rounded-full transition ${
+                    twoFactorEnabled ? "translate-x-5" : "translate-x-1"
+                  }`}
+                ></span>
+              </button>
 </div>
         
                 <p className="text-xs text-gray-400 mt-1">Additional security layer for account protection.</p>
