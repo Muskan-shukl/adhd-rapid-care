@@ -537,10 +537,10 @@ Plan</p>
               <h3 className="text-2xl font-bold text-purple-800 mb-4">Simple & Quick Process</h3>
               <div className="space-y-3 text-purple-700">
                 {[
-                  'Complete before each monthly consultation',
-                  'Takes only 5-10 minutes to complete',
-                  'AI-guided questions for accuracy',
-                  'Results shared with your nurse beforehand'
+                  'Sent by SMS — no login needed',
+                  'Takes just 5–10 minutes',
+                  'AI-guided questions for depth and accuracy',
+                  'Results available to your nurse beforehand'
                 ].map((text, index) => (
                   <div key={index} className="flex items-start gap-3">
                     <div className="w-5 h-5 mt-1 flex-shrink-0 text-purple-600">
