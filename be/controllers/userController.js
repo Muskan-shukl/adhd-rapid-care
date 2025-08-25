@@ -209,7 +209,7 @@ exports.registerUser = async (req, res) => {
 
         // Set default profile image based on role
         const defaultImage = role === 'nurse' 
-            ? 'https://img.freepik.com/free-vector/nurse-icon-animation-character_40876-2086.jpg'
+            ? '/nurse_profile_dummy.jpg'
             : 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
 
         // Create user
