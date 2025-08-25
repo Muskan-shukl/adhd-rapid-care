@@ -109,7 +109,7 @@ exports.getAvailableSlots = async (req, res) => {
 
         // Set slot duration based on role
         const isNurse = userDoc?.role === 'nurse';
-        const slotDuration = isNurse ? 10 : (user.slotDuration || 30); // Force 10 minutes for nurses
+        const slotDuration = isNurse ? 20 : (user.slotDuration || 30); // Force 10 minutes for nurses
         const breakDuration = isNurse ? 0 : (user.breakDuration || 10); // No break for nurses
 
         // Get booked sessions for this user on this date
