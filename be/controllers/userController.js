@@ -175,8 +175,7 @@ exports.registerUser = async (req, res) => {
             description = "",
             qualifications = ""
         } = req.body;
-
-        
+       
         // Validate required fields
         if (!name || !email || !password || !dateOfBirth) {
             return res.status(400).json({ 
@@ -221,7 +220,7 @@ exports.registerUser = async (req, res) => {
             dateOfBirth: dob,
             description,
             qualifications,
-            role: 'patient',
+            role: role || 'patient',
             timezone: timezone || 'UTC',
             profileImage: profileImage === 'null' || !profileImage ? defaultImage : profileImage,
         });
@@ -308,6 +307,8 @@ exports.registerUser = async (req, res) => {
         res.status(500).json({ message: "Server error during registration" });
     }
 };
+
+
 
 // Login user
 exports.loginUser = async (req, res) => {
