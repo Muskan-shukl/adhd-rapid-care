@@ -50,6 +50,7 @@ const NurseProfile = () => {
           // Transform API data to match the expected format
           const transformedNurse = {
             id: specificNurse._id,
+            qualifications: specificNurse.qualifications,
             name: specificNurse.name || "Nurse",
             isCertified: specificNurse.isCertified || false,
             experience: specificNurse.experience || "Experience not specified",
@@ -65,8 +66,8 @@ const NurseProfile = () => {
             email: specificNurse.email || "Not provided",
             location: specificNurse.location || "Location not specified"
           };
-          
-          setNurseData(transformedNurse);
+           setNurseData(transformedNurse);
+
         } else {
           setError("Nurse not found");
         }
