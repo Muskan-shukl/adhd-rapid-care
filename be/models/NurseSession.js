@@ -89,7 +89,7 @@ const NurseSessionSchema = new mongoose.Schema({
   },
   attendExpiresAt: {
     type: Date,
-    default: false
+    default: null
   },
   sessionNotes: {
     content: {

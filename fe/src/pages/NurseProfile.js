@@ -169,7 +169,7 @@ const NurseProfile = () => {
                     {nurseData.name}
                   </h1>
                   <p className="mb-3 font-normal text-gray-500 dark:text-gray-400">
-                    {nurseData.qualifications || "RN,BN,DipNurs"}
+                    {nurseData.qualifications || "Not Availble"}
                   </p>
                 </div>
               </div>

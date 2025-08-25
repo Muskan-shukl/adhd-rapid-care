@@ -81,6 +81,7 @@ const checkAndUpdateMissedSessions = async (sessions) => {
     return sessions;
 };
 
+
 // Book a new nurse session
 exports.bookNurseSession = async (req, res) => {
     try {
@@ -91,12 +92,14 @@ exports.bookNurseSession = async (req, res) => {
             startTime,
             endTime,
             sessionType = 'monthly_checkin',
-            sessionMode = 'video',
+            sessionMode ,
             durationMinutes = 10
         } = req.body;
 
         console.log('Booking nurse session with data:', req.body);
 
+
+        
         // Validate required fields
         if (!patientId || !nurseId || !date || !startTime || !endTime) {
             return res.status(400).json({
