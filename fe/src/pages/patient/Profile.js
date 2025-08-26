@@ -11,6 +11,8 @@ const Profile = () => {
     email: '',
     phone: '',
     dateOfBirth: '',
+    gender: '',
+    postCode: '',
     address: '',
     profileImage: null,
      emergencyContact: {
@@ -63,6 +65,8 @@ const Profile = () => {
           email: profile.email || '',
           phone: profile.phone || '',
           dateOfBirth: profile.dateOfBirth ? new Date(profile.dateOfBirth).toISOString().split('T')[0] : '',
+          gender: profile.gender || '',
+          postCode: profile.postCode || '',
           address: profile.address || '',
           profileImage: profile.profileImage || null,
           emergencyContact: {
@@ -154,6 +158,8 @@ const Profile = () => {
         name: formData.name,
         phone: formData.phone,
         dateOfBirth: formData.dateOfBirth,
+        gender: formData.gender,
+        postCode: formData.postCode,
         emergencyContact: {
           name: formData.emergencyContact.name,
           phone: formData.emergencyContact.phone
@@ -325,6 +331,36 @@ const Profile = () => {
                   max={new Date(new Date().setFullYear(new Date().getFullYear() - 18)).toISOString().split('T')[0]}
                 />
                 <p className="text-xs text-gray-500 mt-1">You must be at least 18 years old</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Gender <span className="text-red-500">*</span>
+                </label>
+                <select
+                  name="gender"
+                  value={formData.gender}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  required
+                >
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Post Code <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="postCode"
+                  value={formData.postCode}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter your post code"
+                  required
+                />
               </div>
             </div>
           </div>

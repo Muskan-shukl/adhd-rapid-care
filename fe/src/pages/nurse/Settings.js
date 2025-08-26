@@ -842,10 +842,13 @@ const Settings = () => {
           {/* Bank Details */}
           <div className="space-y-4">
             <label className="block text-sm font-medium text-gray-700">
-              Bank Account Details <span className="text-red-500">*</span>
+              Bank Account Details
             </label>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                 Bank Name <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   value={nurseProfile.bankDetails?.bankName || ''}
@@ -859,6 +862,9 @@ const Settings = () => {
                 )}
               </div>
               <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                 BSB Number <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   value={nurseProfile.bankDetails?.bsbNumber || ''}
@@ -872,6 +878,9 @@ const Settings = () => {
                 )}
               </div>
               <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                 Account Number <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   value={nurseProfile.bankDetails?.accountNumber || ''}

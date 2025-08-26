@@ -412,7 +412,6 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
         />
         <div>
           <p className="font-medium text-gray-900">{nurse.name}</p>
-          <p className="text-sm text-gray-600">{nurse.email}</p>
         </div>
       </div>
     </div>
