@@ -15,7 +15,7 @@ const PaymentSuccess = () => {
 
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
-
+    
     if (!sessionId) {
       setError('No session ID found in URL');
       setLoading(false);

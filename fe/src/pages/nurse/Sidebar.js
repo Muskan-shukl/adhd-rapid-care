@@ -171,7 +171,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
     },
 
  {
-  label: 'Platform Guide2',
+  label: 'Platform Guide',
   path:"https://adhdrapidcare-be.algofolks.com/pdf/ADHDRapidCare%20Nurse%20Onboarding%20Course.pdf",
   newTab:true,
   icon: (
