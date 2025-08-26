@@ -709,10 +709,13 @@ const Settings = () => {
                   onChange={(e) => setTimezone(e.target.value)}
                   className="appearance-none w-full border border-gray-300 rounded-md px-4 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 pr-10"
                 >
-                  <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
-                  <option value="Australia/Sydney">Australia (Sydney)</option>
-                  <option value="America/New_York">New York (EST)</option>
-                  <option value="Europe/London">London (GMT)</option>
+                    <option value="Australia/Sydney">New South Wales (Sydney)</option>
+                    <option value="Australia/Melbourne">Victoria (Melbourne)</option>
+                    <option value="Australia/Brisbane">Queensland (Brisbane)</option>
+                    <option value="Australia/Perth">Western Australia (Perth)</option>
+                    <option value="Australia/Adelaide">South Australia (Adelaide)</option>
+                    <option value="Australia/Darwin">Northern Territory (Darwin)</option>
+                    <option value="Australia/Hobart">Tasmania (Hobart)</option>
                 </select>
                 {/* Custom Dropdown Icon */}
                 <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
