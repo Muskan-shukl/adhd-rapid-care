@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { handleLogout, userAPI } from '../../services/api';
 import { LayoutDashboard, Calendar, Settings, Users, Video } from 'lucide-react';
+
+
+const baseURL =  process.env.REACT_APP_BASE_URL;
+
+
 
 const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
   const location = useLocation();
@@ -155,17 +160,34 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
       ),
     },
     {
-  label: 'Course',
-  path: '/nurse/adhdcourse',
+      label: 'Course',
+      path: '/nurse/adhdcourse',
+      icon: (
+        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          {/* book/course icon */}
+          <path d="M6 4a2 2 0 0 0-2 2v12.5a1.5 1.5 0 0 0 2.25 1.3L12 17l5.75 2.8A1.5 1.5 0 0 0 20 18.5V6a2 2 0 0 0-2-2H6zm0 2h12v9.94l-4.75-2.31a2 2 0 0 0-1.5 0L6 15.94V6z" />
+        </svg>
+      ),
+    },
+
+ {
+  label: 'Platform Guide2',
+  path:"https://adhdrapidcare-be.algofolks.com/pdf/ADHDRapidCare%20Nurse%20Onboarding%20Course.pdf",
+  newTab:true,
   icon: (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      {/* book/course icon */}
+    <svg
+      className="w-5 h-5"
+      fill="currentColor"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
       <path d="M6 4a2 2 0 0 0-2 2v12.5a1.5 1.5 0 0 0 2.25 1.3L12 17l5.75 2.8A1.5 1.5 0 0 0 20 18.5V6a2 2 0 0 0-2-2H6zm0 2h12v9.94l-4.75-2.31a2 2 0 0 0-1.5 0L6 15.94V6z" />
     </svg>
   ),
-},
+  }
 
   ];
+
   return (
     <>
       {/* Desktop Sidebar */}
@@ -174,16 +196,51 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
         <div className="flex flex-col items-center pt-20 pb-4 flex-1 overflow-y-auto scrollbar-hide">
           {menuItems.map((item, index) => {
             const isActive = location.pathname === item.path;
-            return (
-              <Link key={index} to={item.path} className="flex flex-col items-center mb-6">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isActive ? 'bg-blue-600 text-white' : 'bg-white text-gray-500'}`}>
-                  {item.icon}
-                </div>
-                <span className={`text-xs mt-1 ${isActive ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
-                  {item.label}
-                </span>
-              </Link>
-            );
+     return item.newTab ? (
+    <a
+      key={index}
+      href={item.path}
+      target="_blank"                // 👈 force new tab
+      rel="noopener noreferrer"      // 👈 security best practice
+      className="flex flex-col items-center mb-6"
+    >
+      <div
+        className={`w-10 h-10 rounded-full flex items-center justify-center ${
+          isActive ? "bg-blue-600 text-white" : "bg-white text-gray-500"
+        }`}
+      >
+        {item.icon}
+      </div>
+      <span
+        className={`text-xs mt-1 ${
+          isActive ? "text-gray-900 font-medium" : "text-gray-500"
+        }`}
+      >
+        {item.label}
+      </span>
+    </a>
+  ) : (
+    <Link
+      key={index}
+      to={item.path}
+      className="flex flex-col items-center mb-6"
+    >
+      <div
+        className={`w-10 h-10 rounded-full flex items-center justify-center ${
+          isActive ? "bg-blue-600 text-white" : "bg-white text-gray-500"
+        }`}
+      >
+        {item.icon}
+      </div>
+      <span
+        className={`text-xs mt-1 ${
+          isActive ? "text-gray-900 font-medium" : "text-gray-500"
+        }`}
+      >
+        {item.label}
+      </span>
+    </Link>
+  );
           })}
         </div>
         
@@ -206,7 +263,6 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
       {/* Mobile Sidebar */}
       <div className={`fixed top-0 left-0 h-full w-64 bg-gray-200 pt-20 px-4 z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <button className="absolute top-4 right-4 text-xl" onClick={toggle}>✕</button>
-
         <div className="flex flex-col h-full justify-between">
           <div>
             {menuItems.map((item, index) => {
@@ -215,7 +271,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
                 <Link
                   key={index}
                   to={item.path}
-                  onClick={toggle}
+                  onClick={item.path ? toggle : ""}
                   className={`flex items-center space-x-3 py-2 px-3 rounded-lg mb-2 ${isActive ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-300'}`}
                 >
                   {item.icon}

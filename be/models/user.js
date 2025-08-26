@@ -2,24 +2,24 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const UserSchema = new mongoose.Schema({
-    name: { type: String, required: true }, 
-    email: { type: String, required: true, unique: true },
-    dateOfBirth: {
-        type: Date,
-        required: function() {
-            return this.role === 'patient';
-        }
-    },
-    passwordHash: { 
-        type: String, 
-        required: function() {
-            return this.authProvider === 'local' || !this.authProvider;
-        }
-    },
-    role: {
-        type: String,
-        enum: ['patient', 'psychiatrist', 'nurse', 'admin', 'support'],
-        default: 'patient',
+  name: { type: String, required: true }, 
+  email: { type: String, required: true, unique: true },
+  dateOfBirth: {
+      type: Date,
+      required: function() {
+          return this.role === 'patient';
+      }
+  },
+  passwordHash: { 
+      type: String, 
+      required: function() {
+          return this.authProvider === 'local' || !this.authProvider;
+      }
+  },
+  role: {
+      type: String,
+      enum: ['patient', 'psychiatrist', 'nurse', 'admin', 'support'],
+      default: 'patient',
   },
   phone: {
     type: String,
@@ -32,9 +32,9 @@ const UserSchema = new mongoose.Schema({
     }
   },
  
-    emailVerified: { type: Boolean, default: false },
-    twoFAEnabled: { type: Boolean, default: false },
-    lastLogin: { type: Date },
+  emailVerified: { type: Boolean, default: false },
+  twoFAEnabled: { type: Boolean, default: false },
+  lastLogin: { type: Date },
   timezone: { type: String, default: 'UTC' },
   profileImage: {
     type: String,
@@ -52,7 +52,7 @@ const UserSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.Mixed,
     default: {},
   },
-  description:{type: String },
+  description: { type: [String] },
   qualifications:{type: String },
   createdAt: { type: Date, default: Date.now },
 }, { timestamps: true });

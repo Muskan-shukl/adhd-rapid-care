@@ -6,6 +6,8 @@ const User = require('../models/user');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+
+
 exports.createCheckoutSession = async (req, res) => {
     try {
         const { 
@@ -86,17 +88,17 @@ exports.createCheckoutSession = async (req, res) => {
             },
             billing_address_collection: 'auto',
             customer_email: email,
-            custom_fields: [
-                {
-                    key: 'date_of_birth',
-                    label: {
-                        type: 'custom',
-                        custom: 'Date of Birth (dd-mm-yyyy)'
-                    },
-                    type: 'text',
-                    optional: false
-                }
-            ]
+            // custom_fields: [
+            //     {
+            //         key: 'date_of_birth',
+            //         label: {
+            //             type: 'custom',
+            //             custom: 'Date of Birth (dd-mm-yyyy)'
+            //         },
+            //         type: 'text',
+            //         optional: false
+            //     }
+            // ]
         };
 
         const session = await stripe.checkout.sessions.create(sessionConfig);

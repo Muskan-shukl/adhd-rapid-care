@@ -56,7 +56,7 @@ const AdminDashboard = () => {
     confirmPassword: '',
     role: 'nurse',
     timezone: 'Australia/Sydney',
-    description: '',
+    descriptions: ['', '', ''],
     qualifications: '',
     dateOfBirth:"2000-02-30"
   });
@@ -390,7 +390,7 @@ const AdminDashboard = () => {
         confirmPassword: '',
         role: 'nurse',
         timezone: 'Australia/Sydney',
-        description: '',
+        descriptions: ['', '', ''],
         qualifications: '',
         dateOfBirth:"2000-02-30"
       });
@@ -1213,7 +1213,7 @@ const AdminDashboard = () => {
                     confirmPassword: '',
                     role: '',
                     timezone: 'Australia/Sydney',
-                    description: '',
+                    descriptions: ['', '', ''],
                     qualifications: '',
                     dateOfBirth:"2000-02-30"
                   });
@@ -1325,17 +1325,47 @@ const AdminDashboard = () => {
                 />
               </div>
 
-              {/* Description */}
+              {/* Descriptions */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description (Optional)</label>
-                <textarea
-                  name="description"
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  rows="2"
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter a brief description for the nurse (e.g., qualifications, experience)"
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Descriptions (Optional)</label>
+                <div className="space-y-2">
+                  <input
+                    type="text"
+                    name="descriptions[0]"
+                    value={formData.descriptions[0]}
+                    onChange={(e) => {
+                      const newDescriptions = [...formData.descriptions];
+                      newDescriptions[0] = e.target.value;
+                      setFormData(prev => ({ ...prev, descriptions: newDescriptions }));
+                    }}
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter first description (e.g., experience level)"
+                  />
+                  <input
+                    type="text"
+                    name="descriptions[1]"
+                    value={formData.descriptions[1]}
+                    onChange={(e) => {
+                      const newDescriptions = [...formData.descriptions];
+                      newDescriptions[1] = e.target.value;
+                      setFormData(prev => ({ ...prev, descriptions: newDescriptions }));
+                    }}
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter second description (e.g., specializations)"
+                  />
+                  <input
+                    type="text"
+                    name="descriptions[2]"
+                    value={formData.descriptions[2]}
+                    onChange={(e) => {
+                      const newDescriptions = [...formData.descriptions];
+                      newDescriptions[2] = e.target.value;
+                      setFormData(prev => ({ ...prev, descriptions: newDescriptions }));
+                    }}
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter third description (e.g., certifications)"
+                  />
+                </div>
               </div>
 
               {/* Toggle Info */}
@@ -1381,7 +1411,7 @@ const AdminDashboard = () => {
                       confirmPassword: '',
                       role: '',
                       timezone: 'Australia/Sydney',
-                      description: '',
+                      descriptions: ['', '', ''],
                       qualifications: ''
                     });
                   }}

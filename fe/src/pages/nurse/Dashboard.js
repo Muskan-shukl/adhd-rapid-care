@@ -431,7 +431,7 @@ const NurseDashboard = () => {
 
       <div className="grid md:grid-cols-3 gap-6">
         {/* Today's Sessions */}
-        <div className="md:col-span-2 space-y-6">
+        <div className="md:col-span-3 space-y-6">
           <div className="bg-white shadow rounded-lg p-5">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-semibold text-gray-800">Today's Sessions</h2>
@@ -626,57 +626,9 @@ const NurseDashboard = () => {
                 <span>New protocol update available</span>
               </li>
             </ul>
-          </div>
-
-          {/* Quick Actions */}
-          <div className="bg-white shadow rounded-lg p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h2>
-            <div className="grid grid-cols-1 gap-3 text-sm">
-              <button 
-              className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition"
-              onClick={redirectToCourse}
-              >
-                <img
-                  src="/images/SVG (24).svg"
-                  className="w-5 h-5"
-                  style={{ filter: 'invert(46%) sepia(66%) saturate(4351%) hue-rotate(207deg) brightness(100%) contrast(98%)' }}
-                />
-                Start Your Course
-              </button>
-              <button 
-
-              className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition"
-              onClick={redirectToCourse}
-              >
-                <img src="/images/SVG (29).svg" alt="Note" className="w-5 h-5 object-contain" />
-                <a
-                  href={`${baseURL}/pdf/ADHDRapidCare%20Nurse%20Onboarding%20Course.pdf`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View Guide
-                </a>
-              </button>
-     
-              {/* <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
-                <img src="/images/SVG (11).svg" alt="Note" className="w-5 h-5 object-contain" />
-                Add Clinical Note
-              </button>
-              <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
-                <img src="/images/SVG (13).svg" alt="Sessions" className="w-5 h-5 object-contain" />
-                View All Sessions
-              </button>
-              <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
-              <img src="/images/SVG (12).svg" alt="Reports" className="w-5 h-5 object-contain" />
-                Download Reports
-              </button>
-              <button className="flex items-center gap-3 text-gray-900 border border-gray-200 px-4 py-4 rounded-md hover:bg-gray-50 transition">
-                <img src="/images/h216.svg" alt="Admin" className="w-5 h-5 object-contain" />
-                Contact Admin
-              </button> */}
-            </div>
-          </div>
+          </div>   
         </div>
+
       </div>
 
       {/* Notes Popup */}

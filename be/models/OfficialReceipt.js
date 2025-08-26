@@ -59,7 +59,7 @@ const OfficialReceiptSchema = new mongoose.Schema({
   },
   practiceEmail: {
     type: String,
-    default: 'support@adhdrapidcare.com'
+    default: 'admin@adhdrapidcare.com'
   },
   abn: {
     type: String,

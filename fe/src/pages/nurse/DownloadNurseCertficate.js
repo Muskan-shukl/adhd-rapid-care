@@ -44,7 +44,7 @@ export default function DownloadNurseCertificate({
       clinicalDirector: "Dr. [Name], Clinical Director",
       trainer: "[Name], Training Coordinator",
       website: "www.adhdrapidcare.com",
-      supportEmail: "support@adhdrapidcare.com",
+      supportEmail: "admin@adhdrapidcare.com",
       yearLabel: `Certified ADHD Nurse Training ${createdAt.getFullYear()}`,
     };
   };

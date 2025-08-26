@@ -172,10 +172,15 @@ exports.registerUser = async (req, res) => {
             timezone, 
             profileImage,
             dateOfBirth,
-            description = "",
+            descriptions = "",
             qualifications = ""
         } = req.body;
+
+        console.log("here is incomind data");
+        console.log(req.body);
        
+
+
         // Validate required fields
         if (!name || !email || !password || !dateOfBirth) {
             return res.status(400).json({ 
@@ -218,7 +223,7 @@ exports.registerUser = async (req, res) => {
             email,
             passwordHash,
             dateOfBirth: dob,
-            description,
+            description:descriptions,
             qualifications,
             role: role || 'patient',
             timezone: timezone || 'UTC',

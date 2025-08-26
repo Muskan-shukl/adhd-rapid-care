@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FaMapMarkerAlt, FaStar, FaPhone, FaEnvelope, FaUser, FaCertificate } from "react-icons/fa";
 import { userAPI } from "../services/api";
+import DOMPurify from 'dompurify';
+
 
 const NurseProfile = () => {
   const navigate = useNavigate();
@@ -20,7 +22,7 @@ const NurseProfile = () => {
     isCertified: true,
     experience: "5+ years",
     languages: "English, Hindi",
-    description: "Experienced nurse with focus on patient care and treatment",
+    description: ["Experienced nurse with focus on patient care and treatment"],
     image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80"
   };
 
@@ -150,7 +152,7 @@ const NurseProfile = () => {
           <div className="bg-white rounded-lg shadow-lg overflow-hidden p-6">
             <div className="flex flex-col lg:flex-row">
               {/* Profile Picture Section - Left Side (1/3 width) */}
-              <div className="lg:w-1/3 p-1 flex flex-col items-center justify-center bg-gray-50">
+              <div className="lg:w-1/2 p-1 flex flex-col items-center justify-center bg-gray-50 p-1 mr-6 ">
                 <div className="w-full h-full relative rounded-lg overflow-hidden  bg-gradient-to-br from-blue-400 to-blue-600">
                   <img
                     className="absolute inset-0 w-full h-full object-cover transition-all duration-300 cursor-pointer"
@@ -161,40 +163,42 @@ const NurseProfile = () => {
               </div>
 
               {/* Details Section - Right Side (2/3 width) */}
-              <div className="lg:w-2/3 p-8">
-                {/* User Identification */}
-                <div className="mb-6 flex items-center justify-center">
-                <div className="flex flex-col items-center text-center">
-                  <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                    {nurseData.name}
-                  </h1>
-                  <p className="mb-3 font-normal text-gray-500 dark:text-gray-400">
-                    {nurseData.qualifications || "Not Availble"}
-                  </p>
-                </div>
+              <div className="lg:w-1/2 p-1 pl-5">
+                  {/* User Identification */}
+                  <div className="mb-6 flex items-center justify-center">
+                    <div className="flex flex-col items-center text-center">
+                      <h3 class="font-semibold text-xl text-gray-900 text-left mt-4">
+                        {nurseData.name}
+                      </h3>
+                      <p className="text-gray-600 text-sm mt-2">
+                        {nurseData.qualifications || "Not Availble"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Profile Information */}
+                  <div className="space-y-6 mb-8">
+                    {/* Contact Information */}
+                    {/* Description */}
+                    <div className="space-y-3"> 
+                      {nurseData.description?.map((desc, index) => (
+                        <p key={index} className="text-gray-700 leading-relaxed">
+                          {desc}
+                        </p>
+                      ))}
+                    </div>
+                </div>  
+
               </div>
-
-                {/* Profile Information */}
-                <div className="space-y-6 mb-8">
-                  {/* Contact Information */}
-                  {/* Description */}
-                  <div>
-                    <p className="text-gray-700 leading-relaxed">
-                      {nurseData.description}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Action Button */}
-              <div className="flex w-full items-center justify-center">
-                  <div
-                    onClick={handleCheckAvailability}
-                    className="text-blue-600 hover:underline cursor-pointer text-sm font-medium"
-                  >
-                    Check Availability
-                  </div>
-                </div>
-
+          </div>
+            
+            {/* Action Button */}
+            <div className="flex w-full items-center justify-center mt-4">
+              <div
+                onClick={handleCheckAvailability}
+                className="text-blue-600 text-xl hover:underline cursor-pointer text-sm font-medium"
+              >
+                Check Availability
               </div>
             </div>
           </div>
