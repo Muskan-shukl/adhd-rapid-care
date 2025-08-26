@@ -57,7 +57,6 @@ function CarePlan() {
         phone: patientProfile?.phone || loggedInUser?.phone,
         userId: patientProfile?.user || loggedInUser?._id || loggedInUser?.id,
         countryCode: patientProfile?.countryCode,
-        dateOfBirth: patientProfile?.dateOfBirth,
         emergencyContact: patientProfile?.emergencyContact
       };
 

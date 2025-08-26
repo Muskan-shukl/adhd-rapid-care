@@ -14,7 +14,7 @@ const PatientProfileSchema = new mongoose.Schema({
     },
     dateOfBirth: { 
         type: Date,
-        required: [true, 'Date of birth is required']
+        default: null
     },
     countryCode: { 
         type: String,
