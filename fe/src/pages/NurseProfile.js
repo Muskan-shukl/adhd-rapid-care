@@ -155,7 +155,7 @@ const NurseProfile = () => {
                 <div className="lg:w-1/2 flex flex-col items-center justify-start mr-6">
                   <div className="w-3/4 h-full relative rounded-lg overflow-hidden bg-transparent flex items-start justify-center">
                   <img
-                    className="max-w- max-full object-contain transition-all duration-300 cursor-pointer"
+                    className="max-w-full object-contain transition-all duration-300 cursor-pointer"
                     src={nurseData.image}
                     alt={`${nurseData.name} Profile`}
                   />
@@ -163,44 +163,48 @@ const NurseProfile = () => {
                 </div>
 
                 {/* Details Section - Right Side (2/3 width) */}
-                <div className="lg:w-1/2 p-1 pl-5">
-                    {/* User Identification */}
-                    <div className="mb-6 flex items-center justify-center">
-                      <div className="flex flex-col items-center text-center">
-                        <h3 class="font-semibold text-xl text-gray-900 text-left mt-4">
-                          {nurseData.name}
-                        </h3>
-                        <p className="text-gray-600 text-sm mt-2">
-                          {nurseData.qualifications || "Not Availble"}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Profile Information */}
-                    <div className="space-y-6 mb-8">
-                      {/* Contact Information */}
-                      {/* Description */}
-                      <div className="space-y-3"> 
-                        {nurseData.description?.map((desc, index) => (
-                          <p key={index} className="text-gray-700 leading-relaxed">
-                            {desc}
+                <div className="flex flex-col item-center justify-between lg:w-1/2 p-1 pl-5">
+                  <div>
+                      {/* User Identification */}
+                      <div className="mb-6 flex items-center justify-center">
+                        <div className="flex flex-col items-center text-center">
+                          <h3 class="font-semibold text-xl text-gray-900 text-left mt-4">
+                            {nurseData.name}
+                          </h3>
+                          <p className="text-gray-600 text-sm mt-2">
+                            {nurseData.qualifications || "Not Availble"}
                           </p>
-                        ))}
+                        </div>
                       </div>
-                  </div>  
+
+                      {/* Profile Information */}
+                      <div className="space-y-6 mb-8">
+                        {/* Description */}
+                        <div className="space-y-3"> 
+                          {nurseData.description?.map((desc, index) => (
+                            <p key={index} className="text-gray-700 leading-relaxed">
+                              {desc}
+                            </p>
+                          ))}
+                        </div>
+                      </div> 
+                  </div>
+
+                    {/* Action Button */}
+                    <div className="flex w-full items-center justify-center mt-8">
+                      <div
+                        onClick={handleCheckAvailability}
+                        className="text-blue-600 leading-relaxed hover:underline cursor-pointer"
+                      >
+                        Check Availability
+                      </div>
+                    </div> 
 
                 </div>
+
               </div>
               
-              {/* Action Button */}
-              <div className="flex w-full items-center justify-center mt-4">
-                <div
-                  onClick={handleCheckAvailability}
-                  className="text-blue-600 text-xl hover:underline cursor-pointer text-sm font-medium"
-                >
-                  Check Availability
-                </div>
-              </div>
+   
           </div>
 
       </main>
