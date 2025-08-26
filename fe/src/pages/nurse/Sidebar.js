@@ -160,7 +160,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
       ),
     },
     {
-      label: 'Course',
+      label: 'ADHD Course',
       path: '/nurse/adhdcourse',
       icon: (
         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -181,7 +181,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
       viewBox="0 0 24 24"
       aria-hidden="true"
     >
-      <path d="M6 4a2 2 0 0 0-2 2v12.5a1.5 1.5 0 0 0 2.25 1.3L12 17l5.75 2.8A1.5 1.5 0 0 0 20 18.5V6a2 2 0 0 0-2-2H6zm0 2h12v9.94l-4.75-2.31a2 2 0 0 0-1.5 0L6 15.94V6z" />
+      <path d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
     </svg>
   ),
   }

@@ -1297,16 +1297,21 @@ const AdminDashboard = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Timezone <span className="text-red-500">*</span></label>
+    
                   <select
                     name="timezone"
                     value={formData.timezone}
                     onChange={handleInputChange}
                     className="w-full px-3 py-1.5 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="Australia/Sydney">Australia/Sydney</option>
-                    <option value="America/New_York">America/New_York</option>
-                    <option value="Europe/London">Europe/London</option>
-                    <option value="Asia/Tokyo">Asia/Tokyo</option>
+                    <option value="Australia/Sydney">Sydney (AEST/AEDT)</option>
+                    <option value="Australia/Melbourne">Melbourne (AEST/AEDT)</option>
+                    <option value="Australia/Brisbane">Brisbane (AEST)</option>
+                    <option value="Australia/Adelaide">Adelaide (ACST/ACDT)</option>
+                    <option value="Australia/Darwin">Darwin (ACST)</option>
+                    <option value="Australia/Perth">Perth (AWST)</option>
+                    <option value="Australia/Hobart">Hobart (AEST/AEDT)</option>
+                    <option value="Australia/Canberra">Canberra (AEST/AEDT)</option>
                   </select>
                 </div>
               </div>
@@ -1329,8 +1334,7 @@ const AdminDashboard = () => {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descriptions (Optional)</label>
                 <div className="space-y-2">
-                  <input
-                    type="text"
+                  <textarea
                     name="descriptions[0]"
                     value={formData.descriptions[0]}
                     onChange={(e) => {
@@ -1338,11 +1342,11 @@ const AdminDashboard = () => {
                       newDescriptions[0] = e.target.value;
                       setFormData(prev => ({ ...prev, descriptions: newDescriptions }));
                     }}
-                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter first description (e.g., experience level)"
+                    rows="2"
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                    placeholder="Description Line 1"
                   />
-                  <input
-                    type="text"
+                  <textarea
                     name="descriptions[1]"
                     value={formData.descriptions[1]}
                     onChange={(e) => {
@@ -1350,11 +1354,11 @@ const AdminDashboard = () => {
                       newDescriptions[1] = e.target.value;
                       setFormData(prev => ({ ...prev, descriptions: newDescriptions }));
                     }}
-                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter second description (e.g., specializations)"
+                    rows="2"
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                    placeholder="Description Line 2"
                   />
-                  <input
-                    type="text"
+                  <textarea
                     name="descriptions[2]"
                     value={formData.descriptions[2]}
                     onChange={(e) => {
@@ -1362,34 +1366,14 @@ const AdminDashboard = () => {
                       newDescriptions[2] = e.target.value;
                       setFormData(prev => ({ ...prev, descriptions: newDescriptions }));
                     }}
-                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter third description (e.g., certifications)"
+                    rows="2"
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                    placeholder="Description Line 3"
                   />
                 </div>
               </div>
 
-              {/* Toggle Info */}
-              <div>
-                <div className="flex items-center text-sm text-gray-700 justify-between">
-              <span className="font-medium">Enable Two-Factor Authentication</span>
-  
-              {/* Toggle switch */}
-              <button
-                onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
-                className={`relative inline-flex items-center h-5 w-10 rounded-full transition ${
-                  twoFactorEnabled ? "bg-blue-500" : "bg-gray-300"
-                }`}
-              >
-                <span
-                  className={`inline-block w-4 h-4 transform bg-white rounded-full transition ${
-                    twoFactorEnabled ? "translate-x-5" : "translate-x-1"
-                  }`}
-                ></span>
-              </button>
-</div>
-        
-                <p className="text-xs text-gray-400 mt-1">Additional security layer for account protection.</p>
-              </div>
+          
 
               {/* Alert */}
               {message && (
