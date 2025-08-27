@@ -464,7 +464,7 @@ const applyFilters = async (page) => {
       return imagePath;
     }
     
-    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    const baseUrl = 'https://backend.adhdrapidcare.com';
     
     if (imagePath.startsWith('/')) {
       return `${baseUrl}${imagePath}`;

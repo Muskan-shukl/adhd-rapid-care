@@ -695,7 +695,7 @@ const AdminDashboard = () => {
       return profileImage;
     }
 
-    const baseUrl = process.env.REACT_APP_BASE_URL || 'https://adhdrapidcare-be.algofolks.com';
+    const baseUrl = process.env.REACT_APP_BASE_URL || 'https://backend.adhdrapidcare.com';
     
     // Remove any duplicate slashes and handle paths correctly
     const cleanPath = profileImage.startsWith('/') ? profileImage.substring(1) : profileImage;

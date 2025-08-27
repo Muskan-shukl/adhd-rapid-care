@@ -164,7 +164,7 @@ export const authAPI = {
 // USER MANAGEMENT APIs
 // ============================================================================
 
-const baseURL = process.env.REACT_APP_API_BASE_URL || 'https://adhdrapidcare-be.algofolks.com/api';
+const baseURL = process.env.REACT_APP_API_BASE_URL || 'https://backend.adhdrapidcare.com/api';
 
 // Standard headers
 const headers = {

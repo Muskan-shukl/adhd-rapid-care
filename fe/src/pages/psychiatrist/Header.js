@@ -8,7 +8,7 @@ const Header = ({ toggleSidebar, user = { name: '', profileImage: '' }, loadingU
     if (imagePath.startsWith('https')) {
       return imagePath;
     }
-    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    const baseUrl = 'https://backend.adhdrapidcare.com';
     if (imagePath.startsWith('/')) {
       return `${baseUrl}${imagePath}`;
     }

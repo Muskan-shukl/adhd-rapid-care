@@ -135,7 +135,7 @@ const DoctorDetails = () => {
           image: doctorData.profileImage
             ? (doctorData.profileImage.startsWith('https')
               ? doctorData.profileImage
-              : `https://adhdrapidcare-be.algofolks.com${doctorData.profileImage}`)
+              : `https://backend.adhdrapidcare.com${doctorData.profileImage}`)
             : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80",
           degrees: `${doctorData.role === "psychiatrist"
               ? "Psychiatrist"

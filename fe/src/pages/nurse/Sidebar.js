@@ -24,7 +24,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
     }
     
     // Use the same domain as the API but without /api
-    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    const baseUrl = 'https://backend.adhdrapidcare.com';
     
     // If it's a relative path, add the base URL
     if (imagePath.startsWith('/')) {
@@ -172,7 +172,7 @@ const Sidebar = ({ isOpen = false, toggle = () => { } }) => {
 
  {
   label: 'Platform Guide',
-  path:"https://adhdrapidcare-be.algofolks.com/pdf/ADHDRapidCare%20Nurse%20Onboarding%20Course.pdf",
+  path:"https://backend.adhdrapidcare.com/pdf/ADHDRapidCare%20Nurse%20Onboarding%20Course.pdf",
   newTab:true,
   icon: (
     <svg
