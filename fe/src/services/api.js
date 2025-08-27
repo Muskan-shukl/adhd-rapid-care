@@ -164,11 +164,39 @@ export const authAPI = {
 // USER MANAGEMENT APIs
 // ============================================================================
 
+const baseURL = process.env.REACT_APP_API_BASE_URL || 'https://adhdrapidcare-be.algofolks.com/api';
+
+// Standard headers
+const headers = {
+  'Content-Type': 'application/json',
+};
+
+
 export const userAPI = {
   getAllUsers: async (page = 1, limit = 10) => {
     const res = await axiosInstance.get(`/users?page=${page}&limit=${limit}`);
     return res.data;
   },
+
+
+
+  
+  getAllNurses: async () => {
+    const res = await axios.get(`${baseURL}/users/nurses`, {
+      headers,
+    });
+    return res.data;
+  },
+
+  getNurseById: async (id) => {
+    const res = await axios.get(`${baseURL}/users/nurse/${id}`, {
+      headers,
+    });
+    return res.data;
+  },
+
+
+
 
   filterUsers: async (filters = {}) => {
     const queryParams = new URLSearchParams();

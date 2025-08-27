@@ -273,11 +273,13 @@ const NurseDashboard = () => {
           </div>
         ) : filteredPatients.length > 0 ? (
           filteredPatients.slice(0, 5).map((patient) => (
-            <div key={patient._id} className="grid md:grid-cols-4 gap-4 p-4 border rounded-lg items-center">
+              patient &&
+              (
+                   <div key={patient._id} className="grid md:grid-cols-4 gap-4 p-4 border rounded-lg items-center">
               {/* Patient Name & Image */}
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
-                  {patient.user.profileImage ? (
+                  {patient?.user?.profileImage ? (
                     <img
                       src={getImageUrl(patient.user.profileImage)}
                       alt={patient.user.name}
@@ -288,7 +290,7 @@ const NurseDashboard = () => {
                   )}
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900">{patient.user.name}</h3>
+                  <h3 className="font-medium text-gray-900">{patient.user?.name}</h3>
                 </div>
               </div>
 
@@ -329,6 +331,7 @@ const NurseDashboard = () => {
                 </button>
               </div>
             </div>
+              )
           ))
         ) : (
           <div className="text-center py-4 text-gray-500">

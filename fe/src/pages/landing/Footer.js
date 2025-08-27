@@ -114,13 +114,20 @@ continuous support by <br /> qualified professionals.
                   Medicare & Insurance Rebates
                 </Link>
               </li>
+
+              <li>
+                <Link to="/nurses" className="text-gray-600 hover:text-blue-700 text-sm block">
+                  Nurses
+                </Link>
+              </li>
+
             </ul>
           </div>
         </div>
-             <p className="text-gray-600 text-sm leading-relaxed mt-8 ">
-  We do not provide medical advice, and we are not a substitute for professional medical advice, 
-  diagnosis or treatment. If you have a <br/>medical emergency, immediately call your doctor or dial 000.
-</p>
+      <p className="text-gray-600 text-xs leading-relaxed">
+        We do not provide medical advice, and we are not a substitute for professional medical advice, 
+        diagnosis or treatment. If you have a <br/>medical emergency, immediately call your doctor or dial 000.
+      </p>
               
               {/* Three Column Info Section */}
 

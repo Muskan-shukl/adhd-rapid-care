@@ -37,11 +37,12 @@ import AboutADHD from './pages/AboutADHD';
 import Medications from './pages/Medications';
 import Costs from './pages/Costs';
 import AboutUs from './pages/AboutUs';
+import OurNurses from './pages/OurNurses';
 import Legal from './pages/Legal';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsofService from './pages/TermsofService';
 import NurseProfile from './pages/NurseProfile';
-
+import PublicNurseList from './pages/nurse/NurseList';
 
 
 // Token refresh manager - initializes automatically on import
@@ -82,6 +83,7 @@ function App() {
           <Route path="/medications" element={<Medications />} />
           <Route path="/costs" element={<Costs />} />
           <Route path="/about-us" element={<AboutUs />} />
+          <Route path="/nurses" element={<OurNurses/>} />
           <Route path="/legal" element={<Legal />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsofService />} />
