@@ -812,56 +812,8 @@ exports.getUserBySessionId = async (req, res) => {
         
         // Find or create user
         let user = await User.findOne({ email });
-        if (!user) {
-            // Get DOB from custom fields or metadata
-            const dobField = session.custom_fields?.find(field => field.key === 'date_of_birth')?.value;
-            
-            if (!dobField) {
-                console.error('❌ No date of birth found in session data');
-                throw new Error('Date of birth is required');
-            }
-
-            // Validate format (dd-mm-yyyy)
-            const dateRegex = /^(\d{2})-(\d{2})-(\d{4})$/;
-            const match = dobField.match(dateRegex);
-            
-            if (!match) {
-                console.error('❌ Invalid date format:', dobField);
-                throw new Error('Please enter date in dd-mm-yyyy format');
-            }
-
-            const [_, day, month, year] = match;
-            
-            // Create date string in YYYY-MM-DD format for proper Date parsing
-            const dateString = `${year}-${month}-${day}`;
-            const parsedDOB = new Date(dateString);
-            
-            // Additional validations
-            if (isNaN(parsedDOB.getTime())) {
-                console.error('❌ Invalid date:', dateString);
-                throw new Error('Please enter a valid date');
-            }
-
-            // Validate day range for the specific month
-            const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate();
-            if (parseInt(day) > daysInMonth) {
-                console.error('❌ Invalid day for month:', { day, month, year, daysInMonth });
-                throw new Error(`Invalid day for the selected month (max ${daysInMonth} days)`);
-            }
-
-            // Validate age range (must be between 18 and 120 years old)
-            const today = new Date();
-            const age = today.getFullYear() - parsedDOB.getFullYear();
-            const monthDiff = today.getMonth() - parsedDOB.getMonth();
-            const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < parsedDOB.getDate()) 
-                ? age - 1 : age;
-
-            if (actualAge < 18 || actualAge > 120) {
-                console.error('❌ Invalid age:', actualAge);
-                throw new Error('Age must be between 18 and 120 years');
-            }
-
-            console.log('👤 User not found, creating new user...');
+        if (!user) {  
+     
             const hashedPassword = await bcrypt.hash('adhd2025', 10);
             user = await User.create({
                 name: email.split('@')[0],
@@ -870,9 +822,7 @@ exports.getUserBySessionId = async (req, res) => {
                 role: 'patient',
                 timezone: 'UTC',
                 emailVerified: true,
-                dateOfBirth: parsedDOB
             });
-            console.log('✅ User created:', user._id);
             
             // Create patient profile only if role is patient
             if (user.role === 'patient') {
@@ -913,17 +863,7 @@ exports.getUserBySessionId = async (req, res) => {
                             throw new Error(`Invalid day for the selected month (max ${daysInMonth} days)`);
                         }
 
-                        // Validate age range (must be between 18 and 120 years old)
-                        const today = new Date();
-                        const age = today.getFullYear() - parsedDOB.getFullYear();
-                        const monthDiff = today.getMonth() - parsedDOB.getMonth();
-                        const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < parsedDOB.getDate()) 
-                            ? age - 1 : age;
-
-                        if (actualAge < 18 || actualAge > 120) {
-                            console.error('❌ Invalid age:', actualAge);
-                            throw new Error('Age must be between 18 and 120 years');
-                        }
+                        // Age validation removed - no minimum age requirement
 
                     const patientProfile = await PatientProfile.create({
                         user: user._id,
