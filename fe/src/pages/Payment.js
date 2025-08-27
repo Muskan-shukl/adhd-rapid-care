@@ -51,7 +51,7 @@ const Payment = () => {
       const plan = plans.find(p => p.id === planId);
       const paymentResult = await paymentAPI.createCheckoutSession({
         priceId: plan.priceId,
-        successUrl: `${process.env.FRONTEND_URL || 'https://adhd.algofolks.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+        successUrl: `${process.env.FRONTEND_URL || 'https://adhdrapidcare.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${window.location.origin}/payment/cancel`
       });
 
