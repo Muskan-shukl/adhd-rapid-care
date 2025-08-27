@@ -62,7 +62,7 @@ const NurseProfile = () => {
             image: specificNurse.profileImage 
               ? (specificNurse.profileImage.startsWith('https') 
                   ? specificNurse.profileImage 
-                  : `https://adhdrapidcare-be.algofolks.com${specificNurse.profileImage}`)
+                  : `https://backend.adhdrapidcare.com${specificNurse.profileImage}`)
               : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80",
             phone: specificNurse.phone || "Not provided",
             email: specificNurse.email || "Not provided",

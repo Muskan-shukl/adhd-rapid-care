@@ -600,7 +600,7 @@ exports.migrateReceiptUrls = async (req, res) => {
           .digest('hex').substring(0, 16);
         
         // Generate download URL
-        const downloadUrl = `${process.env.BACKEND_URL || 'https://adhdrapidcare-be.algofolks.com'}/api/receipts/download/${receipt.receiptNumber}/${downloadToken}`;
+        const downloadUrl = `${process.env.BACKEND_URL || 'https://backend.adhdrapidcare.com'}/api/receipts/download/${receipt.receiptNumber}/${downloadToken}`;
         
         // Update the receipt with the download URL
         await Receipt.findByIdAndUpdate(receipt._id, {

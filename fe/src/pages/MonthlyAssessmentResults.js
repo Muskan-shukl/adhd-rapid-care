@@ -145,7 +145,7 @@ const MonthlyAssessmentResults = () => {
     if (!imagePath || imagePath === "null") return 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
     if (imagePath.startsWith('http')) return imagePath;
 
-    const baseUrl = process.env.REACT_APP_BASE_URL || 'https://adhdrapidcare-be.algofolks.com';
+    const baseUrl = process.env.REACT_APP_BASE_URL || 'https://backend.adhdrapidcare.com';
     return imagePath.startsWith('/') ? `${baseUrl}${imagePath}` : `${baseUrl}/${imagePath}`;
   };
   return (

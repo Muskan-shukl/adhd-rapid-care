@@ -166,7 +166,7 @@ const Settings = () => {
     }
 
     // Use the same domain as the API but without /api
-    const baseUrl = 'https://adhdrapidcare-be.algofolks.com';
+    const baseUrl = 'https://backend.adhdrapidcare.com';
 
     // If it's a relative path, add the base URL
     if (imagePath.startsWith('/')) {
