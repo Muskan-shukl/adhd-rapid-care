@@ -1502,6 +1502,7 @@ const PatientDashboard = () => {
               if (nextSession) {
                 setNextSession(nextSession);
               }
+
               // Update booking status
               status.bookedConsultation = response.some(s => s.status !== 'cancelled');
             }
@@ -1555,6 +1556,7 @@ const PatientDashboard = () => {
         <div className="h-px bg-gray-200 mt-4"></div>
       </div>
 
+
       {/* Progress Steps */}
       <ProgressSteps profile={patientProfile} />
 
@@ -1583,11 +1585,13 @@ const PatientDashboard = () => {
 
         <div className="space-y-6">
           <SubscriptionCard payment={latestPayment} loading={loading} patientProfile={patientProfile} />
+          
           <NurseDetails
             nurse={assignedNurse}
             navigate={navigate}
             canBookSession={status.diagnosisSubmitted}
           />
+
           <ContactInformation />
           {latestCompletedSession && (
             <SessionFeedbackCard

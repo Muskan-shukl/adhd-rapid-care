@@ -54,13 +54,14 @@ const NurseDetailModal = ({ isOpen, onClose, nurse, onBookSession }) => {
                   </div>
                 </div>
 
+
                 {/* Details Section - Right Side (2/3 width) */}
-                <div className="flex flex-col item-center justify-between lg:w-1/2 p-1 pl-5">
+                <div className="flex flex-col item-center justify-between lg:w-1/2 pl-5">
                   <div>
                       {/* User Identification */}
                       <div className="mb-6 flex items-center justify-center">
                         <div className="flex flex-col items-center text-center">
-                          <h3 class="font-semibold text-xl text-gray-900 text-left mt-4">
+                          <h3 class="font-semibold text-xl text-gray-900 text-left">
                             {nurse.name}
                           </h3>
                           <p className="text-gray-600 text-sm mt-2">
@@ -81,6 +82,16 @@ const NurseDetailModal = ({ isOpen, onClose, nurse, onBookSession }) => {
                         </div>
                       </div> 
                   </div>
+
+                  {/* Action Button */}
+                  <div className="flex w-full items-center justify-center mt-8">
+                    <div
+                      onClick={handleCheckAvailability}
+                      className="text-blue-600 leading-relaxed hover:underline cursor-pointer"
+                    >
+                      Check Availability
+                    </div>
+                  </div> 
             
 
                 </div>

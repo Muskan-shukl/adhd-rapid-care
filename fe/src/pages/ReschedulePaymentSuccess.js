@@ -82,7 +82,7 @@ const ReschedulePaymentSuccess = () => {
         state: {
           isRescheduling: true,
           sessionToReschedule: {
-            id: session.id,  // Changed from _id to id
+            id: session.id,
             currentStartTime: session.startTime,
             currentEndTime: session.endTime,
             date: session.date

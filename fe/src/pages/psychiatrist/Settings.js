@@ -740,22 +740,24 @@ const Settings = () => {
                     <select
                       value={availability[index].from}
                       onChange={(e) => handleTimeChange(index, "from", e.target.value)}
-                      className="border border-gray-300 rounded-md px-2 py-1 bg-white text-sm focus:ring-1 focus:ring-blue-500"
+                      className="border border-gray-300 rounded-md px-1 py-0.5 bg-white text-xs focus:ring-1 focus:ring-blue-500 h-7"
+                      style={{ fontSize: '11px' }}
                     >
                       {timeOptions.map((time) => (
-                        <option key={time} value={time}>
+                        <option key={time} value={time} className="text-xs py-0">
                           {time}
                         </option>
                       ))}
                     </select>
-                    <span className="text-sm text-gray-500">to</span>
+                    <span className="text-xs text-gray-500">to</span>
                     <select
                       value={availability[index].to}
                       onChange={(e) => handleTimeChange(index, "to", e.target.value)}
-                      className="border border-gray-300 rounded-md bg-white px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500"
+                      className="border border-gray-300 rounded-md bg-white px-1 py-0.5 text-xs focus:ring-1 focus:ring-blue-500 h-7"
+                      style={{ fontSize: '11px' }}
                     >
                       {timeOptions.map((time) => (
-                        <option key={time} value={time}>
+                        <option key={time} value={time} className="text-xs py-0">
                           {time}
                         </option>
                       ))}

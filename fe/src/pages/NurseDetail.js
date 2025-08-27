@@ -8,6 +8,9 @@ import { toast } from 'react-toastify';
 import { paymentUtils } from '../utils/paymentUtils';
 import CommunicationModePopup from "../components/CommunicationModePopup";
 
+
+
+
 function SlotsSkeleton() {
   return (
     <div className="max-h-96 overflow-y-auto animate-pulse">
@@ -141,11 +144,18 @@ const NurseDetails = () => {
   };
 
   const handleTimeSelect = async (date, start, end) => {
+
+    const isPaymentCompleted = paymentUtils.isPaymentCompleted();
+    
+      if (!isPaymentCompleted) {
+        // Redirect to payment page if payment is not completed
+        navigate("/care-plan");
+        return
+      }
+    
     if (isDateBeforeToday(moment(date))) return;
     const user = tokenManager.getUser();
     if (!user) return navigate('/login');
-
-    // Set the selected time slot and show communication mode popup
     setSelectedTimeSlot({ date, start, end });
     setShowCommunicationModePopup(true);
   };
@@ -258,6 +268,7 @@ const NurseDetails = () => {
               {isRescheduling ? 'Reschedule Session' : 'Book a Session'}
             </h2>
           </div>
+
 
           {/* {isRescheduling && sessionToReschedule && (
             <div className="mb-4 p-4 bg-blue-50 rounded-lg">
