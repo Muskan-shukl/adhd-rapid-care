@@ -547,6 +547,7 @@ exports.getAllUsers = async (req, res) => {
     }
 };
 
+
 // Filter users based on various criteria
 exports.filterUsers = async (req, res) => {
     try {
@@ -627,14 +628,15 @@ exports.filterUsers = async (req, res) => {
 
         const totalPages = Math.ceil(totalUsers / parseInt(limit));
         const updatedUsers = await Promise.all(
-        users.map(async (doc) => {
-            const u = doc.toObject?.() ?? doc;              // Mongoose Doc -> POJO
-            return {
-            ...u,
-            isCertified: await isNurseCertified(String(u._id)) // or your fn name
-            };
-        })
+            users.map(async (doc) => {
+                const u = doc.toObject?.() ?? doc;              // Mongoose Doc -> POJO
+                return {
+                ...u,
+                isCertified: await isNurseCertified(String(u._id)) // or your fn name
+                };
+            })
         );
+
         res.json({
             users:updatedUsers,
             filter: {
@@ -664,6 +666,8 @@ exports.filterUsers = async (req, res) => {
         res.status(500).json({ message: "Server error" });
     }
 };
+
+
 
 // Get user by ID
 exports.getUserById = async (req, res) => {
@@ -1051,6 +1055,8 @@ exports.getDoctorsList = async (req, res) => {
     }
 };
 
+
+
 // Get list of nurses
 exports.getNursesList = async (req, res) => {
     try {
@@ -1066,10 +1072,22 @@ exports.getNursesList = async (req, res) => {
         .skip(skip)
         .limit(limit);
 
+        const updatedUsers = await Promise.all(
+            nurses.map(async (doc) => {
+                const u = doc.toObject?.() ?? doc;              // Mongoose Doc -> POJO
+                return {
+                ...u,
+                isCertified: await isNurseCertified(String(u._id)) // or your fn name
+                };
+            })
+        );
+
+
+
         const total = await User.countDocuments({ role: 'nurse' });
 
         res.json({
-            nurses,
+            nurses:updatedUsers,
             pagination: {
                 currentPage: page,
                 totalPages: Math.ceil(total / limit),
@@ -1083,6 +1101,7 @@ exports.getNursesList = async (req, res) => {
         res.status(500).json({ message: 'Server error' });
     }
 };
+
 
 // Get Doctor by ID (specific doctor by ID)
 exports.getDoctorById = async (req, res) => {

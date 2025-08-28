@@ -99,8 +99,6 @@ async function getCourseSubscription(
     : created;
 }
 
-
-
 exports.isNurseCertified=async(userId)=>{
   try{
     let doc = await CourseCertificate.findOne({userId})
@@ -112,7 +110,6 @@ exports.isNurseCertified=async(userId)=>{
     console.log("Error in chekkin is nurse certificed")
   }
 } 
-
 
 exports.getNurseCourseInfo = async (userId) => {
   try {
@@ -221,6 +218,7 @@ exports.getCertificate = async (req, res) => {
 
 const sendErr = (res, code, message) =>
   res.status(code).json({ success: false, message });
+
 
 exports.activateModule = async (req, res) => {
   try {
