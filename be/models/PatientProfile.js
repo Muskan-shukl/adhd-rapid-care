@@ -13,8 +13,7 @@ const PatientProfileSchema = new mongoose.Schema({
         match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please enter a valid email address']
     },
     dateOfBirth: { 
-        type: Date,
-        required: [true, 'Date of birth is required']
+        type: Date
     },
     countryCode: { 
         type: String,
