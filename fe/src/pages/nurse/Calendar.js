@@ -37,7 +37,7 @@ const Calendar = () => {
       const period = hour >= 12 ? 'PM' : 'AM';
       
       // Generate slots for every 10 minutes
-      for (let minute = 0; minute < 60; minute += 10) {
+      for (let minute = 0; minute < 60; minute += 20) {
         // Don't add slots after 6:00 PM
         if (hour === 18 && minute > 0) continue;
         

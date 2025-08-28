@@ -168,7 +168,7 @@ function CourseModuleAssement() {
                 className="bg-blue-500 hover:bg-blue-600 text-white font-medium px-8 py-3 rounded-lg transition-colors duration-200"
                 onClick={handleSubmit}
               >
-                Submit Quiz
+                Submit Test
               </button>
             </div>
             </form>

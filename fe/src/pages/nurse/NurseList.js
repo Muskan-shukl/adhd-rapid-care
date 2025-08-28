@@ -59,14 +59,13 @@ const NurseList = () => {
     const fetchNurses = async () => {
       try {
         setLoading(true);
-
         const response = await userAPI.getNursesList(currentPage, 10);
-
         const nursesData = response.nurses || [];
+
         // Transform API data to match the expected format
-        const transformedNurses = nursesData.map((nurse, index) => {
+
+        const transformedNurses = nursesData.filter((nurse) => nurse.isCertified).map((nurse, index) => {
           return {
-            isCertified: nurse.isCertified,
             id: nurse._id,
             name: nurse.name,
             specialization: `${
@@ -75,10 +74,9 @@ const NurseList = () => {
             languages: nurse.languages || "English",
             gender: nurse.gender || "Not specified",
             experience: nurse.experience || "Experience not specified",
-
             availability: "Available for booking",
-
             description: nurse.description || `${nurse.name} is an experienced ${nurse.role} with a focus on patient care and treatment. Specialized in healthcare and patient support.`,
+            bigImage:`https://backend.adhdrapidcare.com${nurse.image}`,
             image: nurse.profileImage 
               ? (nurse.profileImage.startsWith('https') 
                   ? nurse.profileImage 
@@ -90,6 +88,9 @@ const NurseList = () => {
             qualifications: nurse.qualifications || "Not Available"
           };
         });
+
+ 
+
         setNurses(transformedNurses);
         setTotalPages(response.pagination?.totalPages || 1);
       } catch (err) {
@@ -161,12 +162,12 @@ const NurseList = () => {
             <div className="col-span-full flex flex-col items-center justify-center   rounded-xl p-8 text-center">
             <h3 className="text-lg font-semibold text-gray-700">No Nurse available</h3>
             <p className="text-gray-500 mt-1 mb-4">
-              Once doctors are added, you’ll see them listed here.
+              Once nurse are added, you’ll see them listed here.
             </p>
           </div>
           ):
           (
-                         nurses.map((nurse, index) => (
+            nurses.map((nurse, index) => (
                <div
                  key={nurse.id}
                  onClick={() => handleNurseCardClick(nurse)}
@@ -179,7 +180,7 @@ const NurseList = () => {
                      <img
                        src={nurse.image}
                        alt={nurse.name}
-                       className="w-32 h-32 rounded-lg object-cover border-2 border-gray-100 group-hover:border-blue-200 transition-colors"
+                       className="w-32 h-32 rounded-lg  border-2 border-gray-100 group-hover:border-blue-200 transition-colors"
                      />
                      {nurse.isCertified && (
                        <div className="absolute -top-2 -right-2 bg-green-500 text-white rounded-full p-1">
@@ -209,7 +210,7 @@ const NurseList = () => {
                    </div>
                  </div>
                </div>
-             ))
+            ))
           )}
         </div>
 

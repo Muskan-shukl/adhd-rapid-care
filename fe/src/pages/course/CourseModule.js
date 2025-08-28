@@ -170,7 +170,7 @@ function CourseModule() {
                   <button 
                   onClick={handleStartQuiz}
                   className="bg-blue-500 hover:bg-blue-600 text-white font-medium px-8 py-3 rounded-lg transition-colors duration-200">
-                  Start Quiz
+                  Start Test
                   </button>
                 </div>
             </div>

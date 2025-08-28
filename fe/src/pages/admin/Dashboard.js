@@ -1346,10 +1346,8 @@ const handleInputChange = (e) => {
               />
             </div>
 
-        
-
             <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description (Optional)</label>
+            <label className="block text-sm font-medium text-gray-700 mt-2 mb-1">Description (Optional)</label>
             <div className="space-y-1">
               <textarea
                 name="description_0"

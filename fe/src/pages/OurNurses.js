@@ -55,7 +55,7 @@ const OurNurses = () => {
             <div className="bg-blue-600 py-16">
                 <div className="container mx-auto px-4">
                     <h1 className="text-4xl md:text-5xl font-bold text-white text-center">
-                        Nurses
+                        ADHD Nurses
                     </h1>
                 </div>
             </div>
@@ -64,6 +64,7 @@ const OurNurses = () => {
             <div className="container mx-auto px-4 py-12">
                 <NurseList/>
             </div>
+            
             <Footer/>
         </div>
     );

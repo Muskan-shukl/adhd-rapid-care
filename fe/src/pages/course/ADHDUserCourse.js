@@ -350,7 +350,7 @@ function ADHDUserCourse() {
                            handleStartQuiz(module._id);
                          }}
                        >
-                         Start Quiz
+                         Start Test
                        </button>
                      )}
                      

@@ -48,7 +48,7 @@ const NurseDetailModal = ({ isOpen, onClose, nurse, onBookSession }) => {
                   <div className="w-3/4 h-full relative rounded-lg overflow-hidden bg-transparent flex items-start justify-center">
                   <img
                     className="max-w-full object-contain transition-all duration-300 cursor-pointer"
-                    src={nurse.image}
+                    src={nurse.bigImage}
                     alt={`${nurse.name} Profile`}
                   />
                   </div>
