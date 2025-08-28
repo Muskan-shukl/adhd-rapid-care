@@ -56,10 +56,12 @@ const AdminDashboard = () => {
     confirmPassword: '',
     role: 'nurse',
     timezone: 'Australia/Sydney',
-    description: '',
+    descriptions: [],
     qualifications: '',
     dateOfBirth:"2000-02-30"
   });
+
+
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -351,12 +353,27 @@ const AdminDashboard = () => {
   };
 
   // Handle form input changes
-  const handleInputChange = (e) => {
+const handleInputChange = (e) => {
+  const { name, value } = e.target;
+
+  if (name.startsWith("description_")) {
+    // extract index number from description_0, description_1, ...
+    const index = parseInt(name.split("_")[1], 10);
+    const updatedDescriptions = [...formData.descriptions];
+    updatedDescriptions[index] = value;
+
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      descriptions: updatedDescriptions,
     });
-  };
+  } else {
+    // for normal fields
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  }
+};
 
 
   // Handle form submission
@@ -390,7 +407,7 @@ const AdminDashboard = () => {
         confirmPassword: '',
         role: 'nurse',
         timezone: 'Australia/Sydney',
-        description: '',
+        descriptions: [],
         qualifications: '',
         dateOfBirth:"2000-02-30"
       });
@@ -1213,7 +1230,7 @@ const AdminDashboard = () => {
                     confirmPassword: '',
                     role: '',
                     timezone: 'Australia/Sydney',
-                    description: '',
+                    descriptions: [],
                     qualifications: '',
                     dateOfBirth:"2000-02-30"
                   });
@@ -1229,7 +1246,9 @@ const AdminDashboard = () => {
             </div>
 
             {/* Form */}
-            <form onSubmit={(e) => handleSubmit(e, 'nurse')} className="px-6 py-4 space-y-3">
+            <form onSubmit={(e) => handleSubmit(e, 'nurse')} className="py-4 space-y-2">
+            <div className='mx-6'>
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Enter Name <span className="text-red-500">*</span></label>
               <input
@@ -1242,124 +1261,126 @@ const AdminDashboard = () => {
                 placeholder="Enter name"
               />
             </div>
-              {/* Email */}
+            {/* Email */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Email Address <span className="text-red-500">*</span></label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+                className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Enter email address"
+              />
+            </div>
+
+            {/* Password and Confirm Password */}
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Password <span className="text-red-500">*</span></label>
                 <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
+                  type="password"
+                  name="password"
+                  value={formData.password}
                   onChange={handleInputChange}
                   required
                   className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter email address"
+                  placeholder="Enter password"
                 />
               </div>
-
-              {/* Password and Confirm Password */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Password <span className="text-red-500">*</span></label>
-                  <input
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter password"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password <span className="text-red-500">*</span></label>
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    value={formData.confirmPassword}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Confirm password"
-                  />
-                </div>
-              </div>
-
-              {/* Role and Timezone in one row */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Role <span className="text-red-500">*</span></label>
-                  <input
-                    type="text"
-                    value="Nurse"
-                    disabled
-                    className="w-full px-3 py-1.5 border border-gray-300 bg-white rounded-md text-sm text-gray-500 cursor-not-allowed"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Timezone <span className="text-red-500">*</span></label>
-                  <select
-                    name="timezone"
-                    value={formData.timezone}
-                    onChange={handleInputChange}
-                    className="w-full px-3 py-1.5 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="Australia/Sydney">Australia/Sydney</option>
-                    <option value="America/New_York">America/New_York</option>
-                    <option value="Europe/London">Europe/London</option>
-                    <option value="Asia/Tokyo">Asia/Tokyo</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Qualifications */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Qualifications <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password <span className="text-red-500">*</span></label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Confirm password"
+                />
+              </div>
+            </div>
+
+            {/* Role and Timezone in one row */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Role <span className="text-red-500">*</span></label>
                 <input
                   type="text"
-                  name="qualifications"
-                  value={formData.qualifications}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter qualifications (e.g., RN, BSN, MSN)"
+                  value="Nurse"
+                  disabled
+                  className="w-full px-3 py-1.5 border border-gray-300 bg-white rounded-md text-sm text-gray-500 cursor-not-allowed"
                 />
               </div>
-
-              {/* Description */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description (Optional)</label>
-                <textarea
-                  name="description"
-                  value={formData.description}
+                <label className="block text-sm font-medium text-gray-700 mb-1">Timezone <span className="text-red-500">*</span></label>
+                <select
+                  name="timezone"
+                  value={formData.timezone}
                   onChange={handleInputChange}
-                  rows="2"
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter a brief description for the nurse (e.g., qualifications, experience)"
-                />
-              </div>
+                  className="w-full px-3 py-1.5 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="AEDT">AEDT</option>
+                  <option value="AEST">AEST</option>
+                  <option value="ACDT">ACDT</option>
+                  <option value="ACST">ACST</option> 
+                  <option value="AWST">AWST</option> 
 
-              {/* Toggle Info */}
-              <div>
-                <div className="flex items-center text-sm text-gray-700 justify-between">
-              <span className="font-medium">Enable Two-Factor Authentication</span>
-  
-              {/* Toggle switch */}
-              <button
-                onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
-                className={`relative inline-flex items-center h-5 w-10 rounded-full transition ${
-                  twoFactorEnabled ? "bg-blue-500" : "bg-gray-300"
-                }`}
-              >
-                <span
-                  className={`inline-block w-4 h-4 transform bg-white rounded-full transition ${
-                    twoFactorEnabled ? "translate-x-5" : "translate-x-1"
-                  }`}
-                ></span>
-              </button>
-</div>
+                </select>
+              </div>
+            </div>
+
+            {/* Qualifications */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Qualifications <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                name="qualifications"
+                value={formData.qualifications}
+                onChange={handleInputChange}
+                required
+                className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Enter qualifications (e.g., RN, BSN, MSN)"
+              />
+            </div>
+
         
-                <p className="text-xs text-gray-400 mt-1">Additional security layer for account protection.</p>
-              </div>
+
+            <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Description (Optional)</label>
+            <div className="space-y-1">
+              <textarea
+                name="description_0"
+                value={formData.descriptions[0]}
+                onChange={handleInputChange}
+                rows="2"
+                className="w-full px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Line 1"
+              />
+              
+              <textarea
+                name="description_1"
+                value={formData.descriptions[1]}
+                onChange={handleInputChange}
+                rows="2"
+                className="w-full px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Line 2"
+              />
+              
+              <textarea
+                name="description_2"
+                value={formData.descriptions[2]}
+                onChange={handleInputChange}
+                rows="2"
+                className="w-full px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Line 3"
+              />
+            </div>
+            </div>
+
+
 
               {/* Alert */}
               {message && (
@@ -1367,9 +1388,11 @@ const AdminDashboard = () => {
                   {message}
                 </div>
               )}
+            </div>
 
+            
               {/* Actions */}
-              <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+              <div className="flex justify-end gap-3 pt-3 px-6 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={() => {

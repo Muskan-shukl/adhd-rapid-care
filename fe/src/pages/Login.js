@@ -162,7 +162,7 @@ const Login = () => {
             </div>
 
             {/* Join/Sign Up Section */}
-            <div className="mt-4 text-center">
+            <div className="mt-4 text-center hidden">
               <p className="text-sm text-gray-600">
                 Don't have an account? <Link to="/register?redirect=/care-plan#pricing" className="font-medium text-blue-600 hover:text-blue-500">Join now</Link>
               </p>
