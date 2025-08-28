@@ -3744,8 +3744,8 @@ exports.submitAssement = async (req, res) => {
       status: isPass ? "passed" : "failed",
       comment:
         isPass
-          ? "Excellent! You answered all questions correctly. Great job!"
-          : `You got ${correctCount} out of ${questions.length} correct. Keep practicing and you'll get there!`
+          ? "Excellent! You answered all questions correctly. Great job!":
+          `You answered ${questions.length-correctCount} questions incorrectly. Please try again.`
     };
 
     if(isPass){

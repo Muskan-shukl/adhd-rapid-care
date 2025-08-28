@@ -37,14 +37,18 @@ const UserSchema = new mongoose.Schema({
     type: String,
     default: 'https://cdn-icons-png.flaticon.com/512/149/149071.png', // Replace with your default image URL
   },
+  image: {
+    type: String,
+    default: 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
+  },
   authProvider: {
     type: String,
     enum: ['local', 'google'],
     default: 'local'
   },
-  refreshToken: { type: String }, // Store refresh token for invalidation
-  passwordResetToken: { type: String }, // Store password reset token
-  passwordResetExpires: { type: Date }, // Store password reset token expiry
+  refreshToken: { type: String },
+  passwordResetToken: { type: String },
+  passwordResetExpires: { type: Date },
   about: {
     type: mongoose.Schema.Types.Mixed,
     default: {},
