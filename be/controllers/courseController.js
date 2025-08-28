@@ -3631,9 +3631,10 @@ exports.getCourse = async (req, res) => {
     const course = await Course.findOne().sort({ createdAt: 1 });
     const courseId  = course._id;
     if (!course) return err(res, 404, "Course not found");
+
     const modules = await CourseModule.find({ courseId })
       .select("_id title alias duration content createdAt description")
-      .sort({ createdAt: 1 })
+      .sort({ order: 1 })
 
     const moduleIds = modules.map(m=>m._id)
     const userCourse =  await getCourseSubscription(_id,courseId,moduleIds)
