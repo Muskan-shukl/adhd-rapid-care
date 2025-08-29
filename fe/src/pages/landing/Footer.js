@@ -23,17 +23,15 @@ const Footer = () => {
               The future of ADHD care - rapid <br /> diagnosis, weekly AI monitoring,<br /> and 
 continuous support by <br /> qualified professionals.
             </p>
-          <div className="space-y-2">
-  <h3 className="font-semibold text-gray-800 mb-2">Contact</h3>
-  <a
-    href="mailto:admin@adhdrapidcare.com"
-    className="text-gray-600 text-sm hover:text-[#1e5f74] block"
-  >
-    admin@adhdrapidcare.com
-  </a>
-  <p className="text-gray-600 text-sm">Australia Wide</p>
-</div>
-
+          <div className="space-y-2 mt-8 md:mt-12 lg:mt-14">
+   <h3 className="font-semibold text-gray-800 mb-2">Contact</h3>
+   <a
+     href="mailto:admin@adhdrapidcare.com"
+     className="text-gray-600 text-sm hover:text-[#1e5f74] block"
+   >
+     admin@adhdrapidcare.com
+   </a>
+ </div>
           </div>
 
           {/* Services */}
@@ -132,17 +130,15 @@ continuous support by <br /> qualified professionals.
               {/* Three Column Info Section */}
 
 <div className="border-t border-gray-200 mt-6">
-  <div className="relative grid grid-cols-3 py-8">
+  <div className="relative grid grid-cols-3  py-4"> {/* was py-6 */}
     
-    <div className="absolute top-12 bottom-12 left-1/3 w-px bg-gray-200 pointer-events-none"></div>
-    <div className="absolute top-12 bottom-12 left-2/3 w-px bg-gray-200 pointer-events-none"></div>
-    
+    {/* vertical dividers */}
+    <div className="absolute top-12 bottom-12 left-1/3 w-px bg-gray-200 pointer-events-none"></div> {/* was top-12 bottom-12 */}
+    <div className="absolute top-12 bottom-12 left-2/3 w-px bg-gray-200 pointer-events-none"></div> {/* was top-12 bottom-12 */}
     
     {/* HIPAA Compliant Services */}
     <div className="px-2 text-left">
-      <h4 className="text-sm font-semibold text-gray-800 mb-2 mt-2">
-        HIPAA Compliant
-      </h4>
+      <h4 className="text-sm font-semibold text-gray-800 mb-2 mt-2">HIPAA Compliant</h4>
       <p className="text-gray-600 text-xs leading-relaxed">
         Your health information is protected <br />under HIPAA regulations
       </p>
@@ -150,9 +146,7 @@ continuous support by <br /> qualified professionals.
 
     {/* Licensed Professionals */}
     <div className="pl-24 text-left">
-      <h5 className="font-semibold text-sm text-gray-800 mb-2 mt-2">
-        Licensed Professionals
-      </h5>
+      <h5 className="font-semibold text-sm text-gray-800 mb-2 mt-2">Licensed Professionals</h5>
       <p className="text-gray-600 text-xs leading-relaxed">
         All care provided by licensed nurses <br />and healthcare professionals
       </p>
@@ -160,9 +154,7 @@ continuous support by <br /> qualified professionals.
 
     {/* Emergency */}
     <div className="pl-24 text-left">
-      <h4 className="font-semibold text-sm text-gray-800 mb-2 mt-2">
-        Emergency Services
-      </h4>
+      <h4 className="font-semibold text-sm text-gray-800 mb-2 mt-2">Emergency Services</h4>
       <p className="text-gray-600 text-xs mb-2">Emergency 000</p>
       <p className="text-gray-600 text-xs mb-2">Lifeline call 13 11 14</p>
       <p className="text-gray-600 text-xs mb-2">Lifeline text 0477 13 11 14</p>
@@ -170,6 +162,7 @@ continuous support by <br /> qualified professionals.
 
   </div>
 </div>
+
 
 
 
