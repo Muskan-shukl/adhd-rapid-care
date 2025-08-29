@@ -5,6 +5,8 @@ import Footer from "./landing/Footer"
 import AboutHeader from "./AboutHeader"
 import { Brain, Calendar, MessageSquare, Shield, Heart, CheckCircle, Clock, Users, Smartphone, BarChart3, Video, User, ArrowRight, Star, FileText } from 'lucide-react';
 import Header from './landing/Header';
+import SEOHeader from '../components/SEOHeader';
+
 
 function CarePlan() {
   const navigate = useNavigate();
@@ -109,6 +111,11 @@ function CarePlan() {
   return (
     <>
     <div className="min-h-screen bg-white">
+    <SEOHeader
+      title="Care Plans | ADHD Rapid Care Australia"
+      description="Discover ADHD Rapid Care’s flexible care plans in Australia. Get fast diagnosis, personalised assessments, and ongoing consultations with expert clinicians. Accessible, affordable, and designed to support every step of your ADHD journey."
+      path="/care-plan"
+    />
     <Header/>
 
       {/* Hero Section */}

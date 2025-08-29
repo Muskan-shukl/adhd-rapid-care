@@ -43,15 +43,17 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsofService from './pages/TermsofService';
 import NurseProfile from './pages/NurseProfile';
 import PublicNurseList from './pages/nurse/NurseList';
-
+import NotFound from './components/NotFound';
 
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
 import './services/tokenDebugger';
-
 import './App.css';
 import CourseModule from './pages/course/CourseModule';
 import CourseModuleAssement from './pages/course/CourseModuleAssement';
+import SEOHeader from './components/SEOHeader';
+
+
 
 function App() {
   return (
@@ -150,7 +152,6 @@ function App() {
             }
           />
 
-
           <Route
             path="/admin/*"
             element={
@@ -167,13 +168,10 @@ function App() {
           <Route
             path="*"
             element={
-              <ComingSoon
-                title="Page Not Found"
-                subtitle="This page doesn't exist yet"
-                description="The page you're looking for is either under development or doesn't exist. Please check the URL or navigate back to a valid section."
-              />
+              <NotFound/>
             }
           />
+
         </Routes>
       </div>
     </Router>

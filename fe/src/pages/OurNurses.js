@@ -3,7 +3,7 @@ import AboutHeader from "./AboutHeader";
 import Footer from './landing/Footer';
 import Header from './landing/Header';
 import NurseList from "./nurse/NurseList"
-
+import SEOHeader from '../components/SEOHeader';
 
 const OurNurses = () => {
     const coreValues = [
@@ -50,6 +50,11 @@ const OurNurses = () => {
 
     return (
         <div className="min-h-screen bg-white">
+               <SEOHeader
+                title="Our Nurses | ADHD Rapid Care Australia"
+                description="Meet the dedicated ADHD Rapid Care nurses in Australia. Our team provides compassionate support, personalised guidance, and professional care throughout your ADHD assessment, medication, and ongoing treatment journey."
+                path="/nurses"
+                />
             <Header />
             {/* Blue Header */}
             <div className="bg-blue-600 py-16">

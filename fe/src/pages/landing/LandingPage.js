@@ -3,6 +3,7 @@ import Header from "./Header";
 import Footer from "./Footer"
 import { useNavigate } from 'react-router-dom';
 import { Brain } from 'lucide-react';
+import SEOHeader from '../../components/SEOHeader';
 
 const LandingPage = () => {
   const marineBlue = '#1e5f74' // Dark marine blue color
@@ -13,6 +14,7 @@ const LandingPage = () => {
 
   return (
     <>
+      <SEOHeader/>
       <Header />
       <section className="relative py-20 md:py-32" style={{ background: 'linear-gradient(135deg, #e0f2fe 0%, #b3e5fc 100%)' }}>
         {/* White transparent "Trusted Clinic" background text - keep left positioned */}

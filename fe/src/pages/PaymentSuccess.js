@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { authAPI, handleAuthSuccess, patientAPI } from '../services/api';
 import { tokenManager } from '../services/tokenManager';
 import { paymentUtils } from '../utils/paymentUtils';
+import { useLocation } from "react-router-dom";
+
 
 const PaymentSuccess = () => {
   const navigate = useNavigate();
@@ -13,9 +15,20 @@ const PaymentSuccess = () => {
   const [userData, setUserData] = useState(null);
   const [buttonLoading, setButtonLoading] = useState(false);
 
+
+  useEffect(() => {
+      if (window.gtag) {
+        window.gtag('event', 'conversion', {
+          send_to: 'AW-972421321/CONVERSION_LABEL',
+          value: paymentData?.amountCents /100,
+          currency: 'AUD',
+        });
+      }
+  },[searchParams]);
+
+
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
-    
     if (!sessionId) {
       setError('No session ID found in URL');
       setLoading(false);
@@ -110,6 +123,8 @@ const PaymentSuccess = () => {
   }
 
   return (
+
+
     <div className="min-h-screen bg-white flex items-center justify-center py-6 px-4">
       <div className="max-w-md w-full mx-auto">
         {/* ✅ Success Header */}

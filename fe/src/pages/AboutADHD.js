@@ -4,6 +4,8 @@ import { Brain, Users, TrendingUp, Clock, Heart, Shield, CheckCircle, ArrowLeft,
 import AboutHeader from "./AboutHeader"
 import Footer from './landing/Footer';
 import Header from './landing/Header';
+import SEOHeader from '../components/SEOHeader';
+
 
 function AboutADHD() {
   const marineBlue = '#1e5f74'; // Dark marine blue color
@@ -68,9 +70,12 @@ function AboutADHD() {
   return (
     
     <div className="min-h-screen bg-white">
+      <SEOHeader
+        title="About Us | ADHD Rapid Care"
+        description="Learn about our clinicians and ADHD care model in Australia."
+        path="/about-adhd"
+      />
      <Header/>
-
-
       {/* Hero Section */}
       <section 
         className="text-white text-center py-20 px-4"

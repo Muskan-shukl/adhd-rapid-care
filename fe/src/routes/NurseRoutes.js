@@ -9,6 +9,7 @@ import Sessions from '../pages/nurse/Sessions';
 import Patients from '../pages/nurse/Patients';
 import ADHACourse from '../pages/course/ADHDCourse';
 import ComingSoon from '../components/ComingSoon';
+import NotFound from '../components/NotFound';
 
 
 const NurseRoutes = () => {
@@ -30,11 +31,7 @@ const NurseRoutes = () => {
         <Route
           path="*"
           element={
-            <ComingSoon
-              title="Coming Soon"
-              subtitle="Nurse feature under development"
-              description="This nurse feature is currently being developed. Please check back soon for updates!"
-            />
+            <NotFound/>
           }
         />
       </Routes>

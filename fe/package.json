@@ -41,6 +41,7 @@
     "react-datepicker": "^8.4.0",
     "react-dom": "^19.1.0",
     "react-helmet": "^6.1.0",
+    "react-helmet-async": "^2.0.5",
     "react-hot-toast": "^2.5.2",
     "react-icons": "^5.5.0",
     "react-router-dom": "^7.6.2",
@@ -52,6 +53,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "prebuild": "node src/services/siteMapGenerator.mjs",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
@@ -77,6 +79,7 @@
   "devDependencies": {
     "autoprefixer": "^10.4.2",
     "postcss": "^8.4.6",
+    "sitemap": "^8.0.0",
     "tailwindcss": "^2.2.19"
   }
 }

@@ -4,6 +4,9 @@ import { Brain, Pill, Shield, Zap, ArrowLeft, Clock, AlertTriangle, Activity, Ci
 import AboutHeader from "./AboutHeader"
 import Footer from './landing/Footer';
 import Header from './landing/Header';
+import SEOHeader from '../components/SEOHeader';
+
+
 function Medications() {
   const marineBlue = '#1e5f74'; // Dark marine blue color
   const lightBlue = '#5fb3d4'; 
@@ -137,6 +140,14 @@ function Medications() {
 
   return (
     <div className="min-h-screen bg-white">
+         <SEOHeader
+            title="ADHD Medications | ADHD Rapid Care Australia"
+            description="Learn about ADHD medication options with ADHD Rapid Care. Our clinicians provide safe, personalised treatment plans in Australia, including diagnosis, prescriptions, and ongoing medication management for effective ADHD care."
+            path="/medications"
+          />
+
+
+
        <Header/>
 
 
@@ -612,8 +623,8 @@ function Medications() {
             <h2 className="text-3xl font-bold mb-4">Need Expert Medication Guidance and Ongoing Care?</h2>
             <p className="text-xl text-blue-100 mb-8">
               Our qualified ADHD trained nurses and professionals provide 
-comprehensive medication consultations and monitoring as part of 
-our ongoing AI enhanced, ADHD Care Plan.
+              comprehensive medication consultations and monitoring as part of 
+              our ongoing AI enhanced, ADHD Care Plan.
             </p>
             <div className="flex justify-center gap-4">
               {/* <button 
