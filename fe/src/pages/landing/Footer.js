@@ -131,41 +131,41 @@ continuous support by <br /> qualified professionals.
           </p>
         </div>
               
-              {/* Three Column Info Section */}
+      {/* Three Column Info Section */}
 
-<div className="border-t border-gray-200 mt-6">
-  <div className="relative grid grid-cols-3  py-4"> {/* was py-6 */}
-    
-    {/* vertical dividers */}
-    <div className="absolute top-12 bottom-12 left-1/3 w-px bg-gray-200 pointer-events-none"></div> {/* was top-12 bottom-12 */}
-    <div className="absolute top-12 bottom-12 left-2/3 w-px bg-gray-200 pointer-events-none"></div> {/* was top-12 bottom-12 */}
-    
-    {/* HIPAA Compliant Services */}
-    <div className="px-2 text-left">
-      <h4 className="text-sm font-semibold text-gray-800 mb-2 mt-2">HIPAA Compliant</h4>
-      <p className="text-gray-600 text-xs leading-relaxed">
-        Your health information is protected <br />under HIPAA regulations
-      </p>
-    </div>
+      <div className="border-t border-gray-200 mt-6">
+        <div className="relative grid grid-cols-3  py-4"> {/* was py-6 */}
+          
+          {/* vertical dividers */}
+          <div className="absolute top-12 bottom-12 left-1/3 w-px bg-gray-200 pointer-events-none"></div> {/* was top-12 bottom-12 */}
+          <div className="absolute top-12 bottom-12 left-2/3 w-px bg-gray-200 pointer-events-none"></div> {/* was top-12 bottom-12 */}
+          
+          {/* HIPAA Compliant Services */}
+          <div className="px-2 text-left">
+            <h4 className="text-sm font-semibold text-gray-800 mb-2 mt-2">HIPAA Compliant</h4>
+            <p className="text-gray-600 text-xs leading-relaxed">
+              Your health information is protected <br />under HIPAA regulations
+            </p>
+          </div>
 
-    {/* Licensed Professionals */}
-    <div className="pl-24 text-left">
-      <h5 className="font-semibold text-sm text-gray-800 mb-2 mt-2">Licensed Professionals</h5>
-      <p className="text-gray-600 text-xs leading-relaxed">
-        All care provided by licensed nurses <br />and healthcare professionals
-      </p>
-    </div>
+          {/* Licensed Professionals */}
+          <div className="pl-24 text-left">
+            <h5 className="font-semibold text-sm text-gray-800 mb-2 mt-2">Licensed Professionals</h5>
+            <p className="text-gray-600 text-xs leading-relaxed">
+              All care provided by licensed nurses <br />and healthcare professionals
+            </p>
+          </div>
 
-    {/* Emergency */}
-    <div className="pl-24 text-left">
-      <h4 className="font-semibold text-sm text-gray-800 mb-2 mt-2">Emergency Services</h4>
-      <p className="text-gray-600 text-xs mb-2">Emergency 000</p>
-      <p className="text-gray-600 text-xs mb-2">Lifeline call 13 11 14</p>
-      <p className="text-gray-600 text-xs mb-2">Lifeline text 0477 13 11 14</p>
-    </div>
+          {/* Emergency */}
+          <div className="pl-24 text-left">
+            <h4 className="font-semibold text-sm text-gray-800 mb-2 mt-2">Emergency Services</h4>
+            <p className="text-gray-600 text-xs mb-2">Emergency 000</p>
+            <p className="text-gray-600 text-xs mb-2">Lifeline call 13 11 14</p>
+            <p className="text-gray-600 text-xs mb-2">Lifeline text 0477 13 11 14</p>
+          </div>
 
-  </div>
-</div>
+        </div>
+      </div>
 
 
 

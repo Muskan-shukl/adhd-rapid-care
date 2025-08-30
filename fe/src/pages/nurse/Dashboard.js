@@ -25,7 +25,7 @@ const NurseDashboard = () => {
   };
 
 
-  const baseURL =  process.env.REACT_APP_BASE_URL;
+  const baseURL =  process.env.REACT_APP_BASE_URL || 'https://backend.adhdrapidcare.com';
   
   const user = JSON.parse(localStorage.getItem("user")) || { name: "User" };
   const today = new Date();

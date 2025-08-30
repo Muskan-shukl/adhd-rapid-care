@@ -4,7 +4,8 @@ import { handleLogout, userAPI } from '../../services/api';
 import { LayoutDashboard, Calendar, Settings, Users, Video } from 'lucide-react';
 
 
-const baseURL =  process.env.REACT_APP_BASE_URL;
+
+const baseURL =  process.env.REACT_APP_BASE_URL || 'https://backend.adhdrapidcare.com';
 
 
 

@@ -404,7 +404,7 @@ const NurseDetails = ({ nurse, navigate, canBookSession }) => {
         <img
           src={getProfileImageUrl(nurse.profileImage)}
           alt={nurse.name}
-          className="w-12 h-12 rounded-full object-cover bg-gray-100"
+          className="w-12 h-12 rounded-full bg-gray-100"
           onError={(e) => {
             e.target.onerror = null;
             e.target.src = "/images/default-avatar.png";

@@ -280,7 +280,7 @@ const SuccessPage = () => {
           <div className="bg-white rounded-2xl shadow-md p-10 border border-gray-100 mb-6">
             {/* Provider Info */}
             <div className="flex items-center gap-4 mb-6">
-              <img src={appointmentDetails.doctor.image} alt={appointmentDetails.doctor.name} className="w-12 h-12 rounded-full object-cover" />
+              <img src={appointmentDetails.doctor.image} alt={appointmentDetails.doctor.name} className="w-12 h-12 rounded-full" />
               <div>
                 <h2 className="text-base font-semibold text-gray-900">{appointmentDetails.doctor.name}</h2>
                 <p className="text-sm text-gray-500">{appointmentDetails.doctor.specialization}</p>
