@@ -49,7 +49,7 @@ const PaymentSuccess = () => {
 
     if (window.gtag) {
       window.gtag('event', 'conversion', {
-        send_to: 'AW-972421321/CONVERSION_LABEL',
+        send_to: 'AW-972421321/zxCTCNLhjo8bEMnx188D',
         value: paymentData?.amountCents /100,
         currency: 'AUD',
       });
