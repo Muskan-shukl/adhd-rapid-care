@@ -102,10 +102,26 @@ exports.getAvailableSlots = async (req, res) => {
             });
             
             if (dateAvailability && dateAvailability.enabled) {
-                dayAvailability = {
-                    start: dateAvailability.startTime,
-                    end: dateAvailability.endTime
-                };
+              
+                // Handle new multiple time slots structure
+                if (dateAvailability.timeSlots && Array.isArray(dateAvailability.timeSlots)) {
+                    // For multiple time slots, we need to generate slots for each time range
+                    // For now, return the first available time slot to maintain compatibility
+                    const firstSlot = dateAvailability.timeSlots.find(slot => slot.enabled);
+                    if (firstSlot) {
+                        dayAvailability = {
+                            start: firstSlot.startTime,
+                            end: firstSlot.endTime,
+                            multipleSlots: dateAvailability.timeSlots.filter(slot => slot.enabled)
+                        };
+                    }
+                } else if (dateAvailability.startTime && dateAvailability.endTime) {
+                    // Handle legacy single time slot structure
+                    dayAvailability = {
+                        start: dateAvailability.startTime,
+                        end: dateAvailability.endTime
+                    };
+                }
             }
         }
 
@@ -138,7 +154,19 @@ exports.getAvailableSlots = async (req, res) => {
         }
 
         // Check if user has availability for this day
-        if (!dayAvailability || !dayAvailability.start || !dayAvailability.end) {
+        if (!dayAvailability) {
+            const weekday = getWeekdayFromDate(date);
+            return res.status(200).json({
+                message: "User is not available on this day",
+                userId,
+                date,
+                weekday,
+                availableSlots: []
+            });
+        }
+
+        // For multiple time slots, we don't need start/end validation since we'll generate slots for each range
+        if (!dayAvailability.multipleSlots && (!dayAvailability.start || !dayAvailability.end)) {
             const weekday = getWeekdayFromDate(date);
             return res.status(200).json({
                 message: "User is not available on this day",
@@ -191,34 +219,88 @@ exports.getAvailableSlots = async (req, res) => {
             bookedTimes = bookedSessions.map(session => session.startTime);
         }
 
-        // Generate available slots based on availability window
+        // Generate available slots based on availability window(s)
         const availableSlots = [];
-        let current = dayAvailability.start;
-
-        while (isBefore(current, dayAvailability.end)) {
-            const end = addMinutes(current, slotDuration);
+        
+        // Handle multiple time slots if available
+        if (dayAvailability.multipleSlots && Array.isArray(dayAvailability.multipleSlots)) {
+            console.log(`Processing ${dayAvailability.multipleSlots.length} time slots for date ${date}`);
+            console.log('Multiple slots data:', JSON.stringify(dayAvailability.multipleSlots, null, 2));
             
-            // Check if slot fits within availability window and is not booked
-            if (isBefore(end, dayAvailability.end) || end === dayAvailability.end) {
-                // For nurse sessions, check if the current time slot is booked
-                const isBooked = bookedTimes.some(bookedTime => {
-                    // Convert both times to 24-hour format for comparison
-                    const currentTime24h = convertTo24Hour(current);
-                    const bookedTime24h = convertTo24Hour(bookedTime);
-                    return currentTime24h === bookedTime24h;
-                });
+            // Generate slots for each time range
+            for (const timeSlot of dayAvailability.multipleSlots) {
+                console.log(`Processing time slot: ${timeSlot.startTime} - ${timeSlot.endTime}`);
+                console.log('Time slot data:', JSON.stringify(timeSlot, null, 2));
+                
+                if (timeSlot.enabled && timeSlot.startTime && timeSlot.endTime) {
+                    let current = timeSlot.startTime;
+                    let slotsInThisRange = 0;
+                    console.log(`Starting slot generation from ${current} to ${timeSlot.endTime}`);
+                    
+                    while (isBefore(current, timeSlot.endTime)) {
+                        const end = addMinutes(current, slotDuration);
+                        console.log(`Generated slot: ${current} - ${end}`);
+                        
+                        // Check if slot fits within availability window and is not booked
+                        if (isBefore(end, timeSlot.endTime) || end === timeSlot.endTime) {
+                            // For nurse sessions, check if the current time slot is booked
+                            const isBooked = bookedTimes.some(bookedTime => {
+                                // Convert both times to 24-hour format for comparison
+                                const currentTime24h = convertTo24Hour(current);
+                                const bookedTime24h = convertTo24Hour(bookedTime);
+                                return currentTime24h === bookedTime24h;
+                            });
 
-                if (!isBooked) {
-                    availableSlots.push({ 
-                        start: current, 
-                        end: end,
-                        duration: slotDuration
-                    });
+                            if (!isBooked) {
+                                availableSlots.push({ 
+                                    start: current, 
+                                    end: end,
+                                    duration: slotDuration
+                                });
+                                slotsInThisRange++;
+                                console.log(`Added available slot: ${current} - ${end}`);
+                            }
+                        }
+                        
+                        // Move to next slot (add slot duration + break duration)
+                        current = addMinutes(end, breakDuration);
+                        console.log(`Moving to next slot: ${current}`);
+                    }
+                    console.log(`Generated ${slotsInThisRange} slots for time range ${timeSlot.startTime} - ${timeSlot.endTime}`);
+                } else {
+                    console.log(`Time slot not enabled or missing data: enabled=${timeSlot.enabled}, startTime=${timeSlot.startTime}, endTime=${timeSlot.endTime}`);
                 }
             }
+            console.log(`Total available slots generated: ${availableSlots.length}`);
+        } else {
+            // Handle single time slot (legacy or single slot)
+            let current = dayAvailability.start;
             
-            // Move to next slot (add slot duration + break duration)
-            current = addMinutes(end, breakDuration);
+            while (isBefore(current, dayAvailability.end)) {
+                const end = addMinutes(current, slotDuration);
+                
+                // Check if slot fits within availability window and is not booked
+                if (isBefore(end, dayAvailability.end) || end === dayAvailability.end) {
+                    // For nurse sessions, check if the current time slot is booked
+                    const isBooked = bookedTimes.some(bookedTime => {
+                        // Convert both times to 24-hour format for comparison
+                        const currentTime24h = convertTo24Hour(current);
+                        const bookedTime24h = convertTo24Hour(bookedTime);
+                        return currentTime24h === bookedTime24h;
+                    });
+
+                    if (!isBooked) {
+                        availableSlots.push({ 
+                            start: current, 
+                            end: end,
+                            duration: slotDuration
+                        });
+                    }
+                }
+                
+                // Move to next slot (add slot duration + break duration)
+                current = addMinutes(end, breakDuration);
+            }
         }
 
         const weekday = getWeekdayFromDate(date);
@@ -233,7 +315,13 @@ exports.getAvailableSlots = async (req, res) => {
             },
             date,
             weekday,
-            availabilityWindow: {
+            availabilityWindow: dayAvailability.multipleSlots ? {
+                multipleSlots: dayAvailability.multipleSlots.length,
+                timeRanges: dayAvailability.multipleSlots.map(slot => ({
+                    start: slot.startTime,
+                    end: slot.endTime
+                }))
+            } : {
                 start: dayAvailability.start,
                 end: dayAvailability.end
             },
@@ -591,10 +679,17 @@ exports.createDoctorAvailability = async (req, res) => {
 // Add availability for a specific date
 exports.addDateAvailability = async (req, res) => {
     try {
-        const { userId, date, startTime, endTime, enabled = true } = req.body;
+        const { userId, date, timeSlots, enabled = true } = req.body;
 
-        if (!userId || !date || !startTime || !endTime) {
-            return res.status(400).json({ message: "userId, date, startTime, and endTime are required" });
+        if (!userId || !date || !timeSlots || !Array.isArray(timeSlots) || timeSlots.length === 0) {
+            return res.status(400).json({ message: "userId, date, and timeSlots array are required" });
+        }
+
+        // Validate time slots
+        for (const slot of timeSlots) {
+            if (!slot.startTime || !slot.endTime) {
+                return res.status(400).json({ message: "Each time slot must have startTime and endTime" });
+            }
         }
 
         // Get user
@@ -628,19 +723,25 @@ exports.addDateAvailability = async (req, res) => {
         );
 
         if (existingDateIndex !== -1) {
-            // Update existing date
+            // Update existing date with new time slots
             availability.dateAvailability[existingDateIndex] = {
                 date: new Date(date),
-                startTime,
-                endTime,
+                timeSlots: timeSlots.map(slot => ({
+                    startTime: slot.startTime,
+                    endTime: slot.endTime,
+                    enabled: slot.enabled !== undefined ? slot.enabled : true
+                })),
                 enabled
             };
         } else {
-            // Add new date
+            // Add new date with time slots
             availability.dateAvailability.push({
                 date: new Date(date),
-                startTime,
-                endTime,
+                timeSlots: timeSlots.map(slot => ({
+                    startTime: slot.startTime,
+                    endTime: slot.endTime,
+                    enabled: slot.enabled !== undefined ? slot.enabled : true
+                })),
                 enabled
             });
         }

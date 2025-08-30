@@ -24,12 +24,13 @@ const WeeklyAvailabilitySchema = new mongoose.Schema({
   Sunday: TimeSlotSchema
 }, { _id: false });
 
-// Schema for availability on a specific date (ONE start/end time per date)
+// Schema for availability on a specific date (MULTIPLE time slots per date)
 const DateAvailabilitySchema = new mongoose.Schema({
   date: {
     type: Date,
     required: true
   },
+  timeSlots: [{
   startTime: {
     type: String,
     required: true,
@@ -40,6 +41,11 @@ const DateAvailabilitySchema = new mongoose.Schema({
     required: true,
     match: /^(1[0-2]|0?[1-9]):[0-5][0-9]\s?(AM|PM)$/i
   },
+    enabled: {
+      type: Boolean,
+      default: true
+    }
+  }],
   enabled: {
     type: Boolean,
     default: true
@@ -118,10 +124,12 @@ AvailabilitySchema.pre('save', function(next) {
   // Validate date-based availability (if they exist)
   if (this.dateAvailability && Array.isArray(this.dateAvailability)) {
     for (const dateAvailability of this.dateAvailability) {
-      if (dateAvailability.startTime && dateAvailability.endTime) {
+      if (dateAvailability.timeSlots && Array.isArray(dateAvailability.timeSlots)) {
+        for (const timeSlot of dateAvailability.timeSlots) {
+          if (timeSlot.startTime && timeSlot.endTime) {
         try {
-          const start24 = convertTo24Hour(dateAvailability.startTime);
-          const end24 = convertTo24Hour(dateAvailability.endTime);
+          const start24 = convertTo24Hour(timeSlot.startTime);
+          const end24 = convertTo24Hour(timeSlot.endTime);
           
           const startTime = new Date(`1970-01-01T${start24}:00`);
           const endTime = new Date(`1970-01-01T${end24}:00`);
@@ -131,6 +139,8 @@ AvailabilitySchema.pre('save', function(next) {
           }
         } catch (error) {
           return next(new Error(`Invalid time format for date ${dateAvailability.date}`));
+            }
+          }
         }
       }
     }
