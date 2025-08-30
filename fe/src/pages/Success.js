@@ -98,7 +98,7 @@ const SuccessPage = () => {
     // Use the exact session times from the API response
     time: sessionData ? `${sessionData.startTime} - ${sessionData.endTime}` : '',
     location: 'Online Session (Zoom)',
-    duration: '10 minutes',
+    duration: '20 minutes',
     sessionId: sessionData?.id,
     isNurseSession: sessionData?.doctor?.role === 'nurse',
     sessionMode:sessionData?.sessionMode
