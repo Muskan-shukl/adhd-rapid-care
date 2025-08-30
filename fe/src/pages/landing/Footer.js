@@ -125,9 +125,9 @@ continuous support by <br /> qualified professionals.
 
 
         <div className="whitespace-nowrap w-fit">
-          <p className="font-semibold  w-fit text-gray-600 text-xs leading-relaxed mt-8">
+          <p className="w-fit text-gray-600 text-xs leading-relaxed mt-8">
             We do not provide medical advice, and we are not a substitute for professional medical advice, 
-            diagnosis or treatment. If you have a medical emergency, immediately call your doctor or dial 000.
+            diagnosis or treatment.<span className="font-semibold" > If you have a medical emergency, immediately call your doctor or dial 000.</span>
           </p>
         </div>
               
