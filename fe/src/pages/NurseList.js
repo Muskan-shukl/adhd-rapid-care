@@ -195,7 +195,7 @@ const NurseList = () => {
                 <img
                   src={doc.image}
                   alt={doc.name}
-                  className="w-24 h-24 mx-auto rounded-full object-cover mb-4"
+                  className="w-24 h-24 mx-auto rounded-full  mb-4"
                 />
 
                 {/* Name */}

@@ -122,10 +122,14 @@ continuous support by <br /> qualified professionals.
             </ul>
           </div>
         </div>
-          <p className="text-gray-600 text-xs leading-relaxed mt-8">
+
+
+        <div className="whitespace-nowrap w-fit">
+          <p className="font-semibold  w-fit text-gray-600 text-xs leading-relaxed mt-8">
             We do not provide medical advice, and we are not a substitute for professional medical advice, 
             diagnosis or treatment. If you have a medical emergency, immediately call your doctor or dial 000.
           </p>
+        </div>
               
               {/* Three Column Info Section */}
 

@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const DiagnosisHistorySchema = new mongoose.Schema({
   // ADHD Diagnosis
   patient_id: { type: mongoose.Schema.Types.ObjectId, ref: 'PatientProfile', required: true },
-  diagnosis_date: { type: Date, required: true },
+  diagnosis_date: { type: String,required: true },
   diagnosing_doctor_name: { type: String, required: true },
   diagnosing_clinic_name: { type: String },
   adhd_type: {
@@ -22,7 +22,7 @@ const DiagnosisHistorySchema = new mongoose.Schema({
   },
   prescribing_doctor_name: { type: String },
   prescribing_doctor_contact: { type: String },
-  last_prescription_date: { type: Date },
+  last_prescription_date: { type: String},
   prescription_document_url: { type: String },
   other_medications: [String],
   known_allergies: [String],
@@ -32,8 +32,7 @@ const DiagnosisHistorySchema = new mongoose.Schema({
   gp_name: { type: String },
   gp_clinic: { type: String },
   gp_phone: { type: String },
-  last_visit_date: { type: Date },
-
+  last_visit_date: { type: String },
   // Functional Assessment
   symptom_management: { type: Number, min: 1, max: 10 },
   work_impact: { type: Number, min: 1, max: 10 },
@@ -57,6 +56,8 @@ const DiagnosisHistorySchema = new mongoose.Schema({
 }, {
   timestamps: true
 });
+
+
 
 // Post-save hook to update PatientProfile when DiagnosisHistory is saved
 DiagnosisHistorySchema.post('save', async function(doc) {

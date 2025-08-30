@@ -66,6 +66,8 @@ const storage = multer.diskStorage({
   }
 });
 
+
+
 const fileFilter = (req, file, cb) => {
   // Accept only images
   if (file.mimetype.startsWith('image/')) {

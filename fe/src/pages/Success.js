@@ -11,6 +11,9 @@ import {
 import { tokenManager } from '../services/tokenManager';
 import { paymentUtils } from '../utils/paymentUtils';
 import moment from 'moment';
+import { Brain } from 'lucide-react';
+
+
 
 const SuccessPage = () => {
   const navigate = useNavigate();
@@ -247,15 +250,26 @@ const SuccessPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 font-sans">
-      <main className="flex-grow flex flex-col items-center justify-center px-4 py-10">
+      <main className="flex-grow flex flex-col items-center justify-center px-4 py-1">
         <div className="w-full max-w-xl">
           {/* Header */}
-          <div className="text-center py-12">
+          <div className="text-center flex flex-col items-center py-12">
+
+            <div className="flex items-center space-x-2 mb-2">
+              <Brain className="h-8 w-8 text-blue-600"  />
+              <span className="text-2xl font-bold">
+                <span className="text-blue-600 opacity-60" >ADHD</span>
+                <span className="text-blue-600">RapidCare</span>
+              </span>
+            </div>
+
+
             <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-500 rounded-full mb-4">
               <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
               </svg>
             </div>
+
             <h2 className="text-2xl font-semibold text-blue-600 mb-1">
               {searchParams.get('stripe_session_id') ? 'Payment Successful!' : 'Booking Confirmed!'}
             </h2>
@@ -298,7 +312,7 @@ const SuccessPage = () => {
                 onClick={() => navigate('/dashboard')}
                 className="inline-flex items-center justify-center px-4 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-all"
               >
-                Go to Dashboard
+                Go to Your Dashboard
               </button>
             </div>
           </div>

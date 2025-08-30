@@ -16,16 +16,6 @@ const PaymentSuccess = () => {
   const [buttonLoading, setButtonLoading] = useState(false);
 
 
-  useEffect(() => {
-      if (window.gtag) {
-        window.gtag('event', 'conversion', {
-          send_to: 'AW-972421321/CONVERSION_LABEL',
-          value: paymentData?.amountCents /100,
-          currency: 'AUD',
-        });
-      }
-  },[searchParams]);
-
 
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
@@ -56,7 +46,17 @@ const PaymentSuccess = () => {
     };
 
     processPaymentSuccess();
+
+    if (window.gtag) {
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-972421321/CONVERSION_LABEL',
+        value: paymentData?.amountCents /100,
+        currency: 'AUD',
+      });
+    }
+
   }, [searchParams]);
+
 
   const handleNext = async () => {
     try {

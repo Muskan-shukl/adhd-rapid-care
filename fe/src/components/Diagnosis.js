@@ -476,6 +476,11 @@ const Diagnosis = ({ onUploadSuccess }) => {
     setCurrentStep(prev => prev - 1);
   };
 
+  const getTodayMonth = () => {
+      const today = new Date();
+      return today.toISOString().slice(0, 7);
+    };
+
   const handleSubmit = async () => {
     if (validateCurrentStep()) {
       setLoading(true);
@@ -551,6 +556,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
           // Navigate to nurses list for consultation booking
           navigate('/nurses/list');
         }, 3000);
+
       } catch (err) {
         console.error('Submit error:', err);
         setError(err.response?.data?.error || err.message || 'Failed to submit form. Please try again.');
@@ -646,7 +652,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
           className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
             validationErrors.phone ? 'border-red-500' : 'border-gray-300'
           }`}
-          placeholder="+61 4xx xxx xxx"
+          placeholder="0xxx xxx xxx"
         />
         {validationErrors.phone && (
           <p className="mt-1 text-sm text-red-600">{validationErrors.phone}</p>
@@ -777,15 +783,15 @@ const Diagnosis = ({ onUploadSuccess }) => {
               </label>
               <div className="relative">
                 <input
-                  type="date"
+                  type="month"
                   name="diagnosisDate"
                   value={formData.diagnosisDate}
                   onChange={handleInputChange}
-                  max={getTodayDate()}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
-                  placeholder="YYYY / MM / DD"
                   onClick={(e) => e.target.showPicker && e.target.showPicker()}
+                  max={getTodayMonth()}  
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
                 />
+
               </div>
               <p className="text-xs text-gray-500 mt-1">Click the input field to open the calendar</p>
             </div>
@@ -986,7 +992,7 @@ const Diagnosis = ({ onUploadSuccess }) => {
                     <p className="mt-1 text-sm text-red-600">{validationErrors.doctorContact}</p>
                   ) : (
                     <p className="mt-1 text-sm text-gray-500">
-                      Enter either a valid email (e.g., doctor@clinic.com) or 10-digit phone number (e.g., 1234567890)
+                      Enter either a valid email (e.g., doctor@clinic.com) or 10-digit phone number (e.g., 0xxx xxx xxx)
                     </p>
                   )}
                 </div>
@@ -999,11 +1005,11 @@ const Diagnosis = ({ onUploadSuccess }) => {
                 </label>
                 <div className="relative">
                   <input
-                    type="date"
+                    type="month"
                     name="lastPrescriptionDate"
                     value={formData.lastPrescriptionDate}
                     onChange={handleInputChange}
-                    max={getTodayDate()}
+                    max={getTodayMonth()}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
                     placeholder="Select date"
                     onClick={(e) => e.target.showPicker && e.target.showPicker()}
@@ -1154,13 +1160,13 @@ const Diagnosis = ({ onUploadSuccess }) => {
                 className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
                   validationErrors.gpPhoneNumber ? 'border-red-500' : 'border-gray-300'
                 }`}
-                placeholder="1234567890"
+                placeholder="0xxx xxx xxx"
               />
               {validationErrors.gpPhoneNumber ? (
                 <p className="mt-1 text-sm text-red-600">{validationErrors.gpPhoneNumber}</p>
               ) : (
                 <p className="mt-1 text-sm text-gray-500">
-                  Enter a 10-digit phone number (e.g., 1234567890)
+                  Enter a 10-digit phone number (e.g., 0xxx xxx xxx)
                 </p>
               )}
             </div>
@@ -1172,11 +1178,11 @@ const Diagnosis = ({ onUploadSuccess }) => {
               </label>
               <div className="relative">
                 <input
-                  type="date"
+                  type="month"
                   name="lastGpVisit"
                   value={formData.lastGpVisit}
                   onChange={handleInputChange}
-                  max={getTodayDate()}
+                  max={getTodayMonth()}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer"
                   placeholder="Select date"
                   onClick={(e) => e.target.showPicker && e.target.showPicker()}
@@ -1445,24 +1451,18 @@ const Diagnosis = ({ onUploadSuccess }) => {
               </label>
               <div className="relative">
                 <select
-                  name="timezone"
+                  name="timezone"z
                   value={formData.timezone}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none"
                 >
-                  <option value="Australia/Sydney">Australia/Sydney</option>
-                  <option value="Australia/Melbourne">Australia/Melbourne</option>
-                  <option value="Australia/Brisbane">Australia/Brisbane</option>
-                  <option value="Australia/Perth">Australia/Perth</option>
-                  <option value="Australia/Adelaide">Australia/Adelaide</option>
-                  <option value="Australia/Darwin">Australia/Darwin</option>
-                  <option value="Australia/Hobart">Australia/Hobart</option>
-                  <option value="Pacific/Auckland">New Zealand (Auckland)</option>
-                  <option value="Asia/Singapore">Singapore</option>
-                  <option value="Asia/Tokyo">Japan (Tokyo)</option>
-                  <option value="Europe/London">UK (London)</option>
-                  <option value="America/New_York">US (New York)</option>
-                  <option value="America/Los_Angeles">US (Los Angeles)</option>
+
+                  <option value="AEDT">AEDT</option>
+                  <option value="AEST">AEST</option>
+                  <option value="ACDT">ACDT</option>
+                  <option value="ACST">ACST</option> 
+                  <option value="AWST">AWST</option> 
+
                 </select>
                 <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
                   <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
