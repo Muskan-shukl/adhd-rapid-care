@@ -5,55 +5,54 @@ import { toast } from "react-toastify";
 
 // Skeleton Loader Components
 const AvailabilitySkeleton = () => (
-  <div className="space-y-3">
-    {[...Array(7)].map((_, idx) => (
-      <div key={idx} className="flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-md px-4 py-3 gap-3 sm:gap-6">
-        {/* Day Label Skeleton */}
-        <div className="w-28">
-          <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
-        </div>
-
-        {/* Right Side Skeleton */}
-        <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap sm:justify-end w-full sm:w-auto">
-          {/* Toggle Skeleton */}
-          <div className="w-10 h-6 bg-gray-200 rounded-full animate-pulse"></div>
-
-          {/* Time Selectors Skeleton */}
-          <div className="flex items-center gap-2">
-            <div className="w-20 h-8 bg-gray-200 rounded animate-pulse"></div>
-            <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
-            <div className="w-20 h-8 bg-gray-200 rounded animate-pulse"></div>
-          </div>
-        </div>
+  <div className="space-y-6">
+    {/* Header Skeleton */}
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div className="h-6 bg-gray-200 rounded w-48 animate-pulse mb-2"></div>
+        <div className="h-4 bg-gray-200 rounded w-64 animate-pulse"></div>
       </div>
-    ))}
-  </div>
-);
-
-const SettingsSkeleton = () => (
-  <div className="space-y-4">
-    {/* Session Duration Skeleton */}
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
-        <div>
-          <div className="h-4 bg-gray-200 rounded w-32 animate-pulse mb-1"></div>
-          <div className="h-3 bg-gray-200 rounded w-48 animate-pulse"></div>
-        </div>
-      </div>
-      <div className="w-full h-10 bg-gray-200 rounded animate-pulse"></div>
+      <div className="h-10 bg-gray-200 rounded w-40 animate-pulse"></div>
     </div>
 
-    {/* Buffer Time Skeleton */}
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
-        <div>
-          <div className="h-4 bg-gray-200 rounded w-36 animate-pulse mb-1"></div>
-          <div className="h-3 bg-gray-200 rounded w-40 animate-pulse"></div>
+    {/* Calendar Grid Skeleton */}
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      {/* Calendar Navigation Skeleton */}
+      <div className="relative flex items-center justify-between p-4 border-b border-gray-200">
+        <div className="flex items-center space-x-4">
+          <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+          <div className="h-6 bg-gray-200 rounded w-48 animate-pulse"></div>
+          <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
         </div>
       </div>
-      <div className="w-full h-10 bg-gray-200 rounded animate-pulse"></div>
+
+      {/* Calendar Content Skeleton */}
+      <div className="p-4">
+        {/* Calendar Headers Skeleton */}
+        <div className="grid grid-cols-8 gap-1 mb-2">
+          <div className="text-center">
+            <div className="h-8 bg-gray-200 rounded animate-pulse"></div>
+          </div>
+          {[...Array(7)].map((_, idx) => (
+            <div key={idx} className="text-center">
+              <div className="h-8 bg-gray-200 rounded animate-pulse mb-1"></div>
+              <div className="h-4 bg-gray-200 rounded w-20 animate-pulse mx-auto"></div>
+            </div>
+          ))}
+        </div>
+
+        {/* Time Slots Skeleton */}
+        <div className="space-y-1">
+          {[...Array(8)].map((_, rowIdx) => (
+            <div key={rowIdx} className="grid grid-cols-8 gap-1">
+              <div className="h-10 bg-gray-200 rounded animate-pulse"></div>
+              {[...Array(7)].map((_, colIdx) => (
+                <div key={colIdx} className="h-10 bg-gray-200 rounded animate-pulse"></div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   </div>
 );
@@ -438,15 +437,19 @@ const Settings = () => {
   };
 
 const timeOptions = [
-  "10:00 AM", "10:15 AM", "10:30 AM", "10:45 AM",
-  "11:00 AM", "11:15 AM", "11:30 AM", "11:45 AM",
-  "12:00 PM", "12:15 PM", "12:30 PM", "12:45 PM",
-  "1:00 PM", "1:15 PM", "1:30 PM", "1:45 PM",
-  "2:00 PM", "2:15 PM", "2:30 PM", "2:45 PM",
-  "3:00 PM", "3:15 PM", "3:30 PM", "3:45 PM",
-  "4:00 PM", "4:15 PM", "4:30 PM", "4:45 PM",
-  "5:00 PM", "5:15 PM", "5:30 PM", "5:45 PM",
-  "6:00 PM"
+  "7:00 AM", "7:10 AM", "7:20 AM", "7:30 AM", "7:40 AM", "7:50 AM",
+  "8:00 AM", "8:10 AM", "8:20 AM", "8:30 AM", "8:40 AM", "8:50 AM",
+  "9:00 AM", "9:10 AM", "9:20 AM", "9:30 AM", "9:40 AM", "9:50 AM",
+  "10:00 AM", "10:10 AM", "10:20 AM", "10:30 AM", "10:40 AM", "10:50 AM",
+  "11:00 AM", "11:10 AM", "11:20 AM", "11:30 AM", "11:40 AM", "11:50 AM",
+  "12:00 PM", "12:10 PM", "12:20 PM", "12:30 PM", "12:40 PM", "12:50 PM",
+  "1:00 PM", "1:10 PM", "1:20 PM", "1:30 PM", "1:40 PM", "1:50 PM",
+  "2:00 PM", "2:10 PM", "2:20 PM", "2:30 PM", "2:40 PM", "2:50 PM",
+  "3:00 PM", "3:10 PM", "3:20 PM", "3:30 PM", "3:40 PM", "3:50 PM",
+  "4:00 PM", "4:10 PM", "4:20 PM", "4:30 PM", "4:40 PM", "4:50 PM",
+  "5:00 PM", "5:10 PM", "5:20 PM", "5:30 PM", "5:40 PM", "5:50 PM",
+  "6:00 PM", "6:10 PM", "6:20 PM", "6:30 PM", "6:40 PM", "6:50 PM",
+  "7:00 PM"
 ];
 
   // Helper function to format time to HH:MM AM/PM format
@@ -653,15 +656,19 @@ const timeOptions = [
     // Generate time slots for the modal
     const timeOptions = [
      
-     "10:00 AM", "10:20 AM", "10:40 AM",
-"11:00 AM", "11:20 AM", "11:40 AM",
-"12:00 PM", "12:20 PM", "12:40 PM",
-"1:00 PM", "1:20 PM", "1:40 PM",
-"2:00 PM", "2:20 PM", "2:40 PM",
-"3:00 PM", "3:20 PM", "3:40 PM",
-"4:00 PM", "4:20 PM", "4:40 PM",
-"5:00 PM", "5:20 PM", "5:40 PM",
-"6:00 PM"
+     "7:00 AM", "7:10 AM", "7:20 AM", "7:30 AM", "7:40 AM", "7:50 AM",
+     "8:00 AM", "8:10 AM", "8:20 AM", "8:30 AM", "8:40 AM", "8:50 AM",
+     "9:00 AM", "9:10 AM", "9:20 AM", "9:30 AM", "9:40 AM", "9:50 AM",
+     "10:00 AM", "10:10 AM", "10:20 AM", "10:30 AM", "10:40 AM", "10:50 AM",
+"11:00 AM", "11:10 AM", "11:20 AM", "11:30 AM", "11:40 AM", "11:50 AM",
+"12:00 PM", "12:10 PM", "12:20 PM", "12:30 PM", "12:40 PM", "12:50 PM",
+"1:00 PM", "1:10 PM", "1:20 PM", "1:30 PM", "1:40 PM", "1:50 PM",
+"2:00 PM", "2:10 PM", "2:20 PM", "2:30 PM", "2:40 PM", "2:50 PM",
+"3:00 PM", "3:10 PM", "3:20 PM", "3:30 PM", "3:40 PM", "3:50 PM",
+"4:00 PM", "4:10 PM", "4:20 PM", "4:30 PM", "4:40 PM", "4:50 PM",
+"5:00 PM", "5:10 PM", "5:20 PM", "5:30 PM", "5:40 PM", "5:50 PM",
+"6:00 PM", "6:10 PM", "6:20 PM", "6:30 PM", "6:40 PM", "6:50 PM",
+"7:00 PM"
 
     ];
 
@@ -707,9 +714,14 @@ const timeOptions = [
 
     const handleAddAvailability = () => {
       setSelectedTimeSlot({
-        startTime: '10:00 AM',
-        endTime: '11:00 AM',
-        date: new Date()
+        date: new Date(),
+        timeSlots: [
+          {
+            startTime: '7:00 AM',
+            endTime: '8:00 AM',
+            enabled: true
+          }
+        ]
       });
       setShowAddModal(true);
     };
@@ -741,21 +753,33 @@ const timeOptions = [
       try {
         setSaving(true);
         
+        // Check if selected date is in the past
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // Reset time to start of day
+        
+        if (selectedTimeSlot.date < today) {
+          toast.error('Cannot select dates in the past. Please choose a date from today onwards.');
+          setSaving(false);
+          return;
+        }
+        
         // Format the date to YYYY-MM-DD
         const dateString = selectedTimeSlot.date.toISOString().split('T')[0];
         
-        // Call the new date-based availability API (SIMPLIFIED)
+        // Call the new date-based availability API with multiple time slots
         const response = await availabilityAPI.addDateAvailability({
           userId: userId,
           date: dateString,
-          startTime: selectedTimeSlot.startTime,
-          endTime: selectedTimeSlot.endTime,
+          timeSlots: selectedTimeSlot.timeSlots,
           enabled: true
         });
 
         if (response.message) {
-          // Only show success after API confirms save
-          toast.success(`Availability added successfully for ${dateString}!`);
+          // Show success with time slots info
+          const timeSlotsText = selectedTimeSlot.timeSlots.map(slot => 
+            `${slot.startTime}-${slot.endTime}`
+          ).join(', ');
+          toast.success(`Availability added successfully for ${dateString}: ${timeSlotsText}!`);
           
           // Complete page refresh after successful addition
           window.location.reload();
@@ -789,14 +813,21 @@ const timeOptions = [
           }
         );
         
-        if (dateAvailability && dateAvailability.enabled && dateAvailability.startTime && dateAvailability.endTime) {
-          // Check if the time falls within the time slot for this date
-          const timeInMinutes = convertTimeToMinutes(time);
-          const startTimeInMinutes = convertTimeToMinutes(dateAvailability.startTime);
-          const endTimeInMinutes = convertTimeToMinutes(dateAvailability.endTime);
-          
-          const isAvailable = timeInMinutes >= startTimeInMinutes && timeInMinutes < endTimeInMinutes;
-          return isAvailable;
+        if (dateAvailability && dateAvailability.enabled && dateAvailability.timeSlots && Array.isArray(dateAvailability.timeSlots)) {
+          // Check if the time falls within any of the time slots for this date
+          for (const timeSlot of dateAvailability.timeSlots) {
+            if (timeSlot.enabled && timeSlot.startTime && timeSlot.endTime) {
+              const timeInMinutes = convertTimeToMinutes(time);
+              const startTimeInMinutes = convertTimeToMinutes(timeSlot.startTime);
+              const endTimeInMinutes = convertTimeToMinutes(timeSlot.endTime);
+              
+              const isAvailable = timeInMinutes >= startTimeInMinutes && timeInMinutes <= endTimeInMinutes;
+              if (isAvailable) {
+                return true;
+              }
+            }
+          }
+          return false;
         }
       }
       
@@ -814,7 +845,7 @@ const timeOptions = [
       const endTimeInMinutes = convertTimeToMinutes(dayAvailability.to);
 
       // Check if the time slot falls within the availability range
-      return timeInMinutes >= startTimeInMinutes && timeInMinutes < endTimeInMinutes;
+      return timeInMinutes >= startTimeInMinutes && timeInMinutes <= endTimeInMinutes;
     };
 
     // Helper function to convert time to minutes for comparison
@@ -858,14 +889,29 @@ const timeOptions = [
         
         console.log('Found date availability for info:', dateAvailability);
         
-        if (dateAvailability && dateAvailability.enabled && dateAvailability.startTime && dateAvailability.endTime) {
-          // Return the time slot for display
-          const result = {
-            from: dateAvailability.startTime,
-            to: dateAvailability.endTime
-          };
-          console.log('Returning availability info:', result);
-          return result;
+        if (dateAvailability && dateAvailability.enabled && dateAvailability.timeSlots && Array.isArray(dateAvailability.timeSlots)) {
+          // Return the first time slot for display (or combine multiple slots)
+          const enabledSlots = dateAvailability.timeSlots.filter(slot => slot.enabled);
+          if (enabledSlots.length > 0) {
+            if (enabledSlots.length === 1) {
+              const result = {
+                from: enabledSlots[0].startTime,
+                to: enabledSlots[0].endTime
+              };
+              console.log('Returning availability info:', result);
+              return result;
+            } else {
+              // Multiple slots - show range
+              const result = {
+                from: enabledSlots[0].startTime,
+                to: enabledSlots[enabledSlots.length - 1].endTime,
+                multiple: true,
+                count: enabledSlots.length
+              };
+              console.log('Returning availability info for multiple slots:', result);
+              return result;
+            }
+          }
         }
       }
       
@@ -904,25 +950,25 @@ const timeOptions = [
 
         {/* Calendar Navigation */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <div className="relative flex items-center justify-between p-4 border-b border-gray-200">
+          <div className="relative flex items-center justify-between p-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
             {/* Week Navigation */}
             <div className="flex items-center space-x-4">
               <button
                 onClick={() => navigateWeek(-1)}
-                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-white rounded-full transition-all duration-200"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
                 </svg>
               </button>
               
-              <h4 className="text-lg font-semibold text-gray-900">
+              <h4 className="text-lg font-semibold text-gray-800">
                 {formatDate(weekDates[0])} - {formatDate(weekDates[6])}
               </h4>
               
               <button
                 onClick={() => navigateWeek(1)}
-                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-white rounded-full transition-all duration-200"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
@@ -944,6 +990,10 @@ const timeOptions = [
                {/* Day Headers */}
                      {weekDates.map((date) => {
                        const availabilityInfo = getAvailabilityInfo(date);
+                       const dateString = date.toISOString().split('T')[0];
+                       const hasAvailability = availability.dateAvailability && 
+                         availability.dateAvailability.some(da => da.date === dateString && da.enabled);
+                       
                        return (
                          <div key={date.toISOString()} className="text-center">
                            <div className={`text-sm font-medium p-2 rounded ${
@@ -952,8 +1002,24 @@ const timeOptions = [
                              {formatDate(date)}
                            </div>
                            {availabilityInfo && (
-                             <div className="text-xs text-green-600 mt-1">
-                               {availabilityInfo.from} - {availabilityInfo.to}
+                             <div className="text-xs text-green-600 mt-1 font-medium">
+                               {availabilityInfo.multiple ? (
+                                 <span>
+                                   {availabilityInfo.from} - {availabilityInfo.to}
+                                   <br />
+                                   <span className="text-blue-600">({availabilityInfo.count} slots)</span>
+                                 </span>
+                               ) : (
+                                 `${availabilityInfo.from} - ${availabilityInfo.to}`
+                               )}
+                             </div>
+                           )}
+                           {hasAvailability && (
+                             <div className="mt-1">
+                               <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                                 <div className="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                                 Available
+                               </span>
                              </div>
                            )}
                          </div>
@@ -966,7 +1032,7 @@ const timeOptions = [
                {timeOptions.map((time) => (
                  <div key={time} className="grid grid-cols-8 gap-1">
                    {/* Time Label Column */}
-                   <div className="text-sm text-gray-700 p-2 border-r border-gray-200 flex items-center justify-center font-medium bg-blue-50 border border-blue-200">
+                   <div className="text-sm text-gray-700 p-2 border-r border-gray-200 flex items-center justify-center font-medium bg-gradient-to-b from-blue-50 to-indigo-100 border border-blue-200">
                      {time}
                    </div>
                    {/* Day Columns */}
@@ -979,7 +1045,9 @@ const timeOptions = [
                          className="p-2 border border-gray-100 min-h-[40px] flex items-center justify-center"
                        >
                          {isAvailable && (
-                           <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                           <div className="w-full h-full bg-green-100 border border-green-300 rounded-md flex items-center justify-center">
+                             <span className="text-xs font-medium text-green-700">Available</span>
+                           </div>
                          )}
                        </div>
                      );
@@ -1018,53 +1086,108 @@ const timeOptions = [
                   <input
                     type="date"
                     value={selectedTimeSlot.date.toISOString().split('T')[0]}
+                    min={new Date().toISOString().split('T')[0]}
                     onChange={(e) => setSelectedTimeSlot({
                       ...selectedTimeSlot,
                       date: new Date(e.target.value)
                     })}
                     className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  {/* <p className="text-xs text-gray-500 mt-1">
                     Selected: {getDayName(selectedTimeSlot.date)}
-                  </p>
+                  </p> */}
                 </div>
 
-                {/* Start Time */}
+                {/* Time Slots */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Start Time
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Time Slots
                   </label>
-                  <select
-                    value={selectedTimeSlot.startTime}
-                    onChange={(e) => setSelectedTimeSlot({
-                      ...selectedTimeSlot,
-                      startTime: e.target.value
-                    })}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                  >
-                    {timeOptions.map((time) => (
-                      <option key={time} value={time}>{time}</option>
+                  <div className="space-y-3">
+                    {selectedTimeSlot.timeSlots.map((slot, index) => (
+                      <div key={index} className="flex items-center space-x-2 p-3 border border-gray-200 rounded-md bg-gray-50">
+                        <div className="flex-1">
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-xs text-gray-600 mb-1">Start Time</label>
+                              <select
+                                value={slot.startTime}
+                                onChange={(e) => {
+                                  const newTimeSlots = [...selectedTimeSlot.timeSlots];
+                                  newTimeSlots[index].startTime = e.target.value;
+                                  setSelectedTimeSlot({
+                                    ...selectedTimeSlot,
+                                    timeSlots: newTimeSlots
+                                  });
+                                }}
+                                className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                              >
+                                {timeOptions.map((time) => (
+                                  <option key={time} value={time}>{time}</option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="block text-xs text-gray-600 mb-1">End Time</label>
+                              <select
+                                value={slot.endTime}
+                                onChange={(e) => {
+                                  const newTimeSlots = [...selectedTimeSlot.timeSlots];
+                                  newTimeSlots[index].endTime = e.target.value;
+                                  setSelectedTimeSlot({
+                                    ...selectedTimeSlot,
+                                    timeSlots: newTimeSlots
+                                  });
+                                }}
+                                className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                              >
+                                {timeOptions.map((time) => (
+                                  <option key={time} value={time}>{time}</option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (selectedTimeSlot.timeSlots.length > 1) {
+                              const newTimeSlots = selectedTimeSlot.timeSlots.filter((_, i) => i !== index);
+                              setSelectedTimeSlot({
+                                ...selectedTimeSlot,
+                                timeSlots: newTimeSlots
+                              });
+                            }
+                          }}
+                          className="text-red-500 hover:text-red-700 p-1"
+                          disabled={selectedTimeSlot.timeSlots.length === 1}
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
                     ))}
-                  </select>
-                </div>
-
-                {/* End Time */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    End Time
-                  </label>
-                  <select
-                    value={selectedTimeSlot.endTime}
-                    onChange={(e) => setSelectedTimeSlot({
-                      ...selectedTimeSlot,
-                      endTime: e.target.value
-                    })}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  </div>
+                  
+                  {/* Add New Time Slot Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newTimeSlots = [...selectedTimeSlot.timeSlots, {
+                        startTime: '9:00 AM',
+                        endTime: '10:00 AM',
+                        enabled: true
+                      }];
+                      setSelectedTimeSlot({
+                        ...selectedTimeSlot,
+                        timeSlots: newTimeSlots
+                      });
+                    }}
+                    className="mt-2 w-full px-3 py-2 text-sm text-blue-600 border border-blue-300 rounded-md hover:bg-blue-50 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                   >
-                    {timeOptions.map((time) => (
-                      <option key={time} value={time}>{time}</option>
-                    ))}
-                  </select>
+                    + Add Another Time Slot
+                  </button>
                 </div>
 
                 <div className="flex justify-end gap-3 pt-4">
@@ -1418,16 +1541,7 @@ const timeOptions = [
         </h2>
 
                  {loadingAvailability ? (
-           <div className="space-y-6">
-             {/* Availability Days Skeleton */}
-             <AvailabilitySkeleton />
-
-             {/* Divider */}
-             <hr className="my-6" />
-
-             {/* Settings Skeleton */}
-             <SettingsSkeleton />
-           </div>
+           <AvailabilitySkeleton />
                   ) : (
             <AvailabilityCalendar 
               availability={{ dateAvailability: dateAvailability }}
