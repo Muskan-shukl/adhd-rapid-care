@@ -35,15 +35,15 @@ const TermsofService = () => {
                                 <p className="mb-2"><strong>Core Services Include:</strong></p>
                                 <ul className="list-disc pl-6 mb-4 space-y-1">
                                     <li>ADHD assessment and diagnosis via telehealth, enhanced by AI-supported analysis</li>
-                                    <li>Psychiatric consultation and medication management</li>
-                                    <li>Ongoing monitoring through nurse consultations supported by AI-tracked data</li>
+                                    <li>Qualified consultation and medication management</li>
+                                    <li>Ongoing monitoring and reporting through nurse consultations supported by AI-tracked data</li>
                                     <li>Weekly AI-powered SMS check-ins and progress tracking</li>
                                     <li>Generation of AI-derived clinical insights reviewed by licensed professionals</li>
                                 </ul>
                                 
                                 <p className="mb-2"><strong>Service Delivery Includes:</strong></p>
                                 <ul className="list-disc pl-6 mb-4 space-y-1">
-                                    <li>Secure video consultations with licensed psychiatrists or mental health nurses</li>
+                                    <li>Secure video or telephone consultations with ADHD trained registered nurses</li>
                                     <li>Secure messaging portal and document access</li>
                                     <li>Automated SMS-based monitoring system</li>
                                     <li>Electronic prescription services (where applicable)</li>
@@ -55,7 +55,7 @@ const TermsofService = () => {
                                 <h2 className="font-semibold text-base mb-2">3. Eligibility and Requirements</h2>
                                 <p className="mb-2"><strong>Patient Eligibility:</strong></p>
                                 <ul className="list-disc pl-6 mb-4 space-y-1">
-                                    <li>Australian residents aged 18+ (minors require parental or guardian consent)</li>
+                                    <li>Australian residents aged 18+ (minors require parental or guardian consent and support)</li>
                                     <li>Ability to meaningfully participate in telehealth sessions</li>
                                     <li>Proficiency in English for effective communication</li>
                                 </ul>
@@ -187,7 +187,10 @@ const TermsofService = () => {
 
                             <div>
                                 <h2 className="font-semibold text-base mb-2">10. Intellectual Property</h2>
-                                <p className="mb-4">All content, materials, AI models, software, and branding on the ADHDRapidCare platform are the exclusive property of ADHD Rapid Care Pty Ltd. You may not copy, distribute, or repurpose any part of the platform without express written permission. A limited license is granted for personal healthcare use only.</p>
+                                <p className="mb-4">All content, materials, AI models, software, and branding on the ADHDRapidCare platform are the 
+exclusive property of ADHDRapidCare Pty Ltd. You may not copy, distribute, or repurpose any part 
+of the platform without express written permission. A limited license is granted for personal 
+healthcare use only.</p>
                             </div>
 
                             <div>
@@ -256,16 +259,26 @@ const TermsofService = () => {
                             </div>
 
                             <div>
-                                <h2 className="font-semibold text-base mb-2">17. Contact Information</h2>
+                                <h2 className="font-semibold text-base mb-2">17. Assumption of Risk</h2>
+                                <p className="mb-4">By using our services, you acknowledge and accept the inherent risks associated with telehealth, remote monitoring, and AI assisted care. These include potential limitations in diagnostic accuracy, data transmission, and system performance due to the nature of digital health technologies.</p>
+                            </div>
+
+                             <div>
+                                <h2 className="font-semibold text-base mb-2">18. Notification of Policy Changes</h2>
+                                <p className="mb-4">If we make material changes to our Terms of Service or Privacy Policy, we will notify users via email and/or an alert on our platform. Continued use of our services after such changes will constitute acceptance of the revised terms.</p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-semibold text-base mb-2">19. Contact Information</h2>
                                 <p className="mb-2"><strong>Customer Support:</strong> admin@adhdrapidcare.com.au</p>
                                 <p className="mb-2"><strong>Legal Inquiries:</strong> admin@adhdrapidcare.com.au</p>
                                 <p className="mb-4"><strong>Complaints:</strong> Clinical complaints may be escalated to the Health Care Complaints Commission or AHPRA if unresolved internally.</p>
                             </div>
 
                             <div className="mt-8 pt-4 border-t border-gray-300">
-                                <p className="font-semibold mb-1">ADHD Rapid Care Pty Ltd</p>
+                                <p className="font-semibold mb-1">ADHDRapidCare Pty Ltd</p>
                                 <p className="mb-1">ACN: 689674995</p>
-                                <p>Legal Contact: admin@adhdrapidcare.com.au</p>
+                                {/* <p>Legal Contact: admin@adhdrapidcare.com.au</p> */}
                             </div>
                         </div>
                     </div>

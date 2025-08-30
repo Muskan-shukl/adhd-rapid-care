@@ -26,7 +26,7 @@ const Legal = () => {
                         <div className="text-sm text-gray-700 leading-normal space-y-4">
                             <div>
                                 <h2 className="font-semibold text-base mb-2">1. Important Medical Information</h2>
-                                <p className="mb-4">ADHDRapidCare provides telehealth mental health services through qualified psychiatrists and mental health nurses. These services are designed to supplement—not replace—the relationship between you and your primary healthcare providers.</p>
+                                <p className="mb-4">ADHDRapidCare provides telehealth mental health services through qualified doctors and registered and ADHD trained nurses. These services are designed to supplement—not replace—the relationship between you and your primary healthcare providers.</p>
                             </div>
 
                             <div>
@@ -53,7 +53,7 @@ const Legal = () => {
                                 <ul className="list-disc pl-6 mb-4 space-y-1">
                                     <li>AI analysis is not a diagnosis</li>
                                     <li>AI may misinterpret inputs or miss relevant clinical detail</li>
-                                    <li>Algorithms are based on population data, not individual variation</li>
+                                    <li>Algorithms may be based on population data, not individual variation</li>
                                     <li>AI systems may contain bias and are continuously evolving</li>
                                 </ul>
                                 
@@ -86,7 +86,7 @@ const Legal = () => {
                                 <p className="mb-2">All clinicians are:</p>
                                 <ul className="list-disc pl-6 mb-4 space-y-1">
                                     <li>Registered with AHPRA</li>
-                                    <li>Qualified in psychiatry or mental health nursing</li>
+                                    <li>Given comprehensive ADHD training</li>
                                     <li>Covered by professional indemnity insurance</li>
                                     <li>Bound by applicable ethical standards</li>
                                 </ul>
@@ -133,6 +133,8 @@ const Legal = () => {
                                     <li>30-day written notice required for cancellation</li>
                                     <li>Missed appointment fees and rescheduling charges apply</li>
                                     <li>Medicare rebates are not available, but private insurance rebates may apply</li>
+                                    <li>Health insurance rebates are not guaranteed. Coverage will depend on your                                                 individual policy, insurer rules, and eligibility requirements.
+</li>
                                 </ul>
                             </div>
 
@@ -154,7 +156,7 @@ const Legal = () => {
 
                             <div>
                                 <h2 className="font-semibold text-base mb-2">12. Intellectual Property</h2>
-                                <p className="mb-4">All content, software, systems, and materials presented on the ADHDRapidCare platform are owned by ADHD Rapid Care Pty Ltd. You are granted a limited license for personal use only. Reuse, copying, redistribution, or commercial exploitation is prohibited without written consent.</p>
+                                <p className="mb-4">All content, software, systems, and materials presented on the ADHDRapidCare platform are owned by ADHDRapidCare Pty Ltd. You are granted a limited license for personal use only. Reuse, copying, redistribution, or commercial exploitation is prohibited without written consent.</p>
                             </div>
 
                             <div>
@@ -195,8 +197,8 @@ const Legal = () => {
                             </div>
 
                             <div className="mt-8 pt-4 border-t border-gray-300">
-                                <p className="font-semibold mb-1">ADHD Rapid Care Pty Ltd</p>
-                                <p className="mb-1">ACN: 689674995</p>
+                                <p className="font-semibold mb-1">ADHDRapidCare Pty Ltd</p>
+                                <p className="mb-1">ACN: 689674995 </p>
                                 <p>Legal Contact: admin@adhdrapidcare.com.au</p>
                             </div>
                         </div>

@@ -77,7 +77,7 @@ const PrivacyPolicy = () => {
                                 <p className="mb-2"><strong>Direct Collection:</strong></p>
                                 <ul className="list-disc pl-6 mb-4 space-y-1">
                                     <li>Online registration forms and questionnaires</li>
-                                    <li>Video consultations and clinical interactions</li>
+                                    <li>Video and phone consultations and clinical interactions</li>
                                     <li>Patient portal submissions</li>
                                     <li>Phone or email communication with support</li>
                                 </ul>
@@ -216,6 +216,10 @@ const PrivacyPolicy = () => {
                                     <li>Limited marketing optimisation (non-personalised)</li>
                                 </ul>
                             </div>
+                            <div>
+                                <p>We use cookies and third-party analytics tools such as Google Analytics and Meta Pixel to improve our website performance, track usage trends, and enhance user experience. These tools may collect non-personalised data such as pages visited, time spent on site, and browser type. You can manage your cookie preferences through your browser settings.
+</p>
+                            </div>
 
                             <div>
                                 <h2 className="font-semibold text-base mb-2">9. Third-Party Services</h2>
@@ -228,8 +232,15 @@ const PrivacyPolicy = () => {
                                 </ul>
                             </div>
 
+                             <div>
+                                <h2 className="font-semibold text-base mb-2">10. International Compliance</h2>
+                                <p className="mb-2">We aim to align with applicable international data privacy regulations in jurisdictions where we operate, such as the General Data Protection Regulation (GDPR) in the EU and the Health Insurance Portability and Accountability Act (HIPAA) in the United States, where relevant.
+</p>
+                               
+                            </div>
+
                             <div>
-                                <h2 className="font-semibold text-base mb-2">10. Contact & Complaints</h2>
+                                <h2 className="font-semibold text-base mb-2">11. Contact & Complaints</h2>
                                 <p className="mb-2"><strong>Privacy Officer</strong></p>
                                 <p className="mb-4">Email: admin@adhdrapidcare.com.au</p>
                                 
@@ -239,9 +250,9 @@ const PrivacyPolicy = () => {
                             </div>
 
                             <div className="mt-8 pt-4 border-t border-gray-300">
-                                <p className="font-semibold mb-1">ADHD Rapid Care Pty Ltd</p>
+                                <p className="font-semibold mb-1">ADHDRapidCare Pty Ltd</p>
                                 <p className="mb-1">ACN: 689674995</p>
-                                <p>Legal Contact: admin@adhdrapidcare.com.au</p>
+                                {/* <p>Legal Contact: admin@adhdrapidcare.com.au</p> */}
                             </div>
                         </div>
                     </div>

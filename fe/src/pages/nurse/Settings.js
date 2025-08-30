@@ -282,20 +282,22 @@ const Settings = () => {
     }));
   };
 
-  // ----- Availability State -----
-  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  const [availability, setAvailability] = useState(
-    days.map(() => ({
-      enabled: false,
-      from: "9:00 AM",
-      to: "5:00 PM",
-    }))
-  );
-  const [slotDuration, setSlotDuration] = useState(30);
-  const [breakDuration, setBreakDuration] = useState(10);
-  const [loadingAvailability, setLoadingAvailability] = useState(true);
-  const [savingAvailability, setSavingAvailability] = useState(false);
-  const [saveMessage, setSaveMessage] = useState({ type: '', text: '' });
+     // ----- Availability State -----
+   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+   const [availability, setAvailability] = useState(
+     days.map(() => ({
+       enabled: false,
+       from: "10:00 AM",
+       to: "6:00 PM",
+     }))
+   );
+   // New state for date-based availability
+   const [dateAvailability, setDateAvailability] = useState([]);
+   const [slotDuration, setSlotDuration] = useState(30);
+   const [breakDuration, setBreakDuration] = useState(10);
+   const [loadingAvailability, setLoadingAvailability] = useState(true);
+   const [savingAvailability, setSavingAvailability] = useState(false);
+   const [saveMessage, setSaveMessage] = useState({ type: '', text: '' });
 
   // Fetch availability data
   useEffect(() => {
@@ -357,6 +359,20 @@ const Settings = () => {
 
           setAvailability(updatedAvailability);
           console.log('Updated availability state:', updatedAvailability);
+
+          // Also fetch date-based availability
+          try {
+            const dateResponse = await availabilityAPI.getDateAvailability(userId);
+            console.log('Raw date response:', dateResponse);
+            if (dateResponse.message && dateResponse.availability) {
+              // The API returns availability as a direct array, not nested under dateAvailability
+              setDateAvailability(dateResponse.availability || []);
+              console.log('Date availability loaded:', dateResponse.availability);
+            }
+          } catch (dateError) {
+            console.log('No date availability found or error:', dateError);
+            setDateAvailability([]);
+          }
         } else {
           console.log('No availability data found, using defaults');
           // Keep default values if no data found
@@ -622,6 +638,457 @@ const timeOptions = [
   useEffect(() => {
     console.log('Session duration changed to:', sessionDuration);
   }, [sessionDuration]);
+
+     // Calendar Component for Availability Settings
+   const AvailabilityCalendar = ({ availability, onAvailabilityChange, onDateAvailabilityChange, slotDuration, onSlotDurationChange }) => {
+         const [selectedDate, setSelectedDate] = useState(new Date('2025-08-28')); // Set to show the week with saved availability
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [selectedTimeSlot, setSelectedTimeSlot] = useState({
+      startTime: '10:00 AM',
+      endTime: '11:00 AM',
+      date: new Date()
+    });
+    const [saving, setSaving] = useState(false);
+
+    // Generate time slots for the modal
+    const timeOptions = [
+     
+     "10:00 AM", "10:20 AM", "10:40 AM",
+"11:00 AM", "11:20 AM", "11:40 AM",
+"12:00 PM", "12:20 PM", "12:40 PM",
+"1:00 PM", "1:20 PM", "1:40 PM",
+"2:00 PM", "2:20 PM", "2:40 PM",
+"3:00 PM", "3:20 PM", "3:40 PM",
+"4:00 PM", "4:20 PM", "4:40 PM",
+"5:00 PM", "5:20 PM", "5:40 PM",
+"6:00 PM"
+
+    ];
+
+    // Get current week dates
+    const getWeekDates = () => {
+      const startOfWeek = new Date(selectedDate);
+      const day = startOfWeek.getDay();
+      const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1);
+      startOfWeek.setDate(diff);
+      
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(startOfWeek);
+        date.setDate(startOfWeek.getDate() + i);
+        dates.push(date);
+      }
+      return dates;
+    };
+
+    const weekDates = getWeekDates();
+    
+    // Debug: Log the week dates being displayed
+    console.log('Calendar displaying week dates:', weekDates.map(d => d.toISOString().split('T')[0]));
+
+    const formatDate = (date) => {
+      return date.toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+    };
+
+    const isToday = (date) => {
+      const today = new Date();
+      return date.toDateString() === today.toDateString();
+    };
+
+    const navigateWeek = (direction) => {
+      const newDate = new Date(selectedDate);
+      newDate.setDate(newDate.getDate() + (direction * 7));
+      setSelectedDate(newDate);
+    };
+
+    const handleAddAvailability = () => {
+      setSelectedTimeSlot({
+        startTime: '10:00 AM',
+        endTime: '11:00 AM',
+        date: new Date()
+      });
+      setShowAddModal(true);
+    };
+
+    // Helper function to get day name from date
+    const getDayName = (date) => {
+      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      return days[date.getDay()];
+    };
+
+    // Helper function to format time for API
+    const formatTimeForAPI = (timeString) => {
+      if (timeString.match(/^\d{1,2}:\d{2}\s(AM|PM)$/)) {
+        return timeString;
+      }
+
+      if (timeString.match(/^\d{2}:\d{2}$/)) {
+        const [hours, minutes] = timeString.split(':');
+        const hour = parseInt(hours);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const displayHour = hour % 12 || 12;
+        return `${displayHour.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+      }
+
+      return timeString;
+    };
+
+    const handleSaveAvailability = async () => {
+      try {
+        setSaving(true);
+        
+        // Format the date to YYYY-MM-DD
+        const dateString = selectedTimeSlot.date.toISOString().split('T')[0];
+        
+        // Call the new date-based availability API (SIMPLIFIED)
+        const response = await availabilityAPI.addDateAvailability({
+          userId: userId,
+          date: dateString,
+          startTime: selectedTimeSlot.startTime,
+          endTime: selectedTimeSlot.endTime,
+          enabled: true
+        });
+
+        if (response.message) {
+          // Only show success after API confirms save
+          toast.success(`Availability added successfully for ${dateString}!`);
+          
+          // Complete page refresh after successful addition
+          window.location.reload();
+        } else {
+          toast.error('Failed to save availability');
+        }
+        
+      } catch (error) {
+        console.error('Error saving availability:', error);
+        toast.error('Failed to save availability: ' + (error.response?.data?.message || error.message));
+      } finally {
+        setSaving(false);
+      }
+    };
+
+
+
+    // Check if a specific time slot is available for a specific date (SIMPLIFIED)
+    const isTimeSlotAvailable = (date, time) => {
+      // Format the date to match the database format
+      const dateString = date.toISOString().split('T')[0];
+      
+      // Check if we have date-based availability for this specific date
+      if (availability.dateAvailability && Array.isArray(availability.dateAvailability)) {
+        const dateAvailability = availability.dateAvailability.find(
+          da => {
+            if (!da.date) return false;
+            // Handle both string and Date object formats
+            const dbDate = typeof da.date === 'string' ? da.date.split('T')[0] : da.date.toISOString().split('T')[0];
+            return dbDate === dateString;
+          }
+        );
+        
+        if (dateAvailability && dateAvailability.enabled && dateAvailability.startTime && dateAvailability.endTime) {
+          // Check if the time falls within the time slot for this date
+          const timeInMinutes = convertTimeToMinutes(time);
+          const startTimeInMinutes = convertTimeToMinutes(dateAvailability.startTime);
+          const endTimeInMinutes = convertTimeToMinutes(dateAvailability.endTime);
+          
+          const isAvailable = timeInMinutes >= startTimeInMinutes && timeInMinutes < endTimeInMinutes;
+          return isAvailable;
+        }
+      }
+      
+      // Fallback to weekly availability for backward compatibility
+      const dayName = getDayName(date);
+      const dayIndex = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].indexOf(dayName);
+      
+      if (dayIndex === -1 || !availability[dayIndex]?.enabled) {
+        return false;
+      }
+
+      const dayAvailability = availability[dayIndex];
+      const timeInMinutes = convertTimeToMinutes(time);
+      const startTimeInMinutes = convertTimeToMinutes(dayAvailability.from);
+      const endTimeInMinutes = convertTimeToMinutes(dayAvailability.to);
+
+      // Check if the time slot falls within the availability range
+      return timeInMinutes >= startTimeInMinutes && timeInMinutes < endTimeInMinutes;
+    };
+
+    // Helper function to convert time to minutes for comparison
+    const convertTimeToMinutes = (timeString) => {
+      if (!timeString) return 0;
+      
+      const [time, period] = timeString.split(' ');
+      let [hours, minutes] = time.split(':').map(Number);
+      
+      if (period === 'PM' && hours !== 12) {
+        hours += 12;
+      } else if (period === 'AM' && hours === 12) {
+        hours = 0;
+      }
+      
+      return hours * 60 + minutes;
+    };
+
+    // Get availability info for a specific date to display in the calendar (SIMPLIFIED)
+    const getAvailabilityInfo = (date) => {
+      // Format the date to match the database format
+      const dateString = date.toISOString().split('T')[0];
+      
+      // Debug logging
+      console.log('Getting availability info for date:', dateString);
+      console.log('Current availability data:', availability);
+      
+      // Check if we have date-based availability for this specific date
+      if (availability.dateAvailability && Array.isArray(availability.dateAvailability)) {
+        console.log('Date availability array:', availability.dateAvailability);
+        
+        const dateAvailability = availability.dateAvailability.find(
+          da => {
+            if (!da.date) return false;
+            // Handle both string and Date object formats
+            const dbDate = typeof da.date === 'string' ? da.date.split('T')[0] : da.date.toISOString().split('T')[0];
+            console.log('Comparing dates:', dbDate, '===', dateString, 'Result:', dbDate === dateString);
+            return dbDate === dateString;
+          }
+        );
+        
+        console.log('Found date availability for info:', dateAvailability);
+        
+        if (dateAvailability && dateAvailability.enabled && dateAvailability.startTime && dateAvailability.endTime) {
+          // Return the time slot for display
+          const result = {
+            from: dateAvailability.startTime,
+            to: dateAvailability.endTime
+          };
+          console.log('Returning availability info:', result);
+          return result;
+        }
+      }
+      
+      // Fallback to weekly availability for backward compatibility
+      const dayIndex = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].indexOf(getDayName(date));
+      
+      if (dayIndex === -1 || !availability[dayIndex]?.enabled) {
+        return null;
+      }
+
+      return availability[dayIndex];
+    };
+
+    return (
+      <div className="space-y-6">
+        {/* Calendar Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">Weekly Availability</h3>
+            <p className="text-gray-600">Set your availability for the next 2 weeks</p>
+          </div>
+          
+          {/* Add Availability Button */}
+          <button
+            onClick={handleAddAvailability}
+            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            Add Availability
+          </button>
+        </div>
+
+
+
+        {/* Calendar Navigation */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+          <div className="relative flex items-center justify-between p-4 border-b border-gray-200">
+            {/* Week Navigation */}
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => navigateWeek(-1)}
+                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              
+              <h4 className="text-lg font-semibold text-gray-900">
+                {formatDate(weekDates[0])} - {formatDate(weekDates[6])}
+              </h4>
+              
+              <button
+                onClick={() => navigateWeek(1)}
+                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+                     {/* Calendar Grid */}
+           <div className="p-4">
+             {/* Calendar Headers */}
+             <div className="grid grid-cols-8 gap-1 mb-2">
+               {/* Time Column Header */}
+               <div className="text-center">
+                 <div className="text-sm font-medium p-2 rounded bg-blue-100 text-blue-700 border border-blue-200">
+                   Time
+                 </div>
+               </div>
+               {/* Day Headers */}
+                     {weekDates.map((date) => {
+                       const availabilityInfo = getAvailabilityInfo(date);
+                       return (
+                         <div key={date.toISOString()} className="text-center">
+                           <div className={`text-sm font-medium p-2 rounded ${
+                             isToday(date) ? 'bg-blue-100 text-blue-600' : 'text-gray-600'
+                           }`}>
+                             {formatDate(date)}
+                           </div>
+                           {availabilityInfo && (
+                             <div className="text-xs text-green-600 mt-1">
+                               {availabilityInfo.from} - {availabilityInfo.to}
+                             </div>
+                           )}
+                         </div>
+                       );
+                     })}
+             </div>
+
+             {/* Time Slots */}
+             <div className="space-y-1">
+               {timeOptions.map((time) => (
+                 <div key={time} className="grid grid-cols-8 gap-1">
+                   {/* Time Label Column */}
+                   <div className="text-sm text-gray-700 p-2 border-r border-gray-200 flex items-center justify-center font-medium bg-blue-50 border border-blue-200">
+                     {time}
+                   </div>
+                   {/* Day Columns */}
+                   {weekDates.map((date) => {
+                     const isAvailable = isTimeSlotAvailable(date, time);
+                     
+                     return (
+                       <div 
+                         key={`${date.toISOString()}-${time}`} 
+                         className="p-2 border border-gray-100 min-h-[40px] flex items-center justify-center"
+                       >
+                         {isAvailable && (
+                           <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                         )}
+                       </div>
+                     );
+                   })}
+                 </div>
+               ))}
+             </div>
+           </div>
+        </div>
+
+        {/* Current Availability List */}
+
+
+        {/* Add Availability Modal */}
+        {showAddModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold text-gray-900">Add Availability</h3>
+                <button
+                  onClick={() => setShowAddModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {/* Date Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Select Date
+                  </label>
+                  <input
+                    type="date"
+                    value={selectedTimeSlot.date.toISOString().split('T')[0]}
+                    onChange={(e) => setSelectedTimeSlot({
+                      ...selectedTimeSlot,
+                      date: new Date(e.target.value)
+                    })}
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Selected: {getDayName(selectedTimeSlot.date)}
+                  </p>
+                </div>
+
+                {/* Start Time */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Start Time
+                  </label>
+                  <select
+                    value={selectedTimeSlot.startTime}
+                    onChange={(e) => setSelectedTimeSlot({
+                      ...selectedTimeSlot,
+                      startTime: e.target.value
+                    })}
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    {timeOptions.map((time) => (
+                      <option key={time} value={time}>{time}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* End Time */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    End Time
+                  </label>
+                  <select
+                    value={selectedTimeSlot.endTime}
+                    onChange={(e) => setSelectedTimeSlot({
+                      ...selectedTimeSlot,
+                      endTime: e.target.value
+                    })}
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    {timeOptions.map((time) => (
+                      <option key={time} value={time}>{time}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4">
+                  <button
+                    onClick={() => setShowAddModal(false)}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleSaveAvailability}
+                    disabled={saving}
+                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {saving ? 'Saving...' : 'Add Availability'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-10">
@@ -950,120 +1417,26 @@ const timeOptions = [
           Availability Settings
         </h2>
 
-        {loadingAvailability ? (
-          <div className="space-y-6">
-            {/* Availability Days Skeleton */}
-            <AvailabilitySkeleton />
+                 {loadingAvailability ? (
+           <div className="space-y-6">
+             {/* Availability Days Skeleton */}
+             <AvailabilitySkeleton />
 
-            {/* Divider */}
-            <hr className="my-6" />
+             {/* Divider */}
+             <hr className="my-6" />
 
-            {/* Settings Skeleton */}
-            <SettingsSkeleton />
-          </div>
-        ) : (
-          <>
-            {days.map((day, index) => (
-              <div
-                key={day}
-                className="flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-md px-4 py-3 mb-3 gap-3 sm:gap-6"
-              >
-                {/* Day Label */}
-                <div className="w-28 text-sm font-medium text-gray-700">{day}</div>
-
-                {/* Right Side: Toggle + Time Range */}
-                <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap sm:justify-end w-full sm:w-auto">
-                  {/* Toggle */}
-                  <button
-                    onClick={() => handleToggle(index)}
-                    className={`w-10 h-6 rounded-full relative transition-colors duration-200 ${
-                      availability[index].enabled ? "bg-blue-500" : "bg-gray-300"
-                    }`}
-                  >
-                    <span
-                      className={`absolute left-0 top-0 h-6 w-6 bg-white rounded-full shadow transform transition-transform duration-200 ${
-                        availability[index].enabled ? "translate-x-4" : ""
-                      }`}
-                    ></span>
-                  </button>
-
-                  {/* Time Selectors */}
-                  <div className="flex items-center gap-2">
-                    <select
-                      value={availability[index].from}
-                      onChange={(e) =>
-                        handleTimeChange(index, "from", e.target.value)
-                      }
-                        className="border border-gray-300 rounded-md px-2 py-1 bg-white text-sm focus:ring-1 focus:ring-blue-500 
-             [max-h-40] [overflow-y:auto]"
-                    >
-                      {timeOptions.map((time) => (
-                        <option key={time} value={time}>
-                          {time}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="text-sm text-gray-500">to</span>
-                    <select
-                      value={availability[index].to}
-                      onChange={(e) =>
-                        handleTimeChange(index, "to", e.target.value)
-                      }
-                      className="border border-gray-300 rounded-md bg-white px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500"
-                    >
-                      {timeOptions.map((time) => (
-                        <option key={time} value={time}>
-                          {time}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-            
-                </div>
-              </div>
-            ))}
-
-            {/* Divider */}
-            <hr className="my-6" />
-
-            {/* Session Buffer Time */}
-            {/* <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <svg
-                  className="w-4 h-4 text-blue-500"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                <div>
-                  <p className="text-sm font-medium text-gray-700">
-                    Session Buffer Time
-                  </p>
-                  <p className="text-xs text-gray-500">Time between sessions</p>
-                </div>
-              </div>
-
-              <select
-                value={breakDuration}
-                onChange={(e) => setBreakDuration(parseInt(e.target.value))}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
-              >
-                <option value={5}>5 minutes</option>
-                <option value={10}>10 minutes</option>
-                <option value={15}>15 minutes</option>
-                <option value={30}>30 minutes</option>
-              </select>
-            </div> */}
-          </>
-        )}
+             {/* Settings Skeleton */}
+             <SettingsSkeleton />
+           </div>
+                  ) : (
+            <AvailabilityCalendar 
+              availability={{ dateAvailability: dateAvailability }}
+              onAvailabilityChange={setAvailability}
+              onDateAvailabilityChange={setDateAvailability}
+              slotDuration={slotDuration}
+              onSlotDurationChange={setSlotDuration}
+            />
+          )}
       </div>
 
       {/* Zoom + Session + Notification */}

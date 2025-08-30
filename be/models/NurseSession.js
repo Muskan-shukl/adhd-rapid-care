@@ -41,7 +41,7 @@ const NurseSessionSchema = new mongoose.Schema({
   durationMinutes: {
     type: Number,
     required: true,
-    default: 10
+    default: 20
   },
   status: {
     type: String,

@@ -175,9 +175,9 @@ const NurseDetails = () => {
         throw new Error('Selected time slot not found');
       }
 
-      // Enforce 10-minute duration
+      // Enforce 20-minute duration
       const startMoment = moment(slot.start, 'h:mm A');
-      const endMoment = moment(startMoment).add(10, 'minutes');
+      const endMoment = moment(startMoment).add(20, 'minutes');
       const endTime = endMoment.format('h:mm A');
 
       if (isRescheduling && sessionToReschedule) {
@@ -208,7 +208,7 @@ const NurseDetails = () => {
           endTime: endTime,
           sessionType: 'monthly_checkin',
           sessionMode: sessionMode,
-          durationMinutes: 10
+          durationMinutes: 20
         };
 
         const response = await bookingAPI.bookSlot(bookingData);

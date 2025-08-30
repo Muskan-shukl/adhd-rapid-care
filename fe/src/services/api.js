@@ -502,6 +502,18 @@ export const availabilityAPI = {
     return res.data;
   },
 
+  // Add availability for a specific date
+  addDateAvailability: async (dateAvailabilityData) => {
+    const res = await axiosInstance.post('/availability/date', dateAvailabilityData);
+    return res.data;
+  },
+
+  // Get availability for a date range
+  getDateAvailability: async (userId, startDate, endDate) => {
+    const res = await axiosInstance.get(`/availability/date?userId=${userId}&startDate=${startDate}&endDate=${endDate}`);
+    return res.data;
+  },
+
   // Update existing availability
   updateDoctorAvailability: async (userId, availabilityData) => {
     const res = await axiosInstance.put(`/availability/${userId}`, availabilityData);
@@ -550,16 +562,16 @@ export const bookingAPI = {
     // Format the data consistently
     const formattedData = {
       ...bookingData,
-      // For nurse sessions, ensure we have the right field names and enforce 10-minute duration
+      // For nurse sessions, ensure we have the right field names and enforce 20-minute duration
       ...(isNurseSession && {
         nurseId: bookingData.nurseId,
         patientId: bookingData.patientId,
         date: bookingData.date,
         startTime: bookingData.startTime,
-        endTime: moment(bookingData.startTime, 'h:mm A').add(10, 'minutes').format('h:mm A'),
+        endTime: moment(bookingData.startTime, 'h:mm A').add(20, 'minutes').format('h:mm A'),
         sessionType: bookingData.sessionType || 'monthly_checkin',
         sessionMode: bookingData.sessionMode || 'video',
-        durationMinutes: 10 // Always 10 minutes for nurse sessions
+        durationMinutes: 20 // Always 20 minutes for nurse sessions
       }),
       // For doctor sessions, ensure we have the right field names
       ...(!isNurseSession && {

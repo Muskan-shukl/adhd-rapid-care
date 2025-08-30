@@ -92,12 +92,54 @@ exports.getAvailableSlots = async (req, res) => {
             return res.status(404).json({ message: "User availability not found" });
         }
 
-        // Get weekday from date
-        const weekday = getWeekdayFromDate(date);
-        const dayAvailability = user.availability[weekday];
+        // First, check for date-specific availability
+        let dayAvailability = null;
+        if (user.dateAvailability && Array.isArray(user.dateAvailability)) {
+            const dateAvailability = user.dateAvailability.find(da => {
+                if (!da.date) return false;
+                const dbDate = typeof da.date === 'string' ? da.date.split('T')[0] : da.date.toISOString().split('T')[0];
+                return dbDate === date;
+            });
+            
+            if (dateAvailability && dateAvailability.enabled) {
+                dayAvailability = {
+                    start: dateAvailability.startTime,
+                    end: dateAvailability.endTime
+                };
+            }
+        }
+
+        // If no date-specific availability, fall back to weekly pattern
+        if (!dayAvailability && user.weeklyPatterns && Array.isArray(user.weeklyPatterns)) {
+            const weekday = getWeekdayFromDate(date);
+            const weeklyPattern = user.weeklyPatterns.find(pattern => 
+                pattern.dayOfWeek === weekday && pattern.enabled
+            );
+            
+            if (weeklyPattern) {
+                dayAvailability = {
+                    start: weeklyPattern.startTime,
+                    end: weeklyPattern.endTime
+                };
+            }
+        }
+
+        // If still no availability, check legacy availability (backward compatibility)
+        if (!dayAvailability && user.legacyAvailability) {
+            const weekday = getWeekdayFromDate(date);
+            const legacyDayAvailability = user.legacyAvailability.get(weekday);
+            
+            if (legacyDayAvailability && legacyDayAvailability.start && legacyDayAvailability.end) {
+                dayAvailability = {
+                    start: legacyDayAvailability.start,
+                    end: legacyDayAvailability.end
+                };
+            }
+        }
 
         // Check if user has availability for this day
         if (!dayAvailability || !dayAvailability.start || !dayAvailability.end) {
+            const weekday = getWeekdayFromDate(date);
             return res.status(200).json({
                 message: "User is not available on this day",
                 userId,
@@ -109,7 +151,7 @@ exports.getAvailableSlots = async (req, res) => {
 
         // Set slot duration based on role
         const isNurse = userDoc?.role === 'nurse';
-        const slotDuration = isNurse ? 20 : (user.slotDuration || 30); // Force 10 minutes for nurses
+        const slotDuration = isNurse ? 20 : (user.slotDuration || 30); // Force 20 minutes for nurses
         const breakDuration = isNurse ? 0 : (user.breakDuration || 10); // No break for nurses
 
         // Get booked sessions for this user on this date
@@ -179,6 +221,7 @@ exports.getAvailableSlots = async (req, res) => {
             current = addMinutes(end, breakDuration);
         }
 
+        const weekday = getWeekdayFromDate(date);
         res.status(200).json({
             message: "Available slots generated successfully",
             user: {
@@ -545,6 +588,82 @@ exports.createDoctorAvailability = async (req, res) => {
     }
 };
 
+// Add availability for a specific date
+exports.addDateAvailability = async (req, res) => {
+    try {
+        const { userId, date, startTime, endTime, enabled = true } = req.body;
+
+        if (!userId || !date || !startTime || !endTime) {
+            return res.status(400).json({ message: "userId, date, startTime, and endTime are required" });
+        }
+
+        // Get user
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        // Check if user is a psychiatrist or nurse
+        if (!['psychiatrist', 'nurse'].includes(user.role)) {
+            return res.status(403).json({ message: "User must be a psychiatrist or nurse to create availability" });
+        }
+
+        // Find existing availability or create new one
+        let availability = await Availability.findOne({ userId });
+
+        if (!availability) {
+            // Create new availability document
+            availability = new Availability({
+                userId,
+                timezone: user.timezone || 'UTC',
+                slotDuration: 30,
+                breakDuration: 10,
+                dateAvailability: []
+            });
+        }
+
+        // Check if date already exists
+        const existingDateIndex = availability.dateAvailability.findIndex(
+            da => da.date.toISOString().split('T')[0] === date
+        );
+
+        if (existingDateIndex !== -1) {
+            // Update existing date
+            availability.dateAvailability[existingDateIndex] = {
+                date: new Date(date),
+                startTime,
+                endTime,
+                enabled
+            };
+        } else {
+            // Add new date
+            availability.dateAvailability.push({
+                date: new Date(date),
+                startTime,
+                endTime,
+                enabled
+            });
+        }
+
+        // Update timestamp
+        availability.updatedAt = new Date();
+
+        await availability.save();
+
+        res.status(200).json({
+            message: "Date availability added successfully",
+            availability: availability
+        });
+
+    } catch (error) {
+        console.error('Error adding date availability:', error);
+        res.status(500).json({
+            message: "Error adding date availability",
+            error: error.message
+        });
+    }
+};
+
 // Get availability by user ID from params (no authentication required)
 exports.getAvailabilityByUserId = async (req, res) => {
     try {
@@ -662,5 +781,62 @@ exports.getAvailableSlotsForRange = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: "Server error" });
   }
+};
+
+// Get availability for a date range
+exports.getDateAvailability = async (req, res) => {
+    try {
+        const { userId, dateFrom, dateTo } = req.query;
+
+        if (!userId) {
+            return res.status(400).json({ message: "userId is required" });
+        }
+
+        // Get user
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        // Check if user is a psychiatrist or nurse
+        if (!['psychiatrist', 'nurse'].includes(user.role)) {
+            return res.status(403).json({ message: "User must be a psychiatrist or nurse to view availability" });
+        }
+
+        // Find availability for the user
+        const availability = await Availability.findOne({ userId });
+        
+        if (!availability || !availability.dateAvailability) {
+            return res.status(200).json({
+                message: "No date-based availability found",
+                availability: []
+            });
+        }
+
+        let filteredAvailability = availability.dateAvailability;
+
+        // Filter by date range if provided
+        if (dateFrom && dateTo) {
+            const startDate = new Date(dateFrom);
+            const endDate = new Date(dateTo);
+            
+            filteredAvailability = availability.dateAvailability.filter(da => {
+                const availabilityDate = new Date(da.date);
+                return availabilityDate >= startDate && availabilityDate <= endDate;
+            });
+        }
+
+        res.status(200).json({
+            message: "Date availability retrieved successfully",
+            availability: filteredAvailability
+        });
+
+    } catch (error) {
+        console.error('Error getting date availability:', error);
+        res.status(500).json({
+            message: "Error retrieving date availability",
+            error: error.message
+        });
+    }
 };
 

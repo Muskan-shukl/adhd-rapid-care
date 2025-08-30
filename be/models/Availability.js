@@ -24,39 +24,61 @@ const WeeklyAvailabilitySchema = new mongoose.Schema({
   Sunday: TimeSlotSchema
 }, { _id: false });
 
-const AvailabilitySchema = new mongoose.Schema({
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true,
-    unique: true 
+// Schema for availability on a specific date (ONE start/end time per date)
+const DateAvailabilitySchema = new mongoose.Schema({
+  date: {
+    type: Date,
+    required: true
   },
-  timezone: {
+  startTime: {
     type: String,
     required: true,
-    default: 'UTC'
+    match: /^(1[0-2]|0?[1-9]):[0-5][0-9]\s?(AM|PM)$/i
   },
-  slotDuration: {
-    type: Number,
+  endTime: {
+    type: String,
     required: true,
-    min: 10, // Changed from 15 to 10 minutes minimum
-    max: 180, // Maximum 3 hours
-    default: 10 // Changed from 30 to 10 minutes default
+    match: /^(1[0-2]|0?[1-9]):[0-5][0-9]\s?(AM|PM)$/i
   },
-  breakDuration: {
-    type: Number,
-    required: true,
-    min: 0, // Can be 0 for no break
-    max: 60, // Maximum 1 hour break
-    default: 5 // Changed from 10 to 5 minutes default
-  },
-  availability: {
-    type: WeeklyAvailabilitySchema,
-    required: true,
-    default: {}
+  enabled: {
+    type: Boolean,
+    default: true
   }
-}, { 
-  timestamps: true 
+}, { _id: false });
+
+// Schema for weekly pattern (optional - for setting same time for all Mondays, etc.)
+const WeeklyPatternSchema = new mongoose.Schema({
+  dayOfWeek: {
+    type: String,
+    enum: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    required: true
+  },
+  startTime: {
+    type: String,
+    required: true,
+    match: /^(1[0-2]|0?[1-9]):[0-5][0-9]\s?(AM|PM)$/i
+  },
+  endTime: {
+    type: String,
+    required: true,
+    match: /^(1[0-2]|0?[1-9]):[0-5][0-9]\s?(AM|PM)$/i
+  },
+  enabled: {
+    type: Boolean,
+    default: true
+  }
+}, { _id: false });
+
+const AvailabilitySchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  timezone: { type: String, default: 'UTC' },
+  slotDuration: { type: Number, default: 20 },
+  breakDuration: { type: Number, default: 20 },
+  dateAvailability: [DateAvailabilitySchema], // Specific dates with start/end time
+  weeklyPatterns: [WeeklyPatternSchema], // Optional: patterns for all Mondays, etc.
+  legacyAvailability: { type: Map, of: WeeklyAvailabilitySchema }, // Keep for backward compatibility
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
 });
 
 // Helper function to convert AM/PM time to 24-hour format for comparison
@@ -93,11 +115,45 @@ AvailabilitySchema.pre('save', function(next) {
     }
   };
 
-  // Validate availability time slots
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  for (const day of days) {
-    if (this.availability[day] && !validateTimeSlot(this.availability[day])) {
-      return next(new Error(`Invalid time slot for ${day}: end time must be after start time and in correct AM/PM format`));
+  // Validate date-based availability (if they exist)
+  if (this.dateAvailability && Array.isArray(this.dateAvailability)) {
+    for (const dateAvailability of this.dateAvailability) {
+      if (dateAvailability.startTime && dateAvailability.endTime) {
+        try {
+          const start24 = convertTo24Hour(dateAvailability.startTime);
+          const end24 = convertTo24Hour(dateAvailability.endTime);
+          
+          const startTime = new Date(`1970-01-01T${start24}:00`);
+          const endTime = new Date(`1970-01-01T${end24}:00`);
+          
+          if (endTime <= startTime) {
+            return next(new Error(`Invalid time slot for date ${dateAvailability.date}: end time must be after start time`));
+          }
+        } catch (error) {
+          return next(new Error(`Invalid time format for date ${dateAvailability.date}`));
+        }
+      }
+    }
+  }
+
+  // Validate weekly patterns (if they exist)
+  if (this.weeklyPatterns && Array.isArray(this.weeklyPatterns)) {
+    for (const pattern of this.weeklyPatterns) {
+      if (pattern.startTime && pattern.endTime) {
+        try {
+          const start24 = convertTo24Hour(pattern.startTime);
+          const end24 = convertTo24Hour(pattern.endTime);
+          
+          const startTime = new Date(`1970-01-01T${start24}:00`);
+          const endTime = new Date(`1970-01-01T${end24}:00`);
+          
+          if (endTime <= startTime) {
+            return next(new Error(`Invalid time slot for ${pattern.dayOfWeek}: end time must be after start time`));
+          }
+        } catch (error) {
+          return next(new Error(`Invalid time format for ${pattern.dayOfWeek}`));
+        }
+      }
     }
   }
 
@@ -105,6 +161,6 @@ AvailabilitySchema.pre('save', function(next) {
 });
 
 // Index for efficient queries
-// AvailabilitySchema.index({ userId: 1 }); // Removed - already unique: true in schema
+AvailabilitySchema.index({ userId: 1, "dateAvailability.date": 1 });
 
 module.exports = mongoose.model('Availability', AvailabilitySchema); 

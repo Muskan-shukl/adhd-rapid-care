@@ -11,12 +11,16 @@ const {
     bookSlot,
     getPatientBookings,
     getDoctorBookings,
-    cancelBooking
+    cancelBooking,
+    addDateAvailability,
+    getDateAvailability
 } = require("../controllers/availabilityController");
 const { protect } = require("../middlewares/authMiddleware");
 
 // Protected availability management routes
 router.post("/", protect, createDoctorAvailability); // Create or update availability (psychiatrist/nurse)
+router.post("/date", protect, addDateAvailability); // Add availability for a specific date
+router.get("/date", protect, getDateAvailability); // Get availability for a date range
 
 // Protected availability viewing routes
 router.get("/user/:userId", protect, getAvailabilityByUserId); // Get availability by user ID
