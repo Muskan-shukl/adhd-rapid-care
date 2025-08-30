@@ -1159,7 +1159,7 @@ const timeOptions = [
                               });
                             }
                           }}
-                          className="text-red-500 hover:text-red-700 p-1"
+                          className="text-red-500 hover:text-red-700 p-1 mt-5"
                           disabled={selectedTimeSlot.timeSlots.length === 1}
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
