@@ -437,6 +437,7 @@ const Settings = () => {
   };
 
 const timeOptions = [
+  "9:00 AM", "9:15 AM", "9:30 AM", "9:45 AM",
   "10:00 AM", "10:15 AM", "10:30 AM", "10:45 AM",
   "11:00 AM", "11:15 AM", "11:30 AM", "11:45 AM",
   "12:00 PM", "12:15 PM", "12:30 PM", "12:45 PM",
@@ -652,6 +653,7 @@ const timeOptions = [
     // Generate time slots for the modal
     const timeOptions = [
      
+     "9:00 AM", "9:20 AM", "9:40 AM",
      "10:00 AM", "10:20 AM", "10:40 AM",
 "11:00 AM", "11:20 AM", "11:40 AM",
 "12:00 PM", "12:20 PM", "12:40 PM",
@@ -706,8 +708,8 @@ const timeOptions = [
 
     const handleAddAvailability = () => {
       setSelectedTimeSlot({
-        startTime: '10:00 AM',
-        endTime: '11:00 AM',
+        startTime: '9:00 AM',
+        endTime: '10:00 AM',
         date: new Date()
       });
       setShowAddModal(true);
