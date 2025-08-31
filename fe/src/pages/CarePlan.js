@@ -195,7 +195,7 @@ Plan</p>
 
 
           <div className="mb-14 mt-4">
-            <p className="text-lg leading-relaxed text-center mb-2 mt-3" style={{ color: 'white'}}>
+            <p className="text-center mb-2 mt-8" style={{ color: 'rgb(67, 160, 71)' }}>
               Subscription automatically renews until cancelled – CANCEL ANYTIME
             </p>
           </div>
@@ -355,7 +355,7 @@ Plan</p>
 
 
           <div className="mb-14">
-            <p className="text-lg leading-relaxed text-center mb-2 mt-3" style={{ color: 'rgb(67, 160, 71)'}}>
+            <p className="text-center mb-2 mt-8" style={{ color: 'rgb(67, 160, 71)' }}>
               Subscription automatically renews until cancelled – CANCEL ANYTIME
             </p>
           </div>
@@ -691,7 +691,7 @@ insurance. Check with your provider for specific rebate amounts.
 
           <div className="mb-14">
  
-            <p className="text-lg leading-relaxed text-center mb-2 mt-3" style={{ color: 'white'}}>
+            <p className="text-center mb-2 mt-8" style={{ color: 'rgb(67, 160, 71)' }}>
               Subscription automatically renews until cancelled – CANCEL ANYTIME
             </p>
           </div>

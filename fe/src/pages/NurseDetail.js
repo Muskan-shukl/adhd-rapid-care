@@ -324,7 +324,7 @@ const NurseDetails = () => {
                     {sortedTimes.map((time) => {
                       const isAM = moment(time, 'h:mm A').hour() < 12;
                       return (
-                        <tr key={time} className={isAM ? 'bg-gray-50' : 'bg-white'}>
+                        <tr key={time} className='bg-gray-50'>
                           {days.map((day) => {
                             const dateStr = day.format("YYYY-MM-DD");
                             const isPastTime = isTimeSlotPast(dateStr, time);

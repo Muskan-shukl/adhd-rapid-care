@@ -1457,11 +1457,13 @@ const Diagnosis = ({ onUploadSuccess }) => {
                   className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none"
                 >
 
-                  <option value="AEDT">AEDT</option>
-                  <option value="AEST">AEST</option>
-                  <option value="ACDT">ACDT</option>
-                  <option value="ACST">ACST</option> 
-                  <option value="AWST">AWST</option> 
+                  <option value="New South Wales">New South Wales</option>
+                  <option value="Northern Territory">Northern Territory</option>
+                  <option value="Queensland">Queensland</option>
+                  <option value="South Australia">South Australia</option> 
+                  <option value="Tasmania">Tasmania</option> 
+                  <option value="Victoria">Victoria</option> 
+                  <option value="Western Australia">Western Australia</option> 
 
                 </select>
                 <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
