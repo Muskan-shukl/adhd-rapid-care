@@ -46,7 +46,9 @@ const NurseDetails = () => {
   const { id } = useParams();
   const location = useLocation();
   const [days, setDays] = useState([]);
-  const [currentWeek, setCurrentWeek] = useState(moment().startOf("week"));
+  // const [currentWeek, setCurrentWeek] = useState(moment().startOf("week"));
+  const [currentWeek, setCurrentWeek] = useState(moment("2025-09-15"));
+
   const [availableSlots, setAvailableSlots] = useState({});
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState(null);
@@ -68,6 +70,7 @@ const NurseDetails = () => {
   }, [isRescheduling, sessionToReschedule]);
 
   useEffect(() => {
+    debugger
     const weekStart = currentWeek;
     const weekDays = [];
     for (let i = 0; i <= 6; i++) {
