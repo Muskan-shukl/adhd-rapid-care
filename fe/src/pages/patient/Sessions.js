@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { Video } from 'lucide-react';
 import SessionsTableLoader from '../../components/SessionsTableLoader';
 import { patientAPI } from '../../services/api';
+import { getImageUrl } from '../../utils/imageUtils';
 
 const Sessions = () => {
   const [sessions, setSessions] = useState([]);
@@ -241,9 +242,13 @@ const Sessions = () => {
 
                   <div className="flex items-center space-x-2">
                     <img
-                      src={session.providerImage || "https://cdn-icons-png.flaticon.com/512/149/149071.png"}
+                      src={session.nurseId?.profileImage ? getImageUrl(session.nurseId.profileImage) : "https://cdn-icons-png.flaticon.com/512/149/149071.png"}
                       alt={session.providerName}
                       className="w-8 h-8 rounded-full object-cover"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+                      }}
                     />
                     <div>
                       <span className="text-sm text-gray-900">{session.providerName}</span>
@@ -295,9 +300,13 @@ const Sessions = () => {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center space-x-2">
                       <img
-                        src={session.providerImage || "https://cdn-icons-png.flaticon.com/512/149/149071.png"}
+                        src={session.nurseId?.profileImage ? getImageUrl(session.nurseId.profileImage) : "https://cdn-icons-png.flaticon.com/512/149/149071.png"}
                         alt={session.providerName}
                         className="w-10 h-10 rounded-full object-cover"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+                        }}
                       />
                       <div>
                         <span className="text-sm font-medium text-gray-900 block">

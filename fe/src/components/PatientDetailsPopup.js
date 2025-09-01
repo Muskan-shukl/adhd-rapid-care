@@ -80,14 +80,14 @@ const PatientDetailsPopup = ({ patient, onClose }) => {
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex items-center space-x-3">
-                  <Phone className="w-5 h-5 text-gray-400" />
+                  <Phone className="w-5 h-5 text-gray-400 flex-shrink-0" />
                   <div>
                     <p className="text-sm text-gray-500">Phone</p>
                     <p className="text-gray-900">{patient.phone || 'Not provided'}</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-3">
-                  <Calendar className="w-5 h-5 text-gray-400" />
+                  <Calendar className="w-5 h-5 text-gray-400 flex-shrink-0" />
                   <div>
                     <p className="text-sm text-gray-500">Date of Birth</p>
                     <p className="text-gray-900">{formatDate(patient.dateOfBirth)}</p>
@@ -100,18 +100,17 @@ const PatientDetailsPopup = ({ patient, onClose }) => {
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">GP Information</h3>
                 <div className="bg-gray-50 rounded-lg p-4 space-y-4">
-
                   {/* Row 1: GP Name + Clinic Name */}
-                  <div className="flex justify-between gap-6">
-                    <div className="flex items-start space-x-2">
-                      <Stethoscope className="w-5 h-5 text-gray-400 mt-1" />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="flex items-start space-x-3">
+                      <Stethoscope className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-sm text-gray-500">GP Name</p>
                         <p className="text-gray-900">{diagnosisHistory.gp_name || 'Not provided'}</p>
                       </div>
                     </div>
-                    <div className="flex items-start space-x-2">
-                      <Building className="w-5 h-5 text-gray-400 mt-1" />
+                    <div className="flex items-start space-x-3">
+                      <Building className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-sm text-gray-500">Clinic Name</p>
                         <p className="text-gray-900">{diagnosisHistory.gp_clinic || 'Not provided'}</p>
@@ -120,16 +119,16 @@ const PatientDetailsPopup = ({ patient, onClose }) => {
                   </div>
 
                   {/* Row 2: GP Phone + Last Visit */}
-                  <div className="flex justify-between gap-6">
-                    <div className="flex items-start space-x-2">
-                      <Phone className="w-5 h-5 text-gray-400 mt-1" />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="flex items-start space-x-3">
+                      <Phone className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-sm text-gray-500">GP Phone</p>
                         <p className="text-gray-900">{diagnosisHistory.gp_phone || 'Not provided'}</p>
                       </div>
                     </div>
-                    <div className="flex items-start space-x-2">
-                      <Clock className="w-5 h-5 text-gray-400 mt-1" />
+                    <div className="flex items-start space-x-3">
+                      <Clock className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-sm text-gray-500">Last Visit</p>
                         <p className="text-gray-900">{formatDate(diagnosisHistory.last_visit_date)}</p>
