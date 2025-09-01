@@ -644,13 +644,22 @@ const timeOptions = [
 
      // Calendar Component for Availability Settings
    const AvailabilityCalendar = ({ availability, onAvailabilityChange, onDateAvailabilityChange, slotDuration, onSlotDurationChange }) => {
-         const [selectedDate, setSelectedDate] = useState(new Date('2025-08-28')); // Set to show the week with saved availability
+         const [selectedDate, setSelectedDate] = useState(() => {
+           // Ensure we start exactly from September 15th, 2025
+           const september15 = new Date('2025-09-15');
+           // Set to the start of the week containing September 15th
+           const day = september15.getDay();
+           const diff = september15.getDate() - day + (day === 0 ? -6 : 1);
+           const startOfWeek = new Date(september15);
+           startOfWeek.setDate(diff);
+           return startOfWeek;
+         }); // Set to show the week starting from September 15th
     const [showAddModal, setShowAddModal] = useState(false);
-    const [selectedTimeSlot, setSelectedTimeSlot] = useState({
-      startTime: '10:00 AM',
-      endTime: '11:00 AM',
-      date: new Date()
-    });
+         const [selectedTimeSlot, setSelectedTimeSlot] = useState({
+       startTime: '10:00 AM',
+       endTime: '11:00 AM',
+       date: new Date('2025-09-15') // Start from September 15th, 2025
+     });
     const [saving, setSaving] = useState(false);
 
     // Generate time slots for the modal
@@ -672,19 +681,38 @@ const timeOptions = [
 
     ];
 
-    // Get current week dates
+    // Get current week dates - ensure we start from September 15th onwards
     const getWeekDates = () => {
       const startOfWeek = new Date(selectedDate);
       const day = startOfWeek.getDay();
       const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1);
       startOfWeek.setDate(diff);
       
+      // Ensure we don't show weeks before September 15th
+      const september15 = new Date('2025-09-15');
+      if (startOfWeek < september15) {
+        startOfWeek.setTime(september15.getTime());
+      }
+      
       const dates = [];
       for (let i = 0; i < 7; i++) {
         const date = new Date(startOfWeek);
         date.setDate(startOfWeek.getDate() + i);
-        dates.push(date);
+        
+        // Only add dates that are September 15th or later
+        if (date >= september15) {
+          dates.push(date);
+        }
       }
+      
+      // If we don't have 7 dates, fill the remaining slots with future dates
+      while (dates.length < 7) {
+        const lastDate = dates[dates.length - 1];
+        const nextDate = new Date(lastDate);
+        nextDate.setDate(lastDate.getDate() + 1);
+        dates.push(nextDate);
+      }
+      
       return dates;
     };
 
@@ -709,12 +737,19 @@ const timeOptions = [
     const navigateWeek = (direction) => {
       const newDate = new Date(selectedDate);
       newDate.setDate(newDate.getDate() + (direction * 7));
+      
+      // Prevent navigation to weeks before September 15th
+      const minDate = new Date('2025-09-15');
+      if (newDate < minDate) {
+        return; // Don't allow navigation to earlier weeks
+      }
+      
       setSelectedDate(newDate);
     };
 
     const handleAddAvailability = () => {
       setSelectedTimeSlot({
-        date: new Date(),
+        date: new Date('2025-09-15'), // Start from September 15th, 2025
         timeSlots: [
           {
             startTime: '7:00 AM',
@@ -749,30 +784,40 @@ const timeOptions = [
       return timeString;
     };
 
-    const handleSaveAvailability = async () => {
-      try {
-        setSaving(true);
-        
-        // Check if selected date is in the past
-        const today = new Date();
-        today.setHours(0, 0, 0, 0); // Reset time to start of day
-        
-        if (selectedTimeSlot.date < today) {
-          toast.error('Cannot select dates in the past. Please choose a date from today onwards.');
-          setSaving(false);
-          return;
-        }
-        
-        // Format the date to YYYY-MM-DD
-        const dateString = selectedTimeSlot.date.toISOString().split('T')[0];
-        
-        // Call the new date-based availability API with multiple time slots
-        const response = await availabilityAPI.addDateAvailability({
-          userId: userId,
-          date: dateString,
-          timeSlots: selectedTimeSlot.timeSlots,
-          enabled: true
-        });
+         const handleSaveAvailability = async () => {
+       try {
+         setSaving(true);
+         
+         // Check if selected date is in the past
+         const today = new Date();
+         today.setHours(0, 0, 0, 0); // Reset time to start of day
+         
+         if (selectedTimeSlot.date < today) {
+           toast.error('Cannot select dates in the past. Please choose a date from today onwards.');
+           setSaving(false);
+           return;
+         }
+         
+         // Validate all time slots
+         for (let i = 0; i < selectedTimeSlot.timeSlots.length; i++) {
+           const slot = selectedTimeSlot.timeSlots[i];
+           if (convertTimeToMinutes(slot.endTime) <= convertTimeToMinutes(slot.startTime)) {
+             toast.error(`Time slot ${i + 1}: End time must be after start time`);
+             setSaving(false);
+             return;
+           }
+         }
+         
+         // Format the date to YYYY-MM-DD
+         const dateString = selectedTimeSlot.date.toISOString().split('T')[0];
+         
+         // Call the new date-based availability API with multiple time slots
+         const response = await availabilityAPI.addDateAvailability({
+           userId: userId,
+           date: dateString,
+           timeSlots: selectedTimeSlot.timeSlots,
+           enabled: true
+         });
 
         if (response.message) {
           // Show success with time slots info
@@ -848,21 +893,56 @@ const timeOptions = [
       return timeInMinutes >= startTimeInMinutes && timeInMinutes <= endTimeInMinutes;
     };
 
-    // Helper function to convert time to minutes for comparison
-    const convertTimeToMinutes = (timeString) => {
-      if (!timeString) return 0;
-      
-      const [time, period] = timeString.split(' ');
-      let [hours, minutes] = time.split(':').map(Number);
-      
-      if (period === 'PM' && hours !== 12) {
-        hours += 12;
-      } else if (period === 'AM' && hours === 12) {
-        hours = 0;
-      }
-      
-      return hours * 60 + minutes;
-    };
+         // Helper function to convert time to minutes for comparison
+     const convertTimeToMinutes = (timeString) => {
+       if (!timeString) return 0;
+       
+       const [time, period] = timeString.split(' ');
+       let [hours, minutes] = time.split(':').map(Number);
+       
+       if (period === 'PM' && hours !== 12) {
+         hours += 12;
+       } else if (period === 'AM' && hours === 12) {
+         hours = 0;
+       }
+       
+       return hours * 60 + minutes;
+     };
+
+     // Helper function to get the next hour for a given time
+     const getNextHour = (timeString) => {
+       const [time, period] = timeString.split(' ');
+       let [hours, minutes] = time.split(':').map(Number);
+       
+       // Add 1 hour
+       hours += 1;
+       
+       // Handle AM/PM transitions
+       if (hours === 12) {
+         // 12 AM becomes 12 PM, 12 PM becomes 1 PM
+         if (period === 'AM') {
+           return '12:00 PM';
+         } else {
+           return '1:00 PM';
+         }
+       } else if (hours === 13) {
+         // 1 PM becomes 2 PM
+         return '2:00 PM';
+       } else if (hours > 12) {
+         // Convert to 12-hour format
+         const displayHour = hours - 12;
+         return `${displayHour}:00 PM`;
+       } else {
+         // Keep AM format
+         return `${hours}:00 AM`;
+       }
+     };
+
+     // Helper function to get valid end time options based on start time
+     const getValidEndTimeOptions = (startTime) => {
+       const startMinutes = convertTimeToMinutes(startTime);
+       return timeOptions.filter(time => convertTimeToMinutes(time) > startMinutes);
+     };
 
     // Get availability info for a specific date to display in the calendar (SIMPLIFIED)
     const getAvailabilityInfo = (date) => {
@@ -1078,21 +1158,44 @@ const timeOptions = [
               </div>
 
               <div className="space-y-4">
-                {/* Date Selection */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Select Date
-                  </label>
-                  <input
-                    type="date"
-                    value={selectedTimeSlot.date.toISOString().split('T')[0]}
-                    min={new Date().toISOString().split('T')[0]}
-                    onChange={(e) => setSelectedTimeSlot({
-                      ...selectedTimeSlot,
-                      date: new Date(e.target.value)
-                    })}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                  />
+                                 {/* Date Selection */}
+                 <div>
+                   <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-2">
+                     <span>Select Date</span>
+                    
+                   </label>
+                                                                           <input
+                      type="date"
+                      value={selectedTimeSlot.date.toISOString().split('T')[0]}
+                      min="2025-09-15"
+                      onChange={(e) => {
+                        const selectedDate = new Date(e.target.value);
+                        const september15 = new Date('2025-09-15');
+                        
+                        // Only allow dates from September 15th onwards
+                        if (selectedDate >= september15) {
+                          setSelectedTimeSlot({
+                            ...selectedTimeSlot,
+                            date: selectedDate
+                          });
+                        } else {
+                          // Reset to September 15th if earlier date is somehow selected
+                          setSelectedTimeSlot({
+                            ...selectedTimeSlot,
+                            date: september15
+                          });
+                        }
+                      }}
+                      className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                      style={{
+                        colorScheme: 'light',
+                        backgroundColor: '#f9fafb',
+                        cursor: 'pointer'
+                      }}
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Only dates from September 15th, 2025 onwards are available
+                    </p>
                   {/* <p className="text-xs text-gray-500 mt-1">
                     Selected: {getDayName(selectedTimeSlot.date)}
                   </p> */}
@@ -1112,14 +1215,26 @@ const timeOptions = [
                               <label className="block text-xs text-gray-600 mb-1">Start Time</label>
                               <select
                                 value={slot.startTime}
-                                onChange={(e) => {
-                                  const newTimeSlots = [...selectedTimeSlot.timeSlots];
-                                  newTimeSlots[index].startTime = e.target.value;
-                                  setSelectedTimeSlot({
-                                    ...selectedTimeSlot,
-                                    timeSlots: newTimeSlots
-                                  });
-                                }}
+                                                                 onChange={(e) => {
+                                   const newTimeSlots = [...selectedTimeSlot.timeSlots];
+                                   const newStartTime = e.target.value;
+                                   newTimeSlots[index].startTime = newStartTime;
+                                   
+                                   // Validate that end time is not less than start time
+                                   const endTime = newTimeSlots[index].endTime;
+                                   if (endTime && convertTimeToMinutes(newStartTime) >= convertTimeToMinutes(endTime)) {
+                                     // If start time is greater than or equal to end time, adjust end time
+                                     const nextHour = getNextHour(newStartTime);
+                                     newTimeSlots[index].endTime = nextHour;
+                                     
+                                     
+                                   }
+                                   
+                                   setSelectedTimeSlot({
+                                     ...selectedTimeSlot,
+                                     timeSlots: newTimeSlots
+                                   });
+                                 }}
                                 className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                               >
                                 {timeOptions.map((time) => (
@@ -1141,7 +1256,7 @@ const timeOptions = [
                                 }}
                                 className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                               >
-                                {timeOptions.map((time) => (
+                                {getValidEndTimeOptions(slot.startTime).map((time) => (
                                   <option key={time} value={time}>{time}</option>
                                 ))}
                               </select>
@@ -1170,13 +1285,25 @@ const timeOptions = [
                     ))}
                   </div>
                   
-                  {/* Add New Time Slot Button */}
-                  <button
-                    type="button"
-                    onClick={() => {
+                                     {/* Add New Time Slot Button */}
+                   <button
+                     type="button"
+                     onClick={() => {
+                       // Get the last time slot to set a valid range
+                       const lastSlot = selectedTimeSlot.timeSlots[selectedTimeSlot.timeSlots.length - 1];
+                       let newStartTime = '9:00 AM';
+                       let newEndTime = '10:00 AM';
+                       
+                       if (lastSlot && lastSlot.endTime) {
+                         // Set start time to the end time of the last slot
+                         newStartTime = lastSlot.endTime;
+                         // Set end time to 1 hour after start time
+                         newEndTime = getNextHour(newStartTime);
+                       }
+                       
                       const newTimeSlots = [...selectedTimeSlot.timeSlots, {
-                        startTime: '9:00 AM',
-                        endTime: '10:00 AM',
+                        startTime: newStartTime,
+                        endTime: newEndTime,
                         enabled: true
                       }];
                       setSelectedTimeSlot({

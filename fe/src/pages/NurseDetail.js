@@ -101,7 +101,15 @@ const NurseDetails = () => {
   }, [days, id]);
 
   const handlePrevWeek = () => {
-    setCurrentWeek(currentWeek.clone().subtract(1, "week"));
+    const minDate = moment('2025-09-15');
+    const newWeek = currentWeek.clone().subtract(1, "week");
+    
+    // Don't allow navigation to weeks before September 15th, 2025
+    if (newWeek.isBefore(minDate, 'week')) {
+      return;
+    }
+    
+    setCurrentWeek(newWeek);
   };
 
   const handleNextWeek = () => {
