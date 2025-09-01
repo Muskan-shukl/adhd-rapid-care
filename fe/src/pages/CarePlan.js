@@ -26,14 +26,14 @@ function CarePlan() {
       id: 'weekly',
       price: '$20',
       period: '/week',
-      priceId: 'price_1RnJRDFRtxUdrNGCKCvbUIug',
+      priceId: 'price_1S2XhdDtWLU4f4b68rig5YSz',
       isBestValue: false
     },
     {
       id: 'monthly',
       price: '$79',
       period: '/month',
-      priceId: 'price_1RmE7QFRtxUdrNGCJ44NM9fJ',
+      priceId: 'price_1S2XghDtWLU4f4b6M90kElF1',
       isBestValue: true
     }
   ];
