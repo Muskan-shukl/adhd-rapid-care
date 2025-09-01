@@ -488,35 +488,45 @@ exports.getRecentSessions = async (req, res) => {
   try {
     const limit = 5;
 
-          // Get recent nurse sessions
-      const nurseSessions = await NurseSession.find()
-        .populate('nurseId', 'name email profileImage')
-        .populate({
+    // Get recent nurse sessions
+    const nurseSessions = await NurseSession.find()
+      .populate('nurseId', 'name email profileImage')
+      .populate({
         path: 'patientId',
         populate: {
           path: 'user',
-            select: 'name email profileImage'
+          select: 'name email profileImage'
         }
       })
       .sort({ date: -1, startTime: -1 })
       .limit(limit);
 
-    // Format sessions
-    const formattedSessions = nurseSessions.map(session => ({
-      _id: session._id,
+    // Format sessions with safe property access
+    const formattedSessions = nurseSessions
+      .filter(session => session.patientId && session.nurseId) // Filter out sessions with missing references
+      .map(session => {
+        // Safely access nested properties with fallbacks
+        const patientName = session.patientId?.user?.name || 'Unknown Patient';
+        const patientEmail = session.patientId?.user?.email || 'No email';
+        const patientImage = session.patientId?.user?.profileImage || session.patientId?.profileImage || null;
+        const nurseName = session.nurseId?.name || 'Unknown Nurse';
+
+        return {
+     _id: session._id,
       date: session.date,
       startTime: session.startTime,
       endTime: session.endTime,
       status: session.status,
       type: 'Nurse Session',
-      name: session.patientId.user.name,
-      email: session.patientId.user.email,
-        profileImage: session.patientId.profileImage,
+      name: patientName,
+      email: patientEmail,
+        profileImage: patientImage,
       provider: {
-        name: session.nurseId.name,
+        name: nurseName,
         role: 'nurse'
       }
-    }));
+        };
+    });
 
     res.json(formattedSessions);
   } catch (error) {

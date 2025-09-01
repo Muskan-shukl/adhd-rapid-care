@@ -1322,12 +1322,13 @@ const handleInputChange = (e) => {
                   onChange={handleInputChange}
                   className="w-full px-3 py-1.5 border border-gray-300 bg-white rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="AEDT">AEDT</option>
-                  <option value="AEST">AEST</option>
-                  <option value="ACDT">ACDT</option>
-                  <option value="ACST">ACST</option> 
-                  <option value="AWST">AWST</option> 
-
+                  <option value="Australia/Sydney">New South Wales</option>
+                  <option value="Australia/Darwin">Northern Territory</option>
+                  <option value="Australia/Brisbane">Queensland</option>
+                  <option value="Australia/Adelaide">South Australia</option>
+                  <option value="Australia/Hobart">Tasmania</option>
+                  <option value="Australia/Melbourne">Victoria</option>
+                  <option value="Australia/Perth">Western Australia</option>
                 </select>
               </div>
             </div>
