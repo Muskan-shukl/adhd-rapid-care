@@ -185,8 +185,8 @@ export default function CarePlanClient() {
 
 
             <div className="mb-14 mt-4">
-              <p className="text-center mb-2 mt-8" style={{ color: 'rgb(67, 160, 71)', fontSize: '16px' }}>
-                Subscription automatically renews until cancelled – CANCEL ANYTIME
+              <p className="text-center mb-2 mt-8" style={{ fontSize: '16px' }}>
+                <span style={{ color: 'white' }}>Subscription</span> automatically renews until <span style={{ color: 'white' }}>cancelled</span> – <span style={{ color: 'white' }}>CANCEL ANYTIME</span>
               </p>
             </div>
 
@@ -681,8 +681,8 @@ export default function CarePlanClient() {
 
             <div className="mb-14">
      
-              <p className="text-center mb-2 mt-8" style={{ color: 'rgb(67, 160, 71)', fontSize: '16px'  }}>
-                Subscription automatically renews until cancelled – CANCEL ANYTIME
+              <p className="text-center mb-2 mt-8" style={{ fontSize: '16px'  }}>
+                <span style={{ color: 'white' }}>Subscription</span> automatically renews until <span style={{ color: 'white' }}>cancelled</span> – <span style={{ color: 'white' }}>CANCEL ANYTIME</span>
               </p>
             </div>
 
