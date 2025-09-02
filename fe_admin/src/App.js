@@ -9,17 +9,13 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import SuccessPage from './pages/Success';
-import LandingPage from './pages/landing/LandingPage';
 import Payment from "./pages/Payment";
 import Success from "./pages/Success";
 import Cancel from "./pages/Cancel";
 import PaymentSuccess from "./pages/PaymentSuccess";
-import ComingSoon from './components/ComingSoon';
 import ProtectedRoute from './components/ProtectedRoute';
 import PaymentProtectedRoute from './components/PaymentProtectedRoute';
-import Diagnosis from './components/Diagnosis';
 import ScrollToTop from './components/ScrollToTop';
-// Route Components for other roles
 import PatientRoutes from './routes/PatientRoutes';
 import PsychiatristRoutes from './routes/PsychiatristRoutes';
 import NurseRoutes from './routes/NurseRoutes';
@@ -32,15 +28,10 @@ import MonthlyAssessment from './pages/MonthlyAssessment';
 import MonthlyAssessmentSuccess from './pages/MonthlyAssessmentSuccess';
 import MonthlyAssessmentResults from './pages/MonthlyAssessmentResults';
 import ReschedulePaymentSuccess from './pages/ReschedulePaymentSuccess'
-import CarePlan from './pages/CarePlan';
-import AboutADHD from './pages/AboutADHD';
-import Medications from './pages/Medications';
-import Costs from './pages/Costs';
-import AboutUs from './pages/AboutUs';
+
+
 import OurNurses from './pages/OurNurses';
 import Legal from './pages/Legal';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import TermsofService from './pages/TermsofService';
 import NurseProfile from './pages/NurseProfile';
 import PublicNurseList from './pages/nurse/NurseList';
 import NotFound from './components/NotFound';
@@ -52,7 +43,6 @@ import './App.css';
 import CourseModule from './pages/course/CourseModule';
 import CourseModuleAssement from './pages/course/CourseModuleAssement';
 import SEOHeader from './components/SEOHeader';
-
 
 
 function App() {
@@ -73,26 +63,15 @@ function App() {
           theme="light"
         />
         <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/diagnosis" element={<Diagnosis />} />
-          <Route path="/care-plan" element={<CarePlan />} />
-          <Route path="/about-adhd" element={<AboutADHD />} />
-          <Route path="/medications" element={<Medications />} />
-          <Route path="/costs" element={<Costs />} />
-          <Route path="/about-us" element={<AboutUs />} />
-          <Route path="/nurses" element={<OurNurses/>} />
           <Route path="/legal" element={<Legal />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="/terms-of-service" element={<TermsofService />} />
           <Route path="/nurse/adhdcourse/:id" element={<CourseModule />} />
           <Route path="/nurse/assement/:id" element={<CourseModuleAssement />} />
-          
-          
+                    
           {/* Payment Protected Routes */}
           <Route path="/nurses/list" element={
             <PaymentProtectedRoute>
@@ -106,14 +85,11 @@ function App() {
           } />
 
 
-
           <Route path="/nurse-profile/:id"  element={
               <PaymentProtectedRoute>
                 <NurseProfile />
               </PaymentProtectedRoute>
           }/>
-
-
           <Route path="/doctors" element={<DoctorList />} />
           <Route path="/doctor/:id" element={<DoctorDetails />} />
           <Route path="/success" element={<SuccessPage />} />
@@ -171,7 +147,6 @@ function App() {
               <NotFound/>
             }
           />
-
         </Routes>
       </div>
     </Router>

@@ -8,7 +8,6 @@ import NurseCalendar from '../pages/nurse/Calendar';
 import Sessions from '../pages/nurse/Sessions';
 import Patients from '../pages/nurse/Patients';
 import ADHACourse from '../pages/course/ADHDCourse';
-import ComingSoon from '../components/ComingSoon';
 import NotFound from '../components/NotFound';
 
 
