@@ -22,7 +22,7 @@ const Payment = () => {
         'Video or phone nurse consultation',
         'Personalised insights dashboard'
       ],
-      priceId: 'price_1S2XghDtWLU4f4b6M90kElF1',
+      priceId: 'price_1S2mZbPNYCu1z4Ed45Nt6bKo',
       isBestValue: true
     },
     {
@@ -38,7 +38,7 @@ const Payment = () => {
         'Video or phone nurse consultation',
         'Personalised insights dashboard'
       ],
-      priceId: 'price_1S2XhdDtWLU4f4b68rig5YSz',
+      priceId: 'price_1S2mZ5PNYCu1z4Ed740hZR2s',
       isBestValue: false
     }
   ];

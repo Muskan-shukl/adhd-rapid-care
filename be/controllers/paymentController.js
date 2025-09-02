@@ -56,11 +56,11 @@ exports.createCheckoutSession = async (req, res) => {
         let isSubscription = false;
         
         // Map specific price IDs to subscription types
-        if (priceId === 'price_1S2XghDtWLU4f4b6M90kElF1') {
+        if (priceId === 'price_1S2mZbPNYCu1z4Ed45Nt6bKo') {
             paymentType = 'monthly_subscription';
             isSubscription = true;
             metadata.subscriptionType = 'monthly_subscription';
-        } else if (priceId === 'price_1S2XhdDtWLU4f4b68rig5YSz') {
+        } else if (priceId === 'price_1S2mZ5PNYCu1z4Ed740hZR2s') {
             paymentType = 'weekly_subscription';
             isSubscription = true;
             metadata.subscriptionType = 'weekly_subscription';
@@ -98,7 +98,7 @@ exports.createCheckoutSession = async (req, res) => {
         // Create payment record
         const payment = await Payment.create({
             patient: patientProfile ? patientProfile._id : undefined,
-            amountCents: isSubscription ? (priceId === 'price_1S2XghDtWLU4f4b6M90kElF1' ? 7900 : 2000) : null,
+            amountCents: isSubscription ? (priceId === 'price_1S2mZbPNYCu1z4Ed45Nt6bKo' ? 7900 : 2000) : null,
             currency: 'AUD',
             type: paymentType,
             stripeCheckoutSessionId: session.id,
