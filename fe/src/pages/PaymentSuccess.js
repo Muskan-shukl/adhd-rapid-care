@@ -5,6 +5,8 @@ import { tokenManager } from '../services/tokenManager';
 import { paymentUtils } from '../utils/paymentUtils';
 import { useLocation } from "react-router-dom";
 
+import { reportAdsConversion } from '../utils/reportAdsConversion';
+
 
 const PaymentSuccess = () => {
   const navigate = useNavigate();
@@ -47,13 +49,12 @@ const PaymentSuccess = () => {
 
     processPaymentSuccess();
 
-    if (window.gtag) {
-      window.gtag('event', 'conversion', {
-        send_to: 'AW-972421321/zxCTCNLhjo8bEMnx188D',
-        value: paymentData?.amountCents /100,
-        currency: 'AUD',
-      });
-    }
+
+
+    //report payment to google tag
+    reportAdsConversion(paymentData)
+
+
 
   }, [searchParams]);
 
