@@ -4,6 +4,7 @@ import ShieldCheckIcon from '@heroicons/react/24/solid/ShieldCheckIcon';
 import CurrencyDollarIcon from '@heroicons/react/24/solid/CurrencyDollarIcon';
 import { CheckCircle, Brain, CreditCard, } from 'lucide-react';
 import { useRouter } from 'next/navigation'
+import Footer from '../../components/Footer'
 
 
 
@@ -47,7 +48,7 @@ const Costs = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center text-sm bg-green-50">
+                  <div className="flex justify-between items-center text-sm bg-[#ECFDF5]">
                     <span className="text-success">Medicare rebate</span>
                     <span className="text-success font-medium">-$384</span>
                   </div>
@@ -58,7 +59,7 @@ const Costs = () => {
                   <div className="border-t border-gray-200 pt-4 mt-4">
                     <div className="flex justify-between items-center ">
                       <span className="font-medium text-gray-900">Your cost after rebates:</span>
-                      <span className="text-xl font-bold text-green-400">$630 - $475</span>
+                      <span className="text-xl font-bold text-[#34D399]">$630 - $475</span>
                     </div>
                     <p className="text-xs text-gray-500 mt-2">
                       With Medicare only: $1,015 • With Medicare + insurance: $630-$475
@@ -93,7 +94,7 @@ const Costs = () => {
                     <span className="text-blue-600">Service value</span>
                     <span className="text-blue-600 font-medium">$129.95</span>
                   </div>
-                  <div className="flex justify-between items-center text-sm bg-green-50">
+                  <div className="flex justify-between items-center text-sm bg-[#ECFDF5]">
                     <span className="text-success">Medicare bulk billing</span>
                     <span className="text-success font-medium">-$129.95</span>
                   </div>
@@ -266,20 +267,20 @@ const Costs = () => {
               </div>
 
               {/* Afterpay */}
-              <div className="bg-green-100 border border-green-200 rounded-xl p-6 shadow-sm">
+              <div className="bg-green-100 border border-[#D1FAE5] rounded-xl p-6 shadow-sm">
                 <div className="flex items-center gap-3 mb-4">
                   <CurrencyDollarIcon className="w-6 h-6 text-success" />
-                  <h3 className="font-semibold text-green-700">Afterpay</h3>
+                  <h3 className="font-semibold text-[#065F46]">Afterpay</h3>
                 </div>
                 <div className="text-3xl font-bold text-success mb-2">4 × $350</div>
-                <p className="text-sm text-green-800 mb-4">Split into 4 fortnightly payments</p>
-                <ul className="space-y-2 text-sm text-green-700">
+                <p className="text-sm text-[#065F46] mb-4">Split into 4 fortnightly payments</p>
+                <ul className="space-y-2 text-sm text-[#065F46]">
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-700" />
+                    <CheckCircle className="w-4 h-4 text-[#065F46]" />
                     No interest or fees
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-700" />
+                    <CheckCircle className="w-4 h-4 text-[#065F46]" />
                     Instant approval available
                   </li>
                 </ul>
@@ -328,6 +329,7 @@ const Costs = () => {
         </div>
 
       </div>
+      <Footer/>
     </>
   );
 };
