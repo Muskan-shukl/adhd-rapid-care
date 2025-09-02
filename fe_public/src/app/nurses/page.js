@@ -1,41 +1,66 @@
-'use client'
+import React from 'react';
+import Header from '../../components/Header';
+import Footer from '../../components/Footer';
+import NurseList from './nurse/NurseList';
 
-import { useRouter } from 'next/navigation'
-import Header from '../../components/Header'
-import Footer from '../../components/Footer'
+const OurNurses = () => {
+    const coreValues = [
+        {
+            icon: (
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-12 h-12 text-blue-600 mx-auto mb-2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="12" r="6"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+            ),
+            label: "Mission",
+        },
+        {
+            icon: (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-clock w-12 h-12 text-green-600 mx-auto mb-2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            ),
+            label: "Fast Service",
+        },
+        {
+            icon: (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-award w-12 h-12 text-purple-600 mx-auto mb-2" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path><circle cx="12" cy="8" r="6"></circle></svg>
+            ),
+            label: "Quality",
+        },
+        {
+            icon: (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-heart w-12 h-12 text-red-600 mx-auto mb-2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+            ),
+            label: "Care",
+        },
+        {
+            icon: (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-users w-12 h-12 text-orange-600 mx-auto mb-2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
+            ),
+            label: "Expert Team",
+        }
+    ];
 
-export default function NursesPage() {
-  const router = useRouter()
-
-  return (
-    <>
-      <Header />
-      <main className="min-h-screen py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-4xl font-bold text-gray-900 mb-8 text-center">
-              Our Nurses
-            </h1>
-            <p className="text-xl text-gray-600 mb-12 text-center">
-              Meet our team of trained nurses who provide ongoing support and monitoring for your ADHD care plan.
-            </p>
-
-            <div className="bg-blue-50 p-8 rounded-lg text-center">
-              <h2 className="text-2xl font-semibold mb-4">Qualified Healthcare Professionals</h2>
-              <p className="text-gray-600 mb-6">
-                Our team consists of licensed nurses and healthcare professionals with specialized training in ADHD care and support.
-              </p>
-              <button
-                onClick={() => router.push('/care-plan')}
-                className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-              >
-                Meet Our Team
-              </button>
+    return (
+        <div className="min-h-screen bg-white">
+            <Header />
+            {/* Blue Header */}
+            <div className="bg-blue-600 py-16">
+                <div className="container mx-auto px-4">
+                    <h1 className="text-4xl md:text-5xl font-bold text-white text-center">
+                        ADHD Nurses
+                    </h1>
+                </div>
             </div>
-          </div>
+
+            {/* Core Values Section */}
+            <div className="container mx-auto px-4 py-12">
+                <NurseList/>
+            </div>
+            
+            <Footer/>
         </div>
-      </main>
-      <Footer />
-    </>
-  )
-}
+    );
+};
+
+export default OurNurses;

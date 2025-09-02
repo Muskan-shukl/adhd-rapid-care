@@ -603,7 +603,7 @@ month. <span className="text-green-500 underline cursor-pointer" onClick={() => 
             </div>
             <div className="flex justify-center gap-4">
               
-              <button className="bg-green-600  text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors" onClick={() => router.push('/care-plan')}>
+              <button className="bg-[#059669]  text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors" onClick={() => router.push('/care-plan')}>
                 View details HERE
               </button>
             </div>

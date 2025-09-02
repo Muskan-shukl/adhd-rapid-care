@@ -67,7 +67,7 @@ export default function Home() {
                 {/* Assessment & Diagnosis (LEFT) */}
                 <div className="relative bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col ">
                   {/* green label top-right */}
-                  <span className="absolute top-4 right-5 text-green-600 text-sm font-medium">
+                  <span className="absolute top-4 right-5 text-[#059669] text-sm font-medium">
                     Coming Soon
                   </span>
 
@@ -116,7 +116,7 @@ export default function Home() {
                   onClick={() => router.push('/care-plan')}
                 >
                   {/* green label */}
-                  <span className="absolute top-4 right-5 text-green-600 text-sm font-medium">
+                  <span className="absolute top-4 right-5 text-[#059669] text-sm font-medium">
                     Available NOW
                   </span>
 

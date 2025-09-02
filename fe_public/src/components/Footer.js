@@ -30,7 +30,7 @@ const Footer = () => {
               <h3 className="font-semibold text-gray-800 mb-2">Contact</h3>
               <a
                 href="mailto:admin@adhdrapidcare.com"
-                className="text-gray-600 text-sm hover:text-[#1e5f74] block"
+                className="text-gray-600 text-sm  block"
               >
                 admin@adhdrapidcare.com
               </a>
@@ -121,7 +121,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link href="/nurses" className="text-gray-600 hover:text-blue-700 text-sm block">
-                  Nurses
+                  Our Nurses
                 </Link>
               </li>
             </ul>
