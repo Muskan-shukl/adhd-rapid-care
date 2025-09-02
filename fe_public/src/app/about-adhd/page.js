@@ -4,6 +4,7 @@ import React from 'react'
 import { useRouter } from 'next/navigation'
 import { Brain, Users, TrendingUp, Clock, Heart, Shield, CheckCircle, ArrowLeft, AlertCircle } from 'lucide-react'
 import Header from '../../components/Header'
+import Footer from '../../components/Footer'
 
 export default function AboutADHDPage() {
   const router = useRouter()
@@ -609,6 +610,7 @@ month. <span className="text-green-500 underline cursor-pointer" onClick={() => 
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   )
 }

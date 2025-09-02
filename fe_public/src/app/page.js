@@ -49,7 +49,7 @@ export default function Home() {
 
             {/* Badge - centered */}
             <div className="flex justify-center mb-6">
-              <span className="inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium" style={{ backgroundColor: `${marineBlue}20`, color: marineBlue, borderColor: marineBlue }}>
+              <span className="inline-flex items-center justify-center rounded-md  px-4 py-2 text-sm font-medium" style={{ backgroundColor: `${marineBlue}20`, color: marineBlue, borderColor: '#ffff' }}>
                 100% Telehealth with groundbreaking support
               </span>
             </div>

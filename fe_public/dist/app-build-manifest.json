@@ -41,15 +41,45 @@
       "static/chunks/main-app.js",
       "static/chunks/app/nurses/page.js"
     ],
+    "/about-adhd/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/about-adhd/page.js"
+    ],
     "/privacy-policy/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/privacy-policy/page.js"
     ],
-    "/about-adhd/page": [
+    "/terms-of-service/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/about-adhd/page.js"
+      "static/chunks/app/terms-of-service/page.js"
+    ],
+    "/legal/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/legal/page.js"
+    ],
+    "/care-plan/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/care-plan/layout.js"
+    ],
+    "/privacy-policy/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/privacy-policy/layout.js"
+    ],
+    "/terms-of-service/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/terms-of-service/layout.js"
+    ],
+    "/about-adhd/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/about-adhd/layout.js"
     ]
   }
 }
