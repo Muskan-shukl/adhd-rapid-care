@@ -1,0 +1,8 @@
+{
+  "/care-plan/page": "app/care-plan/page.js",
+  "/nurses/page": "app/nurses/page.js",
+  "/privacy-policy/page": "app/privacy-policy/page.js",
+  "/page": "app/page.js",
+  "/about-adhd/page": "app/about-adhd/page.js",
+  "/medications/page": "app/medications/page.js"
+}
