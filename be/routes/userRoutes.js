@@ -19,7 +19,8 @@ const {
     googleAuth,
     updateUserProfile,
     getNurseById,
-    getNursesList // Add this
+    getNursesList,
+    updatePassword
 } = require("../controllers/userController");
 const { protect, authorize } = require("../middlewares/authMiddleware");
 const multer = require('multer');
@@ -74,6 +75,11 @@ router.put("/profile", protect, upload.single('profileImage'), (req, res) => {
     // Call the existing updateUserProfile function
     updateUserProfile(req, res);
 });
+
+router.put("/change-password2", protect, (req, res) => {
+    updatePassword(req, res);
+});
+
 
 // Protected user management routes (admin/staff only)
 router.get("/", protect, getAllUsers);

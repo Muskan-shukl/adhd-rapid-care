@@ -213,11 +213,12 @@ const Settings = () => {
     setChangingPassword(true);
     setPasswordMessage({ type: '', text: '' });
 
-    try {
-      const response = await axiosInstance.put(`/users/change-password`, {
+    try {      
+      const response = await axiosInstance.put(`/users/change-password2`, {
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
       });
+      
 
       if (response.data) {
         setPasswordMessage({ type: 'success', text: 'Password changed successfully!' });
@@ -241,6 +242,8 @@ const Settings = () => {
       setChangingPassword(false);
     }
   };
+
+
 
   // Handle nurse profile changes
   const handleNurseProfileChange = (field, value) => {
