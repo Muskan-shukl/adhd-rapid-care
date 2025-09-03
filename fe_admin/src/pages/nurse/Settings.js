@@ -214,7 +214,7 @@ const Settings = () => {
     setPasswordMessage({ type: '', text: '' });
 
     try {
-      const response = await axiosInstance.put(`/users/change-password`, {
+      const response = await axiosInstance.put(`/users/change-password2`, {
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
       });
