@@ -847,6 +847,72 @@ exports.resetPassword = async (req, res) => {
     }
 };
 
+
+exports.updatePassword = async (req, res) => {
+  try {
+    const userId = req.user?.id || req.user?._id || req.userId;
+    const { currentPassword, newPassword } = req.body;
+
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    if (!newPassword) {
+      return res.status(400).json({ message: "New password is required" });
+    }
+    if (newPassword.length < 6) {
+      return res
+        .status(400)
+        .json({ message: "Password must be at least 6 characters long" });
+    }
+
+    // Fetch user with password hash
+    const user = await User.findById(userId).select("+passwordHash +refreshToken");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // (Optional) verify current password if provided
+    if (typeof currentPassword === "string" && currentPassword.length > 0) {
+      const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+      if (!ok) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+    }
+
+    // Prevent setting the same password again
+    const isSame = await bcrypt.compare(newPassword, user.passwordHash);
+    if (isSame) {
+      return res
+        .status(400)
+        .json({ message: "New password must be different from the old password" });
+    }
+
+    // Hash and save the new password
+    const salt = await bcrypt.genSalt(10);
+    user.passwordHash = await bcrypt.hash(newPassword, salt);
+
+
+    // Housekeeping: invalidate tokens/reset data
+    user.refreshToken = null;              // force re-login
+    user.passwordResetToken = undefined;   // clear any pending reset
+    user.passwordResetExpires = undefined;
+    user.passwordChangedAt = new Date();   // helpful if you invalidate JWTs issued before this
+
+    await user.save();
+
+    return res
+      .status(200)
+      .json({ message: "Password updated successfully. Please log in again." });
+
+  } catch (err) {
+    console.error("Update password error:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+
+
+
 // Verify Reset Token - Check if token is valid (optional endpoint)
 exports.verifyResetToken = async (req, res) => {
     try {
