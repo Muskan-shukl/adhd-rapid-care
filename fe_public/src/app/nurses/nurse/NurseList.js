@@ -2,52 +2,40 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { userAPI } from "../../../services/api";
+import NurseDetailModal from "../../../components/NurseDetailModal";
 
-
-
-// Skeleton Loader Component for Doctor Cards
-const DoctorCardSkeleton = () => (
+// Skeleton Loader Component for Nurse Cards
+const NurseCardSkeleton = () => (
   <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
     <div className="flex items-start gap-6">
       {/* Profile Image Skeleton */}
-      <div className="w-24 h-24 bg-gray-200 rounded-full animate-pulse flex-shrink-0"></div>
+      <div className="w-32 h-32 bg-gray-200 rounded-lg animate-pulse flex-shrink-0"></div>
       
       <div className="flex-1 min-w-0">
         {/* Name Skeleton */}
-        <div className="h-6 bg-gray-200 rounded w-32 mb-2 animate-pulse"></div>
+        <div className="h-7 bg-gray-200 rounded w-40 mb-3 animate-pulse"></div>
         
-        {/* Specialization Skeleton */}
-        <div className="h-4 bg-gray-200 rounded w-24 mb-3 animate-pulse"></div>
+        {/* Qualifications Skeleton */}
+        <div className="h-5 bg-gray-200 rounded w-32 mb-3 animate-pulse"></div>
 
-        {/* Details Skeleton */}
-        <div className="space-y-2 mb-4">
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
-            <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
-          </div>
-          <div className="flex gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
-              <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
-              <div className="h-4 bg-gray-200 rounded w-16 animate-pulse"></div>
-            </div>
-          </div>
-        </div>
+        {/* Blue Chip Skeleton */}
+        <div className="h-6 bg-gray-200 rounded w-28 mb-3 animate-pulse"></div>
 
-        {/* Availability Skeleton */}
-        <div className="h-4 bg-gray-200 rounded w-32 mb-3 animate-pulse"></div>
+        {/* Experience Skeleton */}
+        <div className="h-4 bg-gray-200 rounded w-24 mb-2 animate-pulse"></div>
 
-        {/* Description Skeleton */}
-        <div className="space-y-2 mb-6">
-          <div className="h-4 bg-gray-200 rounded w-full animate-pulse"></div>
-          <div className="h-4 bg-gray-200 rounded w-3/4 animate-pulse"></div>
-        </div>
+        {/* Languages Skeleton */}
+        <div className="h-4 bg-gray-200 rounded w-28 mb-2 animate-pulse"></div>
+
+        {/* Location Skeleton */}
+        <div className="h-4 bg-gray-200 rounded w-20 mb-4 animate-pulse"></div>
 
         {/* Button Skeleton */}
-        <div className="h-5 bg-gray-200 rounded w-20 animate-pulse"></div>
+        <div className="flex gap-2">
+          <div className="h-8 bg-gray-200 rounded w-24 animate-pulse"></div>
+          <div className="h-8 bg-gray-200 rounded w-20 animate-pulse"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -55,99 +43,84 @@ const DoctorCardSkeleton = () => (
 
 const NurseList = () => {
   const router = useRouter();
-
+  
   // State for API data
-  const [doctors, setDoctors] = useState([]);
+  const [nurses, setNurses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
+  // Modal state
+  const [selectedNurse, setSelectedNurse] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
 
-  // Fetch doctors data from API
+
+  // Fetch nurses data from API
   useEffect(() => {
-    const fetchDoctors = async () => {
+    const fetchNurses = async () => {
       try {
         setLoading(true);
-        
-        console.log('Fetching nurses with filters:', {
-          role: 'nurse',
-          page: currentPage,
-          limit: 10
-        });
-        
-        // Build query parameters
-        const queryParams = new URLSearchParams();
-        queryParams.append('page', currentPage);
-        queryParams.append('limit', 10);
-        
-        // Direct API call to /users/nurses endpoint
-        const response = await fetch(`https://backend.adhdrapidcare.com/api/users/nurses?${queryParams.toString()}`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            // Add authorization header if needed
-            // 'Authorization': `Bearer ${token}`
-          }
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        console.log('API Response:', data);
-        
-        const nursesData = data.nurses || [];
-        console.log('Nurses data:', nursesData);
+        const response = await userAPI.getNursesList(currentPage, 10);
+        const nursesData = response.nurses || [];
 
         // Transform API data to match the expected format
-        const transformedNurses = nursesData.map((nurse, index) => {
+        const transformedNurses = nursesData.filter((nurse) => nurse.isCertified).map((nurse, index) => {
           return {
-            isCertified: nurse.isCertified,
             id: nurse._id,
             name: nurse.name,
             specialization: `${
               nurse.role === "nurse" ? "Nurse" : "Healthcare Professional"
             }`,
-            languages: "English",
-            gender: "Not specified",
-            experience: "Experience not specified",
+            languages: nurse.languages || "English",
+            gender: nurse.gender || "Not specified",
+            experience: nurse.experience || "Experience not specified",
             availability: "Available for booking",
-            description: `${nurse.name} is an experienced ${nurse.role} with a focus on patient care and treatment. Specialized in healthcare and patient support.`,
+            description: nurse.description || `${nurse.name} is an experienced ${nurse.role} with a focus on patient care and treatment. Specialized in healthcare and patient support.`,
+            bigImage:`https://backend.adhdrapidcare.com${nurse.image}`,
             image: nurse.profileImage 
               ? (nurse.profileImage.startsWith('https') 
                   ? nurse.profileImage 
                 : `https://backend.adhdrapidcare.com${nurse.profileImage}`)
-              : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80",
+                : "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80",
+            phone: nurse.phone || "Not provided",
+            email: nurse.email || "Not provided",
+            location: nurse.location || "Available Online",
+            qualifications: nurse.qualifications || "Not Available"
           };
         });
-        
-        console.log('Transformed nurses:', transformedNurses);
-        console.log('Filtered nurses:', transformedNurses.filter(i => i.isCertified === true));
-        
-        setDoctors(transformedNurses.filter(i => i.isCertified === true));
-        setTotalPages(data.pagination?.totalPages || 1);
+
+        setNurses(transformedNurses);
+        setTotalPages(response.pagination?.totalPages || 1);
       } catch (err) {
         console.error("Error fetching nurses:", err);
-        console.error("Error details:", {
-          message: err.message,
-          response: err.response?.data,
-          status: err.response?.status,
-          statusText: err.response?.statusText
-        });
-        setError(`Failed to load nurses: ${err.message}`);
+        setError("Failed to load nurses");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchDoctors();
+    fetchNurses();
   }, [currentPage]);
 
   const handleViewProfile = (nurseId) => {
     router.push(`/nurse-profile/${nurseId}`);
+  };
+
+  const handleNurseCardClick = (nurse) => {
+    setSelectedNurse(nurse);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedNurse(null);
+  };
+
+  const handleBookSession = (nurseId) => {
+    handleCloseModal();
+    router.push(`/nurses/details/${nurseId}`);
   };
 
   const handleGoBack = () => {
@@ -159,39 +132,9 @@ const NurseList = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <>
       {/* Main Content */}
       <main className="flex-grow py-12 container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-left mb-8">
-          <div className="flex items-start gap-3 mb-4">
-            <button
-              onClick={handleGoBack}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-colors mt-1"
-            >
-              <svg
-                className="w-5 h-5 text-gray-600"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-            <div>
-              <h1 className="text-xl md:text-2xl font-semibold text-gray-800 mb-1">
-                Select a Nurse
-              </h1>
-              <p className="text-gray-600">
-                Connect with ADHD trained healthcare professionals
-              </p>
-            </div>
-          </div>
-        </div>
 
         {/* Error Display */}
         {error && (
@@ -208,53 +151,71 @@ const NurseList = () => {
           </div>
         )}
 
-        {/* Debug Info */}
-        {console.log('Current doctors state:', doctors)}
-        
-        {/* Doctor Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        {/* Nurse Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
           {loading ? (
-            Array.from({ length: 6 }).map((_, index) => (
-              <DoctorCardSkeleton key={index} />
+            Array.from({ length: 4 }).map((_, index) => (
+              <NurseCardSkeleton key={index} />
             ))
           ) : 
-          doctors.length < 1 ? (
+          nurses.length < 1 ? (
             <div className="col-span-full flex flex-col items-center justify-center rounded-xl p-8 text-center">
               <h3 className="text-lg font-semibold text-gray-700">No Nurse available</h3>
               <p className="text-gray-500 mt-1 mb-4">
-                Once nurses are added, you'll see them listed here.
+                Once nurse are added, you'll see them listed here.
               </p>
             </div>
-          ) : (
-            doctors.map((doc, index) => (
-              <div
-                key={doc.id}
-                onClick={() => handleViewProfile(doc.id)}
-                className="bg-white rounded-xl shadow-md border border-gray-200 p-6 cursor-pointer hover:shadow-lg transition-shadow text-center"
-              >
-                {/* Image */}
-                <img
-                  src={doc.image}
-                  alt={doc.name}
-                  className="w-24 h-24 mx-auto rounded-full mb-4"
-                />
+          ):
+          (
+            nurses.map((nurse, index) => (
+               <div
+                 key={nurse.id}
+                 onClick={() => handleNurseCardClick(nurse)}
+                 className="bg-white rounded-xl shadow-md border border-gray-200 p-6 cursor-pointer hover:shadow-lg transition-all duration-300 group"
+               >
+                 {/* Image and Info Layout */}
+                 <div className="flex items-start gap-6">
+                   {/* Image */}
+                   <div className="relative flex-shrink-0">
+                     <img
+                       src={nurse.image}
+                       alt={nurse.name}
+                       className="w-32 h-32 rounded-lg border-2 border-gray-100 group-hover:border-blue-200 transition-colors"
+                     />
+                     {nurse.isCertified && (
+                       <div className="absolute -top-2 -right-2 bg-green-500 text-white rounded-full p-1">
+                         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                         </svg>
+                       </div>
+                       )}
+                   </div>
 
-                {/* Name */}
-                <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-2">
-                  {doc.name}
-                </h3>
+                   {/* Info */}
+                   <div className="flex-1 min-w-0">
+                     {/* Name */}
+                     <h3 className="text-xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors">
+                       {nurse.name}
+                     </h3>
 
-                {/* Blue Chip */}
-                <div className="inline-block px-3 py-1 text-sm font-medium bg-blue-100 text-blue-600 rounded-full">
-                  ADHD Qualified
-                </div>
-              </div>
+                     {/* Qualifications */}
+                     <p className="text-sm text-gray-600 mb-3 font-medium">
+                       {nurse.qualifications}
+                     </p>
+
+                     {/* Blue Chip */}
+                     <div className="inline-block px-3 py-1 text-sm font-medium bg-blue-100 text-blue-600 rounded-full mb-3">
+                       ADHD Qualified
+                     </div>
+                   </div>
+                 </div>
+               </div>
             ))
           )}
         </div>
 
         {/* Pagination - Only show when not loading and no error */}
-        {!loading && !error && totalPages > 0 && (
+        {!loading && !error && totalPages > 1 && (
           <div className="flex justify-center items-center gap-2">
             <button
               onClick={() => handlePageChange(currentPage - 1)}
@@ -315,7 +276,15 @@ const NurseList = () => {
           </div>
         )}
       </main>
-    </div>
+
+      {/* Nurse Detail Modal */}
+      <NurseDetailModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        nurse={selectedNurse}
+        onBookSession={handleBookSession}
+      />
+    </>
   );
 };
 
