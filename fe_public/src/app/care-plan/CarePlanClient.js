@@ -151,7 +151,7 @@ export default function CarePlanClient() {
                       <h3 className="text-2xl font-bold mb-2">$20/week</h3>
                       <p className="text-green-100 mb-4">Flexible weekly payment</p>
                       <button 
-                        className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
+                        className="w-full bg-white text-[#059669] rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                         onClick={() => handlePlanSelection('weekly')}
                         disabled={loading === 'weekly'}
                       >
@@ -173,7 +173,7 @@ export default function CarePlanClient() {
                         <h3 className="text-2xl font-bold mb-2">$79/month</h3>
                         <p className="text-green-100 mb-4">Single monthly payment</p>
                         <button 
-                          className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors px-3"
+                          className="w-full bg-white text-[#059669] rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors px-3"
                           onClick={() => handlePlanSelection('monthly')}
                           disabled={loading === 'monthly'}
                         >
@@ -220,8 +220,8 @@ export default function CarePlanClient() {
 
               {/* AI Reports */}
               <div className="text-center">
-                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <BarChart3 className="w-10 h-10 text-green-600" />
+                <div className="w-20 h-20 bg-[#d1fae5] rounded-full flex items-center justify-center mx-auto mb-4">
+                  <BarChart3 className="w-10 h-10 text-[#059669]" />
                 </div>
                 <h3 className="text-lg font-bold text-gray-900 mb-2">AI Reports</h3>
                 <p className="text-gray-600 text-sm">Intelligent analysis of your progress</p>
@@ -253,7 +253,7 @@ export default function CarePlanClient() {
                   {/* Escalation if needed */}
                   <div className="text-center md:border-r md:border-gray-200 md:pr-8 pb-8 md:pb-0">
                     <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <CheckCircle className="w-6 h-6 text-green-600" />
+                      <CheckCircle className="w-6 h-6 text-[#059669]" />
                     </div>
                     <h3 className="text-lg font-bold text-gray-900 mb-4">Escalation if needed</h3>
                     <p className="text-gray-600 text-sm">Direct access to specialists when required</p>
@@ -262,7 +262,7 @@ export default function CarePlanClient() {
                   {/* Personalised & private service */}
                   <div className="text-center md:border-r md:border-gray-200 md:px-8 pb-8 md:pb-0">
                     <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <CheckCircle className="w-6 h-6 text-green-600" />
+                      <CheckCircle className="w-6 h-6 text-[#059669]" />
                     </div>
                     <h3 className="text-lg font-bold text-gray-900 mb-4">Personalised & private service</h3>
                     <p className="text-gray-600 text-sm">Tailored care that respects your privacy</p>
@@ -271,7 +271,7 @@ export default function CarePlanClient() {
                   {/* Pricing */}
                   <div className="text-center md:pl-8">
                     <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <CheckCircle className="w-6 h-6 text-green-600" />
+                      <CheckCircle className="w-6 h-6 text-[#059669]" />
                     </div>
                     <h3 className="text-lg font-bold text-gray-900 mb-4">$79 per month (or $20 per week)</h3>
                     <p className="text-gray-600 text-sm">Subscription - automatically renews until cancelled</p>
@@ -308,7 +308,7 @@ export default function CarePlanClient() {
                   <h3 className="text-2xl font-bold mb-2 text-white">$20/week</h3>
                   <p className="text-green-100 mb-4">Flexible weekly payment</p>
                   <button
-                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
+                    className="w-full bg-white text-[#059669] rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                     onClick={() => handlePlanSelection('weekly')}
                     disabled={loading === 'weekly'}
                   >
@@ -333,7 +333,7 @@ export default function CarePlanClient() {
                   <h3 className="text-2xl font-bold mb-2 text-white">$79/month</h3>
                   <p className="text-green-100 mb-4">Single monthly payment</p>
                   <button
-                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
+                    className="w-full bg-white text-[#059669] rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                     onClick={() => handlePlanSelection('monthly')}
                     disabled={loading === 'monthly'}
                   >
@@ -385,7 +385,7 @@ export default function CarePlanClient() {
         Weekly Monitoring via SMS
       </span>
     </h2>
-                <h3 className="text-2xl mb-6 text-green-700">Regular, structured monitoring every week</h3>
+                <h3 className="text-2xl mb-6 text-[#047857]">Regular, structured monitoring every week</h3>
                 <p className="text-xl text-gray-600 leading-relaxed">
                   Never slip through the cracks again. While other services leave you waiting months between appointments, 
                   our revolutionary SMS monitoring keeps you connected <strong>every single week</strong>.
@@ -508,10 +508,10 @@ export default function CarePlanClient() {
               {/* Clinical Assessment Card */}
               <div className="bg-green-50 rounded-lg p-8 text-center">
                 <div className="mb-6">
-                  <BarChart3 className="w-12 h-12 mx-auto text-green-600" />
+                  <BarChart3 className="w-12 h-12 mx-auto text-[#059669]" />
                 </div>
-                <h3 className="text-xl font-bold text-green-800 mb-3">Clinical Assessment</h3>
-                <p className="text-green-700">
+                <h3 className="text-xl font-bold text-[#065f46] mb-3">Clinical Assessment</h3>
+                <p className="text-[#047857]">
                   Ongoing reviews allow for accurate assessment of treatment efficacy and
                   timely adjustments to medication or dosage.
                 </p>
@@ -598,10 +598,10 @@ export default function CarePlanClient() {
               <div className="bg-green-50 rounded-2xl p-8 shadow-lg border border-green-200">
                 <div className="flex justify-center mb-6">
                   <div className=" flex items-center justify-center">
-                    <CheckCircle className="w-8 h-8 text-green-600" />
+                    <CheckCircle className="w-8 h-8 text-[#059669]" />
                   </div>
                 </div>
-                <h3 className="text-2xl font-bold text-green-800 mb-4 text-center">Private Health Insurance</h3>
+                <h3 className="text-2xl font-bold text-[#065f46] mb-4 text-center">Private Health Insurance</h3>
                 <p className="text-gray-700 text-lg leading-relaxed">
                   You can claim the cost of your Care Plan back through your private health
         insurance. Check with your provider for specific rebate amounts.
@@ -647,7 +647,7 @@ export default function CarePlanClient() {
                   <h3 className="text-2xl font-bold mb-2">$20/week</h3>
                   <p className="text-green-100 mb-4">Flexible weekly payment</p>
                   <button 
-                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
+                    className="w-full bg-white text-[#059669] rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors"
                     onClick={() => handlePlanSelection('weekly')}
                     disabled={loading === 'weekly'}
                   >
@@ -669,7 +669,7 @@ export default function CarePlanClient() {
                   <h3 className="text-2xl font-bold mb-2">$79/month</h3>
                   <p className="text-green-100 mb-4">Single monthly payment</p>
                   <button 
-                    className="w-full bg-white text-green-600 rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors px-3"
+                    className="w-full bg-white text-[#059669] rounded-lg py-2 font-semibold hover:bg-gray-50 transition-colors px-3"
                     onClick={() => handlePlanSelection('monthly')}
                     disabled={loading === 'monthly'}
                   >

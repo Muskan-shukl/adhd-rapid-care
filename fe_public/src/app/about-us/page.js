@@ -41,7 +41,7 @@ const AboutUs = () => {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="lucide lucide-clock w-12 h-12 text-green-600 mx-auto mb-2"
+          className="lucide lucide-clock w-12 h-12 text-[#059669] mx-auto mb-2"
           aria-hidden="true"
         >
           <circle cx="12" cy="12" r="10"></circle>

@@ -46,10 +46,10 @@ export default function AboutADHDPage() {
           </div>
 
           <div className="text-center">
-            <div className="text-green-600 mb-4">
+            <div className="text-[#059669] mb-4">
               <TrendingUp className="w-12 h-12 mx-auto" />
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-2">2.5-5%</div>
+            <div className="text-3xl font-bold text-[gray-900] mb-2">2.5-5%</div>
             <div className="text-gray-600">of adults have ADHD</div>
           </div>
 
@@ -94,7 +94,7 @@ export default function AboutADHDPage() {
         {/* Is ADHD Real Section */}
         <div className="bg-white rounded-2xl shadow-lg p-8 mt-16">
           <div className="flex items-center gap-3 mb-6">
-            <div className="text-green-600">
+            <div className="text-[#059669]">
               <CheckCircle className="w-8 h-8" />
             </div>
             <h2 className="text-3xl font-bold text-gray-900">Is ADHD Real?</h2>
@@ -204,8 +204,8 @@ export default function AboutADHDPage() {
           <div className="grid md:grid-cols-3 gap-6">
             {/* Mild */}
             <div className="bg-green-50 rounded-lg p-4 text-center">
-              <h3 className="text-2xl font-bold text-green-800">Mild</h3>
-              <p className="text-green-700">Barely affects daily life</p>
+              <h3 className="text-2xl font-bold text-[#065f46]">Mild</h3>
+              <p className="text-[#047857]">Barely affects daily life</p>
             </div>
 
             {/* Moderate */}
@@ -275,8 +275,8 @@ export default function AboutADHDPage() {
 
             {/* Therapy */}
             <div className="bg-green-50 rounded-lg p-4">
-              <h3 className="text-xl font-bold text-green-800 mb-3">Therapy</h3>
-              <p className="text-green-700">Cognitive Behavioural Therapy (CBT), coaching, or counselling</p>
+              <h3 className="text-xl font-bold text-[#065f46] mb-3">Therapy</h3>
+              <p className="text-[#047857]">Cognitive Behavioural Therapy (CBT), coaching, or counselling</p>
             </div>
 
             {/* Education & Support */}
@@ -286,8 +286,8 @@ export default function AboutADHDPage() {
             </div>
           </div>
 
-          <div className="mt-8 bg-green-50 border-l-4 border-green-600 p-6 rounded">
-            <p className="text-green-800 font-semibold text-lg">
+          <div className="mt-8 bg-green-50 border-l-4 border-[#059669] p-6 rounded">
+            <p className="text-[#065f46] font-semibold text-lg">
               There's no cure, but ADHD can be managed very effectively. Many people with ADHD thrive once they receive the right 
               treatment and support.
             </p>
@@ -366,12 +366,12 @@ service with a guaranteed turn-around of 14 days.
 
             {/* Step 2 */}
             <div className="flex gap-4 bg-green-50 p-4 rounded-lg">
-              <div className="flex-shrink-0 w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold">
+              <div className="flex-shrink-0 w-8 h-8 bg-[#059669] text-white rounded-full flex items-center justify-center font-bold">
                 2
               </div>
               <div>
-                <h3 className="font-bold text-green-800">Medication Trial (if chosen)</h3>
-                <p className="text-green-700">Start with appropriate medication and monitor response</p>
+                <h3 className="font-bold text-[#065f46]">Medication Trial (if chosen)</h3>
+                <p className="text-[#047857]">Start with appropriate medication and monitor response</p>
               </div>
             </div>
 
@@ -399,12 +399,12 @@ service with a guaranteed turn-around of 14 days.
 
             {/* Step 5 */}
             <div className="flex gap-4 bg-green-50 p-4 rounded-lg">
-              <div className="flex-shrink-0 w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold">
+              <div className="flex-shrink-0 w-8 h-8 bg-[#059669] text-white rounded-full flex items-center justify-center font-bold">
                 5
               </div>
               <div>
-                <h3 className="font-bold text-green-800">Long Term Management</h3>
-                <p className="text-green-700">Adjustments as life changes and ongoing support</p>
+                <h3 className="font-bold text-[#065f46]">Long Term Management</h3>
+                <p className="text-[#047857]">Adjustments as life changes and ongoing support</p>
               </div>
             </div>
           </div>
