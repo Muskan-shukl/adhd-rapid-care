@@ -53,7 +53,7 @@ class TokenRefreshManager {
       timestamp: Date.now()
     };
 
-    const response = await fetch(`${process.env.REACT_APP_API_BASE_URL || 'https://backend.adhdrapidcare.com/api'}/users/refresh-token`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'https://backend.adhdrapidcare.com/api'}/users/refresh-token`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

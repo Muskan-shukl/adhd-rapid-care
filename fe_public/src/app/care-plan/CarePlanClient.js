@@ -49,7 +49,7 @@ export default function CarePlanClient() {
       // Prepare user info for checkout, prioritizing patient profile data
       const checkoutInfo = {
         priceId: plan.priceId,
-        successUrl: `${process.env.FRONTEND_URL || 'https://adhdrapidcare.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+        successUrl: `${process.env.NEXT_PUBLIC_FRONTEND_URL || 'https://adhdrapidcare.com'}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${window.location.origin}/payment/cancel`,
         name: patientProfile?.name || loggedInUser?.name,
         email: patientProfile?.email || loggedInUser?.email,
