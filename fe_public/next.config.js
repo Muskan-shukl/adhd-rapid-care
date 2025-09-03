@@ -4,10 +4,8 @@ const nextConfig = {
     unoptimized: true
   },
   trailingSlash: true,
-  // Temporarily disable static export to allow dynamic routes
-  // output: 'export',
+  // Removed output: 'export' to allow dynamic routes
   assetPrefix: process.env.NODE_ENV === 'production' ? '' : '',
-  // Disable server-side features for static export
   eslint: {
     ignoreDuringBuilds: true,
   },

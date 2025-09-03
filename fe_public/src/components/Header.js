@@ -41,19 +41,19 @@ const Header = () => {
   const handleDashboardClick = () => {
     switch (userRole) {
       case 'patient':
-        router.push('/dashboard');
+        router.push('https://app.adhdrapidcare.com/dashboard');
         break;
       case 'nurse':
-        router.push('/nurse/dashboard');
+        router.push('https://app.adhdrapidcare.com/nurse/dashboard');
         break;
       case 'psychiatrist':
-        router.push('/psychiatrist/dashboard');
+        router.push('https://app.adhdrapidcare.com/psychiatrist/dashboard');
         break;
       case 'admin':
-        router.push('/admin/dashboard');
+        router.push('https://app.adhdrapidcare.com/admin/dashboard');
         break;
       default:
-        router.push('/login');
+        router.push('https://app.adhdrapidcare.com/login');
     }
   };
 
@@ -116,7 +116,7 @@ const Header = () => {
               <button
                 style={{ background: 'linear-gradient(135deg, #2e86ab, #48cae4)' }}
                 className="hover:opacity-90 text-white px-4 py-1.5 rounded text-sm font-medium transition-opacity"
-                onClick={() => router.push('http://localhost:3001/login')}
+                onClick={() => router.push('https://app.adhdrapidcare.com/login')}
               >
                 Login/Join
               </button>
