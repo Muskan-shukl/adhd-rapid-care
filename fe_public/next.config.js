@@ -4,7 +4,8 @@ const nextConfig = {
     unoptimized: true
   },
   trailingSlash: true,
-  output: 'export',
+  // Temporarily disable static export to allow dynamic routes
+  // output: 'export',
   distDir: 'dist',
   assetPrefix: process.env.NODE_ENV === 'production' ? '' : '',
   // Disable server-side features for static export
