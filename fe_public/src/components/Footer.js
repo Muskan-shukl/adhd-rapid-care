@@ -121,7 +121,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link href="/nurses" className="text-gray-600 hover:text-blue-700 text-sm block">
-                  Our Nurses
+                  Nurses
                 </Link>
               </li>
             </ul>
