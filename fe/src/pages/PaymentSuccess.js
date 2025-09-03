@@ -50,11 +50,8 @@ const PaymentSuccess = () => {
     processPaymentSuccess();
 
 
-
     //report payment to google tag
-    reportAdsConversion(paymentData)
-
-
+    reportAdsConversion({...paymentData,sessionId})
 
   }, [searchParams]);
 

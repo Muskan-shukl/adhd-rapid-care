@@ -1,28 +1,27 @@
 
-// call this right after a successful payment
-export const reportAdsConversion = (paymentData) => {
-  const amount =
-    typeof paymentData?.amountCents === "number"
-      ? Math.round(paymentData.amountCents / 100)
-      : 0;
-
-  if (!amount) return;
-
-  // If GA4/Ads gtag.js is present (not just GTM), fire directly:
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    window.gtag("event", "conversion", {
-      send_to: "AW-972421321/zxCTCNLhjo8bEMnx188D",
-      value: amount,
-      currency: "AUD",
+export const reportAdsConversion = async(paymentData) => {
+    try{
+      await fetch('https://www.google-analytics.com/mp/collect?measurement_id=G-5GJT88LVDZ&api_secret=kCVgoZfMTmuCSakhGuZn8Q', 
+      {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_id: "555.123",
+        events: [{
+          name: "purchase",
+          params: {
+            transaction_id: paymentData?.sessionId,
+            value: paymentData?.amountCents / 100,
+            currency: paymentData?.currency
+          }
+        }]
+      })
     });
-    return;
-  }
-
-  // Otherwise, push to GTM's dataLayer and let a GTM tag handle it
-  if (typeof window !== "undefined" && Array.isArray(window.dataLayer)) {
-    window.dataLayer.push({
-      event: "purchase_conversion",
-      currency: "AUD",
-    });
-  }
+    }catch(error){
+      console.error(`Trigger GA4 after payment Err:${error}`)
+    }
 }
+
+
+
+
