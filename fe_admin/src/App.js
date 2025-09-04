@@ -47,7 +47,7 @@ import SEOHeader from './components/SEOHeader';
 
 function App() {
   return (
-    <Router>
+    <Router basename="/app">
       <div className="App">
         <ScrollToTop />
         <ToastContainer
