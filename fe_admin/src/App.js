@@ -35,7 +35,7 @@ import Legal from './pages/Legal';
 import NurseProfile from './pages/NurseProfile';
 import PublicNurseList from './pages/nurse/NurseList';
 import NotFound from './components/NotFound';
-
+import Diagnosis from './components/Diagnosis';
 // Token refresh manager - initializes automatically on import
 import './services/tokenRefreshManager';
 import './services/tokenDebugger';
@@ -71,7 +71,9 @@ function App() {
           <Route path="/legal" element={<Legal />} />
           <Route path="/nurse/adhdcourse/:id" element={<CourseModule />} />
           <Route path="/nurse/assement/:id" element={<CourseModuleAssement />} />
-                    
+          <Route path="/diagnosis" element={<Diagnosis />} />
+           
+
           {/* Payment Protected Routes */}
           <Route path="/nurses/list" element={
             <PaymentProtectedRoute>

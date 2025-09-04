@@ -17,8 +17,6 @@ const PaymentSuccess = () => {
   const [userData, setUserData] = useState(null);
   const [buttonLoading, setButtonLoading] = useState(false);
 
-
-
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
     if (!sessionId) {
@@ -31,13 +29,14 @@ const PaymentSuccess = () => {
       try {
         console.log('Processing payment success with session ID:', sessionId);
         const response = await authAPI.getPaymentSuccessData(sessionId);
-        console.log('Payment success response:', response);
         tokenManager.setTokens(response.access_token);
         tokenManager.setUser(response.user);
         setUserData(response.user);
         setPaymentData(response.payment);
+
         // Set payment completed flag
         paymentUtils.setPaymentCompleted();
+        await reportAdsConversion({...response.payment,sessionId})
       } catch (error) {
         console.error('❌ Payment success processing failed:', error);
         console.error('Error response:', error.response?.data);
@@ -48,12 +47,6 @@ const PaymentSuccess = () => {
     };
 
     processPaymentSuccess();
-
-
-
-    //report payment to google tag
-    reportAdsConversion({...paymentData,sessionId})
-
 
   }, [searchParams]);
 

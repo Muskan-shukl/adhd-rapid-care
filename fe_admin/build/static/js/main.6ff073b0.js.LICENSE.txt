@@ -54,6 +54,8 @@ and limitations under the License.
 
 /*! @license DOMPurify 3.2.6 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.2.6/LICENSE */
 
+/*! js-cookie v3.0.5 | MIT */
+
 /**
  * @license
   Copyright (c) 2008, Adobe Systems Incorporated
