@@ -60,7 +60,7 @@ exports.createCheckoutSession = async (req, res) => {
             paymentType = 'monthly_subscription';
             isSubscription = true;
             metadata.subscriptionType = 'monthly_subscription';
-        } else if (priceId === 'price_1S2mZ5PNYCu1z4Ed740hZR2s') {
+        } else if (priceId === 'price_1RnJRDFRtxUdrNGCKCvbUIug') {
             paymentType = 'weekly_subscription';
             isSubscription = true;
             metadata.subscriptionType = 'weekly_subscription';
