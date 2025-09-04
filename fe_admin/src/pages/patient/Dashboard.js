@@ -100,7 +100,7 @@ const SessionCard = ({ session, totalSessions }) => {
       setIsProcessingPayment(true);
       const response = await paymentAPI.createReschedulePayment({
         sessionId: session._id,
-        priceId: 'price_1S2maDPNYCu1z4EdiKOgxUHr',
+        priceId: process.env.REACT_APP_STRIPE_RESCHEDULE_PRICE_ID,
         amount: 1000 // $10 in cents
       });
 
