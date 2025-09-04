@@ -41,19 +41,19 @@ const Header = () => {
   const handleDashboardClick = () => {
     switch (userRole) {
       case 'patient':
-        router.push('https://app.adhdrapidcare.com/dashboard');
+        router.push(`${process.env.NEXT_PUBLIC_BASE_URL1}/dashboard`);
         break;
       case 'nurse':
-        router.push('https://app.adhdrapidcare.com/nurse/dashboard');
+        router.push(`${process.env.NEXT_PUBLIC_BASE_URL1}/nurse/dashboard`);
         break;
       case 'psychiatrist':
-        router.push('https://app.adhdrapidcare.com/psychiatrist/dashboard');
+        router.push(`${process.env.NEXT_PUBLIC_BASE_URL1}/psychiatrist/dashboard`);
         break;
       case 'admin':
-        router.push('https://app.adhdrapidcare.com/admin/dashboard');
+        router.push(`${process.env.NEXT_PUBLIC_BASE_URL1}/admin/dashboard`);
         break;
       default:
-        router.push('https://app.adhdrapidcare.com/login');
+        router.push(`${process.env.NEXT_PUBLIC_BASE_URL1}`);
     }
   };
 
@@ -116,7 +116,7 @@ const Header = () => {
               <button
                 style={{ background: 'linear-gradient(135deg, #2e86ab, #48cae4)' }}
                 className="hover:opacity-90 text-white px-4 py-1.5 rounded text-sm font-medium transition-opacity"
-                onClick={() => router.push('https://app.adhdrapidcare.com/login')}
+                onClick={() => router.push(`${process.env.NEXT_PUBLIC_BASE_URL1}`)}
               >
                 Login/Join
               </button>

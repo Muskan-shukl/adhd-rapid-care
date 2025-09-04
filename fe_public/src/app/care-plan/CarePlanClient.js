@@ -23,7 +23,7 @@ export default function CarePlanClient() {
       id: 'weekly',
       price: '$20',
       period: '/week',
-      priceId: 'price_1S2mZ5PNYCu1z4Ed740hZR2s',
+      priceId: 'price_1RnJRDFRtxUdrNGCKCvbUIug',
       isBestValue: false
     },
     {
