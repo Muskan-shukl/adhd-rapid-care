@@ -32,10 +32,19 @@ const PaymentSuccess = () => {
         console.log('Processing payment success with session ID:', sessionId);
         const response = await authAPI.getPaymentSuccessData(sessionId);
         console.log('Payment success response:', response);
-        tokenManager.setTokens(response.access_token);
-        tokenManager.setUser(response.user);
-        setUserData(response.user);
-        setPaymentData(response.payment);
+        
+        // Set tokens and user data if available
+        if (response.access_token) {
+          tokenManager.setTokens(response.access_token);
+        }
+        if (response.user) {
+          tokenManager.setUser(response.user);
+          setUserData(response.user);
+        }
+        if (response.payment) {
+          setPaymentData(response.payment);
+        }
+        
         // Set payment completed flag
         paymentUtils.setPaymentCompleted();
       } catch (error) {
