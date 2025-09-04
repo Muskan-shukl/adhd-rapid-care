@@ -5,14 +5,14 @@
   "devFiles": [],
   "ampDevFiles": [],
   "lowPriorityFiles": [
-    "static/mKEW83Z-11ooovwyAO8_c/_buildManifest.js",
-    "static/mKEW83Z-11ooovwyAO8_c/_ssgManifest.js"
+    "static/lsdq88zgfe4F_haizD6ly/_buildManifest.js",
+    "static/lsdq88zgfe4F_haizD6ly/_ssgManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/webpack-696b047724053bed.js",
     "static/chunks/fd9d1056-c8d745efa24a674d.js",
     "static/chunks/117-01239cd9feb1e356.js",
-    "static/chunks/main-app-2270714946fcbb2a.js"
+    "static/chunks/main-app-e2656fd6bc10d02a.js"
   ],
   "pages": {
     "/_app": [

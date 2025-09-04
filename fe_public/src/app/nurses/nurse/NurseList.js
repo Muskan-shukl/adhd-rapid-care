@@ -66,7 +66,8 @@ const NurseList = () => {
         const nursesData = response.nurses || [];
 
         // Transform API data to match the expected format
-        const transformedNurses = nursesData.filter((nurse) => nurse.isCertified).map((nurse, index) => {
+        //const transformedNurses = nursesData.filter((nurse) => nurse.isCertified).map((nurse, index) => {
+        const transformedNurses = (nursesData || []).map((nurse, index) => { 
           return {
             id: nurse._id,
             name: nurse.name,
@@ -109,8 +110,10 @@ const NurseList = () => {
   };
 
   const handleNurseCardClick = (nurse) => {
-    setSelectedNurse(nurse);
-    setIsModalOpen(true);
+    if(nurse.isCertified) {
+      setSelectedNurse(nurse);
+      setIsModalOpen(true);
+    }
   };
 
   const handleCloseModal = () => {
