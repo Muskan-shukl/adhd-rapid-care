@@ -163,7 +163,11 @@ const NurseDetailsWithSearchParams = ({ nurseId }) => {
     
     if (isDateBeforeToday(moment(date))) return;
     const user = tokenManager.getUser();
-    if (!user) return router.push('/login');
+   if (!user) {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL1 || '';
+  return router.push(`${baseUrl}/login`);
+}
+
     setSelectedTimeSlot({ date, start, end });
     setShowCommunicationModePopup(true);
   };
