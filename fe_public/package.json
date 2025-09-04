@@ -50,7 +50,7 @@
     "use-debounce": "^10.0.5"
   },
   "scripts": {
-    "dev:4000": "next dev -p 4000",
+    "dev:4000": "next dev -p 5659",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
