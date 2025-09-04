@@ -110,10 +110,10 @@ const NurseList = () => {
   };
 
   const handleNurseCardClick = (nurse) => {
-    if(nurse.isCertified) {
+    // if(nurse.isCertified) {
       setSelectedNurse(nurse);
       setIsModalOpen(true);
-    }
+    // }
   };
 
   const handleCloseModal = () => {
