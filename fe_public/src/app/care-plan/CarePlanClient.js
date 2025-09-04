@@ -19,21 +19,21 @@ export default function CarePlanClient() {
   const originalGreenDark = '#16a34a'
 
   const plans = [
-    {
-      id: 'weekly',
-      price: '$20',
-      period: '/week',
-      priceId: 'price_1RnJRDFRtxUdrNGCKCvbUIug',
-      isBestValue: false
-    },
-    {
-      id: 'monthly',
-      price: '$79',
-      period: '/month',
-      priceId: 'price_1S2mZbPNYCu1z4Ed45Nt6bKo',
-      isBestValue: true
-    }
-  ]
+  {
+    id: 'weekly',
+    price: '$20',
+    period: '/week',
+    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_WEEKLY,
+    isBestValue: false,
+  },
+  {
+    id: 'monthly',
+    price: '$79',
+    period: '/month',
+    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_MONTHLY,
+    isBestValue: true,
+  },
+];
 
   const handlePlanSelection = async (planId) => {
     try {
