@@ -32,6 +32,9 @@ const sendReminder = require('./cron/sendReminder');
 const { router: smsWebhookRouter } = require('./routes/smsWebhook');
 const { runAIAnalysis } = require('./controllers/aiAnalysisController.js')
 const nurseRoutes = require('./routes/nurseRoutes');
+const gaRoutes = require("./googleAnlyst/gaRoutes.js")
+
+
 
 const app = express();
 
@@ -86,6 +89,8 @@ const upload = multer({
 });
 
 // Routes
+
+app.use("/api/ga", gaRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/course", courseRoutes);
 app.use("/api/admin", adminRoutes);
