@@ -54,8 +54,8 @@ exports.createCheckoutSession = async (req, res) => {
         // Determine payment type based on priceId
         let paymentType = 'custom_price'; // default
         let isSubscription = false;
-        const PRICE_ID_MONTHLY = process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_MONTHLY;
-const PRICE_ID_WEEKLY = process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_WEEKLY;
+        const PRICE_ID_MONTHLY = process.env.STRIPE_PRICE_ID_MONTHLY;
+const PRICE_ID_WEEKLY = process.env.STRIPE_PRICE_ID_WEEKLY;
         // Map specific price IDs to subscription types
         if (priceId === PRICE_ID_MONTHLY) {
             paymentType = 'monthly_subscription';
