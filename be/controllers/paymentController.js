@@ -7,6 +7,51 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 
+//HELPER FUNCtion
+async function reportGAPurchase({ transactionId, amountCents, currency, clientId }) {
+  if (!process.env.GA4_MEASUREMENT_ID || !process.env.GA4_API_SECRET) {
+    console.error("GA4 env missing");
+    return;
+  }
+
+  const url = `https://www.google-analytics.com/mp/collect?measurement_id=${process.env.GA4_MEASUREMENT_ID}&api_secret=${process.env.GA4_API_SECRET}`;
+
+  // GA4 needs a client_id. In a webhook you don’t have the browser cookie, so fallback:
+  const resolvedClientId =
+    clientId ||
+    `1.${Date.now()}`; // any stable-ish string like "12345.6789" works
+
+  const payload = {
+    client_id: resolvedClientId,
+    events: [
+      {
+        name: "purchase",
+        params: {
+          transaction_id: String(transactionId),          // must be unique per order
+          value: Math.round((amountCents || 0)) / 100,    // Stripe uses cents
+          currency: (currency || "AUD").toUpperCase()
+        }
+      }
+    ]
+  };
+
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  if (!r.ok) {
+    const text = await r.text();
+    console.error("GA4 MP error:", text);
+  } else {
+    // Optional: debug validation endpoint instead:
+    // POST to https://www.google-analytics.com/debug/mp/collect?... with same payload
+    console.log("GA4 purchase sent:", payload);
+  }
+}
+
+
 
 exports.createCheckoutSession = async (req, res) => {
     try {
@@ -55,7 +100,7 @@ exports.createCheckoutSession = async (req, res) => {
         let paymentType = 'custom_price'; // default
         let isSubscription = false;
         const PRICE_ID_MONTHLY = process.env.STRIPE_PRICE_ID_MONTHLY;
-const PRICE_ID_WEEKLY = process.env.STRIPE_PRICE_ID_WEEKLY;
+        const PRICE_ID_WEEKLY = process.env.STRIPE_PRICE_ID_WEEKLY;
         // Map specific price IDs to subscription types
         if (priceId === PRICE_ID_MONTHLY) {
             paymentType = 'monthly_subscription';
@@ -219,7 +264,6 @@ exports.createRescheduleSession = async (req, res) => {
 exports.handleWebhook = async (req, res) => {
     const sig = req.headers['stripe-signature'];
     let event;
-
     try {
         event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
         console.log('✅ Webhook signature verified');
@@ -233,9 +277,6 @@ exports.handleWebhook = async (req, res) => {
         switch (event.type) {
             case 'checkout.session.completed': {
                 const session = event.data.object;
-                console.log('✅ Webhook: Checkout session completed:', session.id);
-                console.log('Full session data:', JSON.stringify(session, null, 2));
-
                 try {
                     // Get phone from Stripe's built-in phone collection
                     const phone = session.customer_details?.phone;
@@ -257,6 +298,16 @@ exports.handleWebhook = async (req, res) => {
                             },
                             { new: true }
                         );
+
+                        // GA4: report purchase
+                        if (payment) {
+                            await reportGAPurchase({
+                            transactionId: payment._id,
+                            amountCents: session.amount_total ?? payment.amountCents,
+                            currency: session.currency ?? payment.currency,
+                            clientId: session.client_reference_id 
+                            });
+                        }
 
                         if (!payment) {
                             console.error('❌ Payment not found for reschedule session:', session.id);
@@ -474,6 +525,15 @@ exports.handleWebhook = async (req, res) => {
                                     status: paymentUpdate.status,
                                     subscriptionId: paymentUpdate.stripeSubscriptionId
                             });
+
+                            // GA4: report purchase
+                            await reportGAPurchase({
+                                transactionId: paymentUpdate._id,
+                                amountCents: session.amount_total ?? paymentUpdate.amountCents,
+                                currency: session.currency ?? paymentUpdate.currency,
+                                clientId: session.client_reference_id
+                            });
+
                             } else {
                                 console.error('❌ Payment not found for session:', session.id);
                             }
@@ -491,9 +551,6 @@ exports.handleWebhook = async (req, res) => {
                 }
                 break;
             }
-
-            case 'checkout.session.expired':
-            case 'payment_intent.payment_failed':
             case 'charge.failed': {
                 const session = event.data.object;
                 const paymentIntentId = session.payment_intent || session.id;
@@ -574,8 +631,6 @@ exports.handleWebhook = async (req, res) => {
                 }
                 break;
             }
-
-            case 'customer.subscription.deleted':
             case 'customer.subscription.canceled': {
                 const subscription = event.data.object;
                 console.log(`🔄 Webhook: Subscription ${event.type.split('.').pop()}:`, subscription.id);
@@ -624,7 +679,6 @@ exports.handleWebhook = async (req, res) => {
                 console.log('✅ Successfully updated payment and profile status to cancelled');
                 break;
             }
-
             case 'customer.subscription.updated': {
                 const subscription = event.data.object;
                 console.log('🔄 Webhook: Subscription updated:', subscription.id);
@@ -690,17 +744,13 @@ exports.handleWebhook = async (req, res) => {
                         { subscription_status: 'cancelled' }
                     );
 
-                    console.log('✅ Updated status to failed/cancelled due to payment issues');
                 }
 
-                console.log('✅ Subscription status updated');
                 break;
             }
-
             default:
                 console.log('ℹ️ Unhandled event type:', event.type);
         }
-
         console.log('✅ Webhook processed successfully');
         res.json({ received: true });
     } catch (err) {
