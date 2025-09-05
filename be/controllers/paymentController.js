@@ -263,12 +263,14 @@ exports.createRescheduleSession = async (req, res) => {
 // Add webhook handler for payment completion
 exports.handleWebhook = async (req, res) => {
     const sig = req.headers['stripe-signature'];
+    
     let event;
     try {
         event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
         console.log('✅ Webhook signature verified');
         console.log('Event type:', event.type);
     } catch (err) {
+        console.log(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET)
         console.error('Webhook signature verification failed:', err.message);
         return res.status(400).send(`Webhook Error: ${err.message}`);
     }
