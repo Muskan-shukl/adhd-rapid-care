@@ -49,6 +49,9 @@ app.use(cors());
 // IMPORTANT: Handle Stripe webhook before body parsing middleware
 // Stripe webhook needs raw body for signature verification
 app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
+app.use("/api/payments", paymentRoutes);
+
+
 
 // Body parsing middleware for all other routes
 app.use(express.json());
@@ -96,7 +99,6 @@ app.use("/api/course", courseRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/patients", patientRoutes);
 app.use("/api/availability", availabilityRoutes);
-app.use("/api/payments", paymentRoutes);
 app.use("/api/admin/sessions", sessionRoutes);
 app.use("/api/sessions", patientSessionRoutes);
 app.use("/api/assessment", assessment);

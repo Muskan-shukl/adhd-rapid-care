@@ -270,7 +270,7 @@ exports.handleWebhook = async (req, res) => {
         console.log('✅ Webhook signature verified');
         console.log('Event type:', event.type);
     } catch (err) {
-        console.log(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET)
+        console.log(sig, process.env.STRIPE_WEBHOOK_SECRET)
         console.error('Webhook signature verification failed:', err.message);
         return res.status(400).send(`Webhook Error: ${err.message}`);
     }
