@@ -23,14 +23,14 @@ export default function CarePlanClient() {
     id: 'weekly',
     price: '$20',
     period: '/week',
-    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_WEEKLY,
+    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_WEEKLY || 'price_1S2mZ5PNYCu1z4Ed740hZR2s',
     isBestValue: false,
   },
   {
     id: 'monthly',
     price: '$79',
     period: '/month',
-    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_MONTHLY,
+    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_MONTHLY || 'price_1S2mZbPNYCu1z4Ed45Nt6bKo',
     isBestValue: true,
   },
 ];
@@ -41,6 +41,8 @@ export default function CarePlanClient() {
       setError('')
 
       const plan = plans.find(p => p.id === planId)
+      console.log('Selected plan:', plan)
+      console.log('Plan priceId:', plan?.priceId)
 
       // Get logged in user info
       const loggedInUserStr = localStorage.getItem('user')
