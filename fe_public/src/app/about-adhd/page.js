@@ -264,7 +264,7 @@ export default function AboutADHDPage() {
             {/* Medication */}
             <div className="bg-blue-50 rounded-lg p-4">
               <h3 className="text-xl font-bold text-blue-800 mb-3">Medication</h3>
-              <p className="text-blue-700">Stimulants (like Ritalin or Vyvanse) or non-stimulants</p>
+              <p className="text-blue-700">Stimulants  or non-stimulants</p>
             </div>
 
             {/* Lifestyle Adjustments */}
