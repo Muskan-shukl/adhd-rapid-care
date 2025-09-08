@@ -275,6 +275,18 @@ exports.handleWebhook = async (req, res) => {
         return res.status(400).send(`Webhook Error: ${err.message}`);
     }
 
+    // CRITICAL: Respond with HTTP 200 immediately to prevent Stripe timeouts
+    res.status(200).json({ received: true });
+    console.log('✅ Webhook response sent immediately');
+
+    // Process webhook asynchronously after sending response
+    processWebhookEvent(event).catch(err => {
+        console.error('❌ Async webhook processing error:', err);
+    });
+};
+
+// Separate function to handle webhook processing asynchronously
+async function processWebhookEvent(event) {
     try {
         switch (event.type) {
             case 'checkout.session.completed': {
@@ -750,11 +762,28 @@ exports.handleWebhook = async (req, res) => {
 
                 break;
             }
+            case 'payment_intent.payment_failed': {
+                const paymentIntent = event.data.object;
+                console.log('💳 Payment failed:', paymentIntent.id);
+                console.log('Failure reason:', paymentIntent.last_payment_error?.message);
+                console.log('Customer email:', paymentIntent.receipt_email);
+                break;
+            }
+            case 'checkout.session.expired': {
+                const session = event.data.object;
+                console.log('⏰ Checkout session expired:', session.id);
+                break;
+            }
+            case 'invoice.payment_failed': {
+                const invoice = event.data.object;
+                console.log('📄 Invoice payment failed:', invoice.id);
+                console.log('Customer:', invoice.customer);
+                break;
+            }
             default:
                 console.log('ℹ️ Unhandled event type:', event.type);
         }
         console.log('✅ Webhook processed successfully');
-        res.json({ received: true });
     } catch (err) {
         console.error('❌ Webhook processing error:', err);
         console.error('Error details:', {
@@ -762,9 +791,8 @@ exports.handleWebhook = async (req, res) => {
             message: err.message,
             stack: err.stack
         });
-        res.status(500).json({ error: 'Webhook processing failed' });
     }
-};
+}
 
 exports.getUserBySessionId = async (req, res) => {
     try {
