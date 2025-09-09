@@ -1246,8 +1246,8 @@ const Diagnosis = ({ onUploadSuccess }) => {
                     }}
                   />
                   <div className="flex justify-between text-sm text-gray-500">
-                    <span>Poor</span>
-                    <span>Excellent</span>
+                    <span>No Affect</span>
+                    <span>Greatly</span>
                   </div>
                 </div>
               </div>
@@ -1271,8 +1271,8 @@ const Diagnosis = ({ onUploadSuccess }) => {
                     }}
                   />
                   <div className="flex justify-between text-sm text-gray-500">
-                    <span>Poor</span>
-                    <span>Excellent</span>
+                    <span>No Impact</span>
+                    <span>Greatly</span>
                   </div>
                 </div>
               </div>

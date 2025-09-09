@@ -1546,7 +1546,7 @@ const PatientDashboard = () => {
     <div className="">
       {/* Welcome Header */}
       <div className="mb-8">
-       <h1> Welcome back, {patientProfile?.name
+       <h1> Welcome, {patientProfile?.name
           ? patientProfile.name.split(' ')[0].charAt(0).toUpperCase() + patientProfile.name.split(' ')[0].slice(1).toLowerCase()
           : 'Patient'}
       </h1>

@@ -232,10 +232,6 @@ export const userAPI = {
     const res = await axiosInstance.get(`/users/doctors/${id}`);
     return res.data;
   },
-  getNurseById: async (id) => {
-    const res = await axiosInstance.get(`/users/nurse/${id}`);
-    return res.data;
-  },
 
   getNursesList: async (page = 1, limit = 10) => {
     const res = await axiosInstance.get(`/users/nurses?page=${page}&limit=${limit}`);
