@@ -119,7 +119,7 @@ const PatientProfileSchema = new mongoose.Schema({
     // Session preferences
     preferred_session_type: {
         type: String,
-        enum: ['video', 'audio', 'chat'],
+        enum: ['video', 'audio', 'chat', 'phone'],
         default: 'video'
     },
 

@@ -34,7 +34,7 @@ const NurseSessionSchema = new mongoose.Schema({
   
   sessionMode: { 
     type: String, 
-    enum: ['video', 'phone'], 
+    enum: ['video', 'audio', 'chat', 'phone'], 
     default: 'video' 
   },
 

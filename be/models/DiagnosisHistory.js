@@ -45,7 +45,7 @@ const DiagnosisHistorySchema = new mongoose.Schema({
   // Preferences
   session_preference: {
     type: String,
-    enum: ['video', 'phone'],
+    enum: ['video', 'audio', 'chat', 'phone'],
     default: 'video',
   },
   preferred_appointment_times: [String],
