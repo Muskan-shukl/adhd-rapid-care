@@ -38,9 +38,7 @@ const createEmailTransporter = () => {
     
     console.log('📧 Configuring Gmail SMTP transporter...');
     return nodemailer.createTransport({
-        host: 'smtp.zoho.com', // Zoho SMTP server
-        port: 587, // Zoho SMTP port
-        secure: false, // true for 465, false for other ports
+        service: 'gmail',
         auth: {
             user: process.env.EMAIL_USER,
             pass: process.env.EMAIL_PASS
