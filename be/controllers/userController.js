@@ -39,10 +39,12 @@ const createEmailTransporter = () => {
     }
     
     const transporter = nodemailer.createTransport({
-        service: 'gmail', // You can change this to your email service
+        host: 'smtp.zoho.com', // Zoho SMTP server
+        port: 587, // Zoho SMTP port
+        secure: false, // true for 465, false for other ports
         auth: {
-            user: process.env.EMAIL_USER || 'your-email@gmail.com', // Your email
-            pass: process.env.EMAIL_PASS || 'your-app-password' // Your app password
+            user: process.env.EMAIL_USER || 'your-email@zoho.com', // Your Zoho email
+            pass: process.env.EMAIL_PASS || 'your-zoho-app-password' // Your Zoho app password
         }
     });
     

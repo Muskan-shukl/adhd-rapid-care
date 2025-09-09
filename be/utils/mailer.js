@@ -2,7 +2,9 @@ const nodemailer = require('nodemailer');
 
 // Configure the transporter. Replace with your actual email and password or use environment variables for security.
 const transporter = nodemailer.createTransport({
-  service: 'gmail', // You can change this to your email provider
+  host: 'smtp.zoho.com', // Zoho SMTP server
+  port: 587, // Zoho SMTP port
+  secure: false, // true for 465, false for other ports
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
