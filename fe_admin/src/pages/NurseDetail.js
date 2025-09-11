@@ -47,7 +47,7 @@ const NurseDetails = () => {
   const location = useLocation();
   const [days, setDays] = useState([]);
   // const [currentWeek, setCurrentWeek] = useState(moment().startOf("week"));
-  const [currentWeek, setCurrentWeek] = useState(moment("2025-09-15"));
+  const [currentWeek, setCurrentWeek] = useState(moment("2025-09-22"));
 
   const [availableSlots, setAvailableSlots] = useState({});
   const [slotsLoading, setSlotsLoading] = useState(false);
@@ -101,7 +101,7 @@ const NurseDetails = () => {
   }, [days, id]);
 
   const handlePrevWeek = () => {
-    const minDate = moment('2025-09-15');
+    const minDate = moment('2025-09-22');
     const newWeek = currentWeek.clone().subtract(1, "week");
     
     // Don't allow navigation to weeks before September 15th, 2025

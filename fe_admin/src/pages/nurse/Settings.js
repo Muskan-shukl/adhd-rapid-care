@@ -646,7 +646,7 @@ const timeOptions = [
    const AvailabilityCalendar = ({ availability, onAvailabilityChange, onDateAvailabilityChange, slotDuration, onSlotDurationChange }) => {
          const [selectedDate, setSelectedDate] = useState(() => {
            // Ensure we start exactly from September 15th, 2025
-           const september15 = new Date('2025-09-15');
+           const september15 = new Date('2025-09-22');
            // Set to the start of the week containing September 15th
            const day = september15.getDay();
            const diff = september15.getDate() - day + (day === 0 ? -6 : 1);
@@ -658,7 +658,7 @@ const timeOptions = [
          const [selectedTimeSlot, setSelectedTimeSlot] = useState({
        startTime: '10:00 AM',
        endTime: '11:00 AM',
-       date: new Date('2025-09-15') // Start from September 15th, 2025
+       date: new Date('2025-09-22') // Start from September 15th, 2025
      });
     const [saving, setSaving] = useState(false);
 
@@ -689,7 +689,7 @@ const timeOptions = [
       startOfWeek.setDate(diff);
       
       // Ensure we don't show weeks before September 15th
-      const september15 = new Date('2025-09-15');
+      const september15 = new Date('2025-09-22');
       if (startOfWeek < september15) {
         startOfWeek.setTime(september15.getTime());
       }
@@ -739,7 +739,7 @@ const timeOptions = [
       newDate.setDate(newDate.getDate() + (direction * 7));
       
       // Prevent navigation to weeks before September 15th
-      const minDate = new Date('2025-09-15');
+      const minDate = new Date('2025-09-22');
       if (newDate < minDate) {
         return; // Don't allow navigation to earlier weeks
       }
@@ -749,7 +749,7 @@ const timeOptions = [
 
     const handleAddAvailability = () => {
       setSelectedTimeSlot({
-        date: new Date('2025-09-15'), // Start from September 15th, 2025
+        date: new Date('2025-09-22'), // Start from September 15th, 2025
         timeSlots: [
           {
             startTime: '7:00 AM',
@@ -1167,10 +1167,10 @@ const timeOptions = [
                                                                            <input
                       type="date"
                       value={selectedTimeSlot.date.toISOString().split('T')[0]}
-                      min="2025-09-15"
+                      min="2025-09-22"
                       onChange={(e) => {
                         const selectedDate = new Date(e.target.value);
-                        const september15 = new Date('2025-09-15');
+                        const september15 = new Date('2025-09-22');
                         
                         // Only allow dates from September 15th onwards
                         if (selectedDate >= september15) {
