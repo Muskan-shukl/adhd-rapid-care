@@ -33,6 +33,7 @@ import MonthlyAssessmentSuccess from './pages/MonthlyAssessmentSuccess';
 import MonthlyAssessmentResults from './pages/MonthlyAssessmentResults';
 import ReschedulePaymentSuccess from './pages/ReschedulePaymentSuccess'
 import CarePlan from './pages/CarePlan';
+import Intro from './pages/Intro';
 import AboutADHD from './pages/AboutADHD';
 import Medications from './pages/Medications';
 import Costs from './pages/Costs';
@@ -81,6 +82,7 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/diagnosis" element={<Diagnosis />} />
           <Route path="/care-plan" element={<CarePlan />} />
+          <Route path="/intro" element={<Intro />} />
           <Route path="/about-adhd" element={<AboutADHD />} />
           <Route path="/medications" element={<Medications />} />
           <Route path="/costs" element={<Costs />} />
