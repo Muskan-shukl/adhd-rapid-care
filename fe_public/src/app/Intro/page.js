@@ -21,7 +21,7 @@ const floatingWords = [
 ];
 
 function Intro() {
-  const baseUrl = "http://localhost:5000/api/contact";
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
   const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
@@ -42,7 +42,7 @@ function Intro() {
   const handelSave = async () => {
     try {
       const body = { name, message };
-      const apiResponse = await axios.post(`${baseUrl}/new`, body);
+      const apiResponse = await axios.post(`${baseUrl}/api/contact/new`, body);
       console.log(apiResponse.data);
       setShowContactModal(false);
       setName("");
