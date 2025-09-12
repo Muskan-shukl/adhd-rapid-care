@@ -25,6 +25,7 @@ const cron = require('node-cron');
 const { runMonthlyAssessment } = require('./cron/montlyAssessment');
 const multer = require('multer');
 const fs = require('fs');
+const contactRoutes = require("./routes/contactRoutes.js")
 
 const smsWebhook = require('./routes/smsWebhook');
 const sendWeeklyQuestions = require('./cron/sendQuestionSMS');
@@ -113,6 +114,7 @@ app.use('/api/weekly-monitoring', weeklyMonitoringRoutes);
 app.use('/api/monthly-assessments', monthlyAssessmentRoutes);
 app.use('/api/sms-webhook', smsWebhookRouter);
 app.use('/api/nurses', nurseRoutes);
+app.use('/api/contact', contactRoutes);
 
 // cron.schedule('0 9 * * MON', async () => {
 //     console.log(':outbox_tray: Sending weekly ADHD check-in questions...');
