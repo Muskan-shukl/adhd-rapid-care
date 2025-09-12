@@ -1,8 +1,8 @@
-// File: C:\Users\Varun\OneDrive\Desktop\adhd-rapid-care\fe_public\src\app\Intro\page.js
-import * as entry from '../../../../src/app/Intro/page.js'
+// File: C:\Users\Varun\OneDrive\Desktop\adhd-rapid-care\fe_public\src\app\intro\page.js
+import * as entry from '../../../../src/app/intro/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
-type TEntry = typeof import('../../../../src/app/Intro/page.js')
+type TEntry = typeof import('../../../../src/app/intro/page.js')
 
 // Check that the entry is a valid entry
 checkFields<Diff<{
