@@ -1,4 +1,4 @@
-// File: C:\Users\ankur\Desktop\Algo-pro\adhd-rapid-care\fe_public\src\app\terms-of-service\page.js
+// File: C:\Users\Varun\OneDrive\Desktop\adhd-rapid-care\fe_public\src\app\terms-of-service\page.js
 import * as entry from '../../../../src/app/terms-of-service/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
