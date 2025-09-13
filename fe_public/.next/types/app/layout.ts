@@ -1,4 +1,4 @@
-// File: C:\Users\Varun\OneDrive\Desktop\adhd-rapid-care\fe_public\src\app\layout.js
+// File: /home/yash-gupta/Documents/adhd-rapid-care/fe_public/src/app/layout.js
 import * as entry from '../../../src/app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
