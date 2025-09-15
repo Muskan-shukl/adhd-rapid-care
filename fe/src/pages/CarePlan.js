@@ -13,6 +13,8 @@ function CarePlan() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [patientProfile, setPatientProfile] = useState(null);
+  const [priceConfig, setPriceConfig] = useState(null);
+  const [plans, setPlans] = useState([]);
 
   // Colors
   const marineBlue = '#1e5f74';
@@ -21,22 +23,49 @@ function CarePlan() {
   const originalGreen = '#22c55e';
   const originalGreenDark = '#16a34a';
 
-  const plans = [
-    {
-      id: 'weekly',
-      price: '$20',
-      period: '/week',
-      priceId: 'price_1S2mZ5PNYCu1z4Ed740hZR2s',
-      isBestValue: false
-    },
-    {
-      id: 'monthly',
-      price: '$79',
-      period: '/month',
-      priceId: 'price_1S2mZbPNYCu1z4Ed45Nt6bKo',
-      isBestValue: true
-    }
-  ];
+  // Fetch price configuration on component mount
+  useEffect(() => {
+    const fetchPriceConfig = async () => {
+      try {
+        const response = await fetch(`${process.env.REACT_APP_API_BASE_URL || 'https://backend.adhdrapidcare.com/api'}/prices`);
+        const data = await response.json();
+        
+        if (data.success) {
+          setPriceConfig(data.data);
+          // Update plans with fetched price IDs
+          if (data.data.weeklyPriceId && data.data.monthlyPriceId) {
+            setPlans([
+              {
+                id: 'weekly',
+                price: '$20',
+                period: '/week',
+                priceId: data.data.weeklyPriceId,
+                isBestValue: false
+              },
+              {
+                id: 'monthly',
+                price: '$79',
+                period: '/month',
+                priceId: data.data.monthlyPriceId,
+                isBestValue: true
+              }
+            ]);
+          } else {
+            console.error('Invalid price IDs from API:', data.data);
+            setError('Price configuration is not set up. Please contact support.');
+          }
+        } else {
+          console.error('Failed to fetch price configuration');
+          setError('Unable to load pricing information. Please contact support.');
+        }
+      } catch (error) {
+        console.error('Error fetching price configuration:', error);
+        setError('Unable to load pricing information. Please contact support.');
+      }
+    };
+
+    fetchPriceConfig();
+  }, []);
 
   const handlePlanSelection = async (planId) => {
     try {
