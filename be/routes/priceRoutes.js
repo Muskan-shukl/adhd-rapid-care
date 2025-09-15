@@ -6,7 +6,10 @@ const priceController = require('../controllers/priceController');
 // Public route to get price configuration
 router.get('/', priceController.getPriceConfig);
 
-// Protected route to update price configuration
-router.put('/', priceController.updatePriceConfig);
+// Protected route to update price configuration for specific mode
+router.put('/:mode', priceController.updatePriceConfig);
+
+// Protected route to switch between test and live mode
+router.post('/switch-mode', priceController.switchMode);
 
 module.exports = router;

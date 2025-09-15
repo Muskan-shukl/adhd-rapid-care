@@ -1,10 +1,57 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const Payment = require('../models/Payment');
 const Receipt = require('../models/Receipt');
 const PatientProfile = require('../models/PatientProfile');
 const User = require('../models/user');
+const Price = require('../models/Price');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+
+// Helper function to get current Stripe configuration
+async function getStripeConfig() {
+  try {
+    let priceConfig = await Price.findOne();
+    
+    if (!priceConfig) {
+      // Create default configuration if none exists
+      priceConfig = new Price({
+        testMode: {
+          weeklyPriceId: 'test_weekly_price_id',
+          monthlyPriceId: 'test_monthly_price_id',
+          reschedulePriceId: 'test_reschedule_price_id',
+          stripeSecretKey: 'sk_test_...',
+          stripePublishableKey: 'pk_test_...',
+          stripeWebhookSecret: 'whsec_test_...'
+        },
+        liveMode: {
+          weeklyPriceId: 'live_weekly_price_id',
+          monthlyPriceId: 'live_monthly_price_id',
+          reschedulePriceId: 'live_reschedule_price_id',
+          stripeSecretKey: 'sk_live_...',
+          stripePublishableKey: 'pk_live_...',
+          stripeWebhookSecret: 'whsec_live_...'
+        },
+        currentMode: 'test'
+      });
+      await priceConfig.save();
+      console.log('✅ Created default Price configuration');
+    }
+    
+    const currentConfig = priceConfig.currentMode === 'test' ? priceConfig.testMode : priceConfig.liveMode;
+    
+    if (!currentConfig.stripeSecretKey || currentConfig.stripeSecretKey === 'sk_test_...' || currentConfig.stripeSecretKey === 'sk_live_...') {
+      throw new Error(`${priceConfig.currentMode} mode Stripe secret key not properly configured. Please set up your Stripe keys in the admin panel.`);
+    }
+    
+    return {
+      stripe: require('stripe')(currentConfig.stripeSecretKey),
+      config: currentConfig,
+      mode: priceConfig.currentMode
+    };
+  } catch (error) {
+    console.error('Error getting Stripe config:', error);
+    throw error;
+  }
+}
 
 
 //HELPER FUNCtion
@@ -72,11 +119,9 @@ exports.createCheckoutSession = async (req, res) => {
             return res.status(400).json({ error: 'Missing Stripe priceId' });
         }
 
-        // Check if Stripe secret key is configured
-        if (!process.env.STRIPE_SECRET_KEY) {
-            console.error('❌ STRIPE_SECRET_KEY environment variable is not set');
-            return res.status(500).json({ error: 'Payment system not configured. Please check server configuration.' });
-        }
+        // Get current Stripe configuration from database
+        const { stripe, config, mode } = await getStripeConfig();
+        console.log(`Using ${mode} mode Stripe configuration`);
 
         // Prepare metadata
         let metadata = {
@@ -96,17 +141,16 @@ exports.createCheckoutSession = async (req, res) => {
             patientProfile = await PatientProfile.findOne({ user: userId });
         }
 
-        // Determine payment type based on priceId
+        // Determine payment type based on priceId from database
         let paymentType = 'custom_price'; // default
         let isSubscription = false;
-        const PRICE_ID_MONTHLY = process.env.STRIPE_PRICE_ID_MONTHLY;
-        const PRICE_ID_WEEKLY = process.env.STRIPE_PRICE_ID_WEEKLY;
-        // Map specific price IDs to subscription types
-        if (priceId === PRICE_ID_MONTHLY) {
+        
+        // Map specific price IDs to subscription types using database config
+        if (priceId === config.monthlyPriceId) {
             paymentType = 'monthly_subscription';
             isSubscription = true;
             metadata.subscriptionType = 'monthly_subscription';
-        } else if (priceId === PRICE_ID_WEEKLY) {
+        } else if (priceId === config.weeklyPriceId) {
             paymentType = 'weekly_subscription';
             isSubscription = true;
             metadata.subscriptionType = 'weekly_subscription';
@@ -144,7 +188,7 @@ exports.createCheckoutSession = async (req, res) => {
         // Create payment record
         const payment = await Payment.create({
             patient: patientProfile ? patientProfile._id : undefined,
-            amountCents: isSubscription ? (priceId === PRICE_ID_MONTHLY ? 7900 : 2000) : null,
+            amountCents: isSubscription ? (priceId === config.monthlyPriceId ? 7900 : 2000) : null,
             currency: 'AUD',
             type: paymentType,
             stripeCheckoutSessionId: session.id,
@@ -199,6 +243,10 @@ exports.createRescheduleSession = async (req, res) => {
     if (!sessionId || !priceId || !amount) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
+
+    // Get current Stripe configuration from database
+    const { stripe, config, mode } = await getStripeConfig();
+    console.log(`Using ${mode} mode Stripe configuration for reschedule`);
 
     // Get the nurse session to get patient ID
     const NurseSession = require('../models/NurseSession');
@@ -266,11 +314,15 @@ exports.handleWebhook = async (req, res) => {
     
     let event;
     try {
-        event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+        // Get current Stripe configuration from database
+        const { stripe, config, mode } = await getStripeConfig();
+        console.log(`Using ${mode} mode Stripe configuration for webhook`);
+        
+        event = stripe.webhooks.constructEvent(req.body, sig, config.stripeWebhookSecret);
         console.log('✅ Webhook signature verified');
         console.log('Event type:', event.type);
     } catch (err) {
-        console.log(sig, process.env.STRIPE_WEBHOOK_SECRET)
+        console.log('Webhook signature verification failed:', err.message);
         console.error('Webhook signature verification failed:', err.message);
         return res.status(400).send(`Webhook Error: ${err.message}`);
     }
@@ -288,6 +340,10 @@ exports.handleWebhook = async (req, res) => {
 // Separate function to handle webhook processing asynchronously
 async function processWebhookEvent(event) {
     try {
+        // Get current Stripe configuration from database
+        const { stripe, config, mode } = await getStripeConfig();
+        console.log(`Processing webhook event using ${mode} mode Stripe configuration`);
+        
         switch (event.type) {
             case 'checkout.session.completed': {
                 const session = event.data.object;
@@ -803,6 +859,10 @@ exports.getUserBySessionId = async (req, res) => {
         
         console.log('🔍 Looking up user by session ID:', sessionId);
         
+        // Get current Stripe configuration from database
+        const { stripe, config, mode } = await getStripeConfig();
+        console.log(`Using ${mode} mode Stripe configuration for session lookup`);
+        
         // Find payment by sessionId - check both fields
         const payment = await Payment.findOne({
             $or: [
@@ -1029,6 +1089,10 @@ exports.getLatestPaymentForPatient = async (req, res) => {
 exports.cancelSubscription = async (req, res) => {
     try {
         const userId = req.user._id;
+
+        // Get current Stripe configuration from database
+        const { stripe, config, mode } = await getStripeConfig();
+        console.log(`Using ${mode} mode Stripe configuration for subscription cancellation`);
 
         // Find patient profile
         const patientProfile = await PatientProfile.findOne({ user: userId });
