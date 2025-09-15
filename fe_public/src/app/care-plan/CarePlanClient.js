@@ -13,6 +13,7 @@ export default function CarePlanClient() {
   const [priceConfig, setPriceConfig] = useState(null)
   const [plans, setPlans] = useState([])
   const [currentMode, setCurrentMode] = useState('test')
+  const [isClient, setIsClient] = useState(false)
 
   // Colors
   const marineBlue = '#1e5f74'
@@ -20,6 +21,11 @@ export default function CarePlanClient() {
   const lightBlue = '#5fb3d4'
   const originalGreen = '#22c55e'
   const originalGreenDark = '#16a34a'
+
+  // Set client state to prevent hydration issues
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
 
   // Fetch price configuration on component mount
   useEffect(() => {
@@ -126,7 +132,7 @@ export default function CarePlanClient() {
       console.log('Plan priceId:', plan?.priceId)
 
       // Get logged in user info
-      const loggedInUserStr = localStorage.getItem('user')
+      const loggedInUserStr = isClient ? localStorage.getItem('user') : null
       const loggedInUser = loggedInUserStr ? JSON.parse(loggedInUserStr) : null
 
       // Prepare user info for checkout, prioritizing patient profile data
@@ -161,6 +167,8 @@ export default function CarePlanClient() {
 
   // Fetch patient profile on mount only if logged in
   useEffect(() => {
+    if (!isClient) return
+    
     const fetchPatientProfile = async () => {
       try {
         const token = localStorage.getItem('access_token')
@@ -174,10 +182,12 @@ export default function CarePlanClient() {
       }
     }
     fetchPatientProfile()
-  }, [])
+  }, [isClient])
 
   // Handle hash-based scrolling
   useEffect(() => {
+    if (!isClient) return
+    
     const hash = window.location.hash
     if (hash) {
       const element = document.querySelector(hash)
@@ -187,12 +197,12 @@ export default function CarePlanClient() {
         }, 100)
       }
     }
-  }, [])
+  }, [isClient])
 
   return (
     <div className="min-h-screen bg-white">
       {/* Mode Switch - Admin Only */}
-      {typeof window !== 'undefined' && localStorage.getItem('user') && (
+      {isClient && typeof window !== 'undefined' && localStorage.getItem('user') && (
         <div className="bg-gray-100 py-2 px-4">
           <div className="max-w-6xl mx-auto flex justify-between items-center">
             <span className="text-sm font-medium text-gray-700">Stripe Mode:</span>

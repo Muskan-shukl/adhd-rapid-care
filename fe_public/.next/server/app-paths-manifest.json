@@ -1,17 +1,17 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
-  "/admin/prices/page": "app/admin/prices/page.js",
   "/about-us/page": "app/about-us/page.js",
-  "/intro/page": "app/intro/page.js",
+  "/admin/prices/page": "app/admin/prices/page.js",
   "/diagnosis/page": "app/diagnosis/page.js",
+  "/intro/page": "app/intro/page.js",
   "/legal/page": "app/legal/page.js",
   "/page": "app/page.js",
-  "/costs/page": "app/costs/page.js",
-  "/about-adhd/page": "app/about-adhd/page.js",
   "/care-plan/page": "app/care-plan/page.js",
-  "/privacy-policy/page": "app/privacy-policy/page.js",
-  "/terms-of-service/page": "app/terms-of-service/page.js",
+  "/medications/page": "app/medications/page.js",
   "/nurses/details/[id]/page": "app/nurses/details/[id]/page.js",
   "/nurses/page": "app/nurses/page.js",
-  "/medications/page": "app/medications/page.js"
+  "/about-adhd/page": "app/about-adhd/page.js",
+  "/costs/page": "app/costs/page.js",
+  "/privacy-policy/page": "app/privacy-policy/page.js",
+  "/terms-of-service/page": "app/terms-of-service/page.js"
 }
