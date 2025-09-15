@@ -10,6 +10,8 @@ export default function CarePlanClient() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [patientProfile, setPatientProfile] = useState(null)
+  const [priceConfig, setPriceConfig] = useState(null)
+  const [plans, setPlans] = useState([])
 
   // Colors
   const marineBlue = '#1e5f74'
@@ -18,22 +20,76 @@ export default function CarePlanClient() {
   const originalGreen = '#22c55e'
   const originalGreenDark = '#16a34a'
 
-  const plans = [
-  {
-    id: 'weekly',
-    price: '$20',
-    period: '/week',
-    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_WEEKLY || 'price_1S2mZ5PNYCu1z4Ed740hZR2s',
-    isBestValue: false,
-  },
-  {
-    id: 'monthly',
-    price: '$79',
-    period: '/month',
-    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_MONTHLY || 'price_1S2mZbPNYCu1z4Ed45Nt6bKo',
-    isBestValue: true,
-  },
-];
+  // Fetch price configuration on component mount
+  useEffect(() => {
+    const fetchPriceConfig = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'https://backend.adhdrapidcare.com/api'}/prices`)
+        const data = await response.json()
+        
+        if (data.success) {
+          setPriceConfig(data.data)
+          // Update plans with fetched price IDs
+          setPlans([
+            {
+              id: 'weekly',
+              price: '$20',
+              period: '/week',
+              priceId: data.data.weeklyPriceId || 'price_1S2mZ5PNYCu1z4Ed740hZR2s', // fallback
+              isBestValue: false,
+            },
+            {
+              id: 'monthly',
+              price: '$79',
+              period: '/month',
+              priceId: data.data.monthlyPriceId || 'price_1S2mZbPNYCu1z4Ed45Nt6bKo', // fallback
+              isBestValue: true,
+            },
+          ])
+        } else {
+          console.error('Failed to fetch price configuration')
+          // Use fallback plans if API fails
+          setPlans([
+            {
+              id: 'weekly',
+              price: '$20',
+              period: '/week',
+              priceId: 'price_1S2mZ5PNYCu1z4Ed740hZR2s',
+              isBestValue: false,
+            },
+            {
+              id: 'monthly',
+              price: '$79',
+              period: '/month',
+              priceId: 'price_1S2mZbPNYCu1z4Ed45Nt6bKo',
+              isBestValue: true,
+            },
+          ])
+        }
+      } catch (error) {
+        console.error('Error fetching price configuration:', error)
+        // Use fallback plans if API fails
+        setPlans([
+          {
+            id: 'weekly',
+            price: '$20',
+            period: '/week',
+            priceId: 'price_1S2mZ5PNYCu1z4Ed740hZR2s',
+            isBestValue: false,
+          },
+          {
+            id: 'monthly',
+            price: '$79',
+            period: '/month',
+            priceId: 'price_1S2mZbPNYCu1z4Ed45Nt6bKo',
+            isBestValue: true,
+          },
+        ])
+      }
+    }
+
+    fetchPriceConfig()
+  }, [])
 
   const handlePlanSelection = async (planId) => {
     try {
