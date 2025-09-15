@@ -678,6 +678,19 @@ export const bookingAPI = {
 // PAYMENT APIs
 // ============================================================================
 
+// Price configuration API
+export const priceAPI = {
+  getPriceConfig: async () => {
+    try {
+      const res = await axiosInstance.get('/prices');
+      return res.data;
+    } catch (error) {
+      console.error('Error fetching price configuration:', error);
+      throw error;
+    }
+  }
+};
+
 export const paymentAPI = {
   createCheckoutSession: async (data) => {
     try {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { patientAPI, paymentAPI, nurseAPI } from '../../services/api';
+import { patientAPI, paymentAPI, nurseAPI, priceAPI } from '../../services/api';
 import { tokenManager } from '../../services/tokenManager';
 import { CheckCircleIcon, ExclamationCircleIcon, CreditCardIcon } from '@heroicons/react/24/solid';
 import { CalendarIcon } from '@heroicons/react/24/outline';
@@ -23,7 +23,7 @@ const getProfileImageUrl = (imagePath) => {
 };
 
 // Define SessionCard component before PatientDashboard
-const SessionCard = ({ session, totalSessions }) => {
+const SessionCard = ({ session, totalSessions, reschedulePriceId }) => {
   const [isSessionExpired, setIsSessionExpired] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [isSessionActive, setIsSessionActive] = useState(false);
@@ -98,9 +98,17 @@ const SessionCard = ({ session, totalSessions }) => {
   const handleReschedule = async () => {
     try {
       setIsProcessingPayment(true);
+      
+      // Use reschedule price ID from database, fallback to environment variable
+      const priceId = reschedulePriceId || process.env.REACT_APP_STRIPE_RESCHEDULE_PRICE_ID;
+      
+      if (!priceId) {
+        throw new Error('Reschedule price ID not configured');
+      }
+      
       const response = await paymentAPI.createReschedulePayment({
         sessionId: session._id,
-        priceId: process.env.REACT_APP_STRIPE_RESCHEDULE_PRICE_ID,
+        priceId: priceId,
         amount: 1000 // $10 in cents
       });
 
@@ -1260,6 +1268,27 @@ const PatientDashboard = () => {
 
   // Add new state for latest completed session
   const [latestCompletedSession, setLatestCompletedSession] = useState(null);
+  
+  // Add state for price configuration
+  const [priceConfig, setPriceConfig] = useState(null);
+  const [reschedulePriceId, setReschedulePriceId] = useState(null);
+
+  // Fetch price configuration
+  const fetchPriceConfig = async () => {
+    try {
+      const response = await priceAPI.getPriceConfig();
+      if (response.success && response.data) {
+        setPriceConfig(response.data);
+        // Get reschedule price ID from current mode
+        const currentConfig = response.data.currentMode === 'test' ? response.data.testMode : response.data.liveMode;
+        setReschedulePriceId(currentConfig.reschedulePriceId);
+      }
+    } catch (error) {
+      console.error('Error fetching price configuration:', error);
+      // Fallback to environment variable if API fails
+      setReschedulePriceId(process.env.REACT_APP_STRIPE_RESCHEDULE_PRICE_ID);
+    }
+  };
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -1384,6 +1413,7 @@ const PatientDashboard = () => {
     };
 
     fetchDashboardData();
+    fetchPriceConfig();
   }, []);
 
   // Define steps array
@@ -1569,6 +1599,7 @@ const PatientDashboard = () => {
                 key={session._id}
                 session={session}
                 totalSessions={sessions.length}
+                reschedulePriceId={reschedulePriceId}
               />
             ))
           ) : (
