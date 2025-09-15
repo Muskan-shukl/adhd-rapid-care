@@ -12,6 +12,7 @@ export default function CarePlanClient() {
   const [patientProfile, setPatientProfile] = useState(null)
   const [priceConfig, setPriceConfig] = useState(null)
   const [plans, setPlans] = useState([])
+  const [currentMode, setCurrentMode] = useState('test')
 
   // Colors
   const marineBlue = '#1e5f74'
@@ -27,69 +28,93 @@ export default function CarePlanClient() {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'https://backend.adhdrapidcare.com/api'}/prices`)
         const data = await response.json()
         
-        if (data.success) {
+        if (data.success && data.data) {
           setPriceConfig(data.data)
-          // Update plans with fetched price IDs
-          setPlans([
-            {
-              id: 'weekly',
-              price: '$20',
-              period: '/week',
-              priceId: data.data.weeklyPriceId || 'price_1S2mZ5PNYCu1z4Ed740hZR2s', // fallback
-              isBestValue: false,
-            },
-            {
-              id: 'monthly',
-              price: '$79',
-              period: '/month',
-              priceId: data.data.monthlyPriceId || 'price_1S2mZbPNYCu1z4Ed45Nt6bKo', // fallback
-              isBestValue: true,
-            },
-          ])
+          setCurrentMode(data.data.currentMode || 'test')
+          
+          // Get current mode configuration
+          const currentConfig = data.data.currentMode === 'test' ? data.data.testMode : data.data.liveMode
+          
+          if (currentConfig && currentConfig.weeklyPriceId && currentConfig.monthlyPriceId) {
+            setPlans([
+              {
+                id: 'weekly',
+                price: '$20',
+                period: '/week',
+                priceId: currentConfig.weeklyPriceId,
+                isBestValue: false,
+              },
+              {
+                id: 'monthly',
+                price: '$79',
+                period: '/month',
+                priceId: currentConfig.monthlyPriceId,
+                isBestValue: true,
+              },
+            ])
+          } else {
+            setError('Price configuration is not set up. Please contact support.')
+          }
         } else {
           console.error('Failed to fetch price configuration')
-          // Use fallback plans if API fails
-          setPlans([
-            {
-              id: 'weekly',
-              price: '$20',
-              period: '/week',
-              priceId: 'price_1S2mZ5PNYCu1z4Ed740hZR2s',
-              isBestValue: false,
-            },
-            {
-              id: 'monthly',
-              price: '$79',
-              period: '/month',
-              priceId: 'price_1S2mZbPNYCu1z4Ed45Nt6bKo',
-              isBestValue: true,
-            },
-          ])
+          setError('Unable to load pricing information. Please contact support.')
         }
       } catch (error) {
         console.error('Error fetching price configuration:', error)
-        // Use fallback plans if API fails
-        setPlans([
-          {
-            id: 'weekly',
-            price: '$20',
-            period: '/week',
-            priceId: 'price_1S2mZ5PNYCu1z4Ed740hZR2s',
-            isBestValue: false,
-          },
-          {
-            id: 'monthly',
-            price: '$79',
-            period: '/month',
-            priceId: 'price_1S2mZbPNYCu1z4Ed45Nt6bKo',
-            isBestValue: true,
-          },
-        ])
+        setError('Unable to load pricing information. Please contact support.')
       }
     }
 
     fetchPriceConfig()
   }, [])
+
+  // Switch between test and live mode
+  const switchMode = async (mode) => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'https://backend.adhdrapidcare.com/api'}/prices/switch-mode`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ mode })
+      })
+      
+      const data = await response.json()
+      
+      if (data.success) {
+        setCurrentMode(mode)
+        
+        // Update plans with new mode configuration
+        const newConfig = mode === 'test' ? priceConfig.testMode : priceConfig.liveMode
+        if (newConfig && newConfig.weeklyPriceId && newConfig.monthlyPriceId) {
+          setPlans([
+  {
+    id: 'weekly',
+    price: '$20',
+    period: '/week',
+              priceId: newConfig.weeklyPriceId,
+    isBestValue: false,
+  },
+  {
+    id: 'monthly',
+    price: '$79',
+    period: '/month',
+              priceId: newConfig.monthlyPriceId,
+    isBestValue: true,
+  },
+          ])
+          setError('')
+        } else {
+          setError(`${mode} mode configuration is not set up. Please contact support.`)
+        }
+      } else {
+        setError('Failed to switch mode. Please try again.')
+      }
+    } catch (error) {
+      console.error('Error switching mode:', error)
+      setError('Failed to switch mode. Please try again.')
+    }
+  }
 
   const handlePlanSelection = async (planId) => {
     try {
@@ -166,6 +191,48 @@ export default function CarePlanClient() {
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Mode Switch - Admin Only */}
+      {typeof window !== 'undefined' && localStorage.getItem('user') && (
+        <div className="bg-gray-100 py-2 px-4">
+          <div className="max-w-6xl mx-auto flex justify-between items-center">
+            <span className="text-sm font-medium text-gray-700">Stripe Mode:</span>
+            <div className="flex bg-gray-200 rounded-lg p-1">
+              <button
+                onClick={() => switchMode('test')}
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                  currentMode === 'test'
+                    ? 'bg-white text-gray-900 shadow-sm'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                Test Mode
+              </button>
+              <button
+                onClick={() => switchMode('live')}
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                  currentMode === 'live'
+                    ? 'bg-white text-gray-900 shadow-sm'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                Live Mode
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Error Display */}
+      {error && (
+        <div className="bg-red-50 border-l-4 border-red-500 p-4 mx-4 mt-4">
+          <div className="flex">
+            <div className="ml-3">
+              <p className="text-sm text-red-700">{error}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Hero Section */}
    <section 
           className="text-white py-16" 
