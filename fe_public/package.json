@@ -55,7 +55,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "export": "next build"
+    "export": "next export"
   },
   "eslintConfig": {
     "extends": [
