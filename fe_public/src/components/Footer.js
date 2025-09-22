@@ -128,8 +128,9 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="whitespace-nowrap w-fit">
-          <p className="w-fit text-gray-600 text-xs leading-relaxed mt-8">
+        {/* Mobile/Tablet Version - Text Wraps */}
+        <div className="block md:hidden w-full">
+          <p className="text-gray-600 text-xs leading-relaxed mt-8">
             We do not provide medical advice, and we are not a substitute for professional medical
             advice, diagnosis or treatment.
             <span className="font-semibold">
@@ -139,39 +140,65 @@ const Footer = () => {
           </p>
         </div>
 
+
+        {/* Desktop Version - Single Line */}
+        <div class="hidden md:block whitespace-nowrap w-fit">
+          <p class="w-fit text-gray-600 text-xs leading-relaxed mt-8">
+            We do not provide medical advice, and we are not a substitute for professional medical advice, diagnosis or treatment.
+            <span class="font-semibold"> 
+              {' '}
+              If you have a medical emergency, immediately call your doctor or dial 000.
+            </span>
+          </p>
+        </div>
+
         {/* Three Column Info Section */}
-        <div className="border-t border-gray-200 mt-6">
-          <div className="relative grid grid-cols-3 py-4">
-            {/* vertical dividers */}
-            <div className="absolute top-12 bottom-12 left-1/3 w-px bg-gray-200 pointer-events-none"></div>
-            <div className="absolute top-12 bottom-12 left-2/3 w-px bg-gray-200 pointer-events-none"></div>
-
-            {/* HIPAA Compliant Services */}
-            <div className="px-2 text-left">
-              <h4 className="text-sm font-semibold text-gray-800 mb-2 mt-2">HIPAA Compliant</h4>
-              <p className="text-gray-600 text-xs leading-relaxed">
-                Your health information is protected <br />
-                under HIPAA regulations
-              </p>
+        <div class="border-t border-gray-200 mt-6">
+            {/* <!-- Mobile stacked --> */}
+            <div class="block md:hidden space-y-6 py-4">
+              <div class="text-left">
+                <h4 class="text-sm font-semibold text-gray-800 mb-2">HIPAA Compliant</h4>
+                <p class="text-gray-600 text-xs leading-relaxed">
+                  Your health information is protected under HIPAA regulations
+                </p>
+              </div>
+              <div class="text-left">
+                <h5 class="font-semibold text-sm text-gray-800 mb-2">Licensed Professionals</h5>
+                <p class="text-gray-600 text-xs leading-relaxed">
+                  All care provided by licensed nurses and healthcare professionals
+                </p>
+              </div>
+              <div class="text-left">
+                <h4 class="font-semibold text-sm text-gray-800 mb-2">Emergency Services</h4>
+                <p class="text-gray-600 text-xs mb-2">Emergency 000</p>
+                <p class="text-gray-600 text-xs mb-2">Lifeline call 13 11 14</p>
+                <p class="text-gray-600 text-xs mb-2">Lifeline text 0477 13 11 14</p>
+              </div>
             </div>
 
-            {/* Licensed Professionals */}
-            <div className="pl-24 text-left">
-              <h5 className="font-semibold text-sm text-gray-800 mb-2 mt-2">Licensed Professionals</h5>
-              <p className="text-gray-600 text-xs leading-relaxed">
-                All care provided by licensed nurses <br />
-                and healthcare professionals
-              </p>
-            </div>
+            {/* <!-- Desktop row with dividers --> */}
+            <div class="hidden md:grid grid-cols-3 divide-x divide-gray-200 py-6">
+              <div class="px-6 text-left">
+                <h4 class="text-sm font-semibold text-gray-800 mb-2">HIPAA Compliant</h4>
+                <p class="text-gray-600 text-xs leading-relaxed">
+                  Your health information is protected <br />under HIPAA regulations
+                </p>
+              </div>
 
-            {/* Emergency */}
-            <div className="pl-24 text-left">
-              <h4 className="font-semibold text-sm text-gray-800 mb-2 mt-2">Emergency Services</h4>
-              <p className="text-gray-600 text-xs mb-2">Emergency 000</p>
-              <p className="text-gray-600 text-xs mb-2">Lifeline call 13 11 14</p>
-              <p className="text-gray-600 text-xs mb-2">Lifeline text 0477 13 11 14</p>
+              <div class="px-6 text-left">
+                <h5 class="font-semibold text-sm text-gray-800 mb-2">Licensed Professionals</h5>
+                <p class="text-gray-600 text-xs leading-relaxed">
+                  All care provided by licensed nurses <br />and healthcare professionals
+                </p>
+              </div>
+
+              <div class="px-6 text-left">
+                <h4 class="font-semibold text-sm text-gray-800 mb-2">Emergency Services</h4>
+                <p class="text-gray-600 text-xs mb-2">Emergency 000</p>
+                <p class="text-gray-600 text-xs mb-2">Lifeline call 13 11 14</p>
+                <p class="text-gray-600 text-xs mb-2">Lifeline text 0477 13 11 14</p>
+              </div>
             </div>
-          </div>
         </div>
 
         {/* Copyright */}
